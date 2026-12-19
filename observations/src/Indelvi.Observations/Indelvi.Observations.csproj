@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFrameworks>$(LibraryTargetFrameworks)</TargetFrameworks>
+    <Description>Typed measures and observations with extensible parameters and JSON serialization.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../Indelvi.Observations.Abstractions/Indelvi.Observations.Abstractions.csproj" />
+    <PackageReference Include="Axiotypic.Values.Primitives" />
+    <PackageReference Include="CommunityToolkit.Diagnostics" />
+    <Using Include="CommunityToolkit.Diagnostics" />
+    <InternalsVisibleTo Include="Indelvi.Observations.Tests" />
+  </ItemGroup>
+</Project>

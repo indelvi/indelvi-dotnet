@@ -1,0 +1,159 @@
+// Licensed to Indelvi under one or more agreements.
+// Indelvi licenses this file to you under the MIT license.
+
+using System.Text.Json;
+using System.Text.Json.Serialization.Metadata;
+
+namespace Indelvi.Observations;
+
+public sealed class ObservationShapeRegistryTests
+{
+    private const string StoredId = "3840829473618409";
+    private const long StoredTime = 1733011200000;
+
+    [Fact]
+    public void Default_HoldsTheShapesWithoutAParameter()
+    {
+        Assert.Equal(
+            [
+                MeasureType.Binary, MeasureType.BehaviorFrequency, MeasureType.Count, MeasureType.Amount,
+                MeasureType.SpeechClarity, MeasureType.Completeness,
+            ],
+            ObservationShapeRegistry.Default.Shapes.Select(static s => s.MeasureType));
+
+        Assert.All(ObservationShapeRegistry.Default.Shapes, static s => Assert.Null(s.ParameterType));
+    }
+
+    [Fact]
+    public void ForParameter_WithNullType_Throws()
+    {
+        _ = Assert.Throws<ArgumentNullException>(() => ObservationShapeRegistry.Default.ForParameter(null!));
+    }
+
+    [Fact]
+    public void Create_WithUnknown_Throws()
+    {
+        _ = Assert.Throws<ArgumentException>(() => ObservationShape.Create<Binary>(MeasureType.Unknown));
+    }
+
+    [Fact]
+    public void Create_WithADeclaredMeasureTypeOfAnotherValue_Throws()
+    {
+        _ = Assert.Throws<ArgumentException>(() => ObservationShape.Create<Count>(MeasureType.Binary));
+        _ = Assert.Throws<ArgumentException>(() => ObservationShape.Create<Count, TestParameter>(MeasureType.Binary));
+    }
+
+    [Fact]
+    public void WithShapes_WithAMeasureTypeAlreadyRegistered_Throws()
+    {
+        var shape = ObservationShape.Create<Binary, TestParameter>(MeasureType.Binary);
+        _ = Assert.Throws<ArgumentException>(() => ObservationShapeRegistry.Default.WithShapes([shape]));
+    }
+
+    [Fact]
+    public void WithShapes_WithAShapeAlreadyRegistered_Throws()
+    {
+        _ = Assert.Throws<ArgumentException>(
+            () => ObservationShapeRegistry.Default.WithShapes(
+            [
+                ObservationShape.Create<Binary, TestParameter>(TestParameter.BinaryMeasureType),
+                ObservationShape.Create<Binary, TestParameter>((MeasureType)9102),
+            ]));
+    }
+
+    [Fact]
+    public void WithShapes_WithNull_Throws()
+    {
+        _ = Assert.Throws<ArgumentNullException>(() => ObservationShapeRegistry.Default.WithShapes(null!));
+        _ = Assert.Throws<ArgumentException>(() => ObservationShapeRegistry.Default.WithShapes([null!]));
+    }
+
+    [Fact]
+    public void ModifyJsonTypeInfo_WhenAnotherTypeHasTheDiscriminator_Throws()
+    {
+        var options = CreateTestOptions(
+            typeof(Observation<Count, TestParameter>),
+            (int)TestParameter.BinaryMeasureType);
+
+        // System.Text.Json also refuses a repeated discriminator, so check that the registry's guard
+        // refused it first.
+        var exception = Assert.Throws<InvalidOperationException>(
+            () => JsonSerializer.Deserialize<Observation>("{}", options));
+
+        Assert.Contains("which the registry gives to", exception.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void ModifyJsonTypeInfo_WhenTheShapeHasAnotherDiscriminator_Throws()
+    {
+        var options = CreateTestOptions(typeof(Observation<Binary, TestParameter>), 9199);
+
+        // System.Text.Json also refuses a repeated derived type, so check that the registry's guard
+        // refused it first.
+        var exception = Assert.Throws<InvalidOperationException>(
+            () => JsonSerializer.Deserialize<Observation>("{}", options));
+
+        Assert.Contains("and the registry gives it", exception.Message, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void A_registered_parameter_round_trips_its_measure_and_observation(bool sourceGenerated)
+    {
+        var registry = ObservationShapeRegistry.Default.WithShapes(
+            [ObservationShape.Create<Binary, TestParameter>(TestParameter.BinaryMeasureType)]);
+        IJsonTypeInfoResolver resolver = sourceGenerated ? JsonContext.Default : new DefaultJsonTypeInfoResolver();
+        var options = new JsonSerializerOptions
+        {
+            TypeInfoResolver = resolver.WithAddedModifier(registry.ModifyJsonTypeInfo),
+        };
+
+        var measure = TestMeasures.BinaryWithParameter;
+        var definition = JsonSerializer.Serialize<Measure>(measure, options);
+
+        Assert.StartsWith("""{"type":9101,""", definition, StringComparison.Ordinal);
+        var restored = Assert.IsType<Measure<Binary, TestParameter>>(JsonSerializer.Deserialize<Measure>(definition, options));
+        Assert.Equivalent(measure, restored, strict: true);
+
+        Observation observation = new Observation<Binary, TestParameter>(
+            ObservationId.Parse(StoredId, CultureInfo.InvariantCulture),
+            DateTimeOffset.FromUnixTimeMilliseconds(StoredTime),
+            recorded: null,
+            measure.Id,
+            new TestParameter(42),
+            true);
+
+        var json = JsonSerializer.Serialize(observation, options);
+
+        Assert.StartsWith("""{"d":9101,""", json, StringComparison.Ordinal);
+        Assert.Equal(observation, JsonSerializer.Deserialize<Observation>(json, options));
+        Assert.Equal([TestParameter.BinaryMeasureType], registry.ForParameter<TestParameter>());
+    }
+
+    // Declares a derived type of Observation before the registry for the test parameter adds its shapes.
+    private static JsonSerializerOptions CreateTestOptions(Type declaredType, int declaredDiscriminator)
+    {
+        var registry = ObservationShapeRegistry.Default.WithShapes(
+            [ObservationShape.Create<Binary, TestParameter>(TestParameter.BinaryMeasureType)]);
+
+        return new JsonSerializerOptions
+        {
+            TypeInfoResolver = new DefaultJsonTypeInfoResolver
+            {
+                Modifiers =
+                {
+                    typeInfo =>
+                    {
+                        if (typeInfo.Type == typeof(Observation))
+                        {
+                            typeInfo.PolymorphismOptions!.DerivedTypes.Add(
+                                new JsonDerivedType(declaredType, declaredDiscriminator));
+                        }
+                    },
+                    registry.ModifyJsonTypeInfo,
+                },
+            },
+        };
+    }
+}
