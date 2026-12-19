@@ -31,7 +31,7 @@ namespace Indelvi.Observations;
 /// other type that must read a retired name applies that converter to its property.
 /// </para>
 /// </remarks>
-[EquatableValue]
+[EquatableValue(RejectDefault = true)]
 [JsonConverter(typeof(JsonUtf8SpanSerializableValueConverter<MeasurementLevel, AsciiString>))]
 [StructLayout(LayoutKind.Sequential)]
 public readonly partial struct MeasurementLevel

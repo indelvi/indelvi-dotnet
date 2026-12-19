@@ -13,7 +13,7 @@ namespace Indelvi.Observations;
 /// <summary>
 /// Represents the selection of a choice between "Yes" and "No".
 /// </summary>
-[EquatableValue]
+[EquatableValue(RejectDefault = true)]
 [JsonConverter(typeof(JsonUtf8SpanSerializableValueConverter<YesNo, AsciiString>))]
 [StructLayout(LayoutKind.Sequential)]
 public readonly partial struct YesNo
@@ -22,6 +22,8 @@ public readonly partial struct YesNo
       IRepeatableHash64,
       IObservationValue
 {
+    static bool IObservationValue.IsDefaultValid => false;
+
     /// <summary>
     /// Gets the maximum length, in characters, of the serialized representation of a <see cref="YesNo"/>.
     /// </summary>

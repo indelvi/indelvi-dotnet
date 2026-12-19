@@ -13,7 +13,7 @@ namespace Indelvi.Observations;
 /// <summary>
 /// A rating of completeness.
 /// </summary>
-[ComparableValue]
+[ComparableValue(RejectDefault = true)]
 [JsonConverter(typeof(JsonByteValueConverter<Completeness>))]
 [StructLayout(LayoutKind.Sequential)]
 public readonly partial struct Completeness
@@ -22,6 +22,8 @@ public readonly partial struct Completeness
       IRepeatableHash64,
       IObservationValue
 {
+    static bool IObservationValue.IsDefaultValid => false;
+
     private const byte PartialValue = 10;
     private const byte DevelopingValue = 50;
     private const byte CompleteValue = 90;

@@ -11,6 +11,12 @@ namespace Indelvi.Observations;
 public interface IObservationValue
 {
     /// <summary>
+    /// Whether this type's default value can be recorded. Override this for types that
+    /// reserve the default value for an uninitialised instance.
+    /// </summary>
+    static virtual bool IsDefaultValid => true;
+
+    /// <summary>
     /// The minimum value of a count.
     /// </summary>
     const ulong MinCount = 0u;

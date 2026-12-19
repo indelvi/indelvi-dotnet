@@ -17,7 +17,7 @@ namespace Indelvi.Observations;
 /// <summary>
 /// A value used to identify a Measure.
 /// </summary>
-[EquatableValue]
+[EquatableValue(RejectDefault = true)]
 [JsonConverter(typeof(JsonUInt64ValueConverter<MeasureId>))]
 [StructLayout(LayoutKind.Sequential)]
 public readonly partial struct MeasureId

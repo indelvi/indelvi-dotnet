@@ -66,9 +66,10 @@ public readonly record struct GroundPoint : IRepeatableHash64
     /// <inheritdoc/>
     public ulong GetRepeatableHashCode()
     {
-        var h0 = RepeatableHash64Provider.Default.GetRepeatableHashCode(Latitude);
-        var h1 = RepeatableHash64Provider.Default.GetRepeatableHashCode(Longitude);
-        var h2 = Accuracy.GetRepeatableHashCode();
+        // Positive and negative zero compare equal, including in the length's underlying double.
+        var h0 = RepeatableHash64Provider.Default.GetRepeatableHashCode(Latitude == 0 ? 0d : Latitude);
+        var h1 = RepeatableHash64Provider.Default.GetRepeatableHashCode(Longitude == 0 ? 0d : Longitude);
+        var h2 = (Accuracy == Length.Zero ? Length.Zero : Accuracy).GetRepeatableHashCode();
         return RepeatableHash64Provider.Default.CombineHashCodes(h0, h1, h2);
     }
 }

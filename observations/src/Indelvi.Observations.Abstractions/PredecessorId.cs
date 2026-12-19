@@ -17,7 +17,7 @@ namespace Indelvi.Observations;
 /// <summary>
 /// Identifies a directed link between two measures.
 /// </summary>
-[EquatableValue]
+[EquatableValue(RejectDefault = true)]
 [JsonConverter(typeof(JsonUInt64ValueConverter<PredecessorId>))]
 [StructLayout(LayoutKind.Sequential)]
 public readonly partial struct PredecessorId

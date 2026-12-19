@@ -89,7 +89,7 @@ public readonly partial struct SignedRatio
     /// <inheritdoc/>
     public ulong GetRepeatableHashCode()
     {
-        return RepeatableHash64Provider.Default.GetRepeatableHashCode(_value);
+        return RepeatableHash64Provider.Default.GetRepeatableHashCode(ObservationsNumberHelper.NormalizeForHash(_value));
     }
 
     bool IObservationValue.GetBinary()

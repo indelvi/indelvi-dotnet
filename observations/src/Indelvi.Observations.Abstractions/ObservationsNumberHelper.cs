@@ -4,7 +4,7 @@
 namespace Indelvi.Observations;
 
 /// <summary>
-/// Limits for identifiers that readers can represent exactly as JSON numbers.
+/// Numeric limits and normalisation for observation values.
 /// </summary>
 internal static class ObservationsNumberHelper
 {
@@ -14,4 +14,11 @@ internal static class ObservationsNumberHelper
     /// </summary>
     // https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Number/MAX_SAFE_INTEGER
     public const long MaxJsonSafeInteger = 9007199254740991;
+
+    // The repeatable hash provider hashes the decimal bits, including scale and sign.
+    // Division by one at maximum scale removes trailing zeros without rounding.
+    public static decimal NormalizeForHash(decimal value)
+    {
+        return value == 0m ? 0m : value / 1.0000000000000000000000000000m;
+    }
 }

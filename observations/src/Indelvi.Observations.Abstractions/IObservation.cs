@@ -31,6 +31,15 @@ public interface IObservation
     DateTimeOffset Time { get; }
 
     /// <summary>
+    /// Gets the recording time, or <see langword="null"/> when the observation was recorded
+    /// at the time it was made.
+    /// </summary>
+    [JsonPropertyName("r")]
+    [JsonConverter(typeof(UnixTimeMillisecondsJsonConverter))]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    DateTimeOffset? Recorded => null;
+
+    /// <summary>
     /// Returns a hash code that incorporates the measure and any parameter(s) of the
     /// observation (excluding <see cref="Value"/> and <see cref="Time"/>), and that may be
     /// used to group or compare observations of the same measurement.

@@ -13,7 +13,7 @@ namespace Indelvi.Observations;
 /// <summary>
 /// A rating of speech clarity.
 /// </summary>
-[ComparableValue]
+[ComparableValue(RejectDefault = true)]
 [JsonConverter(typeof(JsonByteValueConverter<SpeechClarity>))]
 [StructLayout(LayoutKind.Sequential)]
 public readonly partial struct SpeechClarity
@@ -22,6 +22,8 @@ public readonly partial struct SpeechClarity
       IRepeatableHash64,
       IObservationValue
 {
+    static bool IObservationValue.IsDefaultValid => false;
+
     private const byte UnclearValue = 10;
     private const byte DevelopingValue = 50;
     private const byte ClearValue = 90;
