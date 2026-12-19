@@ -13,6 +13,21 @@ public sealed class MeasureTypeCoverageTests
         [.. Enum.GetValues<MeasureType>().Where(static t => t != MeasureType.Unknown)];
 
     [Theory]
+    [InlineData(typeof(Observation<Count>), typeof(IMeasure<Count>))]
+    [InlineData(typeof(Observation<Binary, TestParameter>), typeof(IMeasure<Binary, TestParameter>))]
+    public void Observation_constructors_require_the_matching_measure(Type observation, Type measure)
+    {
+        ArgumentNullException.ThrowIfNull(observation);
+        var measureParameters = observation.GetConstructors()
+            .SelectMany(ctor => ctor.GetParameters())
+            .Where(p => typeof(IMeasure).IsAssignableFrom(p.ParameterType));
+
+        Assert.Collection(measureParameters,
+            current => Assert.Equal(measure, current.ParameterType),
+            historical => Assert.Equal(measure, historical.ParameterType));
+    }
+
+    [Theory]
     [InlineData(typeof(Observation))]
     [InlineData(typeof(Measure))]
     public void The_declared_derived_types_are_the_default_registry(Type baseType)

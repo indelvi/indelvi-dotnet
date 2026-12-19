@@ -3,6 +3,7 @@
 
 using System.ComponentModel;
 using System.Diagnostics.CodeAnalysis;
+using System.Text.Json;
 using System.Text.Json.Serialization;
 using Axiotypic.Values.Primitives.Hashing;
 
@@ -50,9 +51,13 @@ public abstract class Observation : IObservation, IEquatable<Observation>, IRepe
         ArgumentNullException.ThrowIfNull(measure);
         ArgumentNullException.ThrowIfNull(timeProvider);
 
+        var now = timeProvider.GetUtcNow();
+        Guard.IsGreaterThanOrEqualTo(now, MinimumObservationTime, nameof(timeProvider));
+
         Id = ObservationId.GetRandomId();
-        Time = timeProvider.GetUtcNow();
+        Time = now;
         MeasureId = measure.Id;
+        Guard.IsNotDefault(MeasureId, nameof(measure));
     }
 
     /// <summary>
@@ -71,6 +76,7 @@ public abstract class Observation : IObservation, IEquatable<Observation>, IRepe
         Time = time;
         Recorded = now;
         MeasureId = measure.Id;
+        Guard.IsNotDefault(MeasureId, nameof(measure));
 
         Guard.IsLessThanOrEqualTo(Time, Recorded.Value.AddSeconds(TimeToleranceSeconds));
     }
@@ -106,7 +112,8 @@ public abstract class Observation : IObservation, IEquatable<Observation>, IRepe
     /// <see cref="TimeProvider"/>-taking overload, this path does not validate
     /// <paramref name="time"/> against the receiver's wall-clock, since the
     /// sender's clock may differ. The timestamp checks enforce the
-    /// <see cref="MinimumObservationTime"/> floor and, when present, <c>time &lt;= recorded</c>.
+    /// <see cref="MinimumObservationTime"/> floor and allow up to one minute of clock
+    /// difference when the recording time is present.
     /// </summary>
     private protected Observation(
         ObservationId id,
@@ -114,19 +121,46 @@ public abstract class Observation : IObservation, IEquatable<Observation>, IRepe
         DateTimeOffset? recorded,
         MeasureId measureId)
     {
-        Guard.IsNotDefault(id);
-        Guard.IsNotDefault(measureId);
-        Guard.IsGreaterThanOrEqualTo(time, MinimumObservationTime);
-
-        if (recorded.HasValue)
+        if (id == default)
         {
-            Guard.IsLessThanOrEqualTo(time.TruncateToMillisecond(), recorded.Value.TruncateToMillisecond().AddSeconds(TimeToleranceSeconds));
+            throw new JsonException("An observation requires a valid identifier ('i').");
+        }
+
+        if (measureId == default)
+        {
+            throw new JsonException("An observation requires a valid measure identifier ('m').");
+        }
+
+        if (time < MinimumObservationTime)
+        {
+            throw new JsonException($"Observation time ('t') must be at or after {MinimumObservationTime:u}.");
         }
 
         Id = id;
         Time = time;
         Recorded = recorded;
         MeasureId = measureId;
+
+        if (Recorded.HasValue && Time - Recorded.Value > TimeSpan.FromSeconds(TimeToleranceSeconds))
+        {
+            throw new JsonException($"Observation time ('t') exceeds recording time ('r') by more than {TimeToleranceSeconds} seconds.");
+        }
+    }
+
+    private protected static TValue ValidateValue<TValue>(TValue value, bool fromJson = false)
+        where TValue : struct, IEquatable<TValue>, IObservationValue
+    {
+        if (!TValue.IsDefaultValid && value.Equals(default))
+        {
+            if (fromJson)
+            {
+                throw new JsonException($"An observation requires a valid {typeof(TValue).Name} value ('v').");
+            }
+
+            throw new ArgumentException($"An uninitialised {typeof(TValue).Name} cannot be recorded.", nameof(value));
+        }
+
+        return value;
     }
 
     /// <summary>
@@ -138,18 +172,18 @@ public abstract class Observation : IObservation, IEquatable<Observation>, IRepe
     public ObservationId Id { get; }
 
     /// <summary>
-    /// The time of the observation. This is the time when the observation was made.
+    /// The time when the observation was made, in UTC to millisecond precision.
     /// </summary>
     [JsonPropertyName("t")]
     [JsonPropertyOrder(-89800)]
     [JsonConverter(typeof(UnixTimeMillisecondsJsonConverter))]
     public DateTimeOffset Time
     {
-        get; private set => field = value.TruncateToMillisecond();
+        get; private set => field = value.ToUniversalTime().TruncateToMillisecond();
     }
 
     /// <summary>
-    /// The time that the observation was recorded. May be later than <see cref="Time"/> if recording
+    /// The recording time, in UTC to millisecond precision. May be later than <see cref="Time"/> for
     /// a historical observation. If <see langword="null"/>, we assume the observation was recorded
     /// at the same time as it was made.
     /// </summary>
@@ -157,7 +191,7 @@ public abstract class Observation : IObservation, IEquatable<Observation>, IRepe
     [JsonPropertyOrder(-89000)]
     [JsonConverter(typeof(UnixTimeMillisecondsJsonConverter))]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
-    public DateTimeOffset? Recorded { get; private set => field = value?.TruncateToMillisecond(); }
+    public DateTimeOffset? Recorded { get; private set => field = value?.ToUniversalTime().TruncateToMillisecond(); }
 
     /// <summary>
     /// The identifier for the measure.
@@ -440,10 +474,10 @@ public sealed class Observation<TValue>
     /// <param name="measure">The measure the observation is for.</param>
     /// <param name="value">The observed value.</param>
     /// <param name="timeProvider">The time provider used to obtain the observation time.</param>
-    public Observation(IMeasure measure, TValue value, TimeProvider timeProvider)
+    public Observation(IMeasure<TValue> measure, TValue value, TimeProvider timeProvider)
         : base(measure, timeProvider)
     {
-        Value = value;
+        Value = ValidateValue(value);
     }
 
     /// <summary>
@@ -455,15 +489,16 @@ public sealed class Observation<TValue>
     /// <param name="value">The observed value.</param>
     /// <param name="time">The time at which the observation was originally made.</param>
     /// <param name="timeProvider">The time provider used to obtain the recorded time.</param>
-    public Observation(IMeasure measure, TValue value, DateTimeOffset time, TimeProvider timeProvider)
+    public Observation(IMeasure<TValue> measure, TValue value, DateTimeOffset time, TimeProvider timeProvider)
         : base(measure, time, timeProvider)
     {
-        Value = value;
+        Value = ValidateValue(value);
     }
 
     /// <summary>
     /// Initializes a new observation instance when deserializing.
     /// </summary>
+    /// <exception cref="JsonException">The identifiers, timestamps or value are invalid.</exception>
     [JsonConstructor]
     [EditorBrowsable(EditorBrowsableState.Never)]
     public Observation(
@@ -474,7 +509,7 @@ public sealed class Observation<TValue>
         TValue value)
         : base(id, time, recorded, measureId)
     {
-        Value = value;
+        Value = ValidateValue(value, fromJson: true);
     }
 
     internal Observation(
@@ -496,7 +531,7 @@ public sealed class Observation<TValue>
         TimeProvider timeProvider)
         : base(id, time, recorded, measureId, timeProvider)
     {
-        Value = value;
+        Value = ValidateValue(value);
     }
 
     /// <inheritdoc/>
@@ -606,14 +641,14 @@ public sealed class Observation<TValue, TParam>
     /// <param name="value">The observed value.</param>
     /// <param name="timeProvider">The time provider used to obtain the observation time.</param>
     public Observation(
-        IMeasure measure,
+        IMeasure<TValue, TParam> measure,
         TParam parameter,
         TValue value,
         TimeProvider timeProvider)
         : base(measure, timeProvider)
     {
         Parameter = parameter;
-        Value = value;
+        Value = ValidateValue(value);
     }
 
     /// <summary>
@@ -627,7 +662,7 @@ public sealed class Observation<TValue, TParam>
     /// <param name="time">The time at which the observation was originally made.</param>
     /// <param name="timeProvider">The time provider used to obtain the recorded time.</param>
     public Observation(
-        IMeasure measure,
+        IMeasure<TValue, TParam> measure,
         TParam parameter,
         TValue value,
         DateTimeOffset time,
@@ -635,12 +670,13 @@ public sealed class Observation<TValue, TParam>
         : base(measure, time, timeProvider)
     {
         Parameter = parameter;
-        Value = value;
+        Value = ValidateValue(value);
     }
 
     /// <summary>
     /// Initializes a new observation instance when deserializing.
     /// </summary>
+    /// <exception cref="JsonException">The identifiers, timestamps or value are invalid.</exception>
     [JsonConstructor]
     [EditorBrowsable(EditorBrowsableState.Never)]
     public Observation(
@@ -653,7 +689,7 @@ public sealed class Observation<TValue, TParam>
         : base(id, time, recorded, measureId)
     {
         Parameter = parameter;
-        Value = value;
+        Value = ValidateValue(value, fromJson: true);
     }
 
     /// <summary>
@@ -701,7 +737,7 @@ public sealed class Observation<TValue, TParam>
         : base(id, time, recorded, measureId, timeProvider)
     {
         Parameter = parameter;
-        Value = value;
+        Value = ValidateValue(value);
     }
 
     /// <inheritdoc/>

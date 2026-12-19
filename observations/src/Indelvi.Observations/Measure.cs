@@ -108,7 +108,7 @@ public abstract class Measure : IMeasure, IEquatable<Measure>
     /// <paramref name="measurementLevel"/> is interval or ratio. It may be <see langword="null"/>
     /// there, so that a definition written before measures carried a unit still reads.</param>
     /// <param name="isExtensive">Whether values add across disjoint parts.</param>
-    /// <exception cref="ArgumentException">The level, the unit or <paramref name="isExtensive"/> is
+    /// <exception cref="ArgumentException">The identifier, level, unit or <paramref name="isExtensive"/> is
     /// not valid for the measure.</exception>
     protected Measure(
         MeasureId id,
@@ -121,6 +121,11 @@ public abstract class Measure : IMeasure, IEquatable<Measure>
         string? unit,
         bool isExtensive)
     {
+        if (!MeasureId.IsValidValue(id.ToUInt64()))
+        {
+            throw new ArgumentException("A measure needs a valid identifier.", nameof(id));
+        }
+
         ArgumentNullException.ThrowIfNull(uri);
         ArgumentException.ThrowIfNullOrWhiteSpace(name);
         ArgumentException.ThrowIfNullOrWhiteSpace(statement);
@@ -303,7 +308,8 @@ public sealed class Measure<TValue> : Measure, IMeasure<TValue>
     /// there so that an older definition still reads.</param>
     /// <param name="isExtensive">Whether values add across disjoint parts. It is permitted only
     /// when <paramref name="measurementLevel"/> is ratio or absolute.</param>
-    /// <exception cref="ArgumentException"><paramref name="measurementLevel"/> is uninitialised or is
+    /// <exception cref="ArgumentException"><paramref name="id"/> is invalid,
+    /// <paramref name="measurementLevel"/> is uninitialised or is
     /// stronger than <typeparamref name="TValue"/> supports, or <paramref name="unit"/> or
     /// <paramref name="isExtensive"/> is not valid at that level.</exception>
     [JsonConstructor]
@@ -402,7 +408,8 @@ public sealed class Measure<TValue, TParam> : Measure, IMeasure<TValue, TParam>
     /// there so that an older definition still reads.</param>
     /// <param name="isExtensive">Whether values add across disjoint parts. It is permitted only
     /// when <paramref name="measurementLevel"/> is ratio or absolute.</param>
-    /// <exception cref="ArgumentException"><paramref name="measurementLevel"/> is uninitialised or is
+    /// <exception cref="ArgumentException"><paramref name="id"/> is invalid,
+    /// <paramref name="measurementLevel"/> is uninitialised or is
     /// stronger than <typeparamref name="TValue"/> supports, or <paramref name="unit"/> or
     /// <paramref name="isExtensive"/> is not valid at that level.</exception>
     [JsonConstructor]

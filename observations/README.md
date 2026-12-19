@@ -37,7 +37,14 @@ if (restored is Observation<Count> count)
 ```
 
 Serialising through the base type includes the numeric discriminator. Its JSON property is
-`d` for an observation and `type` for a measure. Timestamps use Unix milliseconds.
+`d` for an observation and `type` for a measure. Observations store times in UTC and write
+them as Unix milliseconds. Both `Observation` and `IObservation` include the recording time
+(`r`) for historical observations.
+
+An observation needs a valid measure identifier and a time on or after 1 January 2000 UTC.
+Use a named rating for `Completeness` and `SpeechClarity`. Their default value is invalid.
+If you define a value type whose default cannot be recorded, implement
+`IObservationValue.IsDefaultValid` to return `false`.
 
 ## Add a parameter
 
@@ -49,6 +56,10 @@ To distinguish individual items within a measure, implement `IObservationParamet
 `WithShapes` and apply the resulting registry's `ModifyJsonTypeInfo` to the JSON resolver.
 If you generate JSON metadata at build time, include both derived types in the context and
 serialise through the options that use the modified resolver.
+
+`ObservationComparer.Measurement` orders parameters of the same type by their integer or
+ordinal text identifiers. If distinct parameters can share an identifier, supply your own
+comparer for sorted collections.
 
 ## Build and test
 

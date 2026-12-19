@@ -9,6 +9,49 @@ namespace Indelvi.Observations;
 public sealed class ObservationTests
 {
     [Fact]
+    public void Create_RejectsClockBeforeMinimum()
+    {
+        var clock = new FakeTimeProvider(Observation.MinimumObservationTime.AddTicks(-1));
+
+        _ = Assert.Throws<ArgumentOutOfRangeException>(() => Observation.Create(TestMeasures.BinaryMeasure, true, clock));
+        _ = Assert.Throws<ArgumentOutOfRangeException>(() =>
+            Observation.Create(TestMeasures.BinaryWithParameter, new TestParameter(1), true, clock));
+    }
+
+    [Fact]
+    public void Create_AtMinimum_RoundTrips()
+    {
+        var clock = new FakeTimeProvider(Observation.MinimumObservationTime);
+        var observation = Observation.Create(TestMeasures.BinaryMeasure, true, clock);
+
+        Assert.Equal(Observation.MinimumObservationTime, observation.Time);
+        AssertJson.Roundtrip(observation, JsonContext.Default);
+    }
+
+    [Fact]
+    public void Create_RejectsUninitialisedRatings()
+    {
+        var measure = new Measure<SpeechClarity, TestParameter>(
+            new Uri("https://example.test/clarity"), MeasurementLevel.Ordinal, "Clarity", "Speaks clearly");
+
+        _ = Assert.Throws<ArgumentException>("value", () =>
+            Observation.Create(TestMeasures.CompletenessMeasure, default(Completeness)));
+        _ = Assert.Throws<ArgumentException>("value", () =>
+            Observation.CreateHistorical(measure, new TestParameter(1), default(SpeechClarity), Observation.MinimumObservationTime));
+        var yesNo = new Measure<YesNo>(
+            new Uri("https://example.test/present"), MeasurementLevel.Nominal, "Present", "Is present");
+        _ = Assert.Throws<ArgumentException>("value", () => yesNo.CreateObservation(default));
+    }
+
+    [Fact]
+    public void Create_ValidZeroValues_RoundTrip()
+    {
+        AssertJson.Roundtrip(Observation.Create(TestMeasures.BinaryMeasure, default(Binary)), JsonContext.Default);
+        AssertJson.Roundtrip(Observation.Create(TestMeasures.BehaviorFrequencyMeasure, default(BehaviorFrequency)), JsonContext.Default);
+        AssertJson.Roundtrip(Observation.Create(TestMeasures.CountMeasure, default(Count)), JsonContext.Default);
+    }
+
+    [Fact]
     public void Create_Binary()
     {
         var tp = new FakeTimeProvider();
@@ -158,18 +201,43 @@ public sealed class ObservationTests
         Assert.Equal(expected, json);
     }
 
-    [Fact]
-    public void JsonInterfaceToConcreteRoundtrip()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void JsonInterfaceToConcreteRoundtrip(bool historical)
     {
-        // Arrange
-        var observation = Observation.Create(TestMeasures.BinaryMeasure, Binary.True);
+        var now = new DateTimeOffset(2025, 3, 2, 12, 0, 0, TimeSpan.Zero);
+        var clock = new FakeTimeProvider(now);
+        var local = now.AddDays(-7).ToOffset(TimeSpan.FromHours(5.5));
+        var observation = historical
+            ? Observation.CreateHistorical(TestMeasures.BinaryMeasure, Binary.True, local, clock)
+            : Observation.Create(TestMeasures.BinaryMeasure, Binary.True, clock);
 
         // Act
         var json = JsonSerializer.Serialize(observation, JsonContext.Default.IObservation);
         var deserialized = JsonSerializer.Deserialize(json, JsonContext.Default.ObservationBinary);
 
-        // Assert
+        Assert.NotNull(deserialized);
+        Assert.Equal(historical, json.Contains("\"r\"", StringComparison.Ordinal));
+        Assert.Equal(historical ? now : (DateTimeOffset?)null, deserialized.Recorded);
         Assert.Equal(observation, deserialized);
+        Assert.Equal(observation.GetRepeatableHashCode(), deserialized.GetRepeatableHashCode());
+    }
+
+    [Fact]
+    public void RepeatableHash_EquivalentOffsetsAndDecimalScales_AreEqual()
+    {
+        var time = new DateTimeOffset(2025, 3, 2, 12, 0, 0, TimeSpan.Zero);
+        var id = ObservationId.GetRandomId();
+        var measureId = TestMeasures.AmountMeasure.Id;
+        var utc = new Observation<Amount>(id, time, time.AddDays(1), measureId, new Amount(0.5m));
+        var local = new Observation<Amount>(id, time.ToOffset(TimeSpan.FromHours(1)),
+            time.AddDays(1).ToOffset(TimeSpan.FromHours(-5)), measureId, new Amount(0.50m));
+
+        Assert.Equal(utc, local);
+        Assert.Equal(utc.GetRepeatableHashCode(), local.GetRepeatableHashCode());
+        Assert.Equal(TimeSpan.Zero, local.Time.Offset);
+        Assert.Equal(TimeSpan.Zero, local.Recorded!.Value.Offset);
     }
 
     [Fact]
@@ -319,8 +387,42 @@ public sealed class ObservationTests
         var id = ObservationId.GetRandomId();
         var json = $$"""{"i":{{id}},"t":{{tooEarly.ToUnixTimeMilliseconds()}},"m":{{TestMeasures.BinaryMeasure.Id}},"v":"1"}""";
 
-        _ = Assert.ThrowsAny<Exception>(() =>
+        _ = Assert.Throws<JsonException>(() =>
             JsonSerializer.Deserialize(json, JsonContext.Default.ObservationBinary));
+    }
+
+    [Theory]
+    [InlineData("""{"t":946684800000,"m":203189995833,"v":"1"}""")]
+    [InlineData("""{"i":0,"t":946684800000,"m":203189995833,"v":"1"}""")]
+    [InlineData("""{"i":1,"t":946684800000,"v":"1"}""")]
+    [InlineData("""{"i":1,"t":946684800000,"m":0,"v":"1"}""")]
+    [InlineData("""{"i":1,"t":946684860001,"r":946684800000,"m":203189995833,"v":"1"}""")]
+    [InlineData("""{"i":1,"m":203189995833,"v":"1"}""")]
+    public void Deserialize_InvalidObservation_ThrowsJsonException(string json)
+    {
+        _ = Assert.Throws<JsonException>(() => JsonSerializer.Deserialize(json, JsonContext.Default.ObservationBinary));
+    }
+
+    [Theory]
+    [InlineData("""{"i":1,"t":946684800000,"m":203189995833,"p":{"Value":1}}""")]
+    [InlineData("""{"i":1,"t":946684800000,"m":203189995833,"p":{"Value":1},"v":0}""")]
+    public void Deserialize_InvalidRating_ThrowsJsonException(string json)
+    {
+        _ = Assert.Throws<JsonException>(() => JsonSerializer.Deserialize(json, JsonContext.Default.ObservationCompleteness));
+        _ = Assert.Throws<JsonException>(() => JsonSerializer.Deserialize<Observation<SpeechClarity, TestParameter>>(json));
+    }
+
+    [Theory]
+    [InlineData(946684860000, 946684800000)]
+    [InlineData(253402300799999, 253402300799999)]
+    public void Deserialize_ValidRecordingTimeBoundaries_Succeed(long time, long recorded)
+    {
+        var json = $$"""{"d":101,"i":1,"t":{{time}},"r":{{recorded}},"m":203189995833,"v":"1"}""";
+
+        var observation = JsonSerializer.Deserialize(json, JsonContext.Default.Observation);
+
+        Assert.NotNull(observation);
+        Assert.Equal(DateTimeOffset.FromUnixTimeMilliseconds(recorded), observation.Recorded);
     }
 
     [Fact]

@@ -10,6 +10,25 @@ public sealed class MeasureTests
     private static readonly Uri s_measureUri = new("https://example.test/measures/measure");
 
     [Fact]
+    public void ExplicitId_BothMeasureShapesRejectDefault()
+    {
+        _ = Assert.Throws<ArgumentException>("id", () =>
+            new Measure<Count>(default, s_measureUri, MeasurementLevel.Ordinal, "Count", "Counts items", 0));
+        _ = Assert.Throws<ArgumentException>("id", () =>
+            new Measure<Binary, TestParameter>(default, s_measureUri, MeasurementLevel.Nominal, "Present", "Is present", 0));
+    }
+
+    [Fact]
+    public void Deserialize_MissingId_RejectsDefinition()
+    {
+        const string json = """
+            {"uri":"https://example.test/measure","level":"ordinal","name":"Count","statement":"Counts items","sequence":0}
+            """;
+
+        _ = Assert.Throws<ArgumentException>("id", () => JsonSerializer.Deserialize(json, JsonContext.Default.MeasureCount));
+    }
+
+    [Fact]
     public void CanSerializeAndDeserialize_Binary()
     {
         var measure = new Measure<Binary>(s_measureUri, MeasurementLevel.Nominal, "Test measure", "[subject] does something");
