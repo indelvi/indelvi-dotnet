@@ -21,7 +21,11 @@ permissions:
 
 jobs:
   build:
+    name: ${{ inputs.solution }} on ${{ inputs.windows && 'Windows' || 'Linux' }}
     runs-on: ${{ inputs.windows && 'windows-latest' || 'ubuntu-latest' }}
+    defaults:
+      run:
+        shell: bash
     env:
       SOLUTION: ${{ inputs.solution }}
       DOTNET_NOLOGO: true
