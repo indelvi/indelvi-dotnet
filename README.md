@@ -2,18 +2,16 @@
 
 Indelvi's open-source .NET libraries.
 
-**Status:** internal and pre-release. The observation model moves here first, and the repository opens
-once the packages it depends on are public. The package names and the licence are not yet agreed, so the
-repository has no licence file.
+The repository is private while the libraries are in development. The package names are provisional.
+Indelvi licenses the code under the [MIT licence](LICENSE).
 
 ## Families
 
 | Directory | Family |
 | --- | --- |
-| `observations/` | The measure and observation model, with mappings to FHIR `Observation` and xAPI statements |
+| [Observations](observations/README.md) | Measures, observation values, identifiers and JSON support |
 
-A bridge from observations to data frames is proposed. It would reference the observation model and
-Axiotypic Numerics.
+FHIR and xAPI mappings and a bridge to Axiotypic Numerics data frames are proposed.
 
 ### Layout of a family
 
@@ -31,14 +29,21 @@ Axiotypic Numerics.
 - **Tests.** Projects named `*.Tests` are test projects. `Directory.Build.targets` sets them up with xUnit v3
   on Microsoft.Testing.Platform.
 - **Release tags** take the form `<family>/v<version>`.
-- **CI.** Each family's workflow calls `.github/workflows/build.yml` with its solution filter. It runs on
-  changes to the family's own paths and to the shared build files.
+- **CI.** The whole solution builds and runs its tests on Linux. Pull requests that change a family
+  or shared build files also run that family's solution filter on Windows.
 
 ## Dependencies
 
-The observation model builds on Axiotypic's value packages. Until those are on nuget.org, they come from a
-private feed. Add that feed to `NuGet.config` for `Axiotypic.*` only, give CI a credential for it, and remove
-both before the repository opens.
+Until Axiotypic publishes its value packages on nuget.org, `NuGet.config` sends only `Axiotypic.*`
+to GitHub Packages. GitHub requires authentication to download these packages. CI uses its read-only
+job token during restore.
+
+For a local build, sign in to GitHub CLI with package read access. In PowerShell, set the NuGet
+credential for this session before building. Keep it out of files and version control.
+
+```powershell
+$env:NuGetPackageSourceCredentials_axiotypic = "Username=$(gh api user --jq .login);Password=$(gh auth token --hostname github.com)"
+```
 
 ## Build and test
 
@@ -60,8 +65,8 @@ dotnet test --solution Indelvi.slnx
 
 ## Before going public
 
-- Agree the package names and the licence. Add `LICENSE`, and set the package licence, authors and icon.
-- Remove the interim feed, so that every build restores from nuget.org alone.
+- Confirm the package names and choose an icon.
+- Remove the interim feed and the CI package credential once every dependency is on nuget.org.
 - Make sure fork builds stay isolated from Indelvi's private runners and secrets.
 - Add a contribution guide, a security policy and a code of conduct.
 - Protect `main`.

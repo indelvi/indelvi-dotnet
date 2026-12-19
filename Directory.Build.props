@@ -44,11 +44,13 @@
     <IsPackable>false</IsPackable>
   </PropertyGroup>
 
-  <!-- Every other project is a library. The licence, authors and icon are set before the first release,
-       once the terms are agreed. Source generators, named *.Generators, target netstandard2.0 and are
-       not AOT-compatible. -->
+  <!-- Source generators target netstandard2.0. Runtime libraries also run the AOT checks. -->
   <PropertyGroup Condition=" '$(IsTestProject)' != 'true' ">
     <IsPackable>true</IsPackable>
+    <Authors>Indelvi</Authors>
+    <Copyright>Copyright (c) Indelvi Limited</Copyright>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageProjectUrl>$(RepositoryUrl)</PackageProjectUrl>
     <IsAotCompatible Condition=" !$(MSBuildProjectName.EndsWith('.Generators')) ">true</IsAotCompatible>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <PublishRepositoryUrl>true</PublishRepositoryUrl>

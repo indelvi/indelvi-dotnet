@@ -6,6 +6,10 @@ name: Build
 on:
   workflow_call:
     inputs:
+      windows:
+        description: Use the GitHub-hosted Windows image.
+        type: boolean
+        default: false
       solution:
         description: The solution or solution filter to build and test.
         required: true
@@ -13,10 +17,11 @@ on:
 
 permissions:
   contents: read
+  packages: read
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ${{ inputs.windows && 'windows-latest' || 'ubuntu-latest' }}
     env:
       SOLUTION: ${{ inputs.solution }}
       DOTNET_NOLOGO: true
@@ -26,29 +31,17 @@ jobs:
         with:
           persist-credentials: false
 
-      # dotnet test fails on a solution with no projects, so skip until the first one lands.
-      - name: Find projects
-        id: projects
-        run: |
-          if git ls-files '*.csproj' | grep -q .; then
-            echo "found=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "No projects yet."
-          fi
-
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
-        if: steps.projects.outputs.found == 'true'
         with:
           global-json-file: global.json
 
       - name: Restore
-        if: steps.projects.outputs.found == 'true'
+        env:
+          NuGetPackageSourceCredentials_axiotypic: Username=${{ github.actor }};Password=${{ github.token }}
         run: dotnet restore "$SOLUTION"
 
       - name: Build
-        if: steps.projects.outputs.found == 'true'
         run: dotnet build "$SOLUTION" --no-restore --configuration Release
 
       - name: Test
-        if: steps.projects.outputs.found == 'true'
         run: dotnet test --solution "$SOLUTION" --no-build --configuration Release

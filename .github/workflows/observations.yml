@@ -1,0 +1,32 @@
+name: Observations
+
+# The full solution runs on Linux. Exercise the family filter on Windows as well.
+on:
+  pull_request:
+    paths:
+      - 'observations/**'
+      - '.github/workflows/build.yml'
+      - '.github/workflows/observations.yml'
+      - '.editorconfig'
+      - 'Directory.Build.*'
+      - 'Directory.Packages.props'
+      - 'Indelvi.slnx'
+      - 'NuGet.config'
+      - 'eng/analyzers.globalconfig'
+      - 'global.json'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    uses: ./.github/workflows/build.yml
+    with:
+      windows: true
+      solution: observations/observations.slnf

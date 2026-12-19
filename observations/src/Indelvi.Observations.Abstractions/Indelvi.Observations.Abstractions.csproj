@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFrameworks>$(LibraryTargetFrameworks)</TargetFrameworks>
+    <RootNamespace>Indelvi.Observations</RootNamespace>
+    <Description>Measurement levels, observation values, identifiers and contracts for measures and observations.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Axiotypic.Values" />
+    <PackageReference Include="Axiotypic.Values.Generators" PrivateAssets="all" />
+    <PackageReference Include="CommunityToolkit.Diagnostics" />
+    <PackageReference Include="System.IO.Hashing" />
+    <Using Include="CommunityToolkit.Diagnostics" />
+    <InternalsVisibleTo Include="Indelvi.Observations" />
+  </ItemGroup>
+</Project>
