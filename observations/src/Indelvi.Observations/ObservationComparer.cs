@@ -12,6 +12,12 @@ public abstract class ObservationComparer : Comparer<IObservation>
     /// A comparer that orders observations by measurement: first by <see cref="IObservation.MeasureId"/>,
     /// then by <see cref="IObservation.Parameter"/>, then by <see cref="IObservation.Parameter2"/>.
     /// </summary>
+    /// <remarks>
+    /// Parameters of the same type are ordered by integer or ordinal text identifier for
+    /// <see cref="IObservationParameter"/>, or otherwise by <see cref="IComparable"/>.
+    /// If the order cannot distinguish unequal parameters, comparison throws
+    /// <see cref="InvalidOperationException"/>. Use a custom comparer for those measurements.
+    /// </remarks>
     public static ObservationComparer Measurement { get; } = new MeasurementComparer();
 
     private class MeasurementComparer : ObservationComparer
@@ -68,17 +74,36 @@ public abstract class ObservationComparer : Comparer<IObservation>
             var xType = x.GetType();
             var yType = y.GetType();
 
+            int order;
             if (xType != yType)
             {
-                return string.CompareOrdinal(xType.FullName, yType.FullName);
+                order = string.CompareOrdinal(xType.AssemblyQualifiedName, yType.AssemblyQualifiedName);
             }
-
-            if (x is IComparable xc)
+            else if (x is IObservationParameter left && y is IObservationParameter right)
             {
-                return xc.CompareTo(y);
+                order = left.ParameterType != right.ParameterType
+                    ? left.ParameterType.CompareTo(right.ParameterType)
+                    : left.ParameterType switch
+                    {
+                        MeasurementParameterType.Integer => left.GetIntegerId().CompareTo(right.GetIntegerId()),
+                        MeasurementParameterType.Text => left.GetTextId().SequenceCompareTo(right.GetTextId()),
+                        _ => 0
+                    };
+            }
+            else
+            {
+                order = x switch
+                {
+                    string text => string.CompareOrdinal(text, (string)y),
+                    IComparable comparable => comparable.CompareTo(y),
+                    _ => 0
+                };
             }
 
-            return string.CompareOrdinal(x.ToString(), y.ToString());
+            return order != 0
+                ? order
+                : throw new InvalidOperationException(
+                    $"Cannot order unequal parameters of type '{xType}'. Supply a custom observation comparer.");
         }
     }
 }

@@ -45,6 +45,48 @@ public sealed class ObservationComparerTests
     }
 
     [Fact]
+    public void Measurement_SameDisplayText_KeepsBothIntegerIdsInNumericOrder()
+    {
+        var two = new TestObservation(TestMeasures.BinaryMeasure.Id, new Parameter(2));
+        var ten = two with { Parameter = new Parameter(10) };
+
+        var set = new SortedSet<IObservation>(ObservationComparer.Measurement) { ten, two };
+
+        Assert.Equal<IObservation>([two, ten], set);
+    }
+
+    [Fact]
+    public void Measurement_SecondParameter_OrdersTextIdsOrdinally()
+    {
+        var first = new TestObservation(TestMeasures.BinaryMeasure.Id, 1, new Parameter(0, "Z"));
+        var second = first with { Parameter2 = new Parameter(0, "a") };
+
+        Assert.True(ObservationComparer.Measurement.Compare(first, second) < 0);
+        Assert.True(ObservationComparer.Measurement.Compare(second, first) > 0);
+    }
+
+    [Fact]
+    public void Measurement_UnequalParametersWithoutDistinctOrderedIds_RequireCustomComparer()
+    {
+        var first = new TestObservation(TestMeasures.BinaryMeasure.Id, new Parameter(1, "same"));
+        var second = first with { Parameter = new Parameter(2, "same") };
+
+        _ = Assert.Throws<InvalidOperationException>(() => ObservationComparer.Measurement.Compare(first, second));
+        _ = Assert.Throws<InvalidOperationException>(() => ObservationComparer.Measurement.Compare(
+            first with { Parameter = new object() }, second with { Parameter = new object() }));
+    }
+
+    private readonly record struct Parameter(ulong Number, string? Text = null) : IObservationParameter
+    {
+        public MeasurementParameterType ParameterType =>
+            Text is null ? MeasurementParameterType.Integer : MeasurementParameterType.Text;
+
+        public ulong GetIntegerId() => Number;
+        public ReadOnlySpan<char> GetTextId() => Text;
+        public override string ToString() => "same display text";
+    }
+
+    [Fact]
     public void Measurement_SameMeasureSameParameter_Equal()
     {
         var cmp = ObservationComparer.Measurement;

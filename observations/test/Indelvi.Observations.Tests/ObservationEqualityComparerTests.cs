@@ -77,41 +77,24 @@ public sealed class ObservationEqualityComparerTests
         // were reported as equal.
         var cmp = ObservationEqualityComparer<IObservation>.Measurement;
 
-        var a = new HashCollidingObservation(new MeasureId(100000000001), parameter: "a");
-        var b = new HashCollidingObservation(new MeasureId(100000000002), parameter: "b");
+        var a = new TestObservation(new MeasureId(100000000001), "a");
+        var b = new TestObservation(new MeasureId(100000000002), "b");
 
         Assert.Equal(a.GetMeasurementHashCode(), b.GetMeasurementHashCode());
         Assert.False(cmp.Equals(a, b));
     }
 
-    private sealed class HashCollidingObservation : IObservation
+    [Fact]
+    public void Measurement_DifferentImplementations_ShareHashAndSetEntry()
     {
-        public HashCollidingObservation(MeasureId measureId, object? parameter)
-        {
-            MeasureId = measureId;
-            Parameter = parameter;
-        }
+        var original = Observation.Create(TestMeasures.BinaryWithParameter, new TestParameter(1), true);
+        var other = new TestObservation(original.MeasureId, original.Parameter, Hash: ~original.GetMeasurementHashCode());
+        var comparer = ObservationEqualityComparer.Measurement;
 
-        public ObservationId Id => default;
-        public MeasureId MeasureId { get; }
-        public DateTimeOffset Time => default;
-        public object Value => false;
-        public object? Parameter { get; }
-        public object? Parameter2 => null;
-
-        public int GetMeasurementHashCode()
-        {
-            return 0;
-        }
-
-        public double ConvertValueToDouble()
-        {
-            return 0;
-        }
-
-        public decimal ConvertValueToDecimal()
-        {
-            return 0;
-        }
+        Assert.True(comparer.Equals(original, other));
+        Assert.Equal(comparer.GetHashCode(original), comparer.GetHashCode(other));
+        var set = new HashSet<IObservation>(comparer) { original };
+        Assert.False(set.Add(other));
+        Assert.True(set.Add(other with { Parameter2 = 2 }));
     }
 }

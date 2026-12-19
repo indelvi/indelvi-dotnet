@@ -39,7 +39,8 @@ public abstract class ObservationEqualityComparer<T> : EqualityComparer<T>
 
         public override int GetHashCode(T obj)
         {
-            return obj.GetMeasurementHashCode();
+            ArgumentNullException.ThrowIfNull(obj);
+            return HashCode.Combine(obj.MeasureId, obj.Parameter, obj.Parameter2);
         }
     }
 }
