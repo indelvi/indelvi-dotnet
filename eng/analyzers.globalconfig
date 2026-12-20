@@ -301,6 +301,7 @@ dotnet_diagnostic.CA5404.severity = error # CA5404: Do not disable token validat
 dotnet_diagnostic.CA5405.severity = error # CA5405: Do not always skip token validation in delegates
 
 dotnet_diagnostic.IDE0045.severity = suggestion # IDE0045: Use conditional expression for assignment
+dotnet_diagnostic.IDE0073.severity = warning # IDE0073: Require file header (the template is in .editorconfig)
 
 # **************************************************************************************************
 # TODO: making these not warnings as they are noisy - but we should come back to them later
