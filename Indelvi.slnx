@@ -2,9 +2,12 @@
   <Folder Name="/Observations/">
     <Project Path="observations/src/Indelvi.Observations.Abstractions/Indelvi.Observations.Abstractions.csproj" />
     <Project Path="observations/src/Indelvi.Observations.EntityFrameworkCore/Indelvi.Observations.EntityFrameworkCore.csproj" />
+    <Project Path="observations/src/Indelvi.Observations.Numerics/Indelvi.Observations.Numerics.csproj" />
     <Project Path="observations/src/Indelvi.Observations/Indelvi.Observations.csproj" />
     <Project Path="observations/test/Indelvi.Observations.Abstractions.Tests/Indelvi.Observations.Abstractions.Tests.csproj" />
     <Project Path="observations/test/Indelvi.Observations.EntityFrameworkCore.Tests/Indelvi.Observations.EntityFrameworkCore.Tests.csproj" />
+    <Project Path="observations/test/Indelvi.Observations.FSharp.Tests/Indelvi.Observations.FSharp.Tests.fsproj" />
+    <Project Path="observations/test/Indelvi.Observations.Numerics.Tests/Indelvi.Observations.Numerics.Tests.csproj" />
     <Project Path="observations/test/Indelvi.Observations.Tests/Indelvi.Observations.Tests.csproj" />
   </Folder>
 </Solution>

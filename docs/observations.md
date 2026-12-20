@@ -1,94 +1,94 @@
 # Developmental measures and observations
 
-**Indelvi API proposal.** Keep `Measure<TValue>`, `Observation<TValue>`, their parameterised
-forms and compact JSON. Bind each local measure to an Axiotypic variable and a versioned
-procedure when exchanging or combining answers. Applications that only record and read
-local answers can keep using the [current API](../observations/README.md).
+A child practises for 90 seconds and says the same word twice. How should we store the
+duration, distinguish the two attempts and decide which answers count towards a summary?
+These are separate decisions. This guide follows them from a local measure through exchange
+to analysis.
 
-See the [implementation plan](measurement-plan.md) for dependencies and rollout, and the
-[F# examples](measurement-fsharp.md) for measured input. The first C# example uses implemented APIs with
-the [candidate packages](measurement-plan.md#package-decisions). The later examples show
-proposed Indelvi calls. Each example uses synthetic records and stands alone.
+For the local JSON and EF Core APIs, see the [package guide](../observations/README.md).
+For existing records, see the [migration and release guide](measurement-plan.md).
+The [F# examples](measurement-fsharp.md) use the same registrations with measured decimals.
+
+* [Record a duration and exchange it](#record-a-quantity-and-exchange-it)
+* [Rate two attempts at a word](#bind-a-word-specific-rating)
+* [Check incoming answers, batches and datasets](#exchange-and-loss-prevention)
+* [Select eligible attempts and handle missing answers](#analysis-belongs-to-the-protocol)
+* [Pair successes with opportunities](#align-attempts-and-pool-trials)
 
 ## What belongs in Indelvi?
 
-Consider “How clearly did this child say this word independently?” Three children can answer
-the same question about the same word on several occasions. A different protocol could offer
-a prompt. That difference can change the interpretation even when the possible ratings agree.
-
-| Concept | Example | Authority |
+| Decision | Where it lives | Example |
 | --- | --- | --- |
-| Variable | Speech clarity, ordered codes 10, 50 and 90 | Axiotypic.Measurements describes the domain. Indelvi supplies the meanings. |
-| Measure | Clarity of one word spoken independently | Indelvi supplies the URI, statement, level and typed factory. |
-| Protocol | Which prompts, target words and attempts qualify | Indelvi or the application owns a versioned procedure key and rules. |
-| Case | The child being assessed | The application supplies a case reference in a defined namespace. |
-| Target | Word 17 in a particular vocabulary | An Indelvi parameter and its reversible identifier scheme. |
-| Record | One answer on one occasion | Indelvi preserves its ID and timestamps. Axiotypic.Observations can carry the result and wider context. |
-| Analysis | Distribution of ratings across eligible attempts | Indelvi selects comparable rows. Axiotypic.Numerics calculates summaries. |
+| What values can the variable take? | `Axiotypic.Measurements` definition, scale and domain | Ordered speech clarity categories |
+| What does this assessment ask? | Indelvi `Measure<TValue>` or `Measure<TValue, TParam>` | A particular wording, URI and local rating type |
+| How was it administered? | Binding's `ProcedureKey` and the application's protocol | A single word, spoken without prompting |
+| Who or what was assessed? | Case in `ExchangeScope` and optional target from the local parameter | Child 7, word 17 |
+| Which attempt was this? | Source and record keys in `Axiotypic.Observations.ObservationContext` | Two attempts at word 17 have different record keys |
+| Which attempts contribute? | Selection, alignment and coverage in `Indelvi.Observations.Numerics` | First eligible attempt per child and word |
 
-A definition may be shared by several procedures. A parameter selects a target within a measure.
-Creating one variable per word would duplicate the codebook and make cross-word analysis harder.
-Likewise, subject identity should never be inferred from the target or the measure ID.
+In measure theory, a measure assigns non-negative sizes to measurable sets, gives the
+empty set size zero and is countably additive on disjoint sets. An Indelvi measure
+defines a question and its answers. A measurement level describes how those answers
+can be compared. Neither a ratio scale nor a unit establishes that observations cover
+disjoint sets. Two timers can cover the same minute. Two vocabulary lists can contain
+the same word. A clarity rating of 90 ranks above 10. The ratio between those codes
+has no interpretation as a ratio of clarity.
 
-Measurement scale describes which comparisons a protocol supports. It cannot establish that
-a total is meaningful. Adding event counts requires disjoint events, and a rating remains
-ordinal even when its codes look evenly spaced. Reserve the mathematical notion of a measure
-on sets for an analysis that specifies its sets and additivity.
+`IsExtensive` records a property of the local measure. The default aggregation rule is
+descriptive, even for an extensive measure. To total durations or pool trials, declare
+a protocol and supply evidence about the intervals or attempts being combined.
 
-## Using the implemented contracts
+## Bindings and catalogues
 
-This fixed example shows the boundary that a binding should protect. In a .NET 11 console
-application, reference Indelvi.Observations built with Values 0.3.0 and
-Axiotypic.Observations 0.2.0 or the matching projection candidate. A local answer is recorded in minutes. A self-contained dataset then carries
-the definition, answer and context through a bounded reader.
+Use `Indelvi.Observations` on .NET 11 for the first two C# examples. Each code block
+is a complete program. Unbound measures continue to work with the local factories and
+serialisers. A binding adds a checked route to a shared variable.
 
-```csharp
-using System;
-using System.Globalization;
-using System.IO;
-using Axiotypic.Measurements;
-using Axiotypic.Observations;
-using Axiotypic.Values.Units;
-using Local = Indelvi.Observations;
+1. Choose a stable absolute URI for the local measure. Keep the archived declaration
+   with its ID. Give an incompatible change of meaning or stored unit a new URI.
+2. Choose the shared `DefinitionId` (key and revision) and a non-blank procedure key.
+   Version the procedure when the administration rules change. Several procedures can
+   use the same variable.
+3. Create a `MeasureBinding` and register it with `MeasureCatalogue.Create`. The catalogue
+   checks the URI-derived ID, the closed JSON shape and the consistency of repeated
+   declarations. Reuse the same target codec for duplicate registrations. Two decoder
+   delegates can behave alike without comparing equal.
+4. Resolve the typed handle once. It exposes `Measure`, `Variable`, `ProcedureKey`, `Shape`
+   and `Aggregation`. Targeted handles also expose `Target`. Use `TryResolve` to distinguish
+   `UnknownMeasure` from `ShapeMismatch`. Use `catalogue.Variables` for shared JSON.
 
-var practice = new Local.Measure<Local.Amount>(
-    new Uri("https://example.org/measures/practice-v1"),
-    Local.MeasurementLevel.Ratio, "Practice", "Time spent practising independently.",
-    unit: "min", isExtensive: true);
-var duration = Variable.Quantity(new DefinitionId("practice.duration", 1),
-    MeasurementScale.Ratio, KnownUnits.Minute, new NumericDomain<decimal>(0m, 240m));
-var input = new DecimalQuantity(90m, KnownUnits.Second);
-var converted = UnitConverter.ConvertExact(input, KnownUnits.Minute);
-duration.Validate(converted.Amount);
-var local = practice.CreateObservation(new Local.Amount(converted.Amount));
-var key = Local.ObservationId.ToInt64(local.Id).ToString(CultureInfo.InvariantCulture);
-var context = new ObservationContext("child-7", recordKey: key,
-    effective: EffectiveTime.At(local.Time), sourceKey: "timer-1",
-    procedureKey: "independent-practice-v1", recordedAt: local.Recorded);
-var row = Observation.RecordStored(duration, context, local.Value.GetAmount());
-var batch = ObservationBatch.Create(duration, new[] { row });
-var data = ObservationDataset.Create(VariableCatalogue.Create(duration), batch);
+Matching a key or a CLR storage type alone is insufficient. Exchange requires the same
+definition ID and representation. This includes the scale, domain, unit, quantity kind
+and applicable property and population. Keep the revision explicit when reading older data.
 
-using var stream = new MemoryStream();
-ObservationJson.WriteDataset(stream, data);
-stream.Position = 0;
-var limits = new ObservationDatasetLimits(65536, 16, 1, 0, 1, 1);
-var copy = ObservationJson.ReadDataset(stream, limits);
-var saved = ((ObservationBatch<decimal>)copy.Batches[0])[0];
-if (saved.Value != 1.5m || saved.Context != context)
-    throw new InvalidDataException();
-```
+### Values and levels
 
-Here the author has to keep the two unit declarations, procedure and case mapping consistent.
-The reader assumes a known fixture with one decimal batch. Production import must check the
-definition, procedure and allowed case before accepting a row. A standalone batch references
-an external catalogue. Use that form only if both sides already have the same definitions.
+| `MeasureBinding` factory | Local value | Shared storage and interpretation | Typed target available |
+| --- | --- | --- | --- |
+| `Duration` | `Amount` | `decimal` in a known duration unit | No |
+| `AbsoluteCount` | `Count` | `ulong` from 0 through `Count.MaxValue` with implicit unit one | Yes |
+| `Binary` | `Binary` | `bool`, false then true when ordered | Yes |
+| `SpeechClarity` | `SpeechClarity` | `byte`, Unclear 10, Developing 50, Clear 90 | Yes |
+| `Completeness` | `Completeness` | `byte`, Partial 10, Developing 50, Complete 90 | Yes |
+| `BehaviorFrequency` | `BehaviorFrequency` | `byte`, Never 0, Emerging 10, Developing 50, Achieved 90 | Yes |
+
+The five local levels nominal, ordinal, interval, ratio and absolute map by name to
+`MeasurementScale`. The factory and shared definition check that the scale fits the
+domain. Choose ordinal for ordered ratings and absolute for counts. A valid zero such
+as Never is a present answer. A missing answer has a separate representation.
+
+`Duration` and `SpeechClarity` also accept an existing `VariableDefinition<T>`.
+Duration needs the same storage unit and scale and a numeric domain whose endpoints
+fit `Amount`. Clarity requires compatible category keys, codes and ordering. Display
+labels can be translated. The other factories construct the definition from its ID.
+The table lists the available bindings. A local type or an EF converter alone does
+not add an exchange route.
 
 ## Record a quantity and exchange it
 
-The measure fixes the stored unit. The binding supplies the procedure and upper bound in that
-unit. A timer can supply a different source unit. The converted result remains an ordinary
-`Observation<Amount>` that the current serializer can write.
+The timer supplies seconds. This measure stores minutes. `KnownUnits` and
+`DecimalQuantity` come from `Axiotypic.Values.Units`. The binding checks the unit at
+setup and defines an inclusive range of 0 to 240 minutes.
 
 ```csharp
 using System;
@@ -97,51 +97,40 @@ using Axiotypic.Values.Units;
 using Indelvi.Observations;
 
 var practice = new Measure<Amount>(
-    new Uri("https://example.org/measures/practice-v1"),
+    new Uri("https://example.org/measures/practice-minutes"),
     MeasurementLevel.Ratio, "Practice", "Time spent practising independently.",
     unit: "min", isExtensive: true);
-
-var binding = MeasureBinding.Duration(
-    practice, new DefinitionId("practice.duration", 1),
-    procedureKey: "independent-practice-v1", maximum: 240m);
-
+var binding = MeasureBinding.Duration(practice, new DefinitionId("practice.duration", 1),
+    procedureKey: "independent-v1", maximum: 240m);
 var catalogue = MeasureCatalogue.Create(ObservationShapeRegistry.Default, binding);
-var duration = catalogue.Resolve<Amount, decimal>(practice.Id);
+var handle = catalogue.Resolve<Amount, decimal>(practice.Id);
 
-var input = new DecimalQuantity(90m, KnownUnits.Second);
-Observation<Amount> local =
-    AssessmentRecording.RecordQuantity(duration, input, TimeProvider.System);
-
+var local = AssessmentRecording.RecordQuantity(handle,
+    new DecimalQuantity(90m, KnownUnits.Second), TimeProvider.System);
 var scope = new ExchangeScope("child-7", "timer-1");
-var shared = ObservationExchange.Export(duration, local, scope);
-var restored = ObservationExchange.Import(duration, shared, scope);
-bool same = local.Equals(restored.Local); // true
-decimal minutes = shared.Value;           // 1.5
+var shared = ObservationExchange.Export(handle, local, scope);
+var pair = ObservationExchange.Import(handle, shared, scope);
+
+if (shared.Value != 1.5m || !pair.Local.Equals(local) ||
+    !ReferenceEquals(ObservationExchange.Export(handle, pair), shared))
+    throw new InvalidOperationException("The round trip lost information.");
+
+var second = new DecimalQuantity(1m, KnownUnits.Second);
+if (AssessmentRecording.TryRecordQuantity(handle, second, TimeProvider.System,
+        out _, out var issue) || issue.ConversionError != ConversionError.Inexact)
+    throw new InvalidOperationException("One second cannot be stored exactly in minutes.");
 ```
 
-`MeasureBinding.Duration` parses the measure's unit with `UnitCode.TryParse` and calls
-`UnitCatalogue.Default.TryResolve(QuantityKind.Duration, code, out var unit, out var error)`.
-It builds a `VariableDefinition<decimal>` with `Variable.Quantity`, the mapped scale, the resolved
-storage unit and the permitted range. Check `maximum` with `Amount.IsValidValue`. Reject
-unknown units, non-duration codes and declarations inconsistent with the protocol.
-The caller has a single place to declare the storage unit.
-
-`AssessmentRecording.RecordQuantity` calls `UnitConverter.ConvertExact` once. It validates the
-converted `Amount` property of the quantity with `VariableDefinition<decimal>.TryValidate`
-and the local wrapper before using the existing typed factory. For example, 300 seconds
-converts to 5 minutes and passes. 14,460 seconds converts to 241 minutes and fails. One
-second in minutes is inexact. Choose an explicit rounding policy upstream and retain the
-input and policy in the import log, or design a new measure storing seconds.
-
-`ObservationExchange.Export` uses the shared `Observation.RecordStored` path for an existing
-answer. It must never convert the same number twice. Use the fully qualified shared type or
-a namespace alias such as `using Shared = Axiotypic.Observations;` in a file that uses both APIs.
+Recording calls `UnitConverter.TryConvertExact` before validating the converted value.
+Export then uses the stored decimal directly. If single seconds matter, choose seconds
+as the storage unit. For an earlier observation, pass `observedAt` before the clock.
+For an archive with both times already recorded, use import or migration.
 
 ## Bind a word-specific rating
 
-The application owns its parameter type. The existing shape registration determines how the
-value and parameter travel in compact JSON. A target codec determines how the parameter travels
-as a shared target key. The example uses a deliberately small word identifier.
+The local JSON shape selects the closed .NET types. The target codec selects a vocabulary
+and converts a parameter to a shared key. This example sends two attempts for the same
+word. The receiver can associate only the first position with a trusted case.
 
 ```csharp
 using System;
@@ -149,352 +138,238 @@ using Axiotypic.Measurements;
 using Indelvi.Observations;
 
 var clarity = new Measure<SpeechClarity, WordId>(
-    new Uri("https://example.org/measures/word-clarity-v1"),
+    new Uri("https://example.org/measures/word-clarity"),
     MeasurementLevel.Ordinal, "Clarity", "How clearly was the word spoken?");
-
 var shapes = ObservationShapeRegistry.Default.WithShapes(
     [ObservationShape.Create<SpeechClarity, WordId>(MeasureType.SpeechClarityWord)]);
-
-var binding = MeasureBinding.SpeechClarity(
-    clarity, new DefinitionId("speech.clarity", 1),
-    procedureKey: "single-word-v1",
-    target: TargetCodec.Integer<WordId>("word-v1", id => new WordId(id)));
-
+var target = TargetCodec.Integer<WordId>("word-v1", id => new WordId(id));
+var binding = MeasureBinding.SpeechClarity(clarity, new DefinitionId("speech.clarity", 1),
+    procedureKey: "single-word-v1", target: target);
 var catalogue = MeasureCatalogue.Create(shapes, binding);
-var rating = catalogue.Resolve<SpeechClarity, WordId, byte>(clarity.Id);
-var local = clarity.CreateObservation(new WordId(17), SpeechClarity.Clear);
-var scope = new ExchangeScope("child-7", "clinic-1");
-var shared = ObservationExchange.Export(rating, local, scope);
-var restored = ObservationExchange.Import(rating, shared, scope);
+var handle = catalogue.Resolve<SpeechClarity, WordId, byte>(clarity.Id);
 
-bool preserved = restored.Local.Equals(local); // true
-byte code = shared.Value;                     // 90
-string? targetKey = shared.Context.TargetKey;  // word-v1:17
+var first = clarity.CreateObservation(new WordId(17), SpeechClarity.Clear);
+var second = clarity.CreateObservation(new WordId(17), SpeechClarity.Developing);
+var scope = new ExchangeScope("child-7", "clinic-1");
+var shared = ObservationExchange.Export(handle, first, scope);
+var batch = ObservationExchange.ExportBatch(handle, [first, second], _ => scope);
+var report = ObservationExchange.ImportBatch(handle, batch, i => i == 0 ? scope : null);
+
+if (shared.Value != 90 || shared.Context.TargetKey != "word-v1:17" ||
+    report.Rows[0].Imported?.Local.Equals(first) != true ||
+    report.Rows[1].Issue?.Code != "UnknownScope")
+    throw new InvalidOperationException("Unexpected rating or scope.");
 
 public readonly record struct WordId(ulong Value) : IObservationParameter
 {
     public MeasurementParameterType ParameterType => MeasurementParameterType.Integer;
     public ulong GetIntegerId() => Value;
-    public ReadOnlySpan<char> GetTextId() => throw new NotSupportedException();
+    public ReadOnlySpan<char> GetTextId() =>
+        IObservationParameter.ThrowParameterMismatchException<char[]>();
 }
 ```
 
-Use `shapes.ModifyJsonTypeInfo` and the closed derived types in the generated context for
-polymorphic local JSON. Binding a definition does not add a discriminator. A production
-`WordId` should enforce its vocabulary's permitted identifiers.
-
 ### Parameter identity
 
-`TargetCodec.Integer<TParam>(string scheme, Func<ulong,TParam> decode)` reads the integer via
-`IObservationParameter` and writes invariant decimal digits after a versioned prefix. Use a
-matching `TargetCodec.Text<TParam>(string scheme, Func<string,TParam> decode)` for ordinal text.
-Keep the prefix nonblank and free of colons. Split at the first colon and preserve the entire
-text suffix, including embedded colons, case and leading zeroes. Reject noncanonical integer
-spellings and values outside the [parameter bounds](../observations/src/Indelvi.Observations.Abstractions/IObservationParameter.cs).
+Use a non-blank scheme without a colon. Change it when the vocabulary's identifiers change
+meaning. `TargetCodec.Integer` accepts unsigned invariant decimal identifiers from 0 to
+9,007,199,254,740,991. It rejects padding such as `word-v1:017`. `TargetCodec.Text`
+preserves the entire suffix, including leading zeros, case and embedded colons. Text
+identifiers occupy 1 to 16 UTF-16 code units.
 
-The local bounds allow integer IDs from 0 through 9,007,199,254,740,991 and text IDs of 1
-through 16 characters. An application can further restrict its valid word IDs.
-
-A scheme identifies the vocabulary and identifier type. Give different vocabularies distinct
-schemes. Check `Decode(Encode(p)).Equals(p)` and canonical re-encoding.
-Reject a lossy codec. If a parameter needs more information, allow a custom reversible codec with
-an explicit scheme. Current generic factories can accept a struct that lacks `IObservationParameter`.
-Such a measure remains usable locally. The registered shape path requires that interface.
-Decline a second parameter in the first exchange profile. Never silently drop `Parameter2`.
-
-## Proposed public surface
-
-Add the following surface to `Indelvi.Observations`. The types in the examples retain their
-existing namespaces. In the abbreviated signatures, `TValue` is an Indelvi value, `TParam` is
-a typed target and `TStored` is the shared primitive representation. Keep the existing generic
-constraints on local types and require a non-null shared representation.
-
-### Bindings and catalogues
-
-```text
-MeasureBinding.Duration(Measure<Amount> measure, DefinitionId id,
-                        string procedureKey, decimal maximum) -> IMeasureBinding
-MeasureBinding.SpeechClarity<TParam>(Measure<SpeechClarity,TParam> measure,
-                        DefinitionId id, string procedureKey, TargetCodec<TParam> target)
-                        -> IMeasureBinding
-MeasureBinding.Duration(Measure<Amount> measure, VariableDefinition<decimal> variable,
-                        string procedureKey) -> IMeasureBinding
-MeasureBinding.SpeechClarity<TParam>(Measure<SpeechClarity,TParam> measure,
-                        VariableDefinition<byte> variable, string procedureKey,
-                        TargetCodec<TParam> target) -> IMeasureBinding
-
-MeasureCatalogue.Create(ObservationShapeRegistry shapes, params IMeasureBinding[] bindings)
-                        -> MeasureCatalogue
-catalogue.Variables -> VariableCatalogue
-catalogue.Resolve<TValue,TStored>(MeasureId id) -> RegisteredMeasure<TValue,TStored>
-catalogue.Resolve<TValue,TParam,TStored>(MeasureId id)
-                        -> RegisteredMeasure<TValue,TParam,TStored>
-catalogue.TryResolve<...>(MeasureId id, out handle, out issue) -> bool
-```
-
-Expose `Measure`, `Variable`, `ProcedureKey` and `Shape` on each immutable handle and `Target`
-on the parameterised form. Only a successfully checked catalogue can issue a handle. Provide
-factories for each supported shape. The overloads taking `VariableDefinition<T>` let a caller
-reuse a catalogue entry. For duration require the same scale, duration kind, exact stored
-unit and a bounded numeric domain within the local range. For clarity require the prescribed
-category keys, codes and ranks. Labels may be localised. Keep codecs for built-in values
-internal and test both directions. Use the closed measure and observation types, including
-the parameter type, for shape lookup. A byte alone cannot distinguish clarity from
-completeness.
-
-Keep three lookups distinct.
-
-1. [ObservationShapeRegistry](../observations/src/Indelvi.Observations/ObservationShapeRegistry.cs)
-   maps a wire discriminator to the corresponding closed CLR types.
-2. Build `VariableCatalogue.Create` from the definitions. Use `TryGetDefinition` for
-   untyped inspection and `TryResolve<TStored>(id, out var variable, out var issue)` for an
-   exact key, revision and type. `DefinitionCompatibility.Compare` returns independent
-   `HasSameId` and `HasSameRepresentation` flags. Require both. Inspect `Differences` for
-   domain, rank, kind, unit, scale, property and population conflicts.
-3. Indelvi `MeasureCatalogue` maps a local URI and `MeasureId` to one immutable combination of
-   shared definition, procedure, target scheme, shape and aggregation rule. It owns the
-   application-specific compatibility checks. It should never duplicate a domain validator.
-
-Check both URI and numeric ID. Preserve [the existing derivation](../observations/src/Indelvi.Observations.Abstractions/MeasureId.cs)
-and identity equality. Reject a collision, a second ID for a URI or an incompatible binding for
-an existing ID. Re-registering an equivalent binding is idempotent. The shared catalogue retains the first
-compatible definition. Translation and nominal display order may differ. Ordinal order is
-part of the representation. A different scoring protocol or storage unit requires
-a new local URI because compact rows carry no revision. Change the shared definition revision
-when the representation changes. A different protocol using the same representation may reuse
-that definition with a different procedure key.
-
-Never choose the latest revision on import. The caller supplies a handle. A batch resolver can
-select one only if the exact definition, procedure and target scheme identify a single binding.
-A source-specific manifest must disambiguate other cases. A historical explicit ID that differs
-from the derived ID needs an approved source mapping. Preserve its original ID on read.
-
-### Values and levels
-
-| Indelvi value | Shared representation | Protocol checks |
-| --- | --- | --- |
-| `Binary` | `Variable.Categorical<bool>` | Declare category meanings, order if any and which outcome is success. |
-| `BehaviorFrequency` | `Variable.Categorical<byte>` | Never 0, Emerging 10, Developing 50, Achieved 90. Zero is a valid answer. |
-| `SpeechClarity` | `Variable.Categorical<byte>` | Unclear 10, Developing 50, Clear 90. Reject the uninitialised value. |
-| `Completeness` | `Variable.Categorical<byte>` | Partial 10, Developing 50, Complete 90. Same codes as clarity, different domain. |
-| `Count` | `Variable.Numeric<ulong>` | Range 0 through `Count.MaxValue`. For absolute counts declare the entity and eligibility rule, with implicit one. |
-| `Amount` | `Variable.Quantity` in decimal, or `Variable.Numeric<decimal>` for a unitless score | Intersect the protocol range with the nonnegative wrapper range. |
-| `Proportion` | Decimal fraction in [0, 1] | Use `KnownUnits.Fraction` for a quantitative fraction. Percent is input or display. |
-| `SignedRatio` | `Variable.Numeric<decimal>` in [−1, 1] | Require an interpretation of zero, endpoints and permitted comparisons. |
-
-Use stable category keys such as `unclear`, `developing` and `clear` in declared rank order
-for the clarity definition. Qualify them by definition ID. Never match by translated label.
-
-The first six rows are the default local shapes. `Proportion` and `SignedRatio` implement the
-value contract but have no default polymorphic shape. Require explicit registration or a later
-reader upgrade. Do not assign new wire tags in this proposal. A future `YesNo` binding can
-reuse a Boolean representation. `Percent` and `YesNoUnsure` are not observation value types. In particular, a genuine
-“unsure” response is distinct from a refusal or an absent record.
-
-Map the five [local levels](../observations/src/Indelvi.Observations.Abstractions/MeasurementLevel.cs)
-by name to `MeasurementScale`. Preserve the local default checks, `StrongestLevel`, legacy name
-converter and `RequiresUnit` constructor rules. Use `ScaleRules` for analytical capabilities.
-A type ceiling allows a declaration. Only the protocol justifies it. Do not infer absolute
-measurement from bounds or equal spacing from byte codes. A weaker analysis of a duration
-preserves the original unit.
-
-For legacy definitions distinguish an explicit code, implicit one, an inapplicable unit and an
-unknown unit. An absolute count needs no stored code. A ratio fraction needs code `1` in a
-new local definition. A historical `%` tag on a normalised fraction needs source review.
-`Measure.IsValidUnit` remains a text check. An unknown historical unit permits local reading
-but blocks quantitative exchange until reconciled. A count declared with a physical unit needs
-an explicit mapping. The initial shared numeric count profile cannot preserve such a unit by
-itself. Reject unsupported combinations rather than silently stripping the unit.
+The application supplies a deterministic decoder. Reject invalid identifiers with an
+argument or format exception. Encoding checks that decoding recovers the parameter.
+Decoding checks the canonical spelling. To support polymorphic local JSON, also apply
+`shapes.ModifyJsonTypeInfo` to the resolver and include the closed measure and observation
+types in any generated context. See [Add a parameter](../observations/README.md#add-a-parameter).
 
 ## Exchange and loss prevention
 
-```text
-AssessmentRecording.RecordQuantity(handle, DecimalQuantity input, TimeProvider clock)
-    -> Indelvi.Observations.Observation<Amount>
-ExchangeScope(string caseKey, string sourceKey)
-ObservationExchange.Export(handle, local, ExchangeScope scope)
-    -> Axiotypic.Observations.Observation<TStored>
-ObservationExchange.Import(handle, shared, ExchangeScope expected)
-    -> ImportedObservation<TLocal,TStored>
-ObservationExchange.Export(handle, ImportedObservation<TLocal,TStored> imported)
-    -> Axiotypic.Observations.Observation<TStored>
-```
+Use the local format for compact answers and the Axiotypic format to carry context
+between systems. In polymorphic local JSON, `type` selects a measure and `d` selects
+an observation. The following fields belong to the answer.
 
-Provide typed overloads for both observation forms. The receiving application supplies an
-expected case and source from its own trusted mapping. Require nonblank keys and compare
-both ordinally before decoding a target. The handle supplies the exact procedure and allowed
-target scheme. A case-specific operation must also check a requested target when given one.
-
-Only the importer constructs `ImportedObservation`. It exposes immutable `Local` and `Source`
-and retains the binding identity. Re-export with the same binding returns the original source,
-including offsets and `ResultAt`. A correction is a separate operation. A bare local row lacks
-this context. Keep the case and source association alongside compact rows in storage.
-
-| Compact field | Shared field or source | Rule |
+| Local field | Shared representation | Import check |
 | --- | --- | --- |
-| `d` | Binding's shape | Local discriminator. Check shape and wrapper before mapping. |
-| `m` | Exact variable and procedure via catalogue | The numeric ID remains local. Preserve the catalogue revision with the dataset. |
-| `i` | `Context.RecordKey` | Format `ObservationId.ToInt64` invariantly. On input parse digits, check `TryFromInt64` and require an exact spelling round trip. Scope by `SourceKey`. |
-| `p` | `Context.TargetKey` | Required for parameterised shapes and absent for plain ones. |
-| `t` | `Context.Effective` instant | The simple exchange path represents the time observed. Preserve UTC millisecond precision. |
-| `r` | `Context.RecordedAt` | Preserve absence when the local recording was contemporaneous. Never substitute `ResultAt`. |
-| `v` | Typed shared value | Validate the domain, then use the exact inverse wrapper conversion. |
-| Caller and binding | `CaseKey`, `SourceKey`, `ProcedureKey` | Require explicit case and source. Verify the procedure and target scheme on return. |
+| `i` | `RecordKey` | Canonical decimal spelling of a valid nonzero `ObservationId` |
+| `m` | Registration selected by the receiver | Same definition and revision, representation and procedure |
+| `p`, when present | `TargetKey` | Canonical key for the registered scheme, absent for plain answers |
+| `t` | Effective instant | On or after 1 January 2000 UTC, whole milliseconds |
+| `r`, when present | `RecordedAt` | Whole milliseconds, at most 60 seconds earlier than the effective instant |
+| `v` | Present stored value | Valid for the variable and representable by the local type |
 
-A shared record may be valid yet have no compact representation. The first importer accepts
-present results with an effective instant, a reversible record key and a compatible binding.
-Use `EffectiveTime.At` for export. Keep unknown effective times and half-open intervals
-from `EffectiveTime.During` in the shared dataset. An interval endpoint cannot supply `t`.
+A compact answer carries neither the case and source nor the unit. Supply `ExchangeScope`
+on export. On import obtain the expected scope independently, for example from the
+assignment of a device to a participant. Copying the incoming case into the expected
+scope would defeat the check. The binding supplies the procedure and stored unit.
 
-Reject sub-millisecond `t` or `r` before the local constructor truncates them. Reuse the
-[stored-record constructors](../observations/src/Indelvi.Observations/Observation.cs) with
-`(id, time, recorded, measureId, value)` or the parameter before the value. They normalise to
-UTC, enforce the 2000 UTC observation floor and allow `t` to lead `r` by up to 60 seconds.
-The declared `MinimumRecordedTime` is not a separate floor on this path. Reserve the clock,
-new ID and `Create` or `CreateHistorical` factories for new recordings.
+Import restores the ID and UTC times without consulting a clock. Keep the imported pair.
+Exporting the pair with the **same handle instance** preserves the original shared row,
+including offsets and `ResultAt`. Exporting just `pair.Local` with a scope creates a
+new shared row from the smaller set of local fields.
 
-Represent a declined or uncollected result as a shared missing result. Retain it in the source
-batch and exclusion report. Do not manufacture a compact row, a zero or a default rating.
-An absent row is not evidence of a missed assessment without an expected case list.
-
-Pair the throwing APIs with `TryRecordQuantity`, `TryExport` and `TryImport` returning a Boolean,
-an output and a nullable `AssessmentIssue`. Include a stable reason, field path and optional row
-index. Preserve upstream conversion and validation details. Distinguish `UnknownMeasure`,
-`DefinitionConflict`, `ShapeMismatch`, `ScopeMismatch`, `ProcedureMismatch`, `InvalidTarget`,
-`UnknownUnit`, `MissingResult`, `UnrepresentableTime` and `InvalidRecordKey`. Never include raw identifying
-values in default diagnostic text.
+Use `TryRecordQuantity`, `TryExport` and `TryImport` to handle data errors. Inspect
+`AssessmentIssue.Code` and `Path` for routing, `Message` for explanation and
+`ConversionError` or `Validation` for underlying details. For example, keep an interval
+(`UnrepresentableTime`) or a missing response (`MissingResult`) in its original form.
+Investigate `ScopeMismatch`, `DefinitionConflict`, `ProcedureMismatch` or `InvalidTarget`
+before retrying. Invalid registrations, such as a duration without a known duration
+unit, fail during setup.
 
 ### Batch and dataset exchange
 
-Use the shared JSON contracts directly. The portable scalar set is `bool`, `byte`, `int`,
-`ulong`, `decimal` and `string`. Custom domains need a separately designed portable mapping.
-Do not use CLR type names to select a codec.
-
-| Need | Write | Read |
-| --- | --- | --- |
-| Definitions alone | `CatalogueJson.Write(stream, catalogue)` | `CatalogueJson.Read(stream, limits)` with `CatalogueJsonLimits` |
-| Ordered attempts for one definition | `ObservationJson.WriteBatch(stream, batch)` | `ReadBatch<TStored>(stream, variables, new ObservationJsonLimits(bytes, depth, rows))` |
-| Definitions and heterogeneous batches | `ObservationJson.WriteDataset(stream, dataset)` | `ReadDataset(stream, new ObservationDatasetLimits(bytes, depth, definitions, categories, batches, rows))` |
-
-Batch and dataset documents each require root `format` 1. Nested batches inherit the dataset
-version. The standalone catalogue has its own version. Budget categories and rows across the
-whole dataset. Validate before admitting any local results. Keep wire errors and their JSON
-paths separate from protocol issues on well-formed rows.
-
-For a single binding propose `ObservationExchange.ImportBatch(handle, batch, scopeForRow)`.
-Use a `Func<int, ExchangeScope?>` to resolve each expected scope from a trusted list.
-Treat an unresolved scope as an issue. Return an ordered report with one entry per source
-index and either an imported pair or an issue.
-Retain the batch even when every row is missing. To import an `ObservationDataset`, verify
-its [binding manifest](measurement-plan.md#4-exchange-datasets-and-migrate-safely) and
-catalogue first. A batch groups a definition. Its procedures, cases and targets may vary.
-Route each row to exactly one binding or report ambiguity with batch and row indices. The
-application chooses whether to persist a validated subset or reject the whole import.
+* For one variable, `ExportBatch` retains input order and repeated attempts. Write with
+  `ObservationJson.WriteBatch`. Read with `ObservationJson.ReadBatch<T>`, the trusted
+  variables and `ObservationJsonLimits` for bytes, depth and row count. `ImportBatch`
+  checks the definition even for an empty batch. Each `Rows` entry has its original
+  `RowIndex` and either an `Imported` pair or an `Issue`. A null expected scope produces
+  `UnknownScope`. Keep `Source` and use `IssueCounts` to review failures.
+* For several variables, `ObservationDataset.Create` combines a variable catalogue
+  with batches. `ObservationJson.WriteDataset` and `ReadDataset` use a format 1 root.
+  Use `CatalogueJson` for a standalone shared catalogue. An Indelvi receiver also needs
+  the local mappings described by the [binding manifest](measurement-plan.md#binding-manifest).
+* For incoming files, use the stream overload of `ObservationExchange.ImportDataset`.
+  It verifies the manifest, bounds the dataset and checks every supplied definition,
+  even one with no observations. A compatible subset is sufficient. A malformed file
+  or incompatible catalogue fails before row processing.
+* The expected source must match both the manifest and the row. A batch may contain
+  several procedures or target schemes. Each row must match one
+  registration by definition, procedure and target scheme. An ambiguous match yields
+  `AmbiguousBinding`. The callback receives zero-based batch and row indices. Inspect
+  `DatasetImport.Rows` for `Local` or `Issue` and use the same indices in `Source` to
+  recover the complete shared record. Persistence is an application decision.
 
 ## Analysis belongs to the protocol
 
-Use the optional `Indelvi.Observations.Numerics` adapter to resolve a cohort before calling
-`Axiotypic.Measurements.Numerics.MeasuredColumn`. Give it a handle, a batch and explicit case,
-target, eligibility and missingness rules. Return the shared projection with selected source
-indices, case and target keys, exclusion reasons, coverage and any denominator. Never treat
-`ObservationEqualityComparer.Measurement` as evidence that two records belong to the same
-child or that their coverage is disjoint.
+Reference `Indelvi.Observations.Numerics` for this section. It adapts shared batches to
+`Axiotypic.Measurements.Numerics` projections. You can analyse a missing answer or a
+reported interval directly in a shared batch even when compact import would fail.
 
-### Declaring and applying a rule
+### Select attempts before handling missing answers
 
-Start with an optional `AggregationRule` on the binding. Use `binding.WithAggregation(rule)`
-before registration to create a new binding. The default permits descriptive summaries within
-the declared scale and authorises no total. `AggregationRule.DisjointDurations("session-v1")`
-requires an extensive duration measure. The key identifies the protocol that defines a session.
-Reject a rule that conflicts with the scale, kind or `IsExtensive` flag. A declaration cannot
-establish that the particular rows being analysed meet its requirements.
+Pass an `AssessmentSelection` to `AssessmentCohort.Select(handle, batch, selection)`.
+Supply the registered procedure, the full set of expected case keys and a predicate
+over matching contexts. Include cases without data. An empty set selects nobody.
+Supply a single canonical `targetKey` for a targeted handle and `populationKey` when
+the definition requires it. To study several words, select a cohort for each word.
 
-Propose these entry points in the optional analysis package. Here `batch` is a shared
-`ObservationBatch<TStored>`, and the handle determines the local measure and protocol.
+Selection checks the variable against the registration. The same source and record
+keys with identical context and result count once. Conflicting copies fail. A second
+record for the same case and target is a distinct attempt. If every child should have
+equal weight, specify how to select one attempt per child or summarise within each child
+first. A mean over all attempts gives more weight to children with more attempts.
 
-```text
-AssessmentCohort.Select(handle, batch, selection) -> AssessmentCohort<TStored>
-cohort.Project(name, missingPolicy) -> AssessmentProjection<TStored>
-projection.Column -> ColumnProjection<TStored>
-projection.Report -> AssessmentReport
-AssessmentSummary.TotalDuration(cohort, coverage) -> DurationSummary
-AssessmentSummary.PoolTrials(successes, opportunities, coverage) -> TrialSummary
+Call `cohort.Project("clarity", policy)`. `Report.Rows` explains each original position
+with `SourceIndex`, `Context`, any `MissingReason`, `Exclusion` and nullable `OutputIndex`.
+`OtherCase`, `OtherProcedure`, `OtherTarget`, `Ineligible` and `Retransmission` are distinct
+from an eligible missing answer. `Column.SourceIndices` maps outputs back to source rows.
+
+| `MissingPolicy` | Effect on an eligible missing answer |
+| --- | --- |
+| `Omit` | Exclude it from the values and retain the reason in the report. |
+| `Reject` | Raise `ProjectionException` with the source position. |
+| `Preserve` | Retain a placeholder and a separate `Column.Present` bit where the placeholder is valid. |
+
+Always check the presence mask before reducing preserved values. Zero is valid for
+frequency and invalid for clarity. Use `Omit` or `Reject` for missing clarity ratings.
+For Unclear and Clear, `Column.CategoryCounts()` includes the unused middle category
+and gives `[1, 0, 1]`. `Column.TryQuantile(0.5, out var median)` gives the lower median
+Unclear. There is no quantile for an empty column or one with retained missing values.
+
+Keep decimal quantities exact for reductions. Use `ProjectDouble` for a consumer that
+requires doubles. The approximation can collapse 1 and 1.0000000000000001 to the same
+value. `Exact.Column` retains the original decimals and storage definition.
+
+### Align attempts and pool trials
+
+Two procedures may report successes and opportunities in different orders. An
+`AttemptMap` names both procedures and maps each side's source and record to a common
+attempt identifier. Use a trusted schedule or crosswalk. Here the only scheduled
+attempt for each case is `a` and the record keys have a one-character procedure prefix.
+
+```csharp
+using System;
+using System.Linq;
+using Axiotypic.Measurements;
+using Axiotypic.Measurements.Numerics;
+using Axiotypic.Observations;
+using Indelvi.Observations;
+using Indelvi.Observations.Numerics;
+using Shared = Axiotypic.Observations.Observation;
+
+string[] cases = ["one", "two"];
+const string protocol = "trials-v1";
+
+AssessmentCohort<ulong> Counts(string procedure, params (string Case, ulong Value)[] rows)
+{
+    var measure = new Measure<Count>(new Uri("https://example.org/measures/" + procedure),
+        MeasurementLevel.Absolute, procedure, "How many?", isExtensive: true);
+    var binding = MeasureBinding.AbsoluteCount(measure, new DefinitionId(procedure, 1), procedure)
+        .WithAggregation(AggregationRule.DisjointTrials(protocol));
+    var catalogue = MeasureCatalogue.Create(ObservationShapeRegistry.Default, binding);
+    var handle = catalogue.Resolve<Count, ulong>(measure.Id);
+    var batch = ObservationBatch.Create(handle.Variable, rows.Select(row =>
+    {
+        var context = new ObservationContext(row.Case, procedure[0] + "a",
+            sourceKey: row.Case, procedureKey: procedure);
+        return Shared.RecordStored(handle.Variable, context, row.Value);
+    }));
+    return AssessmentCohort.Select(handle, batch, new(procedure, cases, _ => true));
+}
+
+var hits = Counts("successes", ("one", 1), ("two", 9));
+var trials = Counts("trials", ("two", 10), ("one", 2));
+var map = new AttemptMap("successes", "trials", (_, key) => key[1..], (_, key) => key[1..]);
+var alignment = AssessmentAlignment.Create(hits, trials, map);
+var frame = alignment.Project("hits", "trials", MissingPolicy.Reject);
+var coverage = new TrialCoverage(protocol, map,
+    [new AttemptKey("one", null, "a"), new AttemptKey("two", null, "a")]);
+var result = AssessmentSummary.PoolTrials(hits, trials, coverage);
+
+if (alignment.Rows[0].RightIndex != 1 ||
+    ((ColumnProjection<ulong>)frame.Columns[1]).Values[0] != 2UL ||
+    result.Coverage != CoverageStatus.Complete ||
+    result.PooledFraction != 10m / 12m || result.MeanSessionFraction != 0.70m)
+    throw new InvalidOperationException("Unexpected pairing or denominator.");
 ```
 
-Make the selection specify case and target keys, procedure, eligibility and any population
-grouping. Validate those keys before applying one missingness policy. Keep the shared column
-projection and a report mapping each source index to inclusion or an exclusion reason.
-Coverage supplies the expected cases and a mapping from source and record keys to disjoint
-events or active intervals. Reject unknown overlap. A completeness claim also needs an expected
-window or event set. A duration summary returns a quantity, contributing count and coverage
-status. A trial summary returns both checked counts and an optional fraction. Join successes
-and opportunities by case, target and trial group with an explicit mapping of their two
-procedures. Array position and equal timestamps alone are insufficient.
+The join uses **case, target and attempt**. An ambiguous key fails. In `alignment.Rows`
+a null `LeftIndex` or `RightIndex` means there was no record on that side. `LeftMissing`
+and `RightMissing` describe records with missing answers. `Matched` requires two records.
+`Complete` also requires two present answers. The frame includes only matched rows and
+`Omit` keeps complete pairs together. Frame source indices refer to `alignment.Rows`,
+which links to both original batches. Keep column names distinct, including any
+generated `.present` columns.
 
-### Projection contract
+Pooling requires distinct extensive absolute counts with the same trial protocol.
+The expected roster must cover the selected cases and target. Unexpected groups and
+successes above opportunities fail. Check `Coverage`, `Absent` and `Alignment` for
+unobserved, unmatched or incomplete groups. `ContributingCount` includes complete
+zero-trial groups. `ZeroTrialCount` identifies how many to exclude from the session mean.
 
-`ObservationBatch<TStored>` implements `IMeasuredValues<TStored>` in the projection candidate.
-Constrain projected primitives to `notnull, IEquatable<TStored>`. For a single batch call
-`MeasuredColumn.Project(batch, name, policy, selection)` directly.
-Keep one eligibility bit per source row. Do not filter the batch first. `SourceIndices` maps
-output rows to original positions. Recover the full reason or context from the source batch.
+* For the chance of success across all recorded trials, pool the counts. The fraction
+  is (1 + 9) / (2 + 10), about 83%.
+* For the average of the two session fractions, weight each nonempty session equally.
+  The mean is (1/2 + 9/10) / 2, or 70%.
 
-| Source row | Projection outcome | What the report retains |
-| --- | --- | --- |
-| Ineligible | `ExclusionReason.NotSelected` before testing presence | Protocol reason, such as wrong target |
-| Eligible and missing, `Reject` | `ProjectionException.SourceIndex` | Which required result was missing |
-| Eligible and missing, `Omit` | Excluded with `ExclusionReason.Missing` | Source index and the original `MissingReason` |
-| Eligible and missing, `Preserve` | Row retained with `Present` false if the default is in-domain | Source index and reason, excluded from raw reductions |
-| Eligible and present | Value and original index | Case, target, attempt and coverage evidence |
+With no positive denominator the fractions are null. Keep the counts and coverage
+alongside either summary.
 
-`MissingCount` counts selected missing results. `BehaviorFrequency.Never` is a valid zero.
-`SpeechClarity` has no zero category, so preserving a missing clarity value fails. Use
-`Omit` and the report for that question. Never add an artificial category. Apply `Present`
-before running raw kernels. The projection's `CategoryCounts()` already skips missing slots
-and includes unused levels. `TryQuantile(0.5, out var code)` on an ordered projection returns
-false for empty input or retained missing values. Unclear and Clear yield Unclear under the
-lower median convention. A numeric median would invent Developing.
+### Durations, rates and vocabulary
 
-For example, start with four clarity rows in this order.
+* For an extensive ratio duration, apply `WithAggregation(AggregationRule.DisjointDurations(key))`
+  before registration. Supply `DurationCoverage` with the same key, an expected window
+  from `EffectiveTime.During` and a lookup from source and record to session interval.
+  `AssessmentSummary.TotalDuration` checks each case separately. Intervals must lie
+  within the window, match any reported interval and be long enough for the value.
+  Adjacent intervals are allowed. Overlaps fail. Gaps, missing answers or absent cases
+  give partial coverage. Report `Total` in its storage unit as a subtotal in that case.
+* `AssessmentSummary.Rate(events, exposure)` requires a positive duration. Five events
+  over two minutes give 2.5 per minute. Keep the exposure unit with the decimal result.
+* `AssessmentSummary.DistinctTargets` unions canonical keys with qualifying present
+  answers across compatible targeted cohorts. Use the same measure, definition,
+  procedure, scheme, population and set of cases. Select a single case for a child's vocabulary.
+  A word appearing in two sessions counts once.
 
-| Index | Response | Selected | Result under `Omit` |
-| --- | --- | --- | --- |
-| 0 | Unclear (10) | Yes | Output row 0 |
-| 1 | Declined | Yes | Missing |
-| 2 | Clear (90) | Yes | Output row 1 |
-| 3 | Unknown missing reason | No | Not selected |
-
-Expect `SourceIndices` of `[0, 2]`, `MissingCount` of 1 and category counts of `[1, 0, 1]`.
-The lower median is 10. Switching to `Preserve` fails at source index 1.
-
-For complete arrays use `MeasuredColumn.Bind`. For aligned arrays with gaps use
-`Project(definition, values, present, name, policy)`. Here `present` marks validity, whereas
-a batch `selection` marks eligibility. Resolve repeated attempts by a declared rule, build
-a keyed table with original batch and row references, then apply one common selection to
-all columns. Distinguish a missing result from an unmatched join. `MeasuredFrame.Create`
-checks source counts, retained indices and unique names including generated `.present`
-columns. Equal indices in two unrelated batches cannot establish case identity.
-
-Decimal projections keep exact stored numbers. Use `ProjectDouble` for an explicitly
-approximate numeric analysis and report `ProjectionPrecision.Approximate`. Retain the
-source definition and row mapping with the frame. Frame values alone cannot reconstruct
-the assessment.
-
-### Aggregation examples
-
-Keep the following decisions explicit in Indelvi. Axiotypic supplies the arithmetic.
-
-| Question | Evidence and result |
-| --- | --- |
-| Total practice | Require an extensive declaration and disjoint sessions. Two sessions of 90 s and 30 s give 2 min. Overlapping summary reports cannot establish a total. |
-| Words spoken | Count disjoint utterances. Two raters may describe the same events. |
-| Distinct words | Count the union of word keys. Totals for separate days lose overlap information. |
-| Success per attempt | Preserve paired successes and opportunities for disjoint groups. Pool 1/2 and 9/10 as 10/12. |
-| Mean session success | Equal session weights give 70% for those same data. Report the weighting and exclusions. |
-| Rate | Divide total eligible events by total exposure in one unit. A zero denominator is undefined. |
-
-Repeated attempts stay separate. Reconcile retransmissions by source and record key before
-analysis. A conflicting duplicate needs an explicit correction decision. A known empty session,
-a session with zero successes in five trials and an unreported session supply different evidence.
-Report incomplete coverage as a subtotal. Use checked accumulation and validate a summary
-separately before making it a new observation.
+Check a derived result against its own definition before recording it. A total across
+several sessions can exceed the maximum for any single session.

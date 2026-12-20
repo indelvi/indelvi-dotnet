@@ -1,0 +1,172 @@
+// Licensed to Indelvi under one or more agreements.
+// Indelvi licenses this file to you under the MIT license.
+
+using System.Collections.Frozen;
+using Axiotypic.Measurements;
+using Axiotypic.Measurements.Numerics;
+using Axiotypic.Numerics;
+using Axiotypic.Values.Units;
+
+namespace Indelvi.Observations.Numerics;
+
+/// <summary>Reductions that require protocol evidence beyond a measurement scale.</summary>
+public static class AssessmentSummary
+{
+    /// <summary>Sums extensive durations after checking the covered intervals independently for each case.</summary>
+    /// <remarks>Adjacent intervals are disjoint. Gaps or missing cases yield a subtotal. Unknown,
+    /// overlapping and out-of-window sessions are rejected.</remarks>
+    public static DurationSummary TotalDuration(AssessmentCohort<decimal> cohort, DurationCoverage coverage)
+    {
+        ArgumentNullException.ThrowIfNull(cohort);
+        ArgumentNullException.ThrowIfNull(coverage);
+        if (cohort.Aggregation != AggregationRule.DisjointDurations(coverage.ProtocolKey))
+        {
+            throw new ArgumentException("The binding does not authorise this duration protocol.", nameof(cohort));
+        }
+
+        var projection = cohort.Project("duration", MissingPolicy.Omit);
+        var unit = cohort.Source.Definition.StorageUnit!;
+        var sessions = new List<CoveredSession>();
+        foreach (int index in projection.Column.SourceIndices)
+        {
+            var row = cohort.Source[index];
+            var context = row.Context;
+            if (context.SourceKey is not { } source || context.RecordKey is not { } record ||
+                coverage.IntervalFor(source, record) is not { End: { } end } interval ||
+                interval.Start < coverage.Window.Start || end > coverage.Window.End ||
+                (context.Effective is { IsInstant: false } reported && reported != interval))
+            {
+                throw new ArgumentException($"Missing or inconsistent coverage at source row {index}.", nameof(coverage));
+            }
+
+            var seconds = UnitConverter.ConvertExact(new DecimalQuantity(row.Value, unit), KnownUnits.Second);
+            if (seconds.Amount > (end - interval.Start).Ticks / (decimal)TimeSpan.TicksPerSecond)
+            {
+                throw new ArgumentException($"Duration exceeds coverage at source row {index}.", nameof(coverage));
+            }
+
+            sessions.Add(new(index, interval));
+        }
+
+        bool complete = projection.Column.MissingCount == 0 && cohort.Selection.CaseKeys.Count > 0;
+        int cases = 0;
+        foreach (var group in sessions.GroupBy(s => cohort.Source[s.SourceIndex].Context.CaseKey, StringComparer.Ordinal))
+        {
+            cases++;
+            var cursor = coverage.Window.Start;
+            foreach (var session in group.OrderBy(s => s.Interval.Start))
+            {
+                if (session.Interval.Start < cursor)
+                {
+                    throw new ArgumentException($"Overlapping coverage at source row {session.SourceIndex}.", nameof(coverage));
+                }
+
+                if (session.Interval.Start != cursor) complete = false;
+                cursor = session.Interval.End!.Value;
+            }
+
+            if (cursor != coverage.Window.End) complete = false;
+        }
+
+        complete &= cases == cohort.Selection.CaseKeys.Count;
+        var total = new DecimalQuantity(projection.Column.Values.SumChecked(), unit);
+        return new(projection, total, coverage.Window, sessions.AsReadOnly(),
+            complete ? CoverageStatus.Complete : CoverageStatus.Partial);
+    }
+
+    /// <summary>Pools complete pairs only, retaining incomplete groups and both original indices.</summary>
+    public static TrialSummary PoolTrials(AssessmentCohort<ulong> successes, AssessmentCohort<ulong> opportunities,
+        TrialCoverage coverage)
+    {
+        ArgumentNullException.ThrowIfNull(successes);
+        ArgumentNullException.ThrowIfNull(opportunities);
+        ArgumentNullException.ThrowIfNull(coverage);
+        var rule = AggregationRule.DisjointTrials(coverage.ProtocolKey);
+        if (successes.Aggregation != rule || opportunities.Aggregation != rule ||
+            successes.Measure.Id == opportunities.Measure.Id)
+        {
+            throw new ArgumentException("Expected distinct success and opportunity measures with the same trial rule.", nameof(coverage));
+        }
+
+        var alignment = AssessmentAlignment.Create(successes, opportunities, coverage.Mapping);
+        if (!successes.Selection.CaseKeys.SetEquals(opportunities.Selection.CaseKeys) ||
+            !successes.Selection.CaseKeys.SetEquals(coverage.Expected.Select(k => k.CaseKey)) ||
+            coverage.Expected.Any(k => k.TargetKey != successes.Selection.TargetKey))
+        {
+            throw new ArgumentException("The expected groups must cover the selected cases and target.", nameof(coverage));
+        }
+
+        var absent = coverage.Expected.ToHashSet();
+        ulong numerator = 0, denominator = 0;
+        decimal fractionSum = 0m;
+        int count = 0, empty = 0;
+        foreach (var pair in alignment.Rows)
+        {
+            if (!absent.Remove(pair.Key)) throw new ArgumentException("Unexpected trial group.", nameof(coverage));
+            if (!pair.Complete) continue;
+            ulong hits = successes.Source[pair.LeftIndex!.Value].Value;
+            ulong trials = opportunities.Source[pair.RightIndex!.Value].Value;
+            if (hits > trials)
+            {
+                throw new ArgumentException($"Successes exceed trials at source row {pair.LeftIndex}.", nameof(successes));
+            }
+
+            numerator = checked(numerator + hits);
+            denominator = checked(denominator + trials);
+            count++;
+            if (trials == 0) empty++;
+            else fractionSum += (decimal)hits / trials;
+        }
+
+        return new(alignment, absent.OrderBy(k => k.CaseKey, StringComparer.Ordinal)
+            .ThenBy(k => k.Attempt, StringComparer.Ordinal).ToList().AsReadOnly(),
+            numerator, denominator, count, empty, fractionSum);
+    }
+
+    /// <summary>Returns events per unit of the supplied positive duration exposure.</summary>
+    public static decimal Rate(ulong events, DecimalQuantity exposure)
+    {
+        ArgumentNullException.ThrowIfNull(exposure);
+        if (exposure.Unit.Kind != QuantityKind.Duration || exposure.Amount <= 0)
+        {
+            throw new ArgumentException("A rate requires a positive duration exposure.", nameof(exposure));
+        }
+
+        return events / exposure.Amount;
+    }
+
+    /// <summary>Unions canonical targets over present qualifying answers for one measure and population.</summary>
+    public static IReadOnlySet<string> DistinctTargets<T>(IEnumerable<AssessmentCohort<T>> cohorts, Func<T, bool> qualifies)
+        where T : notnull, IEquatable<T>
+    {
+        ArgumentNullException.ThrowIfNull(cohorts);
+        ArgumentNullException.ThrowIfNull(qualifies);
+        var targets = new HashSet<string>(StringComparer.Ordinal);
+        AssessmentCohort<T>? first = null;
+        foreach (var cohort in cohorts)
+        {
+            ArgumentNullException.ThrowIfNull(cohort);
+            first ??= cohort;
+            var match = DefinitionCompatibility.Compare(first.Source.Definition, cohort.Source.Definition);
+            if (!match.HasSameId || !match.HasSameRepresentation || first.TargetScheme != cohort.TargetScheme ||
+                cohort.Selection.TargetKey is not { } target || first.Measure.Id != cohort.Measure.Id ||
+                first.Selection.ProcedureKey != cohort.Selection.ProcedureKey ||
+                first.Selection.PopulationKey != cohort.Selection.PopulationKey ||
+                !first.Selection.CaseKeys.SetEquals(cohort.Selection.CaseKeys))
+            {
+                throw new ArgumentException("Supply targeted cohorts for the same measure and population.", nameof(cohorts));
+            }
+
+            for (int i = 0; i < cohort.Source.Count; i++)
+            {
+                if (cohort.Eligibility[i] && cohort.Source[i].TryGetValue(out var value) && qualifies(value))
+                {
+                    targets.Add(target);
+                    break;
+                }
+            }
+        }
+
+        return targets.ToFrozenSet(StringComparer.Ordinal);
+    }
+}

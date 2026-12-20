@@ -9,13 +9,14 @@ Indelvi licenses the code under the [MIT licence](LICENSE).
 
 | Directory | Family |
 | --- | --- |
-| [Observations](observations/README.md) | Measures, observation values, identifiers, JSON support and optional EF Core converters |
+| [Observations](observations/README.md) | Measures, observation values, identifiers, JSON support, Axiotypic exchange and optional Numerics and EF Core adapters |
 
-The [Observations API proposal](docs/observations.md) shows how to bind a developmental
-measure and protocol to Axiotypic definitions, exchange typed answers and select eligible
-attempts for analysis. The [implementation plan](docs/measurement-plan.md) covers compatible
-package versions and migration. The [F# examples](docs/measurement-fsharp.md) use measured
-quantities and decimal projections. FHIR and xAPI mappings remain future work.
+The [Observations API guide](docs/observations.md) covers developmental measures,
+exchange and cohort analysis. See the [F# examples](docs/measurement-fsharp.md) for
+measured quantities and the [migration and release guide](docs/measurement-plan.md)
+for adopting the packages and converting existing records.
+
+FHIR and xAPI mappings remain future work.
 
 ### Layout of a family
 
@@ -38,7 +39,7 @@ quantities and decimal projections. FHIR and xAPI mappings remain future work.
 
 ## Dependencies
 
-Until Axiotypic publishes its value packages on nuget.org, `NuGet.config` sends only `Axiotypic.*`
+Until Axiotypic publishes its packages on nuget.org, `NuGet.config` sends only `Axiotypic.*`
 to GitHub Packages. GitHub requires authentication to download these packages. CI uses its read-only
 job token during restore.
 
@@ -64,7 +65,10 @@ dotnet test --solution Indelvi.slnx
   from nuget.org. Actions are public and pinned by commit. The SDK is a public release. Add no other
   private feed, package, workflow, URL or internal identifier.
 - **Warnings are errors.** All .NET analyzers are on, with the severities in `eng/analyzers.globalconfig`.
-  Public APIs need XML documentation.
+  The build also fails on the code-style rules in `.editorconfig` that are warnings, including a missing
+  licence header. Public APIs need XML documentation.
+- **Formatting follows `.editorconfig`.** Run `dotnet format Indelvi.slnx` before you push. CI fails if it
+  would change anything.
 - **Package versions are central,** in `Directory.Packages.props`.
 
 ## Before going public
