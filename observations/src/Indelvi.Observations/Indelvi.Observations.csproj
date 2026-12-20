@@ -6,6 +6,9 @@
 
   <ItemGroup>
     <ProjectReference Include="../Indelvi.Observations.Abstractions/Indelvi.Observations.Abstractions.csproj" />
+    <PackageReference Include="Axiotypic.Measurements" />
+    <PackageReference Include="Axiotypic.Observations" />
+    <PackageReference Include="Axiotypic.Values" />
     <PackageReference Include="Axiotypic.Values.Primitives" />
     <PackageReference Include="CommunityToolkit.Diagnostics" />
     <Using Include="CommunityToolkit.Diagnostics" />

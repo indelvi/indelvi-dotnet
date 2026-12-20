@@ -7,6 +7,7 @@
       "observations/src/Indelvi.Observations/Indelvi.Observations.csproj",
       "observations/test/Indelvi.Observations.Abstractions.Tests/Indelvi.Observations.Abstractions.Tests.csproj",
       "observations/test/Indelvi.Observations.EntityFrameworkCore.Tests/Indelvi.Observations.EntityFrameworkCore.Tests.csproj",
+      "observations/test/Indelvi.Observations.FSharp.Tests/Indelvi.Observations.FSharp.Tests.fsproj",
       "observations/test/Indelvi.Observations.Tests/Indelvi.Observations.Tests.csproj"
     ]
   }
