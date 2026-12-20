@@ -13,6 +13,7 @@ internal interface IExchangeRegistration
     IVariableDefinition Variable { get; }
     ObservationShape Shape { get; }
     string ProcedureKey { get; }
+    AggregationRule Aggregation { get; }
     string? TargetScheme { get; }
     MeasurementParameterType? TargetKind { get; }
     Observation? Import(Shared.IObservationBatch batch, int index, ExchangeScope scope, out AssessmentIssue? issue);

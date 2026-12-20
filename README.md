@@ -9,9 +9,9 @@ Indelvi licenses the code under the [MIT licence](LICENSE).
 
 | Directory | Family |
 | --- | --- |
-| [Observations](observations/README.md) | Measures, observation values, identifiers, JSON support, Axiotypic exchange and optional EF Core converters |
+| [Observations](observations/README.md) | Measures, observation values, identifiers, JSON support, Axiotypic exchange and optional Numerics and EF Core adapters |
 
-FHIR and xAPI mappings and a bridge to Axiotypic Numerics data frames are proposed.
+FHIR and xAPI mappings are proposed.
 
 ### Layout of a family
 

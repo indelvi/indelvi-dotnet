@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFrameworks>$(LibraryTargetFrameworks)</TargetFrameworks>
+    <Description>Protocol-aware assessment cohorts, measured projections and coverage checks for Numerics.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../Indelvi.Observations/Indelvi.Observations.csproj" />
+    <PackageReference Include="Axiotypic.Measurements" />
+    <PackageReference Include="Axiotypic.Measurements.Numerics" />
+    <PackageReference Include="Axiotypic.Numerics" />
+    <PackageReference Include="Axiotypic.Observations" />
+    <PackageReference Include="Axiotypic.Values" />
+  </ItemGroup>
+</Project>

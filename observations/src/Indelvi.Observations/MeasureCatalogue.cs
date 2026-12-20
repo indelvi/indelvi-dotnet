@@ -17,18 +17,25 @@ public interface IMeasureBinding
 
     /// <summary>The protocol and version under which answers are collected.</summary>
     string ProcedureKey { get; }
+
+    /// <summary>The applicable aggregation rule. Existing declarations default to descriptive summaries.</summary>
+    AggregationRule Aggregation => AggregationRule.Descriptive;
 }
 
 internal sealed class Binding(
     Measure measure, IVariableDefinition variable, string procedureKey,
-    Type observationType, object? targetIdentity, Func<ObservationShape, IExchangeRegistration> register) : IMeasureBinding
+    Type observationType, object? targetIdentity, Func<ObservationShape, AggregationRule, IExchangeRegistration> register,
+    AggregationRule? aggregation = null) : IMeasureBinding
 {
     public Measure Measure => measure;
     public IVariableDefinition Variable => variable;
     public string ProcedureKey => procedureKey;
     internal Type ObservationType => observationType;
     internal object? TargetIdentity => targetIdentity;
-    internal IExchangeRegistration Register(ObservationShape shape) => register(shape);
+    public AggregationRule Aggregation { get; } = aggregation ?? AggregationRule.Descriptive;
+    internal IExchangeRegistration Register(ObservationShape shape) => register(shape, Aggregation);
+    internal Binding WithAggregation(AggregationRule rule) =>
+        new(Measure, Variable, ProcedureKey, ObservationType, TargetIdentity, register, rule);
 }
 
 /// <summary>Checks local shapes, identifiers and protocols before issuing typed registrations.</summary>
@@ -62,6 +69,7 @@ public sealed class MeasureCatalogue
                     !string.Equals(existing.Measure.Uri.ToString(), measure.Uri.ToString(), StringComparison.Ordinal) ||
                     existing.Measure.IsExtensive != measure.IsExtensive ||
                     existing.ProcedureKey != binding.ProcedureKey ||
+                    existing.Aggregation != binding.Aggregation ||
                     existing.ObservationType != binding.ObservationType ||
                     !Equals(existing.TargetIdentity, binding.TargetIdentity))
                 {
