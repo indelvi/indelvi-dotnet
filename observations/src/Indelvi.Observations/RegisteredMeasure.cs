@@ -14,13 +14,14 @@ public sealed class RegisteredMeasure<TValue, TStored> : IExchangeRegistration
     where TStored : notnull
 {
     internal RegisteredMeasure(Measure<TValue> measure, VariableDefinition<TStored> variable,
-        string procedureKey, ObservationShape shape, ValueCodec<TValue, TStored> codec)
+        string procedureKey, ObservationShape shape, ValueCodec<TValue, TStored> codec, AggregationRule aggregation)
     {
         Measure = measure;
         Variable = variable;
         ProcedureKey = procedureKey;
         Shape = shape;
         Codec = codec;
+        Aggregation = aggregation;
     }
 
     /// <summary>The local typed factory.</summary>
@@ -31,6 +32,9 @@ public sealed class RegisteredMeasure<TValue, TStored> : IExchangeRegistration
 
     /// <summary>The versioned procedure identifier.</summary>
     public string ProcedureKey { get; }
+
+    /// <summary>The declared aggregation protocol for this registration.</summary>
+    public AggregationRule Aggregation { get; }
 
     /// <summary>The validated compact JSON shape.</summary>
     public ObservationShape Shape { get; }
@@ -62,7 +66,8 @@ public sealed class RegisteredMeasure<TValue, TParam, TStored> : IExchangeRegist
     where TStored : notnull
 {
     internal RegisteredMeasure(Measure<TValue, TParam> measure, VariableDefinition<TStored> variable,
-        string procedureKey, ObservationShape shape, TargetCodec<TParam> target, ValueCodec<TValue, TStored> codec)
+        string procedureKey, ObservationShape shape, TargetCodec<TParam> target,
+        ValueCodec<TValue, TStored> codec, AggregationRule aggregation)
     {
         Measure = measure;
         Variable = variable;
@@ -70,6 +75,7 @@ public sealed class RegisteredMeasure<TValue, TParam, TStored> : IExchangeRegist
         Shape = shape;
         Target = target;
         Codec = codec;
+        Aggregation = aggregation;
     }
 
     /// <summary>The local typed factory.</summary>
@@ -80,6 +86,9 @@ public sealed class RegisteredMeasure<TValue, TParam, TStored> : IExchangeRegist
 
     /// <summary>The versioned procedure identifier.</summary>
     public string ProcedureKey { get; }
+
+    /// <summary>The declared aggregation protocol for this registration.</summary>
+    public AggregationRule Aggregation { get; }
 
     /// <summary>The validated compact JSON shape.</summary>
     public ObservationShape Shape { get; }

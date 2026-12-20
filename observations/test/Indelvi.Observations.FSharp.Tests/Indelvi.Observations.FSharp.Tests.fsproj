@@ -5,6 +5,9 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="BindingTests.fs" />
+    <Compile Include="NumericsTests.fs" />
+    <ProjectReference Include="../../src/Indelvi.Observations.Numerics/Indelvi.Observations.Numerics.csproj" />
+    <PackageReference Include="Axiotypic.Numerics.FSharp" />
     <ProjectReference Include="../../src/Indelvi.Observations/Indelvi.Observations.csproj" />
     <PackageReference Include="Axiotypic.Values.FSharp" />
     <PackageReference Include="FSharp.Core" />

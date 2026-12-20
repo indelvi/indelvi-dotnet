@@ -7,6 +7,8 @@
 
   <ItemGroup Label="Libraries">
     <PackageVersion Include="Axiotypic.Measurements" Version="0.3.0-preview.1" />
+    <PackageVersion Include="Axiotypic.Measurements.Numerics" Version="0.3.0-preview.1" />
+    <PackageVersion Include="Axiotypic.Numerics" Version="0.11.0" />
     <PackageVersion Include="Axiotypic.Observations" Version="0.3.0-preview.1" />
     <PackageVersion Include="Axiotypic.Values" Version="0.3.0" />
     <PackageVersion Include="Axiotypic.Values.Primitives" Version="0.3.0" />
@@ -14,7 +16,7 @@
     <PackageVersion Include="CommunityToolkit.HighPerformance" Version="8.4.2" />
     <PackageVersion Include="Microsoft.EntityFrameworkCore" Version="11.0.1" />
     <PackageVersion Include="System.IO.Hashing" Version="11.0.1" />
-    <PackageVersion Include="System.Numerics.Tensors" Version="11.0.0" />
+    <PackageVersion Include="System.Numerics.Tensors" Version="11.0.1" />
   </ItemGroup>
 
   <ItemGroup Label="Source generators">
@@ -24,6 +26,7 @@
   </ItemGroup>
 
   <ItemGroup Label="Tests">
+    <PackageVersion Include="Axiotypic.Numerics.FSharp" Version="0.11.0" />
     <PackageVersion Include="Axiotypic.Values.FSharp" Version="0.3.0" />
     <PackageVersion Include="FSharp.Core" Version="11.0.100" />
     <PackageVersion Include="Microsoft.EntityFrameworkCore.Sqlite" Version="11.0.1" />

@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFrameworks>$(LibraryTargetFrameworks)</TargetFrameworks>
+    <RootNamespace>Indelvi.Observations.Numerics</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../src/Indelvi.Observations.Numerics/Indelvi.Observations.Numerics.csproj" />
+    <PackageReference Include="Axiotypic.Numerics" />
+  </ItemGroup>
+</Project>

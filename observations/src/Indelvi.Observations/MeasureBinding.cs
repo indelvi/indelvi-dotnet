@@ -20,6 +20,19 @@ public static class MeasureBinding
     private static readonly ValueCodec<Amount, decimal> AmountCodec = new(v => v.GetAmount(), v => new Amount(v));
     private static readonly ValueCodec<Count, ulong> CountCodec = new(v => v.GetCount(), v => new Count(v));
 
+    /// <summary>Creates a new binding after checking the rule against the measure and stored representation.</summary>
+    public static IMeasureBinding WithAggregation(this IMeasureBinding binding, AggregationRule rule)
+    {
+        ArgumentNullException.ThrowIfNull(rule);
+        if (binding is not Binding declaration)
+        {
+            throw new ArgumentException("Use a binding created by MeasureBinding.", nameof(binding));
+        }
+
+        rule.Validate(declaration);
+        return declaration.WithAggregation(rule);
+    }
+
     /// <summary>Binds a duration with inclusive bounds from zero through the maximum in the declared unit.</summary>
     public static IMeasureBinding Duration(Measure<Amount> measure, DefinitionId id, string procedureKey, decimal maximum)
     {
@@ -108,7 +121,7 @@ public static class MeasureBinding
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(procedureKey);
         return new Binding(measure, variable, procedureKey, typeof(Observation<TValue>), null,
-            shape => new RegisteredMeasure<TValue, TStored>(measure, variable, procedureKey, shape, codec));
+            (shape, rule) => new RegisteredMeasure<TValue, TStored>(measure, variable, procedureKey, shape, codec, rule));
     }
 
     private static Binding Targeted<TValue, TParam, TStored>(Measure<TValue, TParam> measure,
@@ -120,7 +133,7 @@ public static class MeasureBinding
         ArgumentException.ThrowIfNullOrWhiteSpace(procedureKey);
         ArgumentNullException.ThrowIfNull(target);
         return new Binding(measure, variable, procedureKey, typeof(Observation<TValue, TParam>), target.Identity,
-            shape => new RegisteredMeasure<TValue, TParam, TStored>(measure, variable, procedureKey, shape, target, codec));
+            (shape, rule) => new RegisteredMeasure<TValue, TParam, TStored>(measure, variable, procedureKey, shape, target, codec, rule));
     }
 
     private static MeasurementScale Scale(Measure measure)

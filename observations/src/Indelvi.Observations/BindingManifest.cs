@@ -71,8 +71,17 @@ public sealed class BindingManifest
             writer.WriteNumber("definitionRevision", binding.Variable.Id.Revision);
             writer.WriteString("procedureKey", binding.ProcedureKey);
             writer.WriteBoolean("extensive", binding.Measure.IsExtensive);
-            // The initial exchange profile authorises no aggregation beyond descriptive summaries.
-            writer.WriteString("aggregation", "descriptive");
+            writer.WriteString("aggregation", binding.Aggregation.Kind switch
+            {
+                AggregationKind.Descriptive => "descriptive",
+                AggregationKind.DisjointDurations => "disjointDurations",
+                AggregationKind.DisjointTrials => "disjointTrials",
+                _ => throw new InvalidOperationException("Unknown aggregation rule."),
+            });
+            if (binding.Aggregation.ProtocolKey is { } protocol)
+            {
+                writer.WriteString("aggregationProtocol", protocol);
+            }
             if (binding.TargetScheme is not null)
             {
                 writer.WriteString("targetScheme", binding.TargetScheme);

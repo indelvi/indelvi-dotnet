@@ -1,0 +1,128 @@
+// Licensed to Indelvi under one or more agreements.
+// Indelvi licenses this file to you under the MIT license.
+
+using System.Diagnostics.CodeAnalysis;
+using Axiotypic.Measurements;
+using Axiotypic.Measurements.Numerics;
+using Axiotypic.Observations;
+
+namespace Indelvi.Observations.Numerics;
+
+/// <summary>A keyed pair. Null indices indicate absent records, distinct from reported missing results.</summary>
+public sealed record AssessmentMatch(AttemptKey Key, int? LeftIndex, int? RightIndex,
+    MissingReason? LeftMissing, MissingReason? RightMissing)
+{
+    /// <summary>Both procedures supplied an eligible record, possibly with a missing result.</summary>
+    public bool Matched => LeftIndex.HasValue && RightIndex.HasValue;
+
+    /// <summary>Both records exist and supplied a value.</summary>
+    public bool Complete => Matched && LeftMissing is null && RightMissing is null;
+}
+
+/// <summary>Joins two assessment procedures by case, target and an independently mapped attempt.</summary>
+public static class AssessmentAlignment
+{
+    /// <summary>Preserves left order, then appends unmatched right attempts in their original order.</summary>
+    /// <remarks>Each side must resolve to at most one eligible row per key.</remarks>
+    public static AssessmentAlignment<TLeft, TRight> Create<TLeft, TRight>(AssessmentCohort<TLeft> left,
+        AssessmentCohort<TRight> right, AttemptMap mapping)
+        where TLeft : notnull, IEquatable<TLeft> where TRight : notnull, IEquatable<TRight>
+    {
+        ArgumentNullException.ThrowIfNull(left);
+        ArgumentNullException.ThrowIfNull(right);
+        ArgumentNullException.ThrowIfNull(mapping);
+        if (left.Selection.ProcedureKey != mapping.LeftProcedure || right.Selection.ProcedureKey != mapping.RightProcedure ||
+            left.Selection.TargetKey != right.Selection.TargetKey || left.Selection.PopulationKey != right.Selection.PopulationKey)
+        {
+            throw new ArgumentException("Check both procedures, target and population before aligning.", nameof(mapping));
+        }
+
+        var first = Index(left, mapping, true);
+        var second = Index(right, mapping, false);
+        var rows = new List<AssessmentMatch>();
+        foreach (var (key, i) in first)
+        {
+            int? other = second.TryGetValue(key, out int j) ? j : null;
+            rows.Add(new(key, i, other, left.Source[i].Reason, other.HasValue ? right.Source[j].Reason : null));
+        }
+
+        foreach (var (key, j) in second)
+        {
+            if (!first.ContainsKey(key)) rows.Add(new(key, null, j, null, right.Source[j].Reason));
+        }
+
+        return new(left, right, rows.AsReadOnly());
+    }
+
+    private static Dictionary<AttemptKey, int> Index<T>(AssessmentCohort<T> cohort, AttemptMap mapping, bool left)
+        where T : notnull, IEquatable<T>
+    {
+        var index = new Dictionary<AttemptKey, int>();
+        for (int i = 0; i < cohort.Source.Count; i++)
+        {
+            if (!cohort.Eligibility[i]) continue;
+            var key = mapping.Resolve(cohort.Source[i].Context, left);
+            if (!index.TryAdd(key, i))
+            {
+                throw new ArgumentException($"Ambiguous attempt at source row {i}. Resolve repeated attempts explicitly.", nameof(mapping));
+            }
+        }
+
+        return index;
+    }
+}
+
+/// <summary>A common keyed population retaining both original batches and all unmatched positions.</summary>
+public sealed class AssessmentAlignment<TLeft, TRight>
+    where TLeft : notnull, IEquatable<TLeft> where TRight : notnull, IEquatable<TRight>
+{
+    internal AssessmentAlignment(AssessmentCohort<TLeft> left, AssessmentCohort<TRight> right,
+        IReadOnlyList<AssessmentMatch> rows)
+    {
+        Left = left;
+        Right = right;
+        Rows = rows;
+    }
+
+    /// <summary>The first cohort, including ineligible source rows.</summary>
+    public AssessmentCohort<TLeft> Left { get; }
+
+    /// <summary>The second cohort, including ineligible source rows.</summary>
+    public AssessmentCohort<TRight> Right { get; }
+
+    /// <summary>Lookup table for the frame's source indices. Includes unmatched and missing attempts.</summary>
+    public IReadOnlyList<AssessmentMatch> Rows { get; }
+
+    /// <summary>Projects matched attempts together. Omit excludes both sides of an incomplete pair.</summary>
+    /// <remarks>Each output source index addresses <see cref="Rows"/>. Unmatched attempts are
+    /// outside the joint population under every missingness policy.</remarks>
+    public MeasuredFrame Project(string leftName, string rightName, MissingPolicy missingPolicy)
+    {
+        var selected = new bool[Rows.Count];
+        for (int i = 0; i < Rows.Count; i++)
+        {
+            selected[i] = missingPolicy == MissingPolicy.Omit ? Rows[i].Complete : Rows[i].Matched;
+        }
+
+        var left = new AlignedValues<TLeft>(Left.Source, Rows, true);
+        var right = new AlignedValues<TRight>(Right.Source, Rows, false);
+        return MeasuredFrame.Create(MeasuredColumn.Project(left, leftName, missingPolicy, selected),
+            MeasuredColumn.Project(right, rightName, missingPolicy, selected));
+    }
+
+    private sealed class AlignedValues<T>(ObservationBatch<T> batch, IReadOnlyList<AssessmentMatch> rows, bool left)
+        : IMeasuredValues<T> where T : notnull
+    {
+        public VariableDefinition<T> Definition => batch.Definition;
+        public int Count => rows.Count;
+
+        public bool TryGetValue(int index, [MaybeNullWhen(false)] out T value)
+        {
+            var row = rows[index];
+            int? position = left ? row.LeftIndex : row.RightIndex;
+            if (position.HasValue) return batch[position.Value].TryGetValue(out value);
+            value = default;
+            return false;
+        }
+    }
+}

@@ -9,6 +9,7 @@ All packages target .NET 11. The model and its abstractions use the `Indelvi.Obs
 | --- | --- |
 | `Indelvi.Observations.Abstractions` | Define a value or parameter, or work with the `IMeasure` and `IObservation` interfaces. |
 | `Indelvi.Observations` | Create measures, record observations and read or write them as JSON. This package includes a dependency on the abstractions. |
+| `Indelvi.Observations.Numerics` | Select cohorts, align attempts, project values and check coverage before summarising results. |
 | `Indelvi.Observations.EntityFrameworkCore` | Map identifiers, counts and amounts to database columns. Depends on the abstractions and EF Core. |
 
 ## Record a count
@@ -154,8 +155,11 @@ For multiple definitions, use `Axiotypic.Observations.ObservationDataset.Create`
 from the application's registrations, source key and immutable catalogue revision. Its
 format 1 records each URI, local ID, discriminator, shared definition revision, procedure
 and any target scheme and codec revision. The procedure key refers to the protocol.
-This profile permits descriptive summaries only. Retain the local catalogue for statements,
-names and sequence. Change the mapping revision when changing the protocol or codec.
+Existing bindings keep the descriptive rule. A binding that declares a total also records
+its aggregation rule and protocol key. Retain the local catalogue for statements, names
+and sequence. Change the mapping revision when changing the rule, protocol or codec.
+The default rule preserves the existing manifest bytes. Upgrade readers before enabling
+an aggregation protocol. Readers that only know the descriptive rule reject the new mapping.
 
 ```csharp
 var manifest = BindingManifest.Create(catalogue, scope.SourceKey, catalogueRevision: 2);
@@ -226,6 +230,112 @@ let report = ObservationExchange.ImportBatch(handle, batch, fun _ -> scope)
 
 let previewArchive (plan: MigrationPlan) (archive: Observation array) =
     plan.DryRun(archive, fun _ -> scope)
+```
+
+## Analyse an assessment cohort
+
+Reference `Indelvi.Observations.Numerics` in the analysis project. The recording packages
+remain independent of Numerics and F#. Using the duration handle and batch above, select
+the expected case, procedure and source before applying a missingness policy.
+
+```csharp
+var selection = new Indelvi.Observations.Numerics.AssessmentSelection(
+    handle.ProcedureKey, [scope.CaseKey], context => context.SourceKey == scope.SourceKey);
+var cohort = Indelvi.Observations.Numerics.AssessmentCohort.Select(handle, batch, selection);
+var projection = cohort.Project("practice", Axiotypic.Measurements.Numerics.MissingPolicy.Omit);
+foreach (var row in projection.Report.Rows)
+{
+    if (row.OutputIndex is int i)
+        Console.WriteLine($"Source row {row.SourceIndex} supplied {projection.Column.Values[i]} minutes.");
+}
+```
+
+For a targeted handle supply one canonical `targetKey`, such as `"word-v1:17"`. Include
+`populationKey` if the definition declares one. The predicate receives matching contexts.
+Distinct attempts stay separate. Identical retransmissions with a source and record key
+contribute once. Resolve conflicting copies before selection.
+
+| Policy | Effect on eligible missing answers |
+| --- | --- |
+| `Omit` | Keep the original reason in the report and omit the value. |
+| `Reject` | Throw `ProjectionException` with the source index. |
+| `Preserve` | Keep a placeholder and a separate `Column.Present` bit when the placeholder is valid. |
+
+Check validity before reducing a preserved column. A frequency of Never is a valid zero.
+A missing clarity rating cannot use zero, so use `Omit` or `Reject` for that question.
+Import `Axiotypic.Measurements.Numerics` for `Column.CategoryCounts()` and
+`Column.TryQuantile(0.5, out var median)`. Unclear and Clear give category counts
+`[1, 0, 1]` and a lower median of Unclear.
+
+Decimal projections keep the storage unit and exact values. With the adapter namespace
+in scope, `cohort.ProjectDouble("practice", policy)` returns an approximate column plus
+its `Exact` companion. Distinct decimals can become equal doubles. Keep the report,
+source definitions and original batches alongside a saved Numerics frame.
+
+### Align attempts and check coverage
+
+Use `AssessmentAlignment.Create(left, right, mapping)` for two cohorts. An `AttemptMap`
+names both procedures and supplies a function for each side mapping source and record
+keys to a shared attempt identifier. Use a trusted roster to establish that identifier.
+The join also compares case and target. Ambiguous attempts fail. In `alignment.Rows`,
+a null index means no matching record, while a missing reason describes an existing
+record. `alignment.Project("left", "right", policy)` projects matched pairs together.
+Under `Omit` it retains complete pairs only. Each frame source index addresses
+`alignment.Rows`, which holds both original positions.
+
+Bindings default to descriptive summaries. To permit totals, apply a rule **before**
+building the catalogue. For example, the following protocol covers one 90-second
+session. In an application, look up the session window independently for each source
+and record. The expected window applies to each selected case.
+
+```csharp
+var sessions = binding.WithAggregation(AggregationRule.DisjointDurations("session-v1"));
+var registered = MeasureCatalogue.Create(ObservationShapeRegistry.Default, sessions)
+    .Resolve<Amount, decimal>(practice.Id);
+var timed = Indelvi.Observations.Numerics.AssessmentCohort.Select(registered, batch, selection);
+var window = Axiotypic.Observations.EffectiveTime.During(local.Time, local.Time.AddSeconds(90));
+var coverage = new Indelvi.Observations.Numerics.DurationCoverage("session-v1", window,
+    (source, record) => source == scope.SourceKey && record == shared.Context.RecordKey ? window : null);
+var summary = Indelvi.Observations.Numerics.AssessmentSummary.TotalDuration(timed, coverage);
+Console.WriteLine($"{summary.Total.Amount} minutes ({summary.Coverage})");
+```
+
+A duration total requires an extensive ratio measure and disjoint intervals per case.
+Adjacent sessions are allowed. Unknown or overlapping coverage fails. Gaps, missing
+answers and absent cases yield a partial result. Use `AssessmentSummary.Rate` with a
+positive duration exposure. Use `DistinctTargets` to union qualifying target keys
+across sessions before counting distinct words.
+
+For successes and opportunities, bind distinct extensive absolute counts with the same
+`AggregationRule.DisjointTrials(protocolKey)`. Supply `TrialCoverage` with the expected
+case, target and trial group keys and an `AttemptMap`. `AssessmentSummary.PoolTrials`
+checks each pair and retains the counts. For 1/2 and 9/10, `PooledFraction` is 10/12,
+while `MeanSessionFraction` is 70%. An empty session has no fraction. Zero successes in
+five trials gives zero. An absent group makes coverage partial. The caller supplies
+the evidence that trial groups are disjoint. Revalidate any derived result against its
+destination measure before recording it.
+
+### Measured reductions in F#
+
+Add `Axiotypic.Numerics.FSharp` and `Axiotypic.Values.FSharp` in the F# consumer. The
+following function computes the mean of the selected **attempts** with present answers.
+For equal weighting per child, first select one attempt per child under the protocol.
+
+```fsharp
+open Axiotypic.Measurements.Numerics
+open Axiotypic.Numerics.FSharp
+open Axiotypic.Values.FSharp
+open Axiotypic.Values.Units
+open Indelvi.Observations.Numerics
+
+let meanMinutes (cohort: AssessmentCohort<decimal>) =
+    let column = cohort.Project("practice", MissingPolicy.Omit).Column
+    let storage = nonNull column.SourceDefinition.StorageUnit
+    let samples: decimal<minute> array =
+        column.Values
+        |> Seq.map (fun x -> UnitBindings.inExact UnitBindings.minutes (DecimalQuantity(x, storage)))
+        |> Seq.toArray
+    if samples.Length = 0 then None else Some (Measured.meanDecimal samples)
 ```
 
 ## Store values with Entity Framework Core
