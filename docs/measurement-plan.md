@@ -1,0 +1,204 @@
+# Adopting and migrating Indelvi observations
+
+The recording, exchange, migration and analysis APIs are implemented. This guide covers
+the order in which to adopt them and the checks to make before switching an archive.
+See the [API guide](observations.md) for the data model and [F# examples](measurement-fsharp.md)
+for measured inputs and reductions.
+
+## Package decisions
+
+All projects target .NET 11. The versions below describe this source tree. Check
+[family versions](../observations/Directory.Build.props), [central package versions](../Directory.Packages.props)
+and [restore instructions](../README.md#dependencies) when upgrading. A version in the
+build configuration does not guarantee availability on a public feed.
+
+| Indelvi package | Build version | Use it for |
+| --- | --- | --- |
+| `Indelvi.Observations.Abstractions` | `0.1.0` | Interfaces, local values and identifiers |
+| `Indelvi.Observations` | `0.2.0-preview.1` | Measures, compact JSON, bindings, recording, exchange and migration |
+| `Indelvi.Observations.Numerics` | `0.2.0-preview.1` | Optional selection, projections, alignment and protocol summaries |
+| `Indelvi.Observations.EntityFrameworkCore` | `0.2.0` | Optional persistence converters over the abstractions and EF Core 11.0.1 |
+
+* `Axiotypic.Values`, its primitives and generators use `0.3.0`. Values owns units,
+  decimal quantities and exact conversion.
+* `Axiotypic.Measurements` and `Axiotypic.Observations` use `0.3.0-preview.1`.
+  They own variable definitions, domains, categories, context, missing responses,
+  batches, datasets and portable JSON.
+* The analysis adapter uses `Axiotypic.Measurements.Numerics` `0.3.0-preview.1` and
+  `Axiotypic.Numerics` `0.11.0`. Recording and migration do not require the adapter.
+* F# callers can add `Axiotypic.Values.FSharp` `0.3.0` and, for measured reductions,
+  `Axiotypic.Numerics.FSharp` `0.11.0`. The F# tests use `FSharp.Core` `11.0.100`.
+  The Indelvi libraries expose the same .NET API to both languages.
+
+## Adoption order
+
+| Step | What to verify | Executable examples |
+| --- | --- | --- |
+| 1. Preserve the local model | Existing IDs, times, numeric discriminators, closed shapes and JSON round trips | [Observations](../observations/test/Indelvi.Observations.Tests/ObservationTests.cs), [shapes](../observations/test/Indelvi.Observations.Tests/ObservationShapeRegistryTests.cs) |
+| 2. Register trusted measures | URI, variable revision, procedure, codebook, target scheme and unit agree | [Catalogue](../observations/test/Indelvi.Observations.Tests/MeasureCatalogueTests.cs) |
+| 3. Exercise recording and individual exchange | Conversions are exact, scope is independent and unrepresentable results remain available | [Exchange](../observations/test/Indelvi.Observations.Tests/ObservationExchangeTests.cs), [F# bindings](../observations/test/Indelvi.Observations.FSharp.Tests/BindingTests.fs) |
+| 4. Upgrade readers before writers | Reject incompatible mappings, retain failed positions and rehearse archive conversion | [Batches and datasets](../observations/test/Indelvi.Observations.Tests/BatchExchangeTests.cs), [migration](../observations/test/Indelvi.Observations.Tests/ObservationMigrationTests.cs) |
+| 5. Enable analysis per protocol | Verify exclusions, pairing, expected coverage and denominators | [Cohorts](../observations/test/Indelvi.Observations.Numerics.Tests/CohortTests.cs), [durations](../observations/test/Indelvi.Observations.Numerics.Tests/DurationTests.cs), [trials](../observations/test/Indelvi.Observations.Numerics.Tests/TrialTests.cs) |
+
+Keep existing local readers and writers in place until the replacement passes these
+checks. A project that only records local answers can stop after step 1. Registering
+a measure does not rewrite observations or migrate a database.
+
+For EF Core, verify that the column preserves the actual decimal precision and scale.
+Retain null for missing answers. A valid zero, false or Never is data. Test compiled
+models with the chosen sentinels and database constraints. See the
+[EF Core guide](../observations/README.md#store-values-with-entity-framework-core).
+
+## Binding manifest
+
+The shared dataset carries definitions and observations. A separate
+[`BindingManifest`](../observations/src/Indelvi.Observations/BindingManifest.cs)
+records how to interpret them locally. Build it from trusted registrations with
+`BindingManifest.Create(catalogue, sourceKey, catalogueRevision)`. Use one immutable
+positive revision per mapping snapshot within the source.
+
+| Format 1 fields | Purpose |
+| --- | --- |
+| `format`, `sourceKey`, `catalogueRevision`, `bindings` | Identify the snapshot and list bindings in numeric measure ID order |
+| `measureId`, `uri`, `discriminator` | Identify the local measure and JSON shape |
+| `definitionKey`, `definitionRevision`, `procedureKey` | Pin the shared variable and administration procedure |
+| `extensive`, `aggregation`, optional `aggregationProtocol` | Record extensivity and the descriptive or protocol-specific rule |
+| `targetScheme`, `targetType`, `codecRevision` | For targeted bindings only, identify the vocabulary, `integer` or `text` and codec revision 1 |
+
+`Write` produces the mapping. `Verify` checks byte and depth limits, rejects duplicate
+properties and compares the parsed document against the expected snapshot, including
+binding order. It does not authenticate the sender. Keep the local names, statements,
+sequence, decoder implementation and protocol documents with the trusted catalogue.
+The file cannot install a codec or decide whether an attempt qualifies.
+
+Default `descriptive` bindings retain their existing format 1 representation. For
+`disjointDurations` or `disjointTrials`, supply the protocol key and issue a new
+catalogue revision. Upgrade readers before sending that mapping. A reader expecting
+a descriptive snapshot will reject it. Also revise the mapping when a procedure,
+target scheme, codec or shared definition changes. A catalogue revision and an
+individual variable's definition revision serve different purposes.
+
+## Inventory the archive
+
+Work on one source and historical catalogue revision at a time. Preserve a read-only
+copy of the declarations, records, scope assignments and protocol evidence. Give
+[`ObservationMigration.Inspect`](../observations/src/Indelvi.Observations/ObservationMigration.cs)
+all declarations, including duplicates. The first declaration appears in `Inventory`
+as `Original` alongside the `Status` and any known `Destination`. `StatusCounts` counts
+distinct measure IDs. It does not count observations.
+
+| `MigrationStatus` | Meaning and action |
+| --- | --- |
+| `Compatible` | The ID, URI, closed type, level, extensivity and unit agree. Keep the local answer and validate its export. |
+| `Convertible` | An explicit old-to-new ID mapping selects a different duration measure with compatible shape, level and extensivity. Check every value. |
+| `Unresolved` | A registration or known source duration unit is missing. Recover the declaration or registration before retrying. |
+| `Conflicting` | Examples include inconsistent declarations for one ID, an ID that disagrees with its URI, an incompatible shape or an ambiguous route. Investigate the entire ID. |
+
+The inventory checks representation. Confirm independently which procedure, vocabulary
+and units applied historically. The same number could mean seconds or minutes. Changing
+the storage unit in place would silently reinterpret every existing answer.
+
+## Preview, write and read back
+
+This complete C# example uses `Indelvi.Observations`. Source revision 1 stored seconds.
+Destination revision 2 uses a new URI for minutes. The example deliberately exports a
+**partial** dataset to show how to retain the rejected position. In a full migration,
+resolve every rejection and call `preview.Write(data, metadata)` with the default policy.
+
+```csharp
+using System;
+using System.Collections.Generic;
+using System.IO;
+using Axiotypic.Measurements;
+using Axiotypic.Values.Units;
+using Indelvi.Observations;
+
+static Measure<Amount> Practice(string unit) => new(
+    new Uri("https://example.org/measures/practice-" + unit),
+    MeasurementLevel.Ratio, "Practice", "Time spent practising independently.",
+    unit: unit, isExtensive: true);
+
+var seconds = Practice("s");
+var minutes = Practice("min");
+var binding = MeasureBinding.Duration(minutes, new DefinitionId("practice.duration", 2),
+    procedureKey: "independent-v1", maximum: 240m);
+var catalogue = MeasureCatalogue.Create(ObservationShapeRegistry.Default, binding);
+var scope = new ExchangeScope("child-7", "timer-1");
+var manifest = BindingManifest.Create(catalogue, scope.SourceKey, catalogueRevision: 2);
+var mapping = new Dictionary<MeasureId, MeasureId> { [seconds.Id] = minutes.Id };
+var plan = ObservationMigration.Inspect(manifest, 1, [seconds], mapping);
+
+var first = seconds.CreateObservation(new Amount(90m));
+var second = seconds.CreateObservation(new Amount(1m));
+var preview = plan.DryRun([first, second], _ => scope);
+if (plan.Inventory[0].Status != MigrationStatus.Convertible ||
+    preview.AcceptedCount != 1 || preview.RejectedCount != 1 ||
+    preview.Rows[1].Issue?.ConversionError != ConversionError.Inexact)
+    throw new InvalidOperationException("Review the conversion decisions.");
+
+using var data = new MemoryStream();
+using var metadata = new MemoryStream();
+preview.Write(data, metadata, allowPartial: true);
+data.Position = metadata.Position = 0;
+
+var limits = new Axiotypic.Observations.ObservationDatasetLimits(
+    maxBytes: 65536, maxDepth: 16, maxDefinitions: 1,
+    maxCategories: 0, maxBatches: 1, maxRows: 1);
+var restored = ObservationExchange.ImportDataset(
+    manifest, metadata, 8192, 8, data, limits, (batch, row) => scope);
+if (restored.ImportedCount != 1 || restored.Rows[0].Local is not Observation<Amount> copy ||
+    copy.Id != first.Id || copy.Time != first.Time || copy.Recorded != first.Recorded ||
+    copy.MeasureId != minutes.Id || copy.Value.GetAmount() != 1.5m)
+    throw new InvalidOperationException("The migrated answer failed verification.");
+```
+
+The 90-second answer becomes 1.5 minutes. One second has no exact decimal representation
+in minutes. The second row remains in the preview with its issue and original value.
+Keeping seconds as the destination unit would let both values through if the bounds
+also admit them.
+
+### Cutover and rollback
+
+1. Supply the independent scope for each original zero-based index to `DryRun`. Return
+   null when unknown. The constant scope above works only for a single known case and
+   source. The plan neither assigns IDs nor consults a clock.
+2. Reconcile `AcceptedCount + RejectedCount` with the archive size and review `IssueCounts`.
+   Keep `SourceCatalogueRevision`, the crosswalk, the manifest and every preview row.
+   Each `SourceIndex` links an `Original` to its `Candidate` and output `BatchIndex` and
+   `RowIndex`, or to an `Issue`. Accepted rows retain their order. A change of registration
+   starts a new batch. A rejection consumes no output position.
+3. Write the dataset and the manifest to **separate new, empty streams**. For files use
+   `FileMode.CreateNew` alongside the archive. The caller owns both streams. The two
+   writes are independent. If either fails, discard the incomplete pair and retry with
+   new destinations. The default writer refuses any rejected rows.
+4. Reopen both files with the intended reader and trusted catalogue. Set limits for the
+   manifest and dataset separately. Dataset row and category limits apply across the
+   whole document. Compare every restored ID, time, target, case, source and value with
+   the approved preview. Account for any authorised exclusions separately.
+5. Switch readers only after both files and the position report agree. Retain the
+   original archive and its reader so that reverting the switch restores the previous
+   interpretation. The library provides in-process APIs. The application owns file
+   publication, database transactions, audit storage and rollback.
+
+## Release checks
+
+Use the SDK in [global.json](../global.json). From the repository root run the solution
+checks and the Release build of the family.
+
+```shell
+dotnet format Indelvi.slnx --verify-no-changes
+dotnet build Indelvi.slnx
+dotnet test --solution Indelvi.slnx
+dotnet build observations/observations.slnf -c Release
+dotnet test --solution observations/observations.slnf -c Release --no-build
+```
+
+Pack the recording and analysis projects in Release. Restore clean C# and F# consumers
+from those packages and the compatible abstractions package. Run the examples in all
+three guides, including the [F# unit mismatch check](measurement-fsharp.md#check-the-unit-boundary).
+Confirm the recording consumer works without Numerics and the C# consumer without
+FSharp.Core. Compare archived compact JSON and descriptive manifests with their fixtures
+before changing a package version or enabling a protocol.
+
+FHIR and xAPI mappings, archive-specific scope resolution and any policy for rounding
+inexact quantities remain outside the implemented exchange profile.

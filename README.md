@@ -11,7 +11,12 @@ Indelvi licenses the code under the [MIT licence](LICENSE).
 | --- | --- |
 | [Observations](observations/README.md) | Measures, observation values, identifiers, JSON support, Axiotypic exchange and optional Numerics and EF Core adapters |
 
-FHIR and xAPI mappings are proposed.
+The [Observations API guide](docs/observations.md) covers developmental measures,
+exchange and cohort analysis. See the [F# examples](docs/measurement-fsharp.md) for
+measured quantities and the [migration and release guide](docs/measurement-plan.md)
+for adopting the packages and converting existing records.
+
+FHIR and xAPI mappings remain future work.
 
 ### Layout of a family
 
