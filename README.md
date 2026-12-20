@@ -11,7 +11,10 @@ Indelvi licenses the code under the [MIT licence](LICENSE).
 | --- | --- |
 | [Observations](observations/README.md) | Measures, observation values, identifiers and JSON support |
 
-FHIR and xAPI mappings and a bridge to Axiotypic Numerics data frames are proposed.
+The [proposed Observations API](docs/observations.md) binds developmental measures to
+Axiotypic variable definitions and observation records. See the
+[implementation plan](docs/measurement-plan.md) and [F# examples](docs/measurement-fsharp.md).
+FHIR and xAPI mappings and a bridge to Numerics data frames are also proposed.
 
 ### Layout of a family
 
