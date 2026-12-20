@@ -48,6 +48,9 @@ public sealed class TargetCodec<TParam> where TParam : struct, IEquatable<TParam
     /// <summary>The vocabulary and revision that qualify these identifiers.</summary>
     public string Scheme { get; }
 
+    internal MeasurementParameterType Kind =>
+        _integer is null ? MeasurementParameterType.Text : MeasurementParameterType.Integer;
+
     internal object Identity => (Scheme, _integer, _text);
 
     /// <summary>Encodes a target and verifies that the decoder reconstructs it.</summary>

@@ -9,7 +9,7 @@ namespace Indelvi.Observations;
 
 /// <summary>Maps present, representable answers between compact and shared observations.</summary>
 /// <remarks>Supply the expected scope from a trusted case mapping. Keep the shared row on failure.</remarks>
-public static class ObservationExchange
+public static partial class ObservationExchange
 {
     /// <summary>Exports a previously recorded answer in its declared storage unit.</summary>
     public static Shared.Observation<TStored> Export<TValue, TStored>(RegisteredMeasure<TValue, TStored> handle,

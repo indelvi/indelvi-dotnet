@@ -21,21 +21,23 @@ public interface IMeasureBinding
 
 internal sealed class Binding(
     Measure measure, IVariableDefinition variable, string procedureKey,
-    Type observationType, object? targetIdentity, Func<ObservationShape, object> register) : IMeasureBinding
+    Type observationType, object? targetIdentity, Func<ObservationShape, IExchangeRegistration> register) : IMeasureBinding
 {
     public Measure Measure => measure;
     public IVariableDefinition Variable => variable;
     public string ProcedureKey => procedureKey;
     internal Type ObservationType => observationType;
     internal object? TargetIdentity => targetIdentity;
-    internal object Register(ObservationShape shape) => register(shape);
+    internal IExchangeRegistration Register(ObservationShape shape) => register(shape);
 }
 
 /// <summary>Checks local shapes, identifiers and protocols before issuing typed registrations.</summary>
 /// <remarks>Build a new immutable catalogue for each configuration revision.</remarks>
 public sealed class MeasureCatalogue
 {
-    private readonly Dictionary<MeasureId, object> _handles = [];
+    private readonly Dictionary<MeasureId, IExchangeRegistration> _handles = [];
+
+    internal IEnumerable<IExchangeRegistration> Registrations => _handles.Values;
 
     private MeasureCatalogue(ObservationShapeRegistry shapes, IMeasureBinding[] bindings)
     {

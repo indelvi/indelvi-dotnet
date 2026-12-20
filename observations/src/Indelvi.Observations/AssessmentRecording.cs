@@ -52,7 +52,7 @@ public static class AssessmentRecording
         }
     }
 
-    private static bool TryConvert(RegisteredMeasure<Amount, decimal> handle, DecimalQuantity input,
+    internal static bool TryConvert(RegisteredMeasure<Amount, decimal> handle, DecimalQuantity input,
         out Amount amount, [NotNullWhen(false)] out AssessmentIssue? issue)
     {
         ArgumentNullException.ThrowIfNull(handle);

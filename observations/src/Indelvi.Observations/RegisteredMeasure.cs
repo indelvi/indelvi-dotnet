@@ -2,13 +2,14 @@
 // Indelvi licenses this file to you under the MIT license.
 
 using Axiotypic.Measurements;
+using Shared = Axiotypic.Observations;
 
 namespace Indelvi.Observations;
 
 internal sealed record ValueCodec<TValue, TStored>(Func<TValue, TStored> Encode, Func<TStored, TValue> Decode);
 
 /// <summary>A plain measure validated against a catalogue and a wire shape.</summary>
-public sealed class RegisteredMeasure<TValue, TStored>
+public sealed class RegisteredMeasure<TValue, TStored> : IExchangeRegistration
     where TValue : struct, IEquatable<TValue>, IObservationValue
     where TStored : notnull
 {
@@ -35,10 +36,27 @@ public sealed class RegisteredMeasure<TValue, TStored>
     public ObservationShape Shape { get; }
 
     internal ValueCodec<TValue, TStored> Codec { get; }
+
+    Measure IExchangeRegistration.Measure => Measure;
+    IVariableDefinition IExchangeRegistration.Variable => Variable;
+    string? IExchangeRegistration.TargetScheme => null;
+    MeasurementParameterType? IExchangeRegistration.TargetKind => null;
+
+    Observation? IExchangeRegistration.Import(Shared.IObservationBatch batch, int index, ExchangeScope scope,
+        out AssessmentIssue? issue) =>
+        ObservationExchange.TryImport(this, ((Shared.ObservationBatch<TStored>)batch)[index], scope,
+            out var imported, out issue) ? imported.Local : null;
+
+    IExportBuffer IExchangeRegistration.CreateBuffer() =>
+        new ExportBuffer<Observation<TValue>, TStored>(Variable, (row, scope) =>
+        {
+            ObservationExchange.TryExport(this, row, scope, out var shared, out var issue);
+            return (shared, issue);
+        });
 }
 
 /// <summary>A parameterised measure validated against a catalogue and a wire shape.</summary>
-public sealed class RegisteredMeasure<TValue, TParam, TStored>
+public sealed class RegisteredMeasure<TValue, TParam, TStored> : IExchangeRegistration
     where TValue : struct, IEquatable<TValue>, IObservationValue
     where TParam : struct, IEquatable<TParam>, IObservationParameter
     where TStored : notnull
@@ -70,4 +88,21 @@ public sealed class RegisteredMeasure<TValue, TParam, TStored>
     public TargetCodec<TParam> Target { get; }
 
     internal ValueCodec<TValue, TStored> Codec { get; }
+
+    Measure IExchangeRegistration.Measure => Measure;
+    IVariableDefinition IExchangeRegistration.Variable => Variable;
+    string? IExchangeRegistration.TargetScheme => Target.Scheme;
+    MeasurementParameterType? IExchangeRegistration.TargetKind => Target.Kind;
+
+    Observation? IExchangeRegistration.Import(Shared.IObservationBatch batch, int index, ExchangeScope scope,
+        out AssessmentIssue? issue) =>
+        ObservationExchange.TryImport(this, ((Shared.ObservationBatch<TStored>)batch)[index], scope,
+            out var imported, out issue) ? imported.Local : null;
+
+    IExportBuffer IExchangeRegistration.CreateBuffer() =>
+        new ExportBuffer<Observation<TValue, TParam>, TStored>(Variable, (row, scope) =>
+        {
+            ObservationExchange.TryExport(this, row, scope, out var shared, out var issue);
+            return (shared, issue);
+        });
 }
