@@ -1,10 +1,76 @@
 // Licensed to Indelvi under one or more agreements.
 // Indelvi licenses this file to you under the MIT license.
 
+using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
+
 namespace Indelvi.Observations.EntityFrameworkCore.Tests;
 
 public sealed class ValueConverterTests
 {
+    [Fact]
+    public void BinaryChoicesUseBothBooleanValues()
+    {
+        var binary = BinaryToBooleanConverter.Default;
+        var answer = YesNoToBooleanConverter.Default;
+
+        Assert.Equal(false, binary.ConvertToProvider(Binary.False));
+        Assert.Equal(true, binary.ConvertToProvider(Binary.True));
+        Assert.Equal(Binary.False, binary.ConvertFromProvider(false));
+        Assert.Equal(Binary.True, binary.ConvertFromProvider(true));
+        Assert.Equal(false, answer.ConvertToProvider(YesNo.No));
+        Assert.Equal(true, answer.ConvertToProvider(YesNo.Yes));
+        Assert.Equal(YesNo.No, answer.ConvertFromProvider(false));
+        Assert.Equal(YesNo.Yes, answer.ConvertFromProvider(true));
+    }
+
+    [Fact]
+    public void RatingsKeepTheirStoredCodes()
+    {
+        AssertCode(BehaviorFrequencyToByteConverter.Default, BehaviorFrequency.Never, 0);
+        AssertCode(BehaviorFrequencyToByteConverter.Default, BehaviorFrequency.Emerging, 10);
+        AssertCode(BehaviorFrequencyToByteConverter.Default, BehaviorFrequency.Developing, 50);
+        AssertCode(BehaviorFrequencyToByteConverter.Default, BehaviorFrequency.Achieved, 90);
+        AssertCode(SpeechClarityToByteConverter.Default, SpeechClarity.Unclear, 10);
+        AssertCode(SpeechClarityToByteConverter.Default, SpeechClarity.Developing, 50);
+        AssertCode(SpeechClarityToByteConverter.Default, SpeechClarity.Clear, 90);
+        AssertCode(CompletenessToByteConverter.Default, Completeness.Partial, 10);
+        AssertCode(CompletenessToByteConverter.Default, Completeness.Developing, 50);
+        AssertCode(CompletenessToByteConverter.Default, Completeness.Complete, 90);
+
+        static void AssertCode<T>(ValueConverter<T, byte> converter, T rating, byte code)
+        {
+            Assert.Equal(code, converter.ConvertToProvider(rating));
+            Assert.Equal(rating, converter.ConvertFromProvider(code));
+        }
+    }
+
+    [Fact]
+    public void RejectsUninitialisedValuesInsteadOfStoringAnAnswerOrCode()
+    {
+        Assert.Throws<InvalidOperationException>(() => YesNoToBooleanConverter.ConvertTo(default));
+        Assert.Throws<InvalidOperationException>(() => SpeechClarityToByteConverter.ConvertTo(default));
+        Assert.Throws<InvalidOperationException>(() => CompletenessToByteConverter.ConvertTo(default));
+    }
+
+    [Theory]
+    [InlineData(1)]
+    [InlineData(51)]
+    [InlineData(byte.MaxValue)]
+    public void RejectsUnknownRatingCodes(byte code)
+    {
+        Assert.Throws<InvalidOperationException>(() => BehaviorFrequencyToByteConverter.ConvertFrom(code));
+        Assert.Throws<InvalidOperationException>(() => SpeechClarityToByteConverter.ConvertFrom(code));
+        Assert.Throws<InvalidOperationException>(() => CompletenessToByteConverter.ConvertFrom(code));
+    }
+
+    [Fact]
+    public void OnlyFrequencyAcceptsZeroAsARating()
+    {
+        Assert.Equal(BehaviorFrequency.Never, BehaviorFrequencyToByteConverter.ConvertFrom(0));
+        Assert.Throws<InvalidOperationException>(() => SpeechClarityToByteConverter.ConvertFrom(0));
+        Assert.Throws<InvalidOperationException>(() => CompletenessToByteConverter.ConvertFrom(0));
+    }
+
     [Theory]
     [InlineData((long)ObservationId.MinIdValue)]
     [InlineData((long)ObservationId.MaxIdValue)]

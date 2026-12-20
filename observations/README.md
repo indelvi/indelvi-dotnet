@@ -9,7 +9,7 @@ All packages target .NET 11. The model and its abstractions use the `Indelvi.Obs
 | --- | --- |
 | `Indelvi.Observations.Abstractions` | Define a value or parameter, or work with the `IMeasure` and `IObservation` interfaces. |
 | `Indelvi.Observations` | Create measures, record observations and read or write them as JSON. This package includes a dependency on the abstractions. |
-| `Indelvi.Observations.EntityFrameworkCore` | Map identifiers, counts and amounts to database columns. Depends on the abstractions and EF Core. |
+| `Indelvi.Observations.EntityFrameworkCore` | Map identifiers, counts, amounts, binary choices and ratings to database columns. Depends on the abstractions and EF Core. |
 
 ## Record a count
 
@@ -150,6 +150,21 @@ the whole digits, or use another storage format that preserves the value.
 The default converters throw `InvalidOperationException` when a stored value falls outside
 the model type's range. Counts and amounts can be zero. Both identifiers must be nonzero.
 
+### Binary choices and ratings
+
+| Converter | Provider values |
+| --- | --- |
+| `BinaryToBooleanConverter` | `false` or `true` |
+| `YesNoToBooleanConverter` | `false` for No, `true` for Yes |
+| `BehaviorFrequencyToByteConverter` | 0 Never, 10 Emerging, 50 Developing, 90 Achieved |
+| `SpeechClarityToByteConverter` | 10 Unclear, 50 Developing, 90 Clear |
+| `CompletenessToByteConverter` | 10 Partial, 50 Developing, 90 Complete |
+
+Use each converter's `Default` instance with `HasConversion`. The rating converters reject
+unknown codes. Zero means Never only for frequency. An uninitialised `YesNo` has no answer,
+so the converter rejects it. Use `YesNo.No` to store No. For missing observations, use a nullable
+property and column. EF Core passes nulls through without calling the converter.
+
 ### Compiled models
 
 EF Core 11 writes the default identifier as zero when it generates a compiled model.
@@ -159,6 +174,24 @@ For compiled models, use `ObservationIdToInt64Converter.WithZeroSentinel` and
 These converters also read zero from a row as an uninitialised identifier, so use them
 only when the database enforces the valid identifier ranges. All other values pass
 through the same validation as the default converters.
+
+EF Core also converts each property's sentinel (the value it treats as unset) when it
+generates a model. The default structs for `YesNo`, `SpeechClarity` and `Completeness`
+are invalid. For non-nullable properties that the application always writes, set a valid
+sentinel before generating the model:
+
+```csharp
+assessment.Property(a => a.Answer).HasConversion(YesNoToBooleanConverter.Default)
+    .HasSentinel(YesNo.No);
+assessment.Property(a => a.Clarity).HasConversion(SpeechClarityToByteConverter.Default)
+    .HasSentinel(SpeechClarity.Unclear);
+assessment.Property(a => a.Progress).HasConversion(CompletenessToByteConverter.Default)
+    .HasSentinel(Completeness.Partial);
+```
+
+Use this pattern only when the database does not generate a default for the property.
+Otherwise EF Core could omit a real answer that equals the sentinel. A nullable property
+can use null as its sentinel.
 
 ## Build and test
 

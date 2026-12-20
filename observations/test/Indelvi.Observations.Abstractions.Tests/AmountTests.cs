@@ -67,9 +67,7 @@ public class AmountTests
         var amount = new Amount(42m);
         IObservationValue observationValue = amount;
 
-        var act = () => { _ = observationValue.GetCount(); };
-
-        _ = Assert.Throws<ValueTypeMismatchException>(act);
+        _ = Assert.Throws<ValueTypeMismatchException>(() => observationValue.GetCount());
     }
 
     [Fact]

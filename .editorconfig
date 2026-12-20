@@ -1,4 +1,6 @@
 # Formatting and code-style preferences. Analyzer severities are in eng/analyzers.globalconfig.
+# Everything above "Repository settings" is the maintainers' shared .NET style, kept as it is so the two can
+# be compared. Put this repository's own settings in the sections after that banner.
 # top-most EditorConfig file
 root = true
 
@@ -332,3 +334,31 @@ dotnet_style_prefer_auto_properties = false:suggestion
 # ReSharper properties
 resharper_space_within_single_line_array_initializer_braces = true
 resharper_wrap_object_and_collection_initializer_style = chop_always
+
+# **************************************************************************************************
+# Repository settings
+# **************************************************************************************************
+
+# Solution and solution filter files
+[*.{slnx,slnf}]
+indent_size = 2
+
+# Visual Studio reads its spelling exclusion dictionary as UTF-16 LE with a byte order mark.
+# .gitattributes stores it as UTF-8, so it diffs as text.
+[*.dic]
+charset = utf-16le
+
+[*.cs]
+# License header. IDE0073 enforces it (eng/analyzers.globalconfig).
+file_header_template = Licensed to Indelvi under one or more agreements.\nIndelvi licenses this file to you under the MIT license.
+
+# Spelling, checked by Visual Studio, with British and American spellings both accepted. Add a word to
+# spelling.dic only when it is spelled correctly, such as a name.
+spelling_languages = en-us,en-gb
+spelling_checkable_types = strings,identifiers,comments
+spelling_error_severity = information
+spelling_exclusion_path = ./spelling.dic
+
+# Test projects need no path-based overrides: xunit.analyzers suppresses CA1515 on test classes and
+# CA2007 in test methods. If one becomes necessary, end its section glob in `/**.cs`, not `/**/*.cs`:
+# Roslyn compiles `**` to `.*`, so `**/*.Tests/**/*.cs` misses files at a test project's root.
