@@ -9,7 +9,7 @@ Indelvi licenses the code under the [MIT licence](LICENSE).
 
 | Directory | Family |
 | --- | --- |
-| [Observations](observations/README.md) | Measures, observation values, identifiers, JSON support and optional EF Core converters |
+| [Observations](observations/README.md) | Measures, observation values, identifiers, JSON support, Axiotypic exchange and optional EF Core converters |
 
 FHIR and xAPI mappings and a bridge to Axiotypic Numerics data frames are proposed.
 
@@ -34,7 +34,7 @@ FHIR and xAPI mappings and a bridge to Axiotypic Numerics data frames are propos
 
 ## Dependencies
 
-Until Axiotypic publishes its value packages on nuget.org, `NuGet.config` sends only `Axiotypic.*`
+Until Axiotypic publishes its packages on nuget.org, `NuGet.config` sends only `Axiotypic.*`
 to GitHub Packages. GitHub requires authentication to download these packages. CI uses its read-only
 job token during restore.
 

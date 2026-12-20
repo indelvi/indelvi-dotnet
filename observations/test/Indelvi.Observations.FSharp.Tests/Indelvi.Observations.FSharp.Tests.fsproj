@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>$(LibraryTargetFrameworks)</TargetFramework>
+    <GenerateProgramFile>false</GenerateProgramFile>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="BindingTests.fs" />
+    <ProjectReference Include="../../src/Indelvi.Observations/Indelvi.Observations.csproj" />
+    <PackageReference Include="Axiotypic.Values.FSharp" />
+    <PackageReference Include="FSharp.Core" />
+  </ItemGroup>
+</Project>

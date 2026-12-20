@@ -62,6 +62,68 @@ serialise through the options that use the modified resolver.
 ordinal text identifiers. If distinct parameters can share an identifier, supply your own
 comparer for sorted collections.
 
+## Bind a measure and exchange an answer
+
+Use a catalogue to associate a local URI with an exact definition revision, a procedure and
+a registered JSON shape. The stored unit comes from the measure. Pass a quantity in its
+original unit and the recording API converts it exactly before checking the bounds.
+
+```csharp
+using System;
+using Axiotypic.Measurements;
+using Axiotypic.Values.Units;
+using Indelvi.Observations;
+
+var practice = new Measure<Amount>(new Uri("https://example.org/measures/practice-v1"),
+    MeasurementLevel.Ratio, "Practice", "Time spent practising.",
+    unit: "min", isExtensive: true);
+var binding = MeasureBinding.Duration(practice, new DefinitionId("practice.duration", 1),
+    procedureKey: "independent-v1", maximum: 240m);
+var catalogue = MeasureCatalogue.Create(ObservationShapeRegistry.Default, binding);
+var handle = catalogue.Resolve<Amount, decimal>(practice.Id);
+var input = new DecimalQuantity(90m, KnownUnits.Second);
+var local = AssessmentRecording.RecordQuantity(handle, input, TimeProvider.System);
+
+var scope = new ExchangeScope("child-7", "timer-1");
+var shared = ObservationExchange.Export(handle, local, scope);
+var imported = ObservationExchange.Import(handle, shared, scope);
+Console.WriteLine(imported.Local.Value.GetAmount()); // 1.5 minutes
+```
+
+`TryRecordQuantity` reports the underlying conversion error or domain issue. One second in
+minutes is inexact. Use a finer storage unit or record a separately documented rounding
+decision. An unbound measure still works with the original local factories and JSON.
+
+For ratings use `MeasureBinding.SpeechClarity`, `Completeness`, `BehaviorFrequency` or
+`Binary`. Use `AbsoluteCount` for counts with implicit unit one. A parameterised rating
+requires its closed shape and a reversible `TargetCodec.Integer` or `TargetCodec.Text`.
+For example, `word-v1:17` identifies a word in a vocabulary. The case identifies the child.
+
+Supply the expected scope on import from a trusted case mapping. `TryImport` rejects a
+different scope, revision, procedure or target scheme. A missing result, an interval or a
+timestamp with sub-millisecond precision cannot become a compact answer. Keep the shared
+row on failure. Use `ObservationExchange.Export(handle, imported)` on a successful import
+to retain the original offsets and result availability.
+
+## Measured input in F#
+
+Reference `Axiotypic.Values.FSharp` in the F# caller. The same .NET catalogue and recording
+methods accept quantities from its unit bindings. The following function requires seconds.
+
+```fsharp
+open System
+open Microsoft.FSharp.Data.UnitSystems.SI.UnitSymbols
+open Axiotypic.Values.FSharp
+open Indelvi.Observations
+
+let recordTimer (handle: RegisteredMeasure<Amount, decimal>) (elapsed: decimal<s>) =
+    let input = UnitBindings.ofDecimal UnitBindings.seconds elapsed
+    AssessmentRecording.RecordQuantity(handle, input, TimeProvider.System)
+```
+
+Use `recordTimer handle 90M<s>` for the duration above. F# checks the source unit at compile
+time. The registration connects that quantity to the unit used by the local `Amount`.
+
 ## Store values with Entity Framework Core
 
 Install `Indelvi.Observations.EntityFrameworkCore` only in projects that use EF Core.
@@ -133,7 +195,7 @@ can use null as its sentinel.
 
 ## Build and test
 
-After configuring access to Axiotypic's value packages, run these commands from the repository root.
+After configuring access to Axiotypic's Values, Measurements and Observations packages, run these commands from the repository root.
 
 ```shell
 dotnet build observations/observations.slnf
