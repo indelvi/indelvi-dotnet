@@ -9,7 +9,7 @@ Indelvi licenses the code under the [MIT licence](LICENSE).
 
 | Directory | Family |
 | --- | --- |
-| [Observations](observations/README.md) | Measures, observation values, identifiers and JSON support |
+| [Observations](observations/README.md) | Measures, observation values, identifiers, JSON support and optional EF Core converters |
 
 FHIR and xAPI mappings and a bridge to Axiotypic Numerics data frames are proposed.
 
