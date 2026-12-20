@@ -10,6 +10,7 @@
     <PackageVersion Include="Axiotypic.Values.Primitives" Version="0.2.0" />
     <PackageVersion Include="CommunityToolkit.Diagnostics" Version="8.4.2" />
     <PackageVersion Include="CommunityToolkit.HighPerformance" Version="8.4.2" />
+    <PackageVersion Include="Microsoft.EntityFrameworkCore" Version="11.0.1" />
     <PackageVersion Include="System.IO.Hashing" Version="11.0.1" />
     <PackageVersion Include="System.Numerics.Tensors" Version="11.0.0" />
   </ItemGroup>
@@ -21,6 +22,7 @@
   </ItemGroup>
 
   <ItemGroup Label="Tests">
+    <PackageVersion Include="Microsoft.EntityFrameworkCore.Sqlite" Version="11.0.1" />
     <PackageVersion Include="Microsoft.Extensions.TimeProvider.Testing" Version="11.1.0" />
     <PackageVersion Include="Microsoft.Testing.Platform" Version="2.5.3" />
     <PackageVersion Include="Microsoft.Testing.Platform.MSBuild" Version="2.5.3" />

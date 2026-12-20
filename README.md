@@ -9,7 +9,7 @@ Indelvi licenses the code under the [MIT licence](LICENSE).
 
 | Directory | Family |
 | --- | --- |
-| [Observations](observations/README.md) | Measures, observation values, identifiers and JSON support |
+| [Observations](observations/README.md) | Measures, observation values, identifiers, JSON support and optional EF Core converters |
 
 The [Observations API proposal](docs/observations.md) shows how to bind a developmental
 measure and protocol to Axiotypic definitions, exchange typed answers and select eligible
