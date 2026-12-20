@@ -60,7 +60,10 @@ dotnet test --solution Indelvi.slnx
   from nuget.org. Actions are public and pinned by commit. The SDK is a public release. Add no other
   private feed, package, workflow, URL or internal identifier.
 - **Warnings are errors.** All .NET analyzers are on, with the severities in `eng/analyzers.globalconfig`.
-  Public APIs need XML documentation.
+  The build also fails on the code-style rules in `.editorconfig` that are warnings, including a missing
+  licence header. Public APIs need XML documentation.
+- **Formatting follows `.editorconfig`.** Run `dotnet format Indelvi.slnx` before you push. CI fails if it
+  would change anything.
 - **Package versions are central,** in `Directory.Packages.props`.
 
 ## Before going public

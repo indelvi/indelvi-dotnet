@@ -44,6 +44,12 @@ jobs:
           NuGetPackageSourceCredentials_axiotypic: Username=${{ github.actor }};Password=${{ github.token }}
         run: dotnet restore "$SOLUTION"
 
+      # Formatting does not depend on the platform, so check it once, on Linux. The build itself fails on
+      # code-style warnings; this also checks whitespace and the order of using directives.
+      - name: Check formatting
+        if: ${{ !inputs.windows }}
+        run: dotnet format "$SOLUTION" --verify-no-changes --no-restore
+
       - name: Build
         run: dotnet build "$SOLUTION" --no-restore --configuration Release
 

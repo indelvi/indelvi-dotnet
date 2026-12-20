@@ -50,6 +50,63 @@ public sealed class PersistenceTests
         Assert.Contains(type, error.Message, StringComparison.Ordinal);
     }
 
+    [Fact]
+    public void ReadsAndQueriesChoicesAndRatingsIncludingFalseAndZero()
+    {
+        using var context = new ObservationContext();
+        context.Database.OpenConnection();
+        context.Database.EnsureCreated();
+
+        var original = new Assessment
+        {
+            Id = 1,
+            Flag = Binary.True,
+            Answer = YesNo.No,
+            Frequency = BehaviorFrequency.Never,
+            Clarity = SpeechClarity.Unclear,
+            Progress = Completeness.Complete
+        };
+        context.Add(original);
+        context.SaveChanges();
+        context.ChangeTracker.Clear();
+
+        var stored = context.Set<Assessment>().Single(row =>
+            row.Answer == YesNo.No && row.Frequency == BehaviorFrequency.Never);
+        Assert.Equal(original.Flag, stored.Flag);
+        Assert.Equal(original.Answer, stored.Answer);
+        Assert.Equal(original.Frequency, stored.Frequency);
+        Assert.Equal(original.Clarity, stored.Clarity);
+        Assert.Equal(original.Progress, stored.Progress);
+    }
+
+    [Theory]
+    [InlineData(11, 10, 50, nameof(BehaviorFrequency))]
+    [InlineData(0, 0, 50, nameof(SpeechClarity))]
+    [InlineData(0, 10, 0, nameof(Completeness))]
+    public void RejectsInvalidRatingsInTheDatabase(int frequency, int clarity, int progress, string type)
+    {
+        using var context = new ObservationContext();
+        context.Database.OpenConnection();
+        context.Database.EnsureCreated();
+        context.Database.ExecuteSql($"""
+            INSERT INTO Assessments (Id, Flag, Answer, Frequency, Clarity, Progress)
+            VALUES (1, 1, 0, {frequency}, {clarity}, {progress})
+            """);
+
+        var error = Assert.Throws<InvalidOperationException>(() => context.Set<Assessment>().Single());
+        Assert.Contains(type, error.Message, StringComparison.Ordinal);
+    }
+
+    private sealed class Assessment
+    {
+        public int Id { get; init; }
+        public Binary Flag { get; init; }
+        public YesNo Answer { get; init; }
+        public BehaviorFrequency Frequency { get; init; }
+        public SpeechClarity Clarity { get; init; }
+        public Completeness Progress { get; init; }
+    }
+
     private sealed class Reading
     {
         public ObservationId Id { get; init; }
@@ -67,6 +124,16 @@ public sealed class PersistenceTests
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
+            var assessment = modelBuilder.Entity<Assessment>();
+            assessment.ToTable("Assessments");
+            assessment.Property(a => a.Flag).HasConversion(BinaryToBooleanConverter.Default);
+            assessment.Property(a => a.Answer).HasConversion(YesNoToBooleanConverter.Default).HasSentinel(YesNo.No);
+            assessment.Property(a => a.Frequency).HasConversion(BehaviorFrequencyToByteConverter.Default);
+            assessment.Property(a => a.Clarity).HasConversion(SpeechClarityToByteConverter.Default)
+                .HasSentinel(SpeechClarity.Unclear);
+            assessment.Property(a => a.Progress).HasConversion(CompletenessToByteConverter.Default)
+                .HasSentinel(Completeness.Partial);
+
             var reading = modelBuilder.Entity<Reading>();
             reading.ToTable("Readings");
             reading.Property(r => r.Id).HasConversion(ObservationIdToInt64Converter.Default).ValueGeneratedNever();
