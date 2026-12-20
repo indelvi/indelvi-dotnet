@@ -1,174 +1,142 @@
 # F# units for measurements and observations
 
-See the [Indelvi API](observations.md) and [implementation plan](measurement-plan.md).
+Use `decimal<s>` at the timer boundary, `DecimalQuantity` when crossing into .NET and
+a checked storage unit when reading a result. F# erases the unit annotation. The shared
+variable carries the runtime meaning of the stored number. An Indelvi `Amount` on its own
+cannot tell the reader whether 1.5 means minutes or seconds.
 
-**Use F# units for calculations and explicit runtime units for interchange.** A caller should be
-able to work with `decimal<s>`, submit a duration to a definition stored in minutes, and get the
-same stored value as a C# caller. A reader with only a catalogue and JSON must also be able to
-interpret that number.
+## Reading and projecting recorded quantities
 
-The [F# language reference](https://learn.microsoft.com/en-us/dotnet/fsharp/language-reference/units-of-measure)
-describes both the arithmetic checks and the erasure of units at runtime. A measured number carries
-no recoverable UCUM code in a CLR type, a JSON number or a Numerics data-type tag. The compiler
-also cannot decide whether two observations describe different children or overlapping periods.
-
-## A working example today
-
-The following example runs with F# 11, Observations 0.1.0, Values 0.2.0 and Numerics 0.7.0
-referenced. The fixed definition makes the unit known to the recording function. The local
-conversion illustrates unit checking. Replace it with the common converter when handling input
-that can require rounding.
+This example runs with the [candidate versions](measurement-plan.md#package-decisions).
+Reference `Axiotypic.Observations`, `Axiotypic.Measurements.Numerics`,
+`Axiotypic.Values.FSharp` and `Axiotypic.Numerics.FSharp` in a .NET 11 F# console application.
+It uses only implemented APIs. The three synthetic rows each represent one eligible child.
+The question is the mean time among children who answered. A decline stays in the batch.
 
 ```fsharp
-open System
+open System.IO
 open Microsoft.FSharp.Data.UnitSystems.SI.UnitSymbols
-open Axiotypic.Values.Units
+open Axiotypic.Measurements
+open Axiotypic.Measurements.Numerics
 open Axiotypic.Numerics
-open Indelvi.Observations
+open Axiotypic.Numerics.FSharp
+open Axiotypic.Observations
+open Axiotypic.Values.FSharp
+open Axiotypic.Values.Units
 
-[<Measure>] type minute
+let duration =
+    Variable.Quantity(DefinitionId("practice.duration", 1), MeasurementScale.Ratio,
+                      KnownUnits.Minute, NumericDomain<decimal>(0M, 240M))
 
-let minutesFromSeconds (x: decimal<s>) = x / 60M<s/minute>
+let timer (seconds: decimal<s>) =
+    UnitBindings.ofDecimal UnitBindings.seconds seconds
 
-let practice =
-    Measure<Amount>(
-        Uri("https://example.org/practice"),
-        MeasurementLevel.Ratio, "Duration", "Time spent practising",
-        unit = "min", isExtensive = true)
+let record key seconds =
+    Observation.RecordQuantity(duration, ObservationContext(key), timer seconds)
 
-let recordMinutes (x: decimal<minute>) =
-    practice.CreateObservation(Amount(decimal x))
+let rows =
+    [| record "child-7" 90M<s>
+       Observation.Missing(duration, ObservationContext("child-8"), MissingReason.Declined)
+       record "child-9" 30M<s> |]
+let batch = ObservationBatch.Create(duration, rows)
+let column = MeasuredColumn.Project(batch, "practice", MissingPolicy.Omit)
+let storage = nonNull column.SourceDefinition.StorageUnit
+let samples: decimal<minute> array =
+    column.Values
+    |> Seq.map (fun value -> UnitBindings.inExact UnitBindings.minutes (DecimalQuantity(value, storage)))
+    |> Seq.toArray
 
-let recorded = minutesFromSeconds 90M<s> |> recordMinutes
-if recorded.Value.GetAmount() <> 1.5M then failwith "duration"
+let mean =
+    if samples.Length = 0 then None else Some (Measured.meanDecimal samples)
 
-let toMetres (value: Length) : float<m> =
-    LanguagePrimitives.FloatWithMeasure value.Metres
+if mean <> Some 1M<minute> || Seq.toList column.SourceIndices <> [0; 2] then
+    failwith "Unexpected mean or source positions"
 
-let length = Length.FromMillimetres(1500.) |> toMetres
-if length <> 1.5<m> then failwith "length"
+let skipped = batch[column.Exclusions[0].SourceIndex]
+if skipped.Reason.Value <> MissingReason.Declined then failwith "Missing reason lost"
 
-let times = Series.Create([| 60.<s>; 90.<s> |], name = "elapsed")
-let first: float<s> = times[0]
-if times.ItemType <> typeof<float> then failwith "element type"
+let readBack () =
+    use output = new MemoryStream()
+    ObservationJson.WriteBatch(output, batch)
+    output.Position <- 0L
+    let catalogue = VariableCatalogue.Create(duration)
+    ObservationJson.ReadBatch<decimal>(output, catalogue, ObservationJsonLimits(65536, 16, 3))
 
-let meanMeasured<[<Measure>] 'u> (xs: decimal<'u> array) : decimal<'u> =
-    let raw = Array.map decimal xs
-    let result = SpanPrimitives.Mean<decimal>(ReadOnlySpan<decimal>(raw))
-    LanguagePrimitives.DecimalWithMeasure result
-
-let average: decimal<s> = meanMeasured [| 60M<s>; 90M<s> |]
-if average <> 75M<s> then failwith "mean"
+let copy = readBack ()
+if copy.Count <> 3 || copy[0].Value <> 1.5M then failwith "Batch changed"
+match UnitBindings.tryInExact UnitBindings.minutes (timer 1M<s>) with
+| Error ConversionError.Inexact -> ()
+| _ -> failwith "Expected one second in minutes to be inexact"
 ```
 
-Two useful compile checks are deliberately omitted from the running example.
+The stored values are 1.5 and 0.5 minutes. The mean is one minute across two answers.
+The exclusion still points to the second child. If everyone declines the mean is `None`.
+A different eligibility rule or repeated attempts require the
+[cohort checks](observations.md#analysis-belongs-to-the-protocol) before this reduction.
 
-| Expression | Result with those versions | Design consequence |
-| --- | --- | --- |
-| `recordMinutes 90M<s>` | FS0001, the units differ | A function accepting a known unit catches an accidental substitution. |
-| `times.Mean()` | FS0041, no matching generic numeric overload | Measured indexing works, but the C# numeric constraints do not resolve here. Use the proposed Numerics companion for measured reductions. |
+`UnitBindings.ofDecimal` couples a measured number to its source unit. `inExact` checks the
+runtime unit before returning a measured number. Reuse the companion's `minute` type. For
+untrusted input, handle the `Result` from `tryInExact` or the issue from
+`Observation.TryRecordQuantity`. One second has no finite decimal representation in minutes.
+Record seconds in a suitable definition or make rounding an explicit, traceable decision.
 
-The measured array in `meanMeasured` is copied to keep the conversion obvious. A production
-wrapper should benchmark that copy. Optimise only after verifying that slicing, lifetime and
-aliasing remain correct. A mean of durations is meaningful if the cases justify it. The generic
-function has no information about a measure's protocol.
+The standalone file records a definition reference. The receiver must supply the corresponding
+catalogue. Use `ObservationJson.WriteDataset` and `ReadDataset` with explicit dataset limits
+for a self-contained exchange. Keep the original batch for missing reasons and provenance.
 
 ## Proposed Indelvi binding
 
-Run this separately from the earlier example. It uses the proposed Axiotypic and Indelvi
-types. The two libraries both define `Observation`. Keep the Indelvi namespace open and qualify
-the shared type when writing a signature.
+The following fragment depends on the [proposed API](observations.md#proposed-public-surface).
+Use the `timer` function above and a local `practice` measure with unit `"min"` as in the
+[duration example](observations.md#record-a-quantity-and-exchange-it).
 
 ```fsharp
 open System
-open Axiotypic.Measurements
-open Axiotypic.Values.Units
 open Indelvi.Observations
-open Microsoft.FSharp.Data.UnitSystems.SI.UnitSymbols
-
-let practice =
-    Measure<Amount>(
-        Uri("https://example.org/measures/practice-v1"),
-        MeasurementLevel.Ratio, "Practice", "Time spent practising independently.",
-        unit = "min", isExtensive = true)
 
 let binding =
-    MeasureBinding.Duration(
-        practice, DefinitionId("practice.duration", 1),
-        procedureKey = "independent-practice-v1", maximum = 240M)
+    MeasureBinding.Duration(practice, DefinitionId("practice.duration", 1),
+                            "independent-practice-v1", 240M)
+let measures = MeasureCatalogue.Create(ObservationShapeRegistry.Default, binding)
+let handle = measures.Resolve<Amount, decimal>(practice.Id)
+let recordTimer (elapsed: decimal<s>) =
+    AssessmentRecording.RecordQuantity(handle, timer elapsed, TimeProvider.System)
 
-let catalogue = MeasureCatalogue.Create(ObservationShapeRegistry.Default, binding)
-let duration = catalogue.Resolve<Amount, decimal>(practice.Id)
+let local = recordTimer 90M<s>
+let scope = ExchangeScope("child-7", "timer-1")
+let shared = ObservationExchange.Export(handle, local, scope)
+let restored = ObservationExchange.Import(handle, shared, scope)
 
-let recordSeconds (x: decimal<s>) =
-    let input = DecimalQuantity(decimal x, KnownUnits.Second)
-    AssessmentRecording.RecordQuantity(duration, input, TimeProvider.System)
-
-let local = recordSeconds 90M<s>
-let shared = ObservationExchange.Export(duration, local, "child-7", "timer-1")
-let restored = ObservationExchange.Import(duration, shared)
-
-if shared.Value <> 1.5M || not (local.Equals(restored.Local)) then
-    failwith "duration round trip"
+if local.Value.GetAmount() <> 1.5M || not (local.Equals(restored.Local)) then
+    failwith "Local duration changed"
 ```
 
-The static type of `recordSeconds` protects a caller from passing minutes. The conversion to
-`decimal` inside the function discards that annotation. Keep it next to the known source unit.
-`AssessmentRecording` resolves the target through the registered measure and delegates the
-conversion to Values. `ObservationExchange` exports the existing stored number. It never
-applies the factor of 60 again.
-
-## With the optional Values companion
-
-Once `Axiotypic.Values.FSharp` is available, use its opaque bindings. Reuse the definition,
-catalogue and handle above and replace the local `recordSeconds` helper with this proposed call.
-
-```fsharp
-open Axiotypic.Values.FSharp
-
-let recordTimer (seconds: decimal<s>) =
-    let input = UnitBindings.ofDecimal UnitBindings.seconds seconds
-    AssessmentRecording.RecordQuantity(duration, input, TimeProvider.System)
-
-let sample = recordTimer 90M<s>
-let source = DecimalQuantity(90M, KnownUnits.Second)
-let displayed: decimal<minute> = UnitBindings.inExact UnitBindings.minutes source
-
-if sample.Value.GetAmount() <> decimal displayed then failwith "binding"
-```
-
-The local result wraps an `Amount`. Its `GetAmount()` returns the stored decimal. The shared
-result in the previous example already exposes the decimal directly.
-
-The public `minute` type comes from the companion. Do not redeclare it in the application.
-`UnitBindings.ofDecimal UnitBindings.minutes 90M<s>` must fail at compile time. A unit read
-from a file needs runtime validation. Resolve it by quantity kind and code before creating
-a `DecimalQuantity`. Use `UnitBindings.tryInExact` to distinguish an inexact conversion from
-an incompatible quantity. A value of one second in minutes needs an explicit rounding choice.
-Retain the source quantity and rounding policy for any approximation.
+Use `AssessmentRecording` when creating a local answer. The direct shared example uses
+`Observation.RecordQuantity` for the same conversion on a different recording path. Export
+uses `RecordStored` because the local value already has the storage unit. The scope comes
+from the receiving application. Do not derive it from the incoming row.
 
 ## Where the F# code belongs
 
-- Values.FSharp owns measured bindings. Numerics.FSharp owns measured reductions, including
-  the units of means, squared units of variance and dimensionless correlation.
-- Indelvi supplies the same typed handles, factories and diagnostics in both languages. Start
-  with ordinary .NET methods and a compiled F# consumer. A separate Indelvi F# package would
-  need a distinct benefit beyond composing those calls.
-- Cohort selection and the definition of a trial remain in Indelvi. Use shared column metadata
-  and a common validity mask. Compile-time units cannot prevent double counting overlapping
-  practice sessions or averaging nominal response codes.
+- Values.FSharp supplies measured bindings. Numerics.FSharp supplies measured reductions.
+  Reapply a unit only after inspecting the source definition. Keep decimal data for exact
+  storage and request an approximate projection explicitly when an algorithm needs doubles.
+- Indelvi exposes the same .NET handles, methods and issues to both languages. Start with a
+  compiled test consumer in `observations/test/Indelvi.Observations.FSharp.Tests`.
+  Keep FSharp.Core and both companion packages out of the C# recording dependencies.
+- Indelvi owns eligibility, attempt identity and aggregation rules. A measured mean has the
+  right unit even if the caller counted the same attempt twice.
 
 ## Release checks
 
-1. Keep the current example compiling against the baseline. Compile the proposed example against
-   packed candidates when the dependencies are available. Verify that C# recording clients do
-   not acquire a dependency on FSharp.Core or Numerics.
-2. Write in F# and read in C#, then reverse the direction. Compare local IDs, typed target,
-   case, value, unit, definition revision, observed instant and optional recording time. Keep
-   a missing shared result separate from an Indelvi rating whose valid code is zero.
-3. Test measured seconds, runtime kilograms supplied as a duration, the 240-minute bound,
-   an inexact conversion and a mismatched target scheme. Compile invalid unit expressions
-   separately and verify the diagnostic reason so a missing assembly cannot satisfy the test.
-4. Pass an ordinal rating through the same projection in both languages. Require the same
-   category keys, excluded rows and lower median. A successful numeric conversion cannot
-   authorise arithmetic on a rating.
+1. Compile the first example against the packed candidates. In a separate negative fixture
+   compile `UnitBindings.ofDecimal UnitBindings.minutes 90M<s>`. Expect FS0001 identifying
+   `decimal<minute>` and `decimal<s>`. A missing assembly cannot satisfy that test.
+2. Write in F# and read in C#, then reverse the direction. Compare IDs, target, case, value,
+   unit, definition revision, effective instant and recording time. Preserve missing reasons.
+3. Test kilograms supplied as a duration at runtime, bounds after conversion, one second in
+   minutes, a mismatched target scheme and the wrong expected case. Compile the Indelvi
+   fragment when the proposed handles ship.
+4. Check valid zero and missing separately. Project ordinal ratings in both languages and
+   compare category keys, excluded indices and the lower median. Reject a retained missing
+   placeholder when zero falls outside the domain.

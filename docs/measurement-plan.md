@@ -1,40 +1,59 @@
 # Implementing the Indelvi observation profile
 
-**Proposed direction.** Keep Indelvi's developmental measures, typed answers, compact identifiers
-and existing readers. Adopt the shared Axiotypic model through explicit bindings. The first
-deliverable is a catalogue that can tell whether two sets of stored observations are safe to
-interpret together. The next is unit-aware recording. General observation exchange and cohort
-analysis follow when their dependencies are ready.
+The [API proposal](observations.md) keeps the existing recording model and adds explicit
+bindings to the shared libraries. Begin with a small catalogue for two ratings and one
+duration. A receiving application should be able to reject a conflicting definition or a
+row for the wrong case before it creates a local record.
 
-Read the [API proposal](observations.md) for the contracts and the [F# guide](measurement-fsharp.md)
-for examples. The [current guide](../observations/README.md) continues to describe the
-0.1.0 codebase. The Axiotypic APIs below are proposals. This plan adds no package
-references or release commitments.
+The [current guide](../observations/README.md) describes the existing API. The Axiotypic
+contracts below have implementations. The Indelvi bindings, exchange and cohort APIs remain
+proposed. This plan changes no dependencies or wire formats.
 
 ## Package decisions
 
-| Project | Work in this repository | New upstream dependency when available |
-| --- | --- | --- |
-| `Indelvi.Observations.Abstractions` | Preserve public contracts, IDs, local levels, domain wrappers and legacy converters. | None for this design. Keep the current Values usage. |
-| `Indelvi.Observations` | Add typed bindings, catalogue validation, protocol-aware recording and exchange alongside the current API. | Values unit APIs and Measurements first. Observations only at the exchange milestone. |
-| `Indelvi.Observations.Numerics` | Optional project for cohort selection, coverage, alignment, exclusions and protocol-specific summaries. | Measurements.Numerics and the Numerics APIs used directly. |
-| Existing test projects and F# consumers | Freeze old behaviour and exercise new and old clients together. | Exercise optional F# modules in test consumers only. |
+Separate the versions needed for recording from those needed for the optional projection.
+These are build and test targets. Confirm feed availability before adopting a version.
 
-This keeps the abstractions assembly implementable by existing applications. Once exchange
-ships, installing the concrete library also brings in the shared recording library. Review the
-dependency closure on the first packed candidate. If an actual recording-only deployment cannot
-take that dependency, isolate `ObservationExchange` in a separate optional package before
-publishing its signatures. Keep Numerics, modelling and FSharp.Core out of the recording path.
+| Axiotypic package family | Version to exercise | Consumer |
+| --- | --- | --- |
+| Values, Values.Primitives, Values.Generators | 0.3.0 together | Update the three central 0.2.0 pins together. Keep the generator a build dependency. |
+| Measurements and Observations | 0.2.0 | Definition, recording and bounded JSON contracts. A catalogue and exchange can ship without Numerics. |
+| Measurements, Observations and Measurements.Numerics | 0.3.0-preview.1 together | Projection candidate with `IMeasuredValues<T>` and batches implementing it. |
+| Numerics and Numerics.FSharp | 0.11.0 | Decimal series, frames and optional measured reductions for the projection candidate. |
+| Values.FSharp | 0.3.0 | Optional measured quantity bindings in F# consumers. |
+
+Use the matching 0.3.0-preview.1 packages for initial development. The 0.2.0 recording
+contracts provide a compatibility target for tests, subject to package availability.
+Verify the lowest supported recording graph independently.
+Then restore the whole projection graph with matching Measurements and Observations.
+Do not assume an older batch implements the new interface. If a single solution uses central
+pins, test the lower bound in a separate packed consumer. The projection release needs the
+corresponding Numerics packages on the feed first. Select compatible release versions before
+shipping stable Indelvi packages and test the resolved dependency graph.
+
+| Indelvi project | Responsibility | Direct dependencies to add |
+| --- | --- | --- |
+| `Indelvi.Observations.Abstractions` | IDs, wrappers, levels, legacy converters and existing interfaces | None. Keep shared definitions out of public interfaces here. |
+| `Indelvi.Observations` | Bindings, catalogue, recording, target codecs and exchange | Values for units, Measurements for definitions, Observations at the exchange milestone |
+| `Indelvi.Observations.EntityFrameworkCore` | Existing optional database conversions | None. Keep the database independent of the exchange schema. |
+| `Indelvi.Observations.Numerics` | Optional selection, alignment, coverage and protocol summaries | Reference the concrete project and the shared Observations, Measurements, Measurements.Numerics and Numerics APIs used directly. |
+| `Indelvi.Observations.FSharp.Tests` | Compile the [F# examples](measurement-fsharp.md) and exercise both directions | Test-only Values.FSharp and Numerics.FSharp alongside the libraries being tested |
+
+Keep the exchange methods in the concrete package. They need the same validated handles and
+local constructors as recording. The shared Observations library brings in Measurements and
+Values, which binding already needs. The shared column adapter references Measurements and
+Numerics. Only the optional Indelvi analysis project should bring in that adapter. Keep
+modelling, EF Core and FSharp.Core out of the concrete recording dependency graph.
 
 ### Use the upstream contracts
 
-| Upstream milestone | Consume here | Avoid duplicating |
+| Implemented contract | Consume here | Avoid duplicating |
 | --- | --- | --- |
 | Values units | `DecimalQuantity`, `UnitCatalogue`, `KnownUnits`, `UnitConverter` | Unit tables, conversion factors and rounding arithmetic |
 | Measurements definitions | `VariableDefinition<T>`, `DefinitionId`, `ScaleRules`, `VariableCatalogue`, `DefinitionCompatibility` | Generic domains, category ordering and representation comparison |
 | Observations recording | `Observation<T>`, `ObservationContext`, `EffectiveTime`, `MissingReason`, `ObservationBatch<T>` | A second generic record or missing-value hierarchy |
-| Shared exchange | Catalogue and batch readers and writers | A competing general-purpose JSON envelope |
-| Measurements.Numerics | `MeasuredColumn.Bind`, `Project` and `ProjectDouble` | Series storage, category kernels and decimal serialization |
+| Shared exchange | `CatalogueJson`, `ObservationDataset`, `ObservationJson` and the bounded readers | A competing general-purpose JSON envelope |
+| Measurements.Numerics | `MeasuredColumn.Bind`, `Project`, `ProjectDouble` and `MeasuredFrame.Create` | Series storage, category kernels and decimal serialization |
 | Optional Values.FSharp and Numerics.FSharp | `UnitBindings` and measured reductions | Local copies of SI units, conversion algorithms and general statistics |
 
 The earlier plan considered extracting public Indelvi types. Keep the existing names and type
@@ -47,19 +66,17 @@ stable while the shared definition can use ordinary CLR values.
 
 | Change | Prerequisite | Acceptance test |
 | --- | --- | --- |
-| 0. Freeze existing contracts | Current solution | Old binaries, source and JSON have a reproducible baseline. |
-| 1. Bind rating definitions | Measurements candidate for a fixture, released dependency for production | The same code can denote clarity or completeness without confusing the two. |
-| 2. Record quantities | 1 and released Values conversion APIs | Record 90 seconds as 1.5 minutes in the old format. |
-| 3. Exchange observations | 1 and released shared Observations, plus 2 for quantities | A word-specific answer round-trips with its original identity and times. |
-| 4. Exchange datasets | 3 and released shared exchange APIs | A new process can resolve the exact catalogue and detect a conflict. |
-| 5. Analyse cohorts | 3 and released column adapter | Select eligible cases, retain excluded rows and report correct denominators. |
+| 0. Freeze existing contracts | Current solution and a separate Values 0.3 build | Existing clients, JSON and database conversions have a reproducible baseline. |
+| 1. Bind ratings | 0 and Measurements | The same code can denote clarity or completeness without confusing the two. |
+| 2. Record quantities | 1 and Values units | Record 90 seconds as 1.5 minutes in the old format. |
+| 3. Exchange observations | 1 and Observations, plus 2 for quantities | A word-specific answer round-trips with its original identity and times. |
+| 4. Exchange datasets | 3 and a versioned binding manifest | A new process resolves the exact catalogue and detects conflicts. |
+| 5. Analyse cohorts | 3 and matching projection packages | Select eligible attempts, trace exclusions and report correct denominators. |
 | 6. Roll out | Every milestone being shipped | Packed C# and F# consumers pass the compatibility matrix. |
 
-Start 0 and define the protocol fixtures now. Share those synthetic cases with upstream design
-review. Use a temporary consumer of candidate packages for feedback. Keep unreleased dependencies,
-cross-repository project references and substitute Axiotypic types out of this solution. If an
-upstream milestone slips, continue shipping the existing recording path and completed milestones.
-Exact decimal frame export can wait independently of decimal recording.
+Milestones 2 and 3 can proceed independently for durations and ratings. An in-memory cohort
+can proceed in parallel with file exchange. Keep local trial packages in isolated consumers.
+Avoid cross-repository project references or local stand-ins for shared types.
 
 ## 0. Freeze existing contracts
 
@@ -76,19 +93,34 @@ Exact decimal frame export can wait independently of decimal recording.
 4. Add a characterisation case with the same URI for minute and second definitions. Existing
    equality by ID and grouping by measurement must stay unchanged. A separate catalogue test in
    milestone 1 rejects the conflicting definitions before their rows can be combined.
+5. Exercise the optional EF Core converters with Values 0.3. Keep ID and count columns as
+   signed 64-bit integers. Verify decimal column precision and scale with the actual provider.
+   A compiled model may require `WithZeroSentinel` for the ID converters. Enforce nonzero
+   stored identifiers and reject a sentinel as a record key. Keep case, source and catalogue
+   revision alongside rows when needed for exchange.
 
-**Evidence so far.** A temporary prototype used the current Indelvi assemblies and minimal
-versions of the proposed APIs. It preserved a word parameter and a historical recording time,
-round-tripped a duration through the existing JSON reader, rejected 241 minutes against a
-240-minute bound and refused a missing result. An F# client also round-tripped the duration.
-The full catalogue, validation, exchange files and released dependencies still need these tests.
+**Compatibility checks with local packages.** The projection examples were first exercised
+with Numerics 0.11.0-preview.1. Use 0.11.0 for the integrated build. Repeat these checks
+with published packages before release.
+
+- An isolated Indelvi build including the optional EF Core project passed all 611 tests
+  after updating only the three Values pins to 0.3.0.
+- The [C# example](observations.md#using-the-implemented-contracts) wrote and read a
+  dataset with Measurements and Observations 0.2.0 and again with the projection candidates.
+  The 0.2.0 consumer resolved no Numerics or F# dependency.
+- An F# preview consumer read datasets from both versions, round-tripped a standalone
+  batch and verified a measured mean. The compiler rejected seconds passed to the minutes
+  binding. A separate C# fixture verified the [clarity projection](observations.md#projection-contract),
+  including the invalid zero placeholder.
 
 ## 1. Bind rating definitions
 
 Implement `MeasureBinding`, `MeasureCatalogue`, `RegisteredMeasure` and `TargetCodec<TParam>`
 in the concrete project. Start with a word-specific clarity rating and a plain completeness
 rating. Add binary responses, behaviour frequency, plain clarity and parameterised variants
-using the same conversion contracts.
+using the same conversion contracts. Put the public factories and handles in the concrete
+project. Keep an internal mapping per closed shape with validation, encode and decode
+operations. Validate setup once when building the catalogue and check each answer on use.
 
 - Resolve each closed value and parameter pair through the supplied
   [shape registry](../observations/src/Indelvi.Observations/ObservationShapeRegistry.cs).
@@ -107,6 +139,9 @@ using the same conversion contracts.
 - Test a typed integer word key, an ordinal text key with leading zeroes, the same integer
   in two vocabularies, a lossy custom key and two parameter types with a shared identifier.
   Exercise the no-parameter path separately. Require explicit scheme registration on import.
+- Verify the shared compatibility flags independently. Equal representations with different
+  revisions require explicit mapping. Test a change in property or population metadata,
+  a conflicting definition under the same key, and an ambiguous procedure across bindings.
 - Keep translations separate from code identity. Test that changing a label leaves a binding
   compatible, that exchanging ordinal positions fails and that the value 90 maps to the
   correct local rating for each definition.
@@ -120,7 +155,10 @@ Add `AssessmentRecording.RecordQuantity` and its Try counterpart. Reuse
 [the current factories](../observations/src/Indelvi.Observations/Observation.cs) and an
 injected `TimeProvider`. Add a historical overload taking an explicit observation instant.
 Resolve the storage unit, convert once, then check both the protocol bounds and the Indelvi
-representation. On failure, return no observation.
+representation. On failure, return no observation. Use `UnitConverter.TryConvertExact` and
+retain `ConversionError` on the issue. A domain failure after conversion should carry the
+upstream `ValidationIssue`. Reserve `Observation.RecordQuantity` for a fresh shared input
+and `Observation.RecordStored` for the already converted local answer.
 
 | Input | Expected result |
 | --- | --- |
@@ -132,7 +170,8 @@ representation. On failure, return no observation.
 | Legacy duration without unit | Read locally, refuse quantitative exchange until reconciled |
 | 75 percent of attempts | 0.75 as a normalised fraction, with the denominator carried separately when available |
 
-Bind ordinary absolute counts as `ulong` with the existing JSON-safe upper limit. Require the
+Bind ordinary absolute counts as `ulong` with upper limit `Count.MaxValue`
+(9,007,199,254,740,991). Require the
 protocol to distinguish occurrences from distinct entities. Leave unusual count and signed-index
 representations unresolved until a lossless mapping exists. Treat default registration of
 `Proportion` and `SignedRatio` as a separate compatibility decision. If needed, survey custom
@@ -146,11 +185,12 @@ Implement `ObservationExchange` and `ImportedObservation<TLocal,TStored>` agains
 with its shared source. Use aliases for the two `Observation` types in implementation and tests.
 
 1. Check definition identity, representation and procedure before converting any data. Verify
-   the caller's source namespace, case and target scheme. A matching numeric ID alone cannot
-   establish that two sources refer to the same record.
+   the expected `ExchangeScope` independently of the incoming row. Reject case and source
+   mismatches even when the numeric ID is familiar. Check the versioned target scheme.
 2. Map only present, representable results into local observations. Preserve ID, value,
    parameter, observed time and optional recording time. Use stored-record validation for
-   restores. Never subject an old document to a new live capture clock.
+   restores. Test the 60-second tolerance at the boundary and one millisecond beyond it.
+   Reject noncanonical record keys including leading zeroes and values outside the ID range.
 3. Reject a period without an observation instant, sub-millisecond loss, an invalid key,
    a pre-2000 reading, a procedure mismatch and an unregistered target. Retain unknown times,
    missing reasons, explicit offsets, result availability and richer source metadata in the
@@ -160,15 +200,17 @@ with its shared source. Use aliases for the two `Observation` types in implement
    value. Require a source decision before treating that as a replacement.
 
 **Exit.** Round-trip all default shapes and one parameterised shape in both directions.
-Compare every field because measurement equality ignores the answer and time. Verify precise diagnostics for lossy
-mappings. No ID, time, target or missing value may be invented during a restore.
+Compare every field because measurement equality ignores the answer and time. Re-export an
+imported pair and compare original offsets and `ResultAt` explicitly. Verify diagnostics for
+lossy mappings. No ID, time, target or missing value may be invented during a restore.
 
 ## 4. Exchange datasets and migrate safely
 
-Use the shared catalogue and batch format for portable results. Supply a small Indelvi binding
-manifest separately for applications that require local reconstruction. Version it independently
-of the old compact payload and shared file format. Keep local measure definitions available
-so their statements, names and sequence can be restored.
+Use [bounded batch and dataset exchange](observations.md#batch-and-dataset-exchange).
+Run `CatalogueJson.CheckPortable` before writing. Construct `ObservationDataset.Create`
+with the shared catalogue and typed batches. Supply a separate binding manifest only for
+local reconstruction. Version it independently of compact payloads and shared JSON. Keep
+the local definitions so statements, names and sequence can be restored.
 
 | Required manifest information | Purpose |
 | --- | --- |
@@ -177,6 +219,14 @@ so their statements, names and sequence can be restored.
 | Shared definition key and revision, procedure key | Bind the correct representation and protocol. |
 | Target scheme and codec revision when applicable | Reconstruct the typed parameter without ambiguity. |
 | Aggregation rule and protocol reference | Identify eligible cases, counted entities and coverage requirements. |
+
+Test standalone batch and self-contained dataset format 1 independently of catalogue
+versioning. Reject missing, duplicate and unknown versions. Test limits exactly at and above
+each threshold, including cumulative categories and rows. Cover a wrong primitive type,
+inexact decimal, unknown revision and repeated target. Require a deterministic report for
+a mixed-procedure batch. Reject malformed documents before writing any local records.
+For well-formed rows without compact equivalents, retain the original source and record
+the batch index, row index and reason. Report counts without exposing identifying values.
 
 For existing archives, inventory definitions by source and revision before reading all rows.
 Classify them as compatible, convertible with documented units, conflicting or unresolved.
@@ -199,16 +249,24 @@ support joint selections. Require explicit case alignment and an eligibility rul
   numeric reduction. Preserve all declared categories and source indices. Keep a missing answer
   distinct from `BehaviorFrequency.Never`. Exercise the lower-median convention with two ratings
   and an absent middle category.
+- Pass a full-length eligibility array to `MeasuredColumn.Project` and verify the row map
+  for two attempts, one excluded target and one declined response. Test `Omit`, `Reject`
+  and `Preserve`. A retained missing frequency and a genuine Never have distinct validity.
+  Preserving a missing clarity code must fail because zero lies outside its domain.
+- Include two batches with identical positions and reversed case order. Detect that mismatch
+  before calling `MeasuredFrame.Create`. Align by case, target and attempt under an explicit
+  protocol mapping. Reject ambiguous matches, retain both original positions and report
+  absent rows separately. Test generated `.present` column name collisions.
 - Require compatible units, an extensive declaration and proof of disjoint coverage before a
   total. Test adjacent periods, partial coverage, overlapping summaries and two observers of one
   event. Keep distinct words as sets until union. Report a subtotal when coverage is incomplete.
 - Preserve successes and trials as aligned counts. Check 0 ≤ successes ≤ trials. Verify pooled
   10/12 and mean session rate 70%. Distinguish zero trials, zero successes and absent cases.
   Require a nonzero exposure for rates. Validate any derived result before writing it back.
-- Keep decimals exact in storage. Use decimal spans where supported. Refuse an exact frame
-  when decimal columns are unavailable. Preserve the original numbers and mark `ProjectDouble`
-  as approximate. Test 1 and 1.0000000000000001. Verify an exact frame round trip when the
-  corresponding Numerics release becomes available.
+- Project decimal values exactly and round-trip the frame through Numerics JSON. Test 1 and
+  1.0000000000000001. A requested `ProjectDouble` can collapse those values. Retain the
+  original decimal column, its unit and source indices alongside the approximate result.
+  Keep metadata and provenance outside the frame when saving a report.
 
 **Exit.** A projected cohort can be traced to its original rows and exclusion reasons.
 A consumer of the core recording libraries acquires no Numerics dependency.
@@ -234,11 +292,17 @@ limited to available functionality.
 
 ## First pull requests
 
-1. **Compatibility fixtures.** Freeze the old payloads, identity behaviour and conflicting
-   duration case. Add the shared synthetic cases without referencing an unreleased package.
-2. **Rating bindings.** Integrate the released Measurements catalogue and test clarity,
-   completeness and reversible word identifiers.
-3. **Duration recording.** Add the Values conversion path, precision diagnostics and F# example.
-4. **Observation exchange.** Add the shared recording dependency when ready. Start with
-   present results, then add batch import reports and the manifest.
-5. **Cohort analysis.** Deliver category and trial projections before optional decimal frames.
+1. **Compatibility and Values.** Freeze the compact fixtures and compiled client. Update
+   the three central Values pins together once packages are available. Run the persistence
+   tests. Keep the public Indelvi surface unchanged.
+2. **Rating bindings.** Reference Measurements from the concrete project. Implement the
+   catalogue, two ratings, typed lookups and reversible word keys. Test conflicting IDs
+   and equivalent definitions independently.
+3. **Duration recording.** Add explicit units, exact conversion diagnostics, clock tests
+   and the F# test project. Verify that existing local JSON stays byte-compatible.
+4. **Individual exchange.** Add Observations, trusted scopes, typed import results and
+   source-preserving re-export. Include present, missing and unrepresentable cases.
+5. **Dataset exchange.** Add manifest validation, limits, import reports and a migration
+   dry run with mixed historical definitions.
+6. **Cohort analysis.** Add the optional Numerics adapter with selection, validity,
+   cross-batch alignment, category statistics, decimal frames and coverage tests.
