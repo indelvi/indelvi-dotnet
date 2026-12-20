@@ -120,7 +120,7 @@ decimal minutes = shared.Value;           // 1.5
 ```
 
 `MeasureBinding.Duration` parses the measure's unit with `UnitCode.TryParse` and calls
-`UnitCatalogue.Default.TryResolve(QuantityKind.Duration, code, out var unit)`.
+`UnitCatalogue.Default.TryResolve(QuantityKind.Duration, code, out var unit, out var error)`.
 It builds a `VariableDefinition<decimal>` with `Variable.Quantity`, the mapped scale, the resolved
 storage unit and the permitted range. Check `maximum` with `Amount.IsValidValue`. Reject
 unknown units, non-duration codes and declarations inconsistent with the protocol.
