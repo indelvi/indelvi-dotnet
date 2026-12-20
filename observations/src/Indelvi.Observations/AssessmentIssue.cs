@@ -18,5 +18,9 @@ public sealed record AssessmentIssue(string Code, string Path, string Message)
     internal static AssessmentIssue FromValidation(ValidationIssue issue) =>
         new(issue.Code, issue.Path, issue.Message) { Validation = issue, ConversionError = issue.ConversionError };
 
+    internal static IReadOnlyDictionary<string, int> CountByCode(IEnumerable<AssessmentIssue?> issues) =>
+        issues.OfType<AssessmentIssue>().CountBy(issue => issue.Code, StringComparer.Ordinal)
+            .ToDictionary(StringComparer.Ordinal).AsReadOnly();
+
     internal ArgumentException ToException() => new(Message, Path);
 }

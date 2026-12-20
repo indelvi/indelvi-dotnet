@@ -124,6 +124,110 @@ let recordTimer (handle: RegisteredMeasure<Amount, decimal>) (elapsed: decimal<s
 Use `recordTimer handle 90M<s>` for the duration above. F# checks the source unit at compile
 time. The registration connects that quantity to the unit used by the local `Amount`.
 
+## Exchange a batch or dataset
+
+A batch groups attempts for one variable. Keep the expected case and source for each
+position in an independent list. Continuing the duration example with a single case,
+
+```csharp
+var batch = ObservationExchange.ExportBatch(handle, [local], _ => scope);
+using var wire = new System.IO.MemoryStream();
+Axiotypic.Observations.ObservationJson.WriteBatch(wire, batch);
+wire.Position = 0;
+var copy = Axiotypic.Observations.ObservationJson.ReadBatch<decimal>(
+    wire, catalogue.Variables, new Axiotypic.Observations.ObservationJsonLimits(65536, 16, 1));
+var report = ObservationExchange.ImportBatch(handle, copy, _ => scope);
+foreach (var row in report.Rows)
+{
+    if (row.Imported is { } pair) Console.WriteLine(pair.Local.Value.GetAmount());
+    else Console.WriteLine($"Row {row.RowIndex} was rejected ({row.Issue!.Code}).");
+}
+```
+
+Each position has an imported pair or an issue. Return `null` from the callback for an
+unknown scope. The report keeps the original batch in `Source`, including repeated targets
+and missing responses. Use `IssueCounts` to report exclusions without logging identifiers.
+
+For multiple definitions, use `Axiotypic.Observations.ObservationDataset.Create` with
+`catalogue.Variables` and the batches, then `ObservationJson.WriteDataset`. Write a separate
+`BindingManifest` for readers that need compact Indelvi answers. Build the trusted manifest
+from the application's registrations, source key and immutable catalogue revision. Its
+format 1 records each URI, local ID, discriminator, shared definition revision, procedure
+and any target scheme and codec revision. The procedure key refers to the protocol.
+This profile permits descriptive summaries only. Retain the local catalogue for statements,
+names and sequence. Change the mapping revision when changing the protocol or codec.
+
+```csharp
+var manifest = BindingManifest.Create(catalogue, scope.SourceKey, catalogueRevision: 2);
+var dataset = Axiotypic.Observations.ObservationDataset.Create(catalogue.Variables, batch);
+using var metadata = new System.IO.MemoryStream();
+using var data = new System.IO.MemoryStream();
+manifest.Write(metadata);
+Axiotypic.Observations.ObservationJson.WriteDataset(data, dataset);
+metadata.Position = data.Position = 0;
+var limits = new Axiotypic.Observations.ObservationDatasetLimits(
+    maxBytes: 65536, maxDepth: 16, maxDefinitions: 1, maxCategories: 0, maxBatches: 1, maxRows: 1);
+var results = ObservationExchange.ImportDataset(
+    manifest, metadata, 8192, 8, data, limits, (batchIndex, rowIndex) => scope);
+```
+
+Use the stream overload for incoming files. It verifies the manifest, reads bounded
+format 1 JSON and checks every supplied definition before consulting the scope callback.
+Categories and rows count across the whole dataset. Malformed files raise a JSON exception
+with wire diagnostics. An incompatible catalogue fails the import. Neither file can load
+a codec. The application supplies the registrations and decides whether to persist any rows.
+
+A single batch can mix procedures and targets. A row must select exactly one binding by
+definition, procedure and target scheme. Ambiguous or unrepresentable rows retain their
+zero-based batch and row indices and an issue. Refer back to `results.Source` for the
+original shared context, including any offset and result time.
+
+## Preview an archive migration
+
+Inventory the archived measure declarations separately for each source and catalogue
+revision. Pass all declarations, including duplicates, so conflicting uses of an ID are
+visible. Use the source records to establish which protocol and units applied. A number
+alone cannot distinguish seconds from minutes.
+
+```csharp
+var seconds = new Measure<Amount>(new Uri("https://example.org/measures/practice-seconds"),
+    MeasurementLevel.Ratio, "Practice", "Time spent practising.", unit: "s", isExtensive: true);
+var mappings = new System.Collections.Generic.Dictionary<MeasureId, MeasureId>
+{
+    [seconds.Id] = practice.Id
+};
+var plan = ObservationMigration.Inspect(manifest, 1, [seconds], mappings);
+var original = seconds.CreateObservation(new Amount(90m));
+var preview = plan.DryRun([original], _ => scope);
+Console.WriteLine($"{preview.AcceptedCount} accepted, {preview.RejectedCount} rejected");
+```
+
+Review `plan.Inventory` and `plan.StatusCounts` before processing rows. Compatible measures
+keep their IDs. A duration conversion needs an explicit mapping to a new URI and known
+units. An unknown unit is unresolved. Conflicting historical declarations block the entire
+identifier. Every converted value must be exact and within the destination bounds.
+For example, 90 seconds becomes 1.5 minutes, while one second fails exact conversion.
+
+The dry run retains each original position, proposed compact answer or issue, and output
+batch and row indices. It preserves observation IDs and timestamps. Use
+`preview.Write(newDataset, newManifest)` with two new, empty streams. Use
+`FileMode.CreateNew` for files. Rejections block both writes unless you explicitly pass
+`allowPartial: true`. Keep the originals, source revision, mapping and position report.
+The two writes are independent. Reopen both outputs in a fresh process and verify the
+scope, identifiers, times, converted values and exclusions before switching readers.
+
+In F#, the same API accepts measured inputs and curried scope functions. For example,
+with `recordTimer`, `handle` and `scope` as above,
+
+```fsharp
+let answer = recordTimer handle 90M<s>
+let batch = ObservationExchange.ExportBatch(handle, [| answer |], fun _ -> scope)
+let report = ObservationExchange.ImportBatch(handle, batch, fun _ -> scope)
+
+let previewArchive (plan: MigrationPlan) (archive: Observation array) =
+    plan.DryRun(archive, fun _ -> scope)
+```
+
 ## Store values with Entity Framework Core
 
 Install `Indelvi.Observations.EntityFrameworkCore` only in projects that use EF Core.
