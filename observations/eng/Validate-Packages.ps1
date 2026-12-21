@@ -56,11 +56,6 @@ try {
   if ($PSBoundParameters.ContainsKey('ReleaseVersion')) {
     if ($CheckOnly) { throw 'CheckOnly cannot stage a release.' }
     Assert-ReleaseVersion $ReleaseVersion
-    # The active tag may identify this very build. Never exempt a tag on a different commit.
-    if ($tags -contains "observations/v$ReleaseVersion") {
-      Assert-ReleaseTag $ReleaseVersion $commit
-      $tags = @($tags -cne "observations/v$ReleaseVersion")
-    }
   }
   $candidates = @()
   foreach ($package in $packages) {
@@ -68,12 +63,14 @@ try {
     $version = $package.Version
     $versions.Add($id, $version)
     $baseline = $package.GetAttribute('BaselineVersion')
-    if ($baseline -and $tags -notcontains "observations/v$baseline") {
-      throw "Missing baseline observations/v$baseline. Fetch the repository tags before validation."
-    }
     if ($package.GetAttribute('ReleaseCandidate') -eq 'true') {
       if ($ReleaseVersion -and $version -cne $ReleaseVersion) { continue }
       if ($CheckOnly -and $tags -contains "observations/v$version") { continue }
+      # Only exempt an explicitly selected release tag pointing to this build.
+      if ($ReleaseVersion -and $tags -contains "observations/v$ReleaseVersion") {
+        Assert-ReleaseTag $ReleaseVersion $commit
+        $tags = @($tags -cne "observations/v$ReleaseVersion")
+      }
       Assert-CandidateVersion -Id $id -Version $version -Baseline $baseline -Tags $tags -Published $Published
       $candidates += $id
     }
@@ -81,9 +78,9 @@ try {
 
   if ($ReleaseVersion -and !$candidates.Count) { throw "No packages selected for $ReleaseVersion." }
 
-  # Never reuse stale output, or mix a rebuilt released version with its original dependency graph.
+  # Isolate each run so an earlier build cannot supply a missing package.
   $work = Join-Path $root "artifacts/observations/$([IO.Path]::GetRandomFileName())"
-  $feed = (New-Item -ItemType Directory -Path "$work/feed").FullName
+  $null = New-Item -ItemType Directory -Path $work
   $current = Join-Path $work 'current'
   $configFile = Join-Path $work 'NuGet.config'
   Write-Output "Validation directory $work"
@@ -100,48 +97,70 @@ try {
   $config.Save($configFile)
 
   $baselines = @{}
+  $sources = @{}
   foreach ($package in $packages) {
     $id = $package.Include
+    $revision = Get-BaselineCommit $package
+    if (!$revision) { continue }
     $baseline = $package.GetAttribute('BaselineVersion')
-    if (!$baseline) { continue }
-    $source = Join-Path $work "source-$baseline"
-    if (!(Test-Path -LiteralPath $source)) {
-      git archive --format=zip "--output=$source.zip" "refs/tags/observations/v$baseline"
-      if ($LASTEXITCODE) { throw "Could not extract observations/v$baseline." }
+    if (!$sources.ContainsKey($revision)) {
+      $source = Join-Path $work "source-$($sources.Count)"
+      git archive --format=zip "--output=$source.zip" $revision
+      if ($LASTEXITCODE) { throw "Could not extract baseline $revision for $id." }
       Expand-Archive -LiteralPath "$source.zip" -DestinationPath $source
+      $sources[$revision] = $source
     }
-    $project = "$source/observations/src/$id/$id.csproj"
+    $project = "$($sources[$revision])/observations/src/$id/$id.csproj"
     Restore-Project -Project $project -ConfigFile $configFile -Credentials $credentials
     $pack = @('pack', $project, '-c', 'Release', '--no-restore', '-o', "$work/baseline", '--verbosity', 'quiet')
     Invoke-DotNet @pack
     $baselines[$id] = (Get-Item -LiteralPath "$work/baseline/$id.$baseline.nupkg").FullName
+    Write-Output "Baseline $id $baseline from $revision"
   }
 
   Restore-Project -Project 'observations/observations.slnf' -ConfigFile $configFile -Credentials $credentials
-  $expectedFiles = @{}
+  $builtFiles = @{}
+  $releaseFiles = @{}
+  $hasUnchangedVersions = $false
   foreach ($package in $packages) {
     $id = $package.Include
     $options = @('-p:EnablePackageValidation=true')
     if ($baselines[$id]) { $options += "-p:PackageValidationBaselinePath=$($baselines[$id])" }
     Invoke-DotNet pack "observations/src/$id/$id.csproj" -c Release --no-restore -o $current --verbosity quiet @options
     Assert-Package -Directory $current -Id $id -Versions $versions -Dependencies $dependencies[$id] -Commit $commit
-    $file = "$current/$id.$($package.Version).nupkg"
-    if ($package.Version -eq $package.GetAttribute('BaselineVersion')) { $file = $baselines[$id] }
-    $expectedFiles[$id] = $file
-    Copy-Item -LiteralPath $file -Destination $feed
+    $builtFiles[$id] = "$current/$id.$($package.Version).nupkg"
+    $releaseFiles[$id] = $builtFiles[$id]
+    if ($package.Version -eq $package.GetAttribute('BaselineVersion')) {
+      $releaseFiles[$id] = $baselines[$id]
+      $hasUnchangedVersions = $true
+    }
     Write-Output "Validated $id $($package.Version)"
   }
 
-  # Only the local feed may supply Indelvi packages. A fresh cache prevents a previously restored
-  # package with the same ID and version from masking a bad build.
-  Add-PackageSource -Config $config -Name 'built' -Path $feed -Pattern 'Indelvi.*'
-  $config.Save($configFile)
+  # Exercise the current build even when every version matches a release. A second isolated
+  # feed preserves the original dependencies of packages whose version has not advanced.
+  $sets = [ordered]@{ current = $builtFiles }
+  if ($hasUnchangedVersions) { $sets['release'] = $releaseFiles }
   $apps = @('Recording.Tests', 'Analysis.Tests', 'Persistence.Tests')
-  $consumerTest = @{
-    Work = $work; ConfigFile = $configFile; Credentials = $credentials
-    Versions = $versions; ExpectedFiles = $expectedFiles; Apps = $apps
+  foreach ($set in $sets.GetEnumerator()) {
+    Write-Output "Testing $($set.Key) packages"
+    $run = Join-Path $work "test-$($set.Key)"
+    $feed = (New-Item -ItemType Directory -Path "$run/feed").FullName
+    foreach ($file in $set.Value.Values) { Copy-Item -LiteralPath $file -Destination $feed }
+    $testConfig = $config.Clone()
+    Add-PackageSource -Config $testConfig -Name 'built' -Path $feed -Pattern 'Indelvi.*'
+    $testConfig.Save("$run/NuGet.config")
+    $consumerTest = @{
+      Work = $run; ConfigFile = "$run/NuGet.config"; Credentials = $credentials
+      Versions = $versions; ExpectedFiles = $set.Value; Apps = $apps
+    }
+    Invoke-ConsumerTest @consumerTest
   }
-  Invoke-ConsumerTest @consumerTest
+
+  if (!$candidates.Count) {
+    Write-Output 'No release candidates selected. No packages staged.'
+    return
+  }
 
   # Stage only the explicitly selected, validated identities after every consumer succeeds.
   $groups = $candidates | Group-Object { $versions[$_] }

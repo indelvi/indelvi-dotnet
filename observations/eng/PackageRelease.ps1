@@ -18,6 +18,28 @@ function Assert-ReleaseTag {
   if ($LASTEXITCODE -or $target -cne $Commit) { throw "Tag $tag must point to $Commit." }
 }
 
+function Get-BaselineCommit {
+  param([System.Xml.XmlElement] $Package)
+  $version = $Package.GetAttribute('BaselineVersion')
+  $commit = $Package.GetAttribute('BaselineCommit')
+  if (!$version) {
+    if ($commit) { throw "BaselineCommit requires BaselineVersion for $($Package.Include)." }
+    return
+  }
+
+  Assert-ReleaseVersion $version
+  $ref = "refs/tags/observations/v$version"
+  if ($commit) {
+    if ($commit -cnotmatch '^[0-9a-f]{40}$') { throw "Use a full source commit for $($Package.Include)." }
+    $ref = $commit
+  }
+  $revision = git rev-parse --verify --quiet "$ref^{commit}"
+  if ($LASTEXITCODE -or !$revision -or ($commit -and $revision -cne $commit)) {
+    throw "Missing baseline $ref for $($Package.Include). Fetch the release tags and their full history."
+  }
+  return $revision
+}
+
 function Get-ReleasePackage {
   param([string] $Directory, [string] $Version, [string] $Commit)
   Assert-ReleaseVersion $Version

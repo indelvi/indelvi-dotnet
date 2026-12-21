@@ -112,6 +112,21 @@ Assert-Rejection { Assert-ReleaseTag '0.1.0' 'not-a-commit' } '*must point to*'
 $baselineCommit = git rev-parse --verify 'refs/tags/observations/v0.1.0^{commit}'
 if ($LASTEXITCODE) { throw 'Fetch the family release tags before testing the release rules.' }
 Assert-ReleaseTag '0.1.0' $baselineCommit
+$pin = ([xml]'<PackageVersion Include="Fixture" />').DocumentElement
+if (Get-BaselineCommit $pin) { throw 'A new package has no baseline.' }
+$pin.SetAttribute('BaselineCommit', $baselineCommit)
+Assert-Rejection { Get-BaselineCommit $pin } '*requires BaselineVersion*'
+$pin.SetAttribute('BaselineVersion', '0.0.0-unused')
+if ((Get-BaselineCommit $pin) -cne $baselineCommit) { throw 'Expected the pinned commit of an untagged release.' }
+$pin.SetAttribute('BaselineCommit', 'HEAD')
+Assert-Rejection { Get-BaselineCommit $pin } '*full source commit*'
+$pin.SetAttribute('BaselineCommit', ('0' * 40))
+Assert-Rejection { Get-BaselineCommit $pin } '*Missing baseline*'
+$pin.RemoveAttribute('BaselineCommit')
+Assert-Rejection { Get-BaselineCommit $pin } '*Missing baseline refs/tags/observations/v0.0.0-unused*'
+$pin.SetAttribute('BaselineVersion', '0.1.0')
+if ((Get-BaselineCommit $pin) -cne $baselineCommit) { throw 'Expected the commit of the family release tag.' }
+
 Assert-Rejection {
   Get-ReleasePackage -Directory $PSScriptRoot -Version '0.0.0-unused' -Commit 'fixture'
 } '*No packages selected*'

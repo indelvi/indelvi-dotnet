@@ -5,7 +5,9 @@ duration, distinguish the two attempts and decide which answers count towards a 
 These are separate decisions. This guide follows them from a local measure through exchange
 to analysis.
 
-For the local JSON and EF Core APIs, see the [package guide](../observations/README.md).
+See the [published packages](../observations/README.md#published-packages) for the
+.NET 11 versions of the recording, analysis and EF Core libraries.
+The [package guide](../observations/README.md) also covers local JSON and EF Core APIs.
 For existing records, see the [migration and release guide](measurement-plan.md).
 The [F# examples](measurement-fsharp.md) use the same registrations with measured decimals.
 
