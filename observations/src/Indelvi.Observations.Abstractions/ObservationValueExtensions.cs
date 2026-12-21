@@ -29,25 +29,7 @@ public static class ObservationValueExtensions
     public static double ConvertToDouble(this IObservationValue value)
     {
         ArgumentNullException.ThrowIfNull(value);
-
-        switch (value.ValueType)
-        {
-            case MeasurementValueType.Binary:
-                return value.GetBinary() ? 1 : 0;
-            case MeasurementValueType.Category:
-                return value.GetCategory();
-            case MeasurementValueType.Count:
-                return value.GetCount();
-            case MeasurementValueType.Amount:
-                return (double)value.GetAmount();
-            case MeasurementValueType.SignedRatio:
-                return (double)value.GetSignedRatio();
-            case MeasurementValueType.Proportion:
-                return (double)value.GetProportion();
-            default:
-                ThrowHelper.ThrowArgumentOutOfRangeException(nameof(value));
-                return double.MinValue; // unreachable
-        }
+        return ToDouble(value);
     }
 
     /// <summary>
@@ -69,24 +51,27 @@ public static class ObservationValueExtensions
     public static decimal ConvertToDecimal(this IObservationValue value)
     {
         ArgumentNullException.ThrowIfNull(value);
+        return ToDecimal(value);
+    }
 
-        switch (value.ValueType)
+    // Every integer value is below 2^53, so it converts exactly through decimal.
+    internal static double ToDouble<TValue>(TValue value) where TValue : IObservationValue
+    {
+        return (double)ToDecimal(value);
+    }
+
+    // The type parameter avoids boxing a value whose type the caller knows.
+    internal static decimal ToDecimal<TValue>(TValue value) where TValue : IObservationValue
+    {
+        return value.ValueType switch
         {
-            case MeasurementValueType.Binary:
-                return value.GetBinary() ? 1 : 0;
-            case MeasurementValueType.Category:
-                return value.GetCategory();
-            case MeasurementValueType.Count:
-                return value.GetCount();
-            case MeasurementValueType.Amount:
-                return value.GetAmount();
-            case MeasurementValueType.SignedRatio:
-                return value.GetSignedRatio();
-            case MeasurementValueType.Proportion:
-                return value.GetProportion();
-            default:
-                ThrowHelper.ThrowArgumentOutOfRangeException(nameof(value));
-                return decimal.MinValue; // unreachable
-        }
+            MeasurementValueType.Binary => value.GetBinary() ? 1 : 0,
+            MeasurementValueType.Category => value.GetCategory(),
+            MeasurementValueType.Count => value.GetCount(),
+            MeasurementValueType.Amount => value.GetAmount(),
+            MeasurementValueType.SignedRatio => value.GetSignedRatio(),
+            MeasurementValueType.Proportion => value.GetProportion(),
+            _ => ThrowHelper.ThrowArgumentOutOfRangeException<decimal>(nameof(value)),
+        };
     }
 }

@@ -37,7 +37,4 @@ internal sealed class ExchangeRecords
     public bool IsConflict(Shared.ObservationContext context) =>
         context.SourceKey is { } source && context.RecordKey is { } record &&
         _first.TryGetValue((source, record), out var first) && first is null;
-
-    public static bool Matches(Shared.ObservationContext context, ExchangeScope expected) =>
-        context.SourceKey == expected.SourceKey && context.CaseKey == expected.CaseKey;
 }

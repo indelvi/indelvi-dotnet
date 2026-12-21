@@ -62,5 +62,7 @@ function Get-ReleaseConsumer {
   param([string[]] $Ids)
   if ('Indelvi.Observations' -in $Ids) { 'Recording.Tests' }
   if ('Indelvi.Observations.Numerics' -in $Ids) { 'Analysis.Tests' }
-  if ('Indelvi.Observations.EntityFrameworkCore' -in $Ids) { 'Persistence.Tests' }
+  # The persistence consumer also checks an abstractions release against the published adapter.
+  if ('Indelvi.Observations.EntityFrameworkCore' -in $Ids -or
+      'Indelvi.Observations.Abstractions' -in $Ids) { 'Persistence.Tests' }
 }

@@ -56,7 +56,7 @@ public static class ObservationMigration
         ArgumentNullException.ThrowIfNull(manifest);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(sourceCatalogueRevision);
         ArgumentNullException.ThrowIfNull(definitions);
-        var entries = new Dictionary<MeasureId, MigrationEntry>();
+        var entries = new OrderedDictionary<MeasureId, MigrationEntry>();
         foreach (var original in definitions)
         {
             ArgumentNullException.ThrowIfNull(original);
@@ -112,8 +112,7 @@ public static class ObservationMigration
             return new(original, target, MigrationStatus.Conflicting);
         }
 
-        if (original.Unit is null || !UnitCode.TryParse(original.Unit, out var code) ||
-            !UnitCatalogue.Default.TryResolve(QuantityKind.Duration, code, out var unit, out _))
+        if (!MeasureBinding.TryGetDurationUnit(original, out var unit))
         {
             return new(original, target, MigrationStatus.Unresolved);
         }

@@ -19,6 +19,15 @@ public sealed class MeasureTests
     }
 
     [Fact]
+    public void MissingUri_IsNamed()
+    {
+        _ = Assert.Throws<ArgumentNullException>("uri", () =>
+            new Measure<Count>(null!, MeasurementLevel.Ordinal, "Count", "Counts items"));
+        _ = Assert.Throws<ArgumentNullException>("uri", () =>
+            new Measure<Binary, TestParameter>(null!, MeasurementLevel.Nominal, "Present", "Is present"));
+    }
+
+    [Fact]
     public void Deserialize_MissingId_RejectsDefinition()
     {
         const string json = """
@@ -26,20 +35,6 @@ public sealed class MeasureTests
             """;
 
         _ = Assert.Throws<ArgumentException>("id", () => JsonSerializer.Deserialize(json, JsonContext.Default.MeasureCount));
-    }
-
-    [Fact]
-    public void CanSerializeAndDeserialize_Binary()
-    {
-        var measure = new Measure<Binary>(s_measureUri, MeasurementLevel.Nominal, "Test measure", "[subject] does something");
-        AssertJson.Roundtrip(measure);
-    }
-
-    [Fact]
-    public void JsonRoundtrip_WithContext_Binary()
-    {
-        var measure = new Measure<Binary>(s_measureUri, MeasurementLevel.Nominal, "Test measure", "[subject] does something");
-        AssertJson.Roundtrip(measure, JsonContext.Default);
     }
 
     [Fact]
@@ -52,34 +47,12 @@ public sealed class MeasureTests
     }
 
     [Fact]
-    public void CanSerializeAndDeserialize_Amount()
-    {
-        var measure = new Measure<Amount>(s_measureUri, MeasurementLevel.Ordinal, "Test measure", "[subject] does something");
-        AssertJson.Roundtrip(measure);
-    }
-
-    [Fact]
-    public void JsonRoundtrip_WithContext_Amount()
-    {
-        var measure = new Measure<Amount>(s_measureUri, MeasurementLevel.Ordinal, "Test measure", "[subject] does something");
-        AssertJson.Roundtrip(measure, JsonContext.Default);
-    }
-
-    [Fact]
     public void CanCreateObservation_Amount()
     {
         var measure = new Measure<Amount>(s_measureUri, MeasurementLevel.Ordinal, "Test measure", "[subject] does something");
         var obs = measure.CreateObservation((Amount)42.123m);
         Assert.Equal(measure.Id, obs.MeasureId);
         Assert.Equal((Amount)42.123m, obs.Value);
-    }
-
-    [Fact]
-    public void JsonRoundtrip_BehaviorFrequency()
-    {
-        var measure = new Measure<BehaviorFrequency>(s_measureUri, MeasurementLevel.Ordinal, "Test measure", "[subject] does something");
-
-        AssertJson.Roundtrip(measure, JsonContext.Default);
     }
 
     [Fact]
@@ -110,75 +83,40 @@ public sealed class MeasureTests
         Assert.False(a.Equals("not a measure"));
     }
 
-    [Fact]
-    public void JsonRoundtrip_BehaviorFrequency_Polymorphic()
-    {
-        Measure measure = new Measure<BehaviorFrequency>(s_measureUri, MeasurementLevel.Ordinal, "Test measure", "[subject] does something");
-
-        var json = JsonSerializer.Serialize(measure);
-
-        var deserialized = JsonSerializer.Deserialize<Measure>(json);
-
-        Assert.NotNull(deserialized);
-
-        var measureDeserialized = Assert.IsType<Measure<BehaviorFrequency>>(deserialized);
-
-        Assert.Equal(measure.Id, measureDeserialized.Id);
-        Assert.Equal(measure.Uri, measureDeserialized.Uri);
-        Assert.Equal(measure.MeasurementLevel, measureDeserialized.MeasurementLevel);
-        Assert.Equal(measure.Name, measureDeserialized.Name);
-        Assert.Equal(measure.Statement, measureDeserialized.Statement);
-    }
-
-    [Fact]
-    public void JsonRoundtrip_WithContext_Count()
-    {
-        AssertJson.Roundtrip(TestMeasures.CountMeasure, JsonContext.Default);
-    }
-
-    [Fact]
-    public void JsonRoundtrip_WithContext_BehaviorFrequencyMeasure()
-    {
-        AssertJson.Roundtrip(TestMeasures.BehaviorFrequencyMeasure, JsonContext.Default);
-    }
-
-    [Fact]
-    public void JsonRoundtrip_WithContext_SpeechClarity()
-    {
-        AssertJson.Roundtrip(TestMeasures.SpeechClarityMeasure, JsonContext.Default);
-    }
-
-    [Fact]
-    public void JsonRoundtrip_WithContext_Completeness()
-    {
-        AssertJson.Roundtrip(TestMeasures.CompletenessMeasure, JsonContext.Default);
-    }
-
-    public static TheoryData<Measure, Type> PolymorphicCases { get; } = new()
-    {
-        { TestMeasures.BinaryMeasure, typeof(Measure<Binary>) },
-        { TestMeasures.BehaviorFrequencyMeasure, typeof(Measure<BehaviorFrequency>) },
-        { TestMeasures.CountMeasure, typeof(Measure<Count>) },
-        { TestMeasures.AmountMeasure, typeof(Measure<Amount>) },
-        { TestMeasures.SpeechClarityMeasure, typeof(Measure<SpeechClarity>) },
-        { TestMeasures.CompletenessMeasure, typeof(Measure<Completeness>) },
-    };
+    public static TheoryData<Measure> DefaultShapes { get; } =
+    [
+        TestMeasures.BinaryMeasure,
+        TestMeasures.BehaviorFrequencyMeasure,
+        TestMeasures.CountMeasure,
+        TestMeasures.AmountMeasure,
+        TestMeasures.SpeechClarityMeasure,
+        TestMeasures.CompletenessMeasure,
+    ];
 
     [Theory]
-    [MemberData(nameof(PolymorphicCases))]
-    public void JsonRoundtrip_Polymorphic_ResolvesBackToConcreteType(Measure measure, Type expected)
+    [MemberData(nameof(DefaultShapes))]
+    public void JsonRoundtrip_KeepsTheDefinitionAndItsType(Measure measure)
     {
         ArgumentNullException.ThrowIfNull(measure);
-        var json = JsonSerializer.Serialize(measure);
+        var type = measure.GetType();
 
-        var deserialized = JsonSerializer.Deserialize<Measure>(json);
+        Measure?[] copies =
+        [
+            JsonSerializer.Deserialize<Measure>(JsonSerializer.Serialize(measure)),
+            JsonSerializer.Deserialize(
+                JsonSerializer.Serialize(measure, JsonContext.Default.Measure), JsonContext.Default.Measure),
+            (Measure?)JsonSerializer.Deserialize(JsonSerializer.Serialize(measure, type), type),
+            (Measure?)JsonSerializer.Deserialize(
+                JsonSerializer.Serialize(measure, type, JsonContext.Default), type, JsonContext.Default),
+        ];
 
-        Assert.NotNull(deserialized);
-        Assert.IsType(expected, deserialized);
-        Assert.Equal(measure.Id, deserialized.Id);
-        Assert.Equal(measure.Uri, deserialized.Uri);
-        Assert.Equal(measure.MeasurementLevel, deserialized.MeasurementLevel);
-        Assert.Equal(measure.Name, deserialized.Name);
-        Assert.Equal(measure.Statement, deserialized.Statement);
+        Assert.All(copies, copy =>
+        {
+            Assert.IsType(type, copy);
+
+            // A measure's equality compares its identifier. Equivalent compares the rest of the definition.
+            Assert.Equal(measure, copy);
+            Assert.Equivalent(measure, copy, strict: true);
+        });
     }
 }

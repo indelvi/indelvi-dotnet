@@ -26,6 +26,16 @@ public sealed class ObservationIdTests
         }
     }
 
+    [Theory]
+    [InlineData(0)]
+    [InlineData((long)ObservationId.MaxIdValue + 1)]
+    public void OutOfRangeValue_IsRejected(long value)
+    {
+        Assert.False(ObservationId.TryFromInt64(value, out _));
+        _ = Assert.Throws<ArgumentOutOfRangeException>(nameof(value), () => ObservationId.FromInt64(value));
+        _ = Assert.Throws<ArgumentOutOfRangeException>(() => new ObservationId((ulong)value));
+    }
+
     [Fact]
     public void MaxIdValue_IsTheLargestJsonSafeInteger()
     {

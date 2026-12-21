@@ -38,7 +38,7 @@
   </PropertyGroup>
 
   <!-- Test projects are the ones named *.Tests. They run on xUnit v3 and Microsoft.Testing.Platform;
-       Directory.Build.targets adds the packages. -->
+       Directory.Build.targets adds the packages. The package consumers do not import this file. -->
   <PropertyGroup Condition=" $(MSBuildProjectName.EndsWith('.Tests')) ">
     <IsTestProject>true</IsTestProject>
     <OutputType>Exe</OutputType>
@@ -46,14 +46,14 @@
     <IsPackable>false</IsPackable>
   </PropertyGroup>
 
-  <!-- Source generators target netstandard2.0. Runtime libraries also run the AOT checks. -->
+  <!-- Every other project is a library that builds a package and runs the AOT checks. -->
   <PropertyGroup Condition=" '$(IsTestProject)' != 'true' ">
     <IsPackable>true</IsPackable>
     <Authors>Indelvi</Authors>
     <Copyright>Copyright (c) Indelvi Limited</Copyright>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PackageProjectUrl>$(RepositoryUrl)</PackageProjectUrl>
-    <IsAotCompatible Condition=" !$(MSBuildProjectName.EndsWith('.Generators')) ">true</IsAotCompatible>
+    <IsAotCompatible>true</IsAotCompatible>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <PublishRepositoryUrl>true</PublishRepositoryUrl>
     <EmbedUntrackedSources>true</EmbedUntrackedSources>

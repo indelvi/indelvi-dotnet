@@ -10,9 +10,9 @@ namespace Indelvi.Observations;
 /// <summary>A snapshot of the decisions for one historical catalogue and trusted destination.</summary>
 public sealed class MigrationPlan
 {
-    private readonly Dictionary<MeasureId, MigrationEntry> _entries;
+    private readonly OrderedDictionary<MeasureId, MigrationEntry> _entries;
 
-    internal MigrationPlan(BindingManifest manifest, int sourceCatalogueRevision, Dictionary<MeasureId, MigrationEntry> entries)
+    internal MigrationPlan(BindingManifest manifest, int sourceCatalogueRevision, OrderedDictionary<MeasureId, MigrationEntry> entries)
     {
         Manifest = manifest;
         SourceCatalogueRevision = sourceCatalogueRevision;

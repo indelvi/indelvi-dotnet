@@ -8,6 +8,10 @@ namespace Indelvi.Observations;
 /// <summary>
 /// Provides the underlying value from an observation value.
 /// </summary>
+/// <remarks>
+/// Implement <see cref="ValueType"/> and the getter for that type. The getters throw by default, so
+/// omitting the one that is needed fails only when it is called.
+/// </remarks>
 public interface IObservationValue
 {
     /// <summary>
@@ -78,7 +82,10 @@ public interface IObservationValue
     /// <returns>A <see cref="bool"/> value.</returns>
     /// <exception cref="ValueTypeMismatchException"><see cref="ValueType"/> is not
     /// <see cref="MeasurementValueType.Binary"/>.</exception>
-    bool GetBinary();
+    bool GetBinary()
+    {
+        return ThrowValueMismatchException<bool>();
+    }
 
     /// <summary>
     /// Gets the code of a category.
@@ -89,7 +96,10 @@ public interface IObservationValue
     /// </returns>
     /// <exception cref="ValueTypeMismatchException"><see cref="ValueType"/> is not
     /// <see cref="MeasurementValueType.Category"/>.</exception>
-    byte GetCategory();
+    byte GetCategory()
+    {
+        return ThrowValueMismatchException<byte>();
+    }
 
     /// <summary>
     /// Gets a count value.
@@ -100,7 +110,10 @@ public interface IObservationValue
     /// </returns>
     /// <exception cref="ValueTypeMismatchException"><see cref="ValueType"/> is not
     /// <see cref="MeasurementValueType.Count"/>.</exception>
-    ulong GetCount();
+    ulong GetCount()
+    {
+        return ThrowValueMismatchException<ulong>();
+    }
 
     /// <summary>
     /// Gets an amount value.
@@ -111,7 +124,10 @@ public interface IObservationValue
     /// </returns>
     /// <exception cref="ValueTypeMismatchException"><see cref="ValueType"/> is not
     /// <see cref="MeasurementValueType.Amount"/>.</exception>
-    decimal GetAmount();
+    decimal GetAmount()
+    {
+        return ThrowValueMismatchException<decimal>();
+    }
 
     /// <summary>
     /// Gets a signed ratio value.
@@ -122,7 +138,10 @@ public interface IObservationValue
     /// </returns>
     /// <exception cref="ValueTypeMismatchException"><see cref="ValueType"/> is not
     /// <see cref="MeasurementValueType.SignedRatio"/>.</exception>
-    decimal GetSignedRatio();
+    decimal GetSignedRatio()
+    {
+        return ThrowValueMismatchException<decimal>();
+    }
 
     /// <summary>
     /// Gets a proportion value.
@@ -133,7 +152,10 @@ public interface IObservationValue
     /// </returns>
     /// <exception cref="ValueTypeMismatchException"><see cref="ValueType"/> is not
     /// <see cref="MeasurementValueType.Proportion"/>.</exception>
-    decimal GetProportion();
+    decimal GetProportion()
+    {
+        return ThrowValueMismatchException<decimal>();
+    }
 
     /// <summary>
     /// Throws a <see cref="ValueTypeMismatchException"/> indicating that the observation

@@ -5,7 +5,7 @@ namespace Indelvi.Observations;
 
 /// <summary>
 /// Thrown when a caller asks an <see cref="IObservationValue"/> for a value
-/// type (binary, ordinal, count, amount, ratio, or frequency) that does not
+/// type (binary, category, count, amount, signed ratio or proportion) that does not
 /// match the value's actual <see cref="IObservationValue.ValueType"/>.
 /// </summary>
 /// <remarks>

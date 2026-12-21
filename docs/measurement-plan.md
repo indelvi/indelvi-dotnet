@@ -280,20 +280,23 @@ multiple versions locally, each directory has a version suffix. Other directorie
 validation inputs, including rebuilt packages with previously released versions.
 
 Before a release, also run the guide examples and the
-[F# unit mismatch check](measurement-fsharp.md#check-the-unit-boundary). Compare archived
-compact JSON and descriptive manifests with their fixtures before enabling a protocol.
+[F# unit mismatch check](measurement-fsharp.md#check-the-unit-boundary). The solution tests
+pin compact JSON, the default binding manifest, derived identifiers and repeatable hashes.
+Applications can store all four, so a release must not change them.
 
 ### Publish to GitHub Packages
 
 Run [Publish Observations](../.github/workflows/publish-observations.yml) manually
 from `main` in the source repository. The workflow uses the repository owner's GitHub
 Packages registry. Only the publication job can write packages. It uses the job token.
+Each run publishes the selected packages of one version. Release a changed Abstractions
+version before the packages that depend on it.
 
 1. Review and merge the release changes. In Actions, enter the exact new version
    and leave **Publish** off. Check the Linux solution and Windows family tests,
-   the release notes in the job summary and the downloadable
-   artifact. The dry run checks registry access, existing versions and required
-   Indelvi dependencies outside the selection.
+   the release notes in the job summary and the downloadable artifact. The dry run
+   checks registry access, existing versions and required Indelvi dependencies outside
+   the selection.
 2. Create and push the family tag `observations/v<version>` on that reviewed
    commit. Confirm that `main` still points to it. Dispatch the workflow again with
    the same version and **Publish** enabled. A tag push alone does nothing. The workflow
@@ -304,7 +307,8 @@ Packages registry. Only the publication job can write packages. It uses the job 
    It pushes dependencies first. Symbols stay in the workflow artifact.
 4. Confirm that the read-only verification job passes. It restores the selected
    packages from GitHub Packages into a fresh cache, checks their bytes against the
-   artifact and runs the relevant consumers listed above.
+   artifact and runs the relevant consumers listed above. An Abstractions release runs
+   the persistence consumer.
 
 If a push or verification fails, rerun the failed jobs to reuse the validated artifact.
 An existing version is skipped only when the downloaded package matches byte for byte.
@@ -313,7 +317,8 @@ package. Never move a release tag or replace a published package.
 
 After successful publication, remove the released packages' `ReleaseCandidate`
 attributes and update their baselines to the published versions. Remove any previous
-`BaselineCommit` override when a new family tag supplies the baseline.
+`BaselineCommit` override when a new family tag supplies the baseline. Update the
+published versions in this guide and in the [package README](../observations/README.md#published-packages).
 
 FHIR and xAPI mappings, archive-specific scope resolution and any policy for rounding
 inexact quantities remain outside the implemented exchange profile.

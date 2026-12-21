@@ -39,12 +39,11 @@ public abstract class Observation : IObservation, IEquatable<Observation>, IRepe
     /// <summary>
     /// A reference floor timestamp for <see cref="Recorded"/> values.
     /// </summary>
+    /// <remarks>Observations do not enforce this. An application can use it to check its own records.</remarks>
     public static readonly DateTimeOffset MinimumRecordedTime =
         new(2025, 1, 1, 0, 0, 0, TimeSpan.Zero);
 
     internal const int TimeToleranceSeconds = 60;
-
-    private int? _measurementHashCode;
 
     /// <summary>
     /// Initializes a new observation instance.
@@ -73,15 +72,13 @@ public abstract class Observation : IObservation, IEquatable<Observation>, IRepe
 
         var now = timeProvider.GetUtcNow();
 
-        Guard.IsInRange(time, MinimumObservationTime, now.AddSeconds(TimeToleranceSeconds));
+        ValidateTime(time, now);
 
         Id = ObservationId.GetRandomId();
         Time = time;
         Recorded = now;
         MeasureId = measure.Id;
         Guard.IsNotDefault(MeasureId, nameof(measure));
-
-        Guard.IsLessThanOrEqualTo(Time, Recorded.Value.AddSeconds(TimeToleranceSeconds));
     }
 
     /// <summary>
@@ -97,11 +94,11 @@ public abstract class Observation : IObservation, IEquatable<Observation>, IRepe
         Guard.IsNotDefault(id);
         Guard.IsNotDefault(measureId);
         ArgumentNullException.ThrowIfNull(timeProvider);
-        Guard.IsInRange(time, MinimumObservationTime, timeProvider.GetUtcNow().AddSeconds(TimeToleranceSeconds));
+        ValidateTime(time, timeProvider.GetUtcNow());
 
         if (recorded.HasValue)
         {
-            Guard.IsLessThanOrEqualTo(time.TruncateToMillisecond(), recorded.Value.TruncateToMillisecond().AddSeconds(TimeToleranceSeconds));
+            ValidateTime(time.TruncateToMillisecond(), recorded.Value.TruncateToMillisecond());
         }
 
         Id = id;
@@ -144,9 +141,26 @@ public abstract class Observation : IObservation, IEquatable<Observation>, IRepe
         Recorded = recorded;
         MeasureId = measureId;
 
-        if (Recorded.HasValue && Time - Recorded.Value > TimeSpan.FromSeconds(TimeToleranceSeconds))
+        if (Recorded.HasValue && ExceedsTolerance(Time, Recorded.Value))
         {
             throw new JsonException($"Observation time ('t') exceeds recording time ('r') by more than {TimeToleranceSeconds} seconds.");
+        }
+    }
+
+    // Subtract rather than add, which overflows near the latest representable time.
+    internal static bool ExceedsTolerance(DateTimeOffset time, DateTimeOffset recorded)
+    {
+        return time - recorded > TimeSpan.FromSeconds(TimeToleranceSeconds);
+    }
+
+    private static void ValidateTime(DateTimeOffset time, DateTimeOffset recorded)
+    {
+        Guard.IsGreaterThanOrEqualTo(time, MinimumObservationTime);
+
+        if (ExceedsTolerance(time, recorded))
+        {
+            throw new ArgumentOutOfRangeException(nameof(time), time,
+                $"The observation time exceeds the recording time by more than {TimeToleranceSeconds} seconds.");
         }
     }
 
@@ -261,7 +275,8 @@ public abstract class Observation : IObservation, IEquatable<Observation>, IRepe
     /// </remarks>
     public int GetMeasurementHashCode()
     {
-        return _measurementHashCode ??= GetMeasurementHashCodeCore();
+        // Do not cache this. A nullable field is not written atomically, so another thread can read zero.
+        return GetMeasurementHashCodeCore();
     }
 
     /// <summary>
@@ -275,9 +290,14 @@ public abstract class Observation : IObservation, IEquatable<Observation>, IRepe
     }
 
     /// <inheritdoc/>
+    /// <remarks>
+    /// This compares the type, identifier, times and measure. Derived types also compare their value and
+    /// any parameters.
+    /// </remarks>
     public virtual bool Equals([NotNullWhen(true)] Observation? other)
     {
         return other is not null &&
+            GetType() == other.GetType() &&
             Id == other.Id &&
             Time == other.Time &&
             Recorded == other.Recorded &&
@@ -455,6 +475,15 @@ public abstract class Observation : IObservation, IEquatable<Observation>, IRepe
             recordedHash,
             RepeatableHash64Provider.Default.GetRepeatableHashCode(MeasureId));
     }
+
+    private protected static ulong GetComponentHashCode<T>(T component)
+        where T : struct
+    {
+        return RepeatableHash64Provider.Default.TryGetRepeatableHashCode(component, out var hash)
+            ? hash
+            : ThrowHelper.ThrowInvalidOperationException<ulong>(
+                $"The {typeof(T).Name} type does not support repeatable hashing.");
+    }
 }
 
 /// <summary>
@@ -462,7 +491,7 @@ public abstract class Observation : IObservation, IEquatable<Observation>, IRepe
 /// is defined by a measure.
 /// </summary>
 /// <remarks>
-/// An example of this type of measure is a yes/not measure of "[subject] can sit unsupported".
+/// An example of this type of measure is a yes/no measure of "[subject] can sit unsupported".
 /// </remarks>
 public sealed class Observation<TValue>
     : Observation,
@@ -515,28 +544,6 @@ public sealed class Observation<TValue>
         Value = ValidateValue(value, fromJson: true);
     }
 
-    internal Observation(
-        ObservationId id,
-        DateTimeOffset time,
-        MeasureId measureId,
-        TValue value,
-        TimeProvider timeProvider)
-        : this(id, time, null, measureId, value, timeProvider)
-    {
-    }
-
-    internal Observation(
-        ObservationId id,
-        DateTimeOffset time,
-        DateTimeOffset? recorded,
-        MeasureId measureId,
-        TValue value,
-        TimeProvider timeProvider)
-        : base(id, time, recorded, measureId, timeProvider)
-    {
-        Value = value;
-    }
-
     // System.Text.Json needs a writable accessor for required properties, even when constructor-bound.
     // An init accessor keeps the answer immutable after construction.
     /// <inheritdoc/>
@@ -575,16 +582,9 @@ public sealed class Observation<TValue>
     /// <inheritdoc/>
     public override ulong GetRepeatableHashCode()
     {
-        if (!RepeatableHash64Provider.Default.TryGetRepeatableHashCode(Value, out var valueHash))
-        {
-            ThrowHelper.ThrowInvalidOperationException(
-                $"The {typeof(TValue).Name} type does not support repeatable hashing.");
-            return 0u;
-        }
-
         return RepeatableHash64Provider.Default.CombineHashCodes(
             base.GetRepeatableHashCode(),
-            valueHash);
+            GetComponentHashCode(Value));
     }
 
     /// <inheritdoc/>
@@ -614,13 +614,13 @@ public sealed class Observation<TValue>
     /// <inheritdoc/>
     public override double ConvertValueToDouble()
     {
-        return Value.ConvertToDouble();
+        return ObservationValueExtensions.ToDouble(Value);
     }
 
     /// <inheritdoc/>
     public override decimal ConvertValueToDecimal()
     {
-        return Value.ConvertToDecimal();
+        return ObservationValueExtensions.ToDecimal(Value);
     }
 }
 
@@ -791,24 +791,10 @@ public sealed class Observation<TValue, TParam>
     /// <inheritdoc/>
     public override ulong GetRepeatableHashCode()
     {
-        if (!RepeatableHash64Provider.Default.TryGetRepeatableHashCode(Parameter, out var paramHash))
-        {
-            ThrowHelper.ThrowInvalidOperationException(
-                $"The {typeof(TParam).Name} type does not support repeatable hashing.");
-            return 0u;
-        }
-
-        if (!RepeatableHash64Provider.Default.TryGetRepeatableHashCode(Value, out var valueHash))
-        {
-            ThrowHelper.ThrowInvalidOperationException(
-                $"The {typeof(TValue).Name} type does not support repeatable hashing.");
-            return 0u;
-        }
-
         return RepeatableHash64Provider.Default.CombineHashCodes(
             base.GetRepeatableHashCode(),
-            paramHash,
-            valueHash);
+            GetComponentHashCode(Parameter),
+            GetComponentHashCode(Value));
     }
 
     /// <inheritdoc/>
@@ -844,12 +830,12 @@ public sealed class Observation<TValue, TParam>
     /// <inheritdoc/>
     public override double ConvertValueToDouble()
     {
-        return Value.ConvertToDouble();
+        return ObservationValueExtensions.ToDouble(Value);
     }
 
     /// <inheritdoc/>
     public override decimal ConvertValueToDecimal()
     {
-        return Value.ConvertToDecimal();
+        return ObservationValueExtensions.ToDecimal(Value);
     }
 }

@@ -60,34 +60,44 @@ public sealed class CountTests
             + $"length of MaxValue string ({maxValueLength})");
     }
 
-    [Fact]
-    public void FromValue_NegativeInt_ThrowsArgumentOutOfRangeException()
+    [Theory]
+    [InlineData(-1L)]
+    [InlineData((long)Count.MaxValue + 1)]
+    public void OutOfRangeLong_IsRejected(long value)
     {
-        _ = Assert.Throws<ArgumentOutOfRangeException>(() => Count.FromValue(-1));
+        Assert.False(Count.TryFromValue(value, out _));
+        _ = Assert.Throws<ArgumentOutOfRangeException>(nameof(value), () => Count.FromValue(value));
+        _ = Assert.Throws<ArgumentOutOfRangeException>(nameof(value), () => (Count)value);
     }
 
     [Fact]
-    public void ExplicitCast_NegativeInt_ThrowsArgumentOutOfRangeException()
-    {
-        _ = Assert.Throws<ArgumentOutOfRangeException>(() => (Count)(-1));
-    }
-
-    [Fact]
-    public void FromValue_NegativeLong_ThrowsArgumentOutOfRangeException()
-    {
-        _ = Assert.Throws<ArgumentOutOfRangeException>(() => Count.FromValue(-1L));
-    }
-
-    [Fact]
-    public void TryFromValue_NegativeInt_ReturnsFalse()
+    public void NegativeInt_IsRejected()
     {
         Assert.False(Count.TryFromValue(-1, out _));
+        _ = Assert.Throws<ArgumentOutOfRangeException>("value", () => Count.FromValue(-1));
+        _ = Assert.Throws<ArgumentOutOfRangeException>("value", () => (Count)(-1));
     }
 
     [Fact]
-    public void TryFromValue_NegativeLong_ReturnsFalse()
+    public void MaxValue_IsAcceptedAndDoesNotFitAnInt()
     {
-        Assert.False(Count.TryFromValue(-1L, out _));
+        var count = new Count(Count.MaxValue);
+
+        Assert.Equal((long)Count.MaxValue, (long)count);
+        _ = Assert.Throws<ArgumentOutOfRangeException>(() => new Count(Count.MaxValue + 1));
+        _ = Assert.Throws<OverflowException>(() => (int)count);
+    }
+
+    [Fact]
+    public void Arithmetic_OutsideTheRange_Throws()
+    {
+        // The exact product is 2^64, which wraps to zero in unchecked arithmetic.
+        var large = new Count(1UL << 32);
+
+        _ = Assert.Throws<OverflowException>(() => large * large);
+        _ = Assert.Throws<OverflowException>(() => new Count(1) - new Count(2));
+        _ = Assert.Throws<ArgumentOutOfRangeException>(() => new Count(Count.MaxValue) + new Count(1));
+        Assert.Equal(new Count(1UL << 40), large * new Count(1UL << 8));
     }
 
     [Fact]

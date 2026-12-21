@@ -47,12 +47,7 @@ public static partial class ObservationExchange
         ArgumentNullException.ThrowIfNull(handle);
         ArgumentNullException.ThrowIfNull(local);
         ArgumentNullException.ThrowIfNull(scope);
-        string key;
-        try
-        {
-            key = handle.Target.Encode(local.Parameter);
-        }
-        catch (Exception ex) when (ex is ArgumentException or FormatException or OverflowException or ParameterTypeMismatchException)
+        if (!handle.Target.TryEncode(local.Parameter, out var key))
         {
             result = null;
             issue = InvalidTarget();
@@ -112,12 +107,7 @@ public static partial class ObservationExchange
         issue = Check(shared, expected, handle.Variable, handle.ProcedureKey, out var id);
         if (issue is not null) return false;
 
-        TParam parameter;
-        try
-        {
-            parameter = handle.Target.Decode(shared.Context.TargetKey ?? string.Empty);
-        }
-        catch (Exception ex) when (ex is ArgumentException or FormatException or OverflowException or ParameterTypeMismatchException)
+        if (!handle.Target.TryDecode(shared.Context.TargetKey, out var parameter))
         {
             issue = InvalidTarget();
             return false;
@@ -190,7 +180,7 @@ public static partial class ObservationExchange
         }
 
         var context = shared.Context;
-        if (!ExchangeRecords.Matches(context, expected))
+        if (!expected.Matches(context))
         {
             return new("ScopeMismatch", "context", "The case or source differs from the expected scope.");
         }
@@ -218,7 +208,7 @@ public static partial class ObservationExchange
         }
 
         if (context.RecordedAt is { } recorded && (recorded.Ticks % TimeSpan.TicksPerMillisecond != 0
-            || time.Start - recorded > TimeSpan.FromSeconds(Observation.TimeToleranceSeconds)))
+            || Observation.ExceedsTolerance(time.Start, recorded)))
         {
             return new("UnrepresentableTime", "context.recordedAt", "The recording time cannot be represented.");
         }

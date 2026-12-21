@@ -2,7 +2,10 @@
   <PropertyGroup>
     <TargetFrameworks>$(LibraryTargetFrameworks)</TargetFrameworks>
     <RootNamespace>Indelvi.Observations</RootNamespace>
+    <!-- The generated Count operators use the project's overflow context. Without it, a product wraps to a valid count. -->
+    <CheckForOverflowUnderflow>true</CheckForOverflowUnderflow>
     <Description>Measurement levels, observation values, identifiers and contracts for measures and observations.</Description>
+    <PackageReleaseNotes>Count arithmetic throws on overflow, where a product could wrap to a valid count. A result below zero throws OverflowException instead of ArgumentOutOfRangeException. The IObservationValue getters throw by default, so a value type implements only its own.</PackageReleaseNotes>
   </PropertyGroup>
 
   <ItemGroup>

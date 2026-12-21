@@ -1,6 +1,7 @@
 // Licensed to Indelvi under one or more agreements.
 // Indelvi licenses this file to you under the MIT license.
 
+using System.Collections.Frozen;
 using System.Runtime.InteropServices;
 using System.Text.Json.Serialization;
 using Axiotypic.Values;
@@ -119,7 +120,7 @@ public readonly partial struct MeasurementLevel
     /// <summary>
     /// A lookup of all defined <see cref="MeasurementLevel"/> values keyed by their underlying value.
     /// </summary>
-    public static readonly IReadOnlyDictionary<AsciiString, MeasurementLevel> Lookup = All.ToDictionary(r => r._value);
+    public static readonly IReadOnlyDictionary<AsciiString, MeasurementLevel> Lookup = All.ToFrozenDictionary(r => r._value);
 
     // The eight names retired when the levels were narrowed to five, and the level each reads
     // as. Where two levels could apply the name reads as the weaker one, which admits nothing

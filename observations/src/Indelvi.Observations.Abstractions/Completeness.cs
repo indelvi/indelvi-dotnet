@@ -52,35 +52,10 @@ public readonly partial struct Completeness
         return RepeatableHash64Provider.Default.GetRepeatableHashCode(_value);
     }
 
-    bool IObservationValue.GetBinary()
-    {
-        return IObservationValue.ThrowValueMismatchException<bool>();
-    }
-
     /// <inheritdoc/>
     public byte GetCategory()
     {
         return _value;
-    }
-
-    ulong IObservationValue.GetCount()
-    {
-        return IObservationValue.ThrowValueMismatchException<ulong>();
-    }
-
-    decimal IObservationValue.GetAmount()
-    {
-        return IObservationValue.ThrowValueMismatchException<decimal>();
-    }
-
-    decimal IObservationValue.GetSignedRatio()
-    {
-        return IObservationValue.ThrowValueMismatchException<decimal>();
-    }
-
-    decimal IObservationValue.GetProportion()
-    {
-        return IObservationValue.ThrowValueMismatchException<decimal>();
     }
 
     /// <summary>

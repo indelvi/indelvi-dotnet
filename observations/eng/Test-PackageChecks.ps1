@@ -150,6 +150,9 @@ if ((@(& $plan).Id -join ',') -cne "$id,$id.Numerics") { throw 'Incorrect upload
 if ((@(Get-ReleaseConsumer $packages.Id) -join ',') -ne 'Recording.Tests,Analysis.Tests') {
   throw 'Expected recording and analysis consumers for the preview.'
 }
+if ((@(Get-ReleaseConsumer "$id.Abstractions") -join ',') -ne 'Persistence.Tests') {
+  throw 'Expected the persistence consumer for an abstractions release.'
+}
 $index = 'indelvi.observations/index.json'
 $feed[$index] = @{ StatusCode = 401 }
 Assert-Rejection $plan '*HTTP 401*'

@@ -195,12 +195,28 @@ public sealed class PredecessorIdTests
         }
     }
 
+    // Applications store these identifiers. A change here needs a migration.
     [Fact]
-    public void EqualForEqualUris()
+    public void DerivedIds_KeepTheirPublishedValuesAndTheLinkDirection()
     {
-        var id1 = PredecessorId.FromMeasures(new Uri("urn:head"), new Uri("urn:head"));
-        var id2 = PredecessorId.FromMeasures(new Uri("urn:head"), new Uri("urn:head"));
+        var head = new Uri("https://example.org/practice-v1");
+        var tail = new Uri("https://example.org/practice-v2");
 
-        Assert.Equal(id1, id2);
+        Assert.Equal(540188546050, PredecessorId.FromUri(head).ToInt64());
+        Assert.Equal(882841065320, PredecessorId.FromUri("urn:\u00e9").ToInt64());
+        Assert.Equal(294756365593, PredecessorId.FromMeasures(head, tail).ToInt64());
+        Assert.Equal(701667518494, PredecessorId.FromMeasures(tail, head).ToInt64());
+        Assert.Equal(
+            PredecessorId.FromMeasures(head, tail),
+            PredecessorId.FromMeasures(MeasureId.FromUri(head), MeasureId.FromUri(tail)));
+    }
+
+    [Fact]
+    public void FromMeasures_NamesTheMissingMeasure()
+    {
+        var uri = new Uri("urn:measure");
+
+        _ = Assert.Throws<ArgumentNullException>("head", () => PredecessorId.FromMeasures(null!, uri));
+        _ = Assert.Throws<ArgumentNullException>("tail", () => PredecessorId.FromMeasures(uri, null!));
     }
 }

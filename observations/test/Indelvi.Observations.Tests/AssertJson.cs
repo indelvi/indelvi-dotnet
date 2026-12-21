@@ -10,13 +10,20 @@ internal static class AssertJson
 {
     public static void Roundtrip<T>(T value)
     {
-        var json = JsonSerializer.Serialize(value);
-        Assert.Equivalent(value, JsonSerializer.Deserialize<T>(json), strict: true);
+        AssertSame(value, JsonSerializer.Deserialize<T>(JsonSerializer.Serialize(value)));
     }
 
     public static void Roundtrip<T>(T value, JsonSerializerContext context)
     {
         var json = JsonSerializer.Serialize(value, typeof(T), context);
-        Assert.Equivalent(value, JsonSerializer.Deserialize(json, typeof(T), context), strict: true);
+        AssertSame(value, (T?)JsonSerializer.Deserialize(json, typeof(T), context));
+    }
+
+    // Equality compares the answers and identifiers, whose data is private and so invisible to
+    // Equivalent. Equivalent compares the descriptive properties that a measure's equality ignores.
+    private static void AssertSame<T>(T expected, T? actual)
+    {
+        Assert.Equal(expected, actual);
+        Assert.Equivalent(expected, actual, strict: true);
     }
 }

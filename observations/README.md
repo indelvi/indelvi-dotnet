@@ -58,7 +58,7 @@ and default measure sequence numbers. With your own options, set `AllowDuplicate
 to `false` to prevent a later value from overwriting an earlier one.
 
 An observation needs a valid measure identifier and a time on or after 1 January 2000 UTC.
-Use a named rating for `Completeness` and `SpeechClarity`. Their default value is invalid.
+Use a named value for `Completeness`, `SpeechClarity` and `YesNo`. Their default is invalid.
 If you define a value type whose default cannot be recorded, implement
 `IObservationValue.IsDefaultValid` to return `false`.
 
@@ -138,6 +138,8 @@ let recordTimer (handle: RegisteredMeasure<Amount, decimal>) (elapsed: decimal<s
 
 Use `recordTimer handle 90M<s>` for the duration above. F# checks the source unit at compile
 time. The registration connects that quantity to the unit used by the local `Amount`.
+The [F# examples](https://github.com/indelvi/indelvi-dotnet/blob/main/docs/measurement-fsharp.md)
+also exchange a batch, compute a measured mean and summarise ordered ratings.
 
 ## Exchange a batch or dataset
 
@@ -163,23 +165,13 @@ Each position has an imported pair or an issue. Return `null` from the callback 
 unknown scope. The report keeps the original batch in `Source`, including repeated targets
 and missing responses. Use `IssueCounts` to report exclusions without logging identifiers.
 
-Give each attempt a unique observation ID within its source. Identical retransmissions
-keep their original positions. If the same source and record key identify different
-answers, `ExportBatch` throws. Batch and dataset imports report `RecordConflict` for
-every conflicting copy with a verified scope, including copies in different batches
-of the dataset. Keep the source records for investigation.
+Give each attempt a unique observation ID within its source. If one source and ID identify
+different answers, `ExportBatch` throws. An import reports `RecordConflict` for every copy with
+a verified scope.
 
-For multiple definitions, use `Axiotypic.Observations.ObservationDataset.Create` with
-`catalogue.Variables` and the batches, then `ObservationJson.WriteDataset`. Write a separate
-`BindingManifest` for readers that need compact Indelvi answers. Build the trusted manifest
-from the application's registrations, source key and immutable catalogue revision. Its
-format 1 records each URI, local ID, discriminator, shared definition revision, procedure
-and any target scheme and codec revision. The procedure key refers to the protocol.
-Existing bindings keep the descriptive rule. A binding that declares a total also records
-its aggregation rule and protocol key. Retain the local catalogue for statements, names
-and sequence. Change the mapping revision when changing the rule, protocol or codec.
-The default rule preserves the existing manifest bytes. Upgrade readers before enabling
-an aggregation protocol. Readers that only know the descriptive rule reject the new mapping.
+For several definitions, write an `ObservationDataset` and a separate `BindingManifest`.
+The manifest tells the reader which local measure, JSON shape, procedure and target scheme
+each shared definition stands for.
 
 ```csharp
 var manifest = BindingManifest.Create(catalogue, scope.SourceKey, catalogueRevision: 2);
@@ -195,62 +187,24 @@ var results = ObservationExchange.ImportDataset(
     manifest, metadata, 8192, 8, data, limits, (batchIndex, rowIndex) => scope);
 ```
 
-Use the stream overload for incoming files. It verifies the manifest, reads bounded
-format 1 JSON and checks every supplied definition before consulting the scope callback.
-Categories and rows count across the whole dataset. Malformed files raise a JSON exception
-with wire diagnostics. An incompatible catalogue fails the import. Neither file can load
-a codec. The application supplies the registrations and decides whether to persist any rows.
+Use the stream overload for incoming files. It verifies the manifest, bounds the dataset and
+checks every supplied definition before it calls the scope callback. A malformed file raises
+a JSON exception, and an incompatible catalogue fails the import. Neither file can load a
+codec. Keep `results.Source`, because it holds the original rows for every reported issue.
 
-A single batch can mix procedures and targets. A row must select exactly one binding by
-definition, procedure and target scheme. Ambiguous or unrepresentable rows retain their
-zero-based batch and row indices and an issue. Refer back to `results.Source` for the
-original shared context, including any offset and result time.
+The API guide explains [conflicts and row diagnostics](https://github.com/indelvi/indelvi-dotnet/blob/main/docs/observations.md#batch-and-dataset-exchange).
+The release guide lists the [manifest fields and when to revise them](https://github.com/indelvi/indelvi-dotnet/blob/main/docs/measurement-plan.md#binding-manifest).
 
 ## Preview an archive migration
 
-Inventory the archived measure declarations separately for each source and catalogue
-revision. Pass all declarations, including duplicates, so conflicting uses of an ID are
-visible. Use the source records to establish which protocol and units applied. A number
-alone cannot distinguish seconds from minutes.
+`ObservationMigration.Inspect` compares archived measure declarations with the current
+bindings. Its `DryRun` method then proposes a compact answer or reports an issue for every
+archived row, and writes nothing. Changing the unit of a duration needs an explicit mapping
+to a new URI, and every converted value must be exact. For example, 90 seconds becomes 1.5
+minutes, while one second is rejected.
 
-```csharp
-var seconds = new Measure<Amount>(new Uri("https://example.org/measures/practice-seconds"),
-    MeasurementLevel.Ratio, "Practice", "Time spent practising.", unit: "s", isExtensive: true);
-var mappings = new System.Collections.Generic.Dictionary<MeasureId, MeasureId>
-{
-    [seconds.Id] = practice.Id
-};
-var plan = ObservationMigration.Inspect(manifest, 1, [seconds], mappings);
-var original = seconds.CreateObservation(new Amount(90m));
-var preview = plan.DryRun([original], _ => scope);
-Console.WriteLine($"{preview.AcceptedCount} accepted, {preview.RejectedCount} rejected");
-```
-
-Review `plan.Inventory` and `plan.StatusCounts` before processing rows. Compatible measures
-keep their IDs. A duration conversion needs an explicit mapping to a new URI and known
-units. An unknown unit is unresolved. Conflicting historical declarations block the entire
-identifier. Every converted value must be exact and within the destination bounds.
-For example, 90 seconds becomes 1.5 minutes, while one second fails exact conversion.
-
-The dry run retains each original position, proposed compact answer or issue, and output
-batch and row indices. It preserves observation IDs and timestamps. Use
-`preview.Write(newDataset, newManifest)` with two new, empty streams. Use
-`FileMode.CreateNew` for files. Rejections block both writes unless you explicitly pass
-`allowPartial: true`. Keep the originals, source revision, mapping and position report.
-The two writes are independent. Reopen both outputs in a fresh process and verify the
-scope, identifiers, times, converted values and exclusions before switching readers.
-
-In F#, the same API accepts measured inputs and curried scope functions. For example,
-with `recordTimer`, `handle` and `scope` as above,
-
-```fsharp
-let answer = recordTimer handle 90M<s>
-let batch = ObservationExchange.ExportBatch(handle, [| answer |], fun _ -> scope)
-let report = ObservationExchange.ImportBatch(handle, batch, fun _ -> scope)
-
-let previewArchive (plan: MigrationPlan) (archive: Observation array) =
-    plan.DryRun(archive, fun _ -> scope)
-```
+The [migration guide](https://github.com/indelvi/indelvi-dotnet/blob/main/docs/measurement-plan.md#inventory-the-archive)
+has a complete example and the checks to make before switching readers.
 
 ## Analyse an assessment cohort
 
@@ -271,37 +225,15 @@ foreach (var row in projection.Report.Rows)
 ```
 
 For a targeted handle supply one canonical `targetKey`, such as `"word-v1:17"`. Include
-`populationKey` if the definition declares one. The predicate receives matching contexts.
-Distinct attempts stay separate. Identical retransmissions with a source and record key
-contribute once. Resolve conflicting copies before selection.
+`populationKey` if the definition declares one. Distinct attempts stay separate, and identical
+retransmissions with a source and record key contribute once. Conflicting copies fail.
 
-| Policy | Effect on eligible missing answers |
-| --- | --- |
-| `Omit` | Keep the original reason in the report and omit the value. |
-| `Reject` | Throw `ProjectionException` with the source index. |
-| `Preserve` | Keep a placeholder and a separate `Column.Present` bit when the placeholder is valid. |
+`MissingPolicy.Omit` leaves out a missing answer and keeps its reason in the report. `Reject`
+throws. `Preserve` keeps a placeholder where one is valid, so check `Column.Present` before
+reducing the column.
+The API guide covers [missing answers, category counts and approximate columns](https://github.com/indelvi/indelvi-dotnet/blob/main/docs/observations.md#select-attempts-before-handling-missing-answers).
 
-Check validity before reducing a preserved column. A frequency of Never is a valid zero.
-A missing clarity rating cannot use zero, so use `Omit` or `Reject` for that question.
-Import `Axiotypic.Measurements.Numerics` for `Column.CategoryCounts()` and
-`Column.TryQuantile(0.5, out var median)`. Unclear and Clear give category counts
-`[1, 0, 1]` and a lower median of Unclear.
-
-Decimal projections keep the storage unit and exact values. With the adapter namespace
-in scope, `cohort.ProjectDouble("practice", policy)` returns an approximate column plus
-its `Exact` companion. Distinct decimals can become equal doubles. Keep the report,
-source definitions and original batches alongside a saved Numerics frame.
-
-### Align attempts and check coverage
-
-Use `AssessmentAlignment.Create(left, right, mapping)` for two cohorts. An `AttemptMap`
-names both procedures and supplies a function for each side mapping source and record
-keys to a shared attempt identifier. Use a trusted roster to establish that identifier.
-The join also compares case and target. Ambiguous attempts fail. In `alignment.Rows`,
-a null index means no matching record, while a missing reason describes an existing
-record. `alignment.Project("left", "right", policy)` projects matched pairs together.
-Under `Omit` it retains complete pairs only. Each frame source index addresses
-`alignment.Rows`, which holds both original positions.
+### Total a duration
 
 Bindings default to descriptive summaries. To permit totals, apply a rule **before**
 building the catalogue. For example, the following protocol covers one 90-second
@@ -322,41 +254,10 @@ Console.WriteLine($"{summary.Total.Amount} minutes ({summary.Coverage})");
 
 A duration total requires an extensive ratio measure and disjoint intervals per case.
 Adjacent sessions are allowed. Unknown or overlapping coverage fails. Gaps, missing
-answers and absent cases yield a partial result. Use `AssessmentSummary.Rate` with a
-positive duration exposure. Use `DistinctTargets` to union qualifying target keys
-across sessions before counting distinct words.
+answers and absent cases yield a partial result.
 
-For successes and opportunities, bind distinct extensive absolute counts with the same
-`AggregationRule.DisjointTrials(protocolKey)`. Supply `TrialCoverage` with the expected
-case, target and trial group keys and an `AttemptMap`. `AssessmentSummary.PoolTrials`
-checks each pair and retains the counts. For 1/2 and 9/10, `PooledFraction` is 10/12,
-while `MeanSessionFraction` is 70%. An empty session has no fraction. Zero successes in
-five trials gives zero. An absent group makes coverage partial. The caller supplies
-the evidence that trial groups are disjoint. Revalidate any derived result against its
-destination measure before recording it.
-
-### Measured reductions in F#
-
-Add `Axiotypic.Numerics.FSharp` and `Axiotypic.Values.FSharp` in the F# consumer. The
-following function computes the mean of the selected **attempts** with present answers.
-For equal weighting per child, first select one attempt per child under the protocol.
-
-```fsharp
-open Axiotypic.Measurements.Numerics
-open Axiotypic.Numerics.FSharp
-open Axiotypic.Values.FSharp
-open Axiotypic.Values.Units
-open Indelvi.Observations.Numerics
-
-let meanMinutes (cohort: AssessmentCohort<decimal>) =
-    let column = cohort.Project("practice", MissingPolicy.Omit).Column
-    let storage = nonNull column.SourceDefinition.StorageUnit
-    let samples: decimal<minute> array =
-        column.Values
-        |> Seq.map (fun x -> UnitBindings.inExact UnitBindings.minutes (DecimalQuantity(x, storage)))
-        |> Seq.toArray
-    if samples.Length = 0 then None else Some (Measured.meanDecimal samples)
-```
+The API guide also covers [attempt alignment and pooled trials](https://github.com/indelvi/indelvi-dotnet/blob/main/docs/observations.md#align-attempts-and-pool-trials)
+and [rates and distinct targets](https://github.com/indelvi/indelvi-dotnet/blob/main/docs/observations.md#durations-rates-and-vocabulary).
 
 ## Store values with Entity Framework Core
 
@@ -382,7 +283,8 @@ in that column. For finer measurements, choose a higher scale and enough precisi
 the whole digits, or use another storage format that preserves the value.
 
 The default converters throw `InvalidOperationException` when a stored value falls outside
-the model type's range. Counts and amounts can be zero. Both identifiers must be nonzero.
+the model type's range. Counts and amounts can be zero. An observation identifier is from 1
+to 9007199254740991 and a measure identifier is from 100000000001 to 999999999999.
 
 ### Binary choices and ratings
 
@@ -429,7 +331,8 @@ can use null as its sentinel.
 
 ## Build and test
 
-After configuring access to Axiotypic's Values, Measurements and Observations packages, run these commands from the repository root.
+After [configuring access to Axiotypic's packages](https://github.com/indelvi/indelvi-dotnet#dependencies),
+run these commands from the repository root.
 
 ```shell
 dotnet build observations/observations.slnf

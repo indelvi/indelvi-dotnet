@@ -112,6 +112,23 @@ public sealed class MeasureCatalogueTests
     }
 
     [Fact]
+    public void TargetErrorsNameTheCallersArgument()
+    {
+        var integer = TargetCodec.Integer("word", id => new TestParameter(id));
+
+        Assert.Throws<ArgumentNullException>("key", () => integer.Decode(null!));
+        Assert.Throws<ArgumentException>("key", () => integer.Decode("word:x"));
+        Assert.Throws<ArgumentOutOfRangeException>("key", () => TargetCodec.Integer("word", _ => new TestParameter(ulong.MaxValue)).Decode("word:1"));
+        Assert.Throws<ArgumentException>("parameter", () =>
+            TargetCodec.Text("word", _ => new TestParameter(1)).Encode(new TestParameter(1)));
+        Assert.Throws<ArgumentOutOfRangeException>("parameter", () => integer.Encode(new TestParameter(ulong.MaxValue)));
+        Assert.Throws<ArgumentException>("parameter", () =>
+            TargetCodec.Integer("word", _ => new TestParameter(2)).Encode(new TestParameter(1)));
+        Assert.Throws<ArgumentNullException>("binding", () =>
+            ((IMeasureBinding)null!).WithAggregation(AggregationRule.Descriptive));
+    }
+
+    [Fact]
     public void TargetsPreserveTextAndRejectLossyEncodings()
     {
         var text = TargetCodec.Text("item", id => new TextParameter(id));

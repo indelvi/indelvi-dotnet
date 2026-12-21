@@ -63,34 +63,9 @@ public readonly partial struct Amount
         return RepeatableHash64Provider.Default.GetRepeatableHashCode(ObservationsNumberHelper.NormalizeForHash(_value));
     }
 
-    bool IObservationValue.GetBinary()
-    {
-        return IObservationValue.ThrowValueMismatchException<bool>();
-    }
-
-    byte IObservationValue.GetCategory()
-    {
-        return IObservationValue.ThrowValueMismatchException<byte>();
-    }
-
-    ulong IObservationValue.GetCount()
-    {
-        return IObservationValue.ThrowValueMismatchException<ulong>();
-    }
-
     /// <inheritdoc/>
     public decimal GetAmount()
     {
         return _value;
-    }
-
-    decimal IObservationValue.GetSignedRatio()
-    {
-        return IObservationValue.ThrowValueMismatchException<decimal>();
-    }
-
-    decimal IObservationValue.GetProportion()
-    {
-        return IObservationValue.ThrowValueMismatchException<decimal>();
     }
 }

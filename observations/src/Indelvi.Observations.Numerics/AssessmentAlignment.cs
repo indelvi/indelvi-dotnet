@@ -54,10 +54,10 @@ public static class AssessmentAlignment
         return new(left, right, rows.AsReadOnly());
     }
 
-    private static Dictionary<AttemptKey, int> Index<T>(AssessmentCohort<T> cohort, AttemptMap mapping, bool left)
+    private static OrderedDictionary<AttemptKey, int> Index<T>(AssessmentCohort<T> cohort, AttemptMap mapping, bool left)
         where T : notnull, IEquatable<T>
     {
-        var index = new Dictionary<AttemptKey, int>();
+        var index = new OrderedDictionary<AttemptKey, int>();
         for (int i = 0; i < cohort.Source.Count; i++)
         {
             if (!cohort.Eligibility[i]) continue;

@@ -118,38 +118,46 @@ public sealed class BindingManifest
         }
 
         buffer.Position = 0;
-        using var actual = JsonDocument.Parse(buffer, new JsonDocumentOptions
-        {
-            MaxDepth = maxDepth,
-            AllowDuplicateProperties = false,
-        });
-        var root = actual.RootElement;
-        if (root.ValueKind != JsonValueKind.Object || !root.TryGetProperty("format", out var version) ||
-            version.ValueKind != JsonValueKind.Number || !version.TryGetInt32(out var format) || format != Format)
-        {
-            throw new JsonException("Expected binding manifest format 1.", "$.format", null, null);
-        }
-
         using var expected = new MemoryStream();
         Write(expected);
         expected.Position = 0;
         using var reference = JsonDocument.Parse(expected);
-        if (!JsonElement.DeepEquals(root, reference.RootElement))
+        try
         {
-            throw new JsonException("The binding manifest differs from the trusted mapping.", "$", null, null);
+            using var actual = JsonDocument.Parse(buffer, new JsonDocumentOptions
+            {
+                MaxDepth = maxDepth,
+                AllowDuplicateProperties = false,
+            });
+            var root = actual.RootElement;
+            if (root.ValueKind != JsonValueKind.Object || !root.TryGetProperty("format", out var version) ||
+                version.ValueKind != JsonValueKind.Number || !version.TryGetInt32(out var format) || format != Format)
+            {
+                throw new JsonException("Expected binding manifest format 1.", "$.format", null, null);
+            }
+
+            if (!JsonElement.DeepEquals(root, reference.RootElement))
+            {
+                throw new JsonException("The binding manifest differs from the trusted mapping.", "$", null, null);
+            }
+        }
+        catch (InvalidOperationException exception)
+        {
+            // The parser accepts an escaped lone surrogate, then fails when that text is read.
+            throw new JsonException("The binding manifest contains invalid text.", exception);
         }
     }
 
     internal IExchangeRegistration? Find(MeasureId id) => _bindings.GetValueOrDefault(id);
 
-    internal void Validate(VariableCatalogue catalogue)
+    internal void Validate(Shared.ObservationDataset dataset)
     {
-        foreach (var definition in catalogue.Definitions)
+        foreach (var definition in dataset.Catalogue.Definitions)
         {
             if (!Variables.TryGetDefinition(definition.Id, out var trusted) ||
                 !DefinitionCompatibility.Compare(definition, trusted).HasSameRepresentation)
             {
-                throw new ArgumentException("The source catalogue contains an unknown revision or an incompatible definition.", nameof(catalogue));
+                throw new ArgumentException("The source catalogue contains an unknown revision or an incompatible definition.", nameof(dataset));
             }
         }
     }

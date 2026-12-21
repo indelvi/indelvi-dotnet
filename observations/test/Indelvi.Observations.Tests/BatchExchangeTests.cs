@@ -257,6 +257,32 @@ public sealed class BatchExchangeTests
         Assert.Throws<ArgumentException>(() => ObservationExchange.ImportDataset(manifest, incompatible, (_, _) => Expected));
     }
 
+    // Sources store this text beside their data, so its bytes must not change within format 1.
+    [Fact]
+    public void ManifestKeepsItsFormat1Text()
+    {
+        var duration = new Measure<Amount>(new Uri("https://example.org/practice"), MeasurementLevel.Ratio,
+            "Practice", "How long?", unit: "min", isExtensive: true);
+        var catalogue = MeasureCatalogue.Create(Shapes,
+            MeasureBinding.SpeechClarity(Word, Rating, "single", TargetCodec.Integer("word-v1", id => new TestParameter(id))),
+            MeasureBinding.Duration(duration, new DefinitionId("practice", 2), "timer", 240m)
+                .WithAggregation(AggregationRule.DisjointDurations("session-v1")));
+        using var stream = new MemoryStream();
+        BindingManifest.Create(catalogue, "clinic", 7).Write(stream);
+
+        const string expected = """
+            {"format":1,"sourceKey":"clinic","catalogueRevision":7,"bindings":[
+            {"measureId":402182678015,"uri":"https://example.org/word","discriminator":3012,
+            "definitionKey":"clarity","definitionRevision":1,"procedureKey":"single",
+            "extensive":false,"aggregation":"descriptive",
+            "targetScheme":"word-v1","targetType":"integer","codecRevision":1},
+            {"measureId":940291229418,"uri":"https://example.org/practice","discriminator":2010,
+            "definitionKey":"practice","definitionRevision":2,"procedureKey":"timer",
+            "extensive":true,"aggregation":"disjointDurations","aggregationProtocol":"session-v1"}]}
+            """;
+        Assert.Equal(expected.ReplaceLineEndings(string.Empty), Encoding.UTF8.GetString(stream.ToArray()));
+    }
+
     [Theory]
     [InlineData("\"format\":1", "\"format\":2")]
     [InlineData("\"format\":1,", "")]
@@ -266,6 +292,10 @@ public sealed class BatchExchangeTests
     [InlineData("\"clinic\"", "\"elsewhere\"")]
     [InlineData("\"word-v1\"", "\"other-v1\"")]
     [InlineData("\"discriminator\":", "\"clrType\":")]
+    // JSON allows an escaped lone surrogate, which has no text value.
+    [InlineData("\"clinic\"", "\"\\uD800\"")]
+    [InlineData("\"format\":1", "\"\\uD800\":1,\"format\":1")]
+    [InlineData("\"procedureKey\":", "\"\\uD800\":")]
     public void ManifestMismatchRejectsBeforeReadingDataset(string original, string replacement)
     {
         var manifest = BindingManifest.Create(Catalogue(), "clinic", 7);
@@ -278,6 +308,23 @@ public sealed class BatchExchangeTests
         Assert.ThrowsAny<JsonException>(() => ObservationExchange.ImportDataset(manifest, edited, 8192, 16,
             data, new Shared.ObservationDatasetLimits(100, 8, 3, 9, 2, 2), (_, _) => Expected));
         Assert.Equal(0, data.Position);
+    }
+
+    [Fact]
+    public void DatasetImportNamesItsInvalidArguments()
+    {
+        var manifest = BindingManifest.Create(Catalogue(), "clinic", 7);
+        var limits = new Shared.ObservationDatasetLimits(100, 8, 3, 9, 2, 2);
+        void Import(Stream mapping, int bytes, int depth) =>
+            ObservationExchange.ImportDataset(manifest, mapping, bytes, depth, Stream.Null, limits, (_, _) => Expected);
+
+        Assert.Throws<ArgumentNullException>("manifestSource", () => Import(null!, 1, 1));
+        Assert.Throws<ArgumentOutOfRangeException>("maxManifestBytes", () => Import(Stream.Null, 0, 1));
+        Assert.Throws<ArgumentOutOfRangeException>("maxManifestDepth", () => Import(Stream.Null, 1, 0));
+
+        var other = Variable.Numeric(new DefinitionId("unknown", 1), MeasurementScale.Absolute, new NumericDomain<int>(0, 100));
+        var dataset = Shared.ObservationDataset.Create(VariableCatalogue.Create(other));
+        Assert.Throws<ArgumentException>("dataset", () => ObservationExchange.ImportDataset(manifest, dataset, (_, _) => Expected));
     }
 
     [Fact]

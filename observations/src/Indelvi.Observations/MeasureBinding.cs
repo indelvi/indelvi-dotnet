@@ -1,6 +1,7 @@
 // Licensed to Indelvi under one or more agreements.
 // Indelvi licenses this file to you under the MIT license.
 
+using System.Diagnostics.CodeAnalysis;
 using Axiotypic.Measurements;
 using Axiotypic.Values.Units;
 using Clarity = Indelvi.Observations.SpeechClarity;
@@ -23,6 +24,7 @@ public static class MeasureBinding
     /// <summary>Creates a new binding after checking the rule against the measure and stored representation.</summary>
     public static IMeasureBinding WithAggregation(this IMeasureBinding binding, AggregationRule rule)
     {
+        ArgumentNullException.ThrowIfNull(binding);
         ArgumentNullException.ThrowIfNull(rule);
         if (binding is not Binding declaration)
         {
@@ -151,13 +153,16 @@ public static class MeasureBinding
     private static UnitDefinition DurationUnit(Measure measure)
     {
         ArgumentNullException.ThrowIfNull(measure);
-        if (measure.Unit is null || !UnitCode.TryParse(measure.Unit, out var code) ||
-            !UnitCatalogue.Default.TryResolve(QuantityKind.Duration, code, out var unit, out _))
-        {
-            throw new ArgumentException("A known duration unit is required.", nameof(measure));
-        }
+        return TryGetDurationUnit(measure, out var unit)
+            ? unit
+            : throw new ArgumentException("A known duration unit is required.", nameof(measure));
+    }
 
-        return unit;
+    internal static bool TryGetDurationUnit(Measure measure, [NotNullWhen(true)] out UnitDefinition? unit)
+    {
+        unit = null;
+        return measure.Unit is not null && UnitCode.TryParse(measure.Unit, out var code) &&
+            UnitCatalogue.Default.TryResolve(QuantityKind.Duration, code, out unit, out _);
     }
 
     private static VariableDefinition<byte> CheckClarity(Measure measure, VariableDefinition<byte> variable)

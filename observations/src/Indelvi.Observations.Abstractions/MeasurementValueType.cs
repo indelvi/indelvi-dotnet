@@ -45,8 +45,6 @@ public enum MeasurementValueType
     /// A <see cref="Decimal"/> value representing a proportion of a whole in the inclusive range
     /// of 0 to 1.000000000000000000.
     /// </summary>
-    /// <remarks>
-    /// The number was that of a frequency kind, which no observation value ever carried.
-    /// </remarks>
+    // This number once meant a frequency, but no observation value carried it.
     Proportion = 5,
 }

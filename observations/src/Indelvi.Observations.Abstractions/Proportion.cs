@@ -74,31 +74,6 @@ public readonly partial struct Proportion
         return RepeatableHash64Provider.Default.GetRepeatableHashCode(ObservationsNumberHelper.NormalizeForHash(_value));
     }
 
-    bool IObservationValue.GetBinary()
-    {
-        return IObservationValue.ThrowValueMismatchException<bool>();
-    }
-
-    byte IObservationValue.GetCategory()
-    {
-        return IObservationValue.ThrowValueMismatchException<byte>();
-    }
-
-    ulong IObservationValue.GetCount()
-    {
-        return IObservationValue.ThrowValueMismatchException<ulong>();
-    }
-
-    decimal IObservationValue.GetAmount()
-    {
-        return IObservationValue.ThrowValueMismatchException<decimal>();
-    }
-
-    decimal IObservationValue.GetSignedRatio()
-    {
-        return IObservationValue.ThrowValueMismatchException<decimal>();
-    }
-
     /// <inheritdoc/>
     public decimal GetProportion()
     {

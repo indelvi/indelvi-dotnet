@@ -14,7 +14,8 @@ public static class AssessmentSummary
 {
     /// <summary>Sums extensive durations after checking the covered intervals independently for each case.</summary>
     /// <remarks>Adjacent intervals are disjoint. Gaps or missing cases yield a subtotal. Unknown,
-    /// overlapping and out-of-window sessions are rejected.</remarks>
+    /// overlapping and out-of-window sessions are rejected. A value must fit its interval to the nearest
+    /// 100 nanoseconds.</remarks>
     public static DurationSummary TotalDuration(AssessmentCohort<decimal> cohort, DurationCoverage coverage)
     {
         ArgumentNullException.ThrowIfNull(cohort);
@@ -39,7 +40,9 @@ public static class AssessmentSummary
                 throw new ArgumentException($"Missing or inconsistent coverage at source row {index}.", nameof(coverage));
             }
 
-            var seconds = UnitConverter.ConvertExact(new DecimalQuantity(row.Value, unit), KnownUnits.Second);
+            // Round to a tick, the precision of the interval. Exact conversion fails for a value such as 1/3 h.
+            var seconds = UnitConverter.ConvertRounded(new DecimalQuantity(row.Value, unit), KnownUnits.Second,
+                7, MidpointRounding.ToEven);
             if (seconds.Amount > (end - interval.Start).Ticks / (decimal)TimeSpan.TicksPerSecond)
             {
                 throw new ArgumentException($"Duration exceeds coverage at source row {index}.", nameof(coverage));

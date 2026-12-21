@@ -2,7 +2,7 @@
 
 This repository will be public. Never add a private package, workflow, URL, issue link or internal
 identifier, and never commit a secret. The one exception is the interim feed for Axiotypic's packages,
-while the repository is internal ([dependencies](README.md#dependencies)).
+while the repository is private ([dependencies](README.md#dependencies)).
 
 - **Build and test:** `dotnet build Indelvi.slnx` and `dotnet test --solution Indelvi.slnx`, with the SDK
   that `global.json` names.

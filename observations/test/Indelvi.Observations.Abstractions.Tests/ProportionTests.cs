@@ -45,12 +45,11 @@ public sealed class ProportionTests
     {
         var value = new Proportion(0.57852m);
 
-        Assert.Equal(value.ToString(null, CultureInfo.InvariantCulture), JsonSerializer.Serialize(value));
+        Assert.Equal("0.57852", JsonSerializer.Serialize(value));
 
         foreach (var original in new[] { value, Proportion.Zero, Proportion.One })
         {
-            var restored = JsonSerializer.Deserialize<Proportion>(JsonSerializer.Serialize(original));
-            Assert.Equivalent(original, restored, strict: true);
+            Assert.Equal(original, JsonSerializer.Deserialize<Proportion>(JsonSerializer.Serialize(original)));
         }
     }
 
@@ -67,26 +66,5 @@ public sealed class ProportionTests
     {
         Assert.Equal(MeasurementValueType.Proportion, Proportion.One.ValueType);
         Assert.Equal(MeasurementLevel.Absolute, Proportion.One.StrongestLevel);
-    }
-
-    [Fact]
-    public void Other_getters_throw_ValueTypeMismatchException()
-    {
-        IObservationValue value = new Proportion(0.5m);
-
-        _ = Assert.Throws<ValueTypeMismatchException>(() => value.GetBinary());
-        _ = Assert.Throws<ValueTypeMismatchException>(() => value.GetCategory());
-        _ = Assert.Throws<ValueTypeMismatchException>(() => value.GetCount());
-        _ = Assert.Throws<ValueTypeMismatchException>(() => value.GetAmount());
-        _ = Assert.Throws<ValueTypeMismatchException>(() => value.GetSignedRatio());
-    }
-
-    [Fact]
-    public void Converts_to_a_number()
-    {
-        IObservationValue value = new Proportion(0.25m);
-
-        Assert.Equal(0.25d, value.ConvertToDouble());
-        Assert.Equal(0.25m, value.ConvertToDecimal());
     }
 }

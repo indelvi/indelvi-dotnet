@@ -12,7 +12,7 @@ public sealed class SignedRatioTests
     {
         var value = (SignedRatio)0.57852m;
         var json = JsonSerializer.Serialize(value);
-        Assert.Equal(value.ToString(null, CultureInfo.InvariantCulture), json);
+        Assert.Equal("0.57852", json);
     }
 
     [Theory]
@@ -68,14 +68,5 @@ public sealed class SignedRatioTests
         Assert.Equal(MeasurementLevel.Absolute, SignedRatio.Zero.StrongestLevel);
         Assert.Equal(IObservationValue.MinSignedRatio, new SignedRatio(-1m).GetSignedRatio());
         Assert.Equal(IObservationValue.MaxSignedRatio, new SignedRatio(1m).GetSignedRatio());
-    }
-
-    [Fact]
-    public void GetProportion_ThrowsValueTypeMismatchException()
-    {
-        IObservationValue value = new SignedRatio(0.5m);
-
-        _ = Assert.Throws<ValueTypeMismatchException>(() => value.GetProportion());
-        _ = Assert.Throws<ValueTypeMismatchException>(() => value.GetCategory());
     }
 }

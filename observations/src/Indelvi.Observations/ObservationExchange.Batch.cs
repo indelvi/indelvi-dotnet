@@ -102,7 +102,7 @@ public static partial class ObservationExchange
         for (int i = 0; i < batch.Count; i++)
         {
             scopes[i] = scopeForRow(i);
-            if (scopes[i] is { } scope && ExchangeRecords.Matches(batch[i].Context, scope))
+            if (scopes[i] is { } scope && scope.Matches(batch[i].Context))
             {
                 records.TryAdd(batch[i]);
             }
@@ -116,7 +116,7 @@ public static partial class ObservationExchange
             {
                 rows[i] = new(i, null, UnknownScope());
             }
-            else if (ExchangeRecords.Matches(context, scope) && records.IsConflict(context))
+            else if (scope.Matches(context) && records.IsConflict(context))
             {
                 rows[i] = new(i, null, ExchangeRecords.Conflict());
             }

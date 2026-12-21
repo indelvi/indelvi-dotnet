@@ -81,31 +81,6 @@ public readonly partial struct Binary
         return ToBoolean();
     }
 
-    byte IObservationValue.GetCategory()
-    {
-        return IObservationValue.ThrowValueMismatchException<byte>();
-    }
-
-    ulong IObservationValue.GetCount()
-    {
-        return IObservationValue.ThrowValueMismatchException<ulong>();
-    }
-
-    decimal IObservationValue.GetAmount()
-    {
-        return IObservationValue.ThrowValueMismatchException<decimal>();
-    }
-
-    decimal IObservationValue.GetSignedRatio()
-    {
-        return IObservationValue.ThrowValueMismatchException<decimal>();
-    }
-
-    decimal IObservationValue.GetProportion()
-    {
-        return IObservationValue.ThrowValueMismatchException<decimal>();
-    }
-
     /// <summary>
     /// Implicitly converts a <see cref="Binary"/> value to its <see cref="bool"/> equivalent.
     /// </summary>

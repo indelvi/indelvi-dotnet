@@ -14,6 +14,9 @@ public static partial class ObservationExchange
         Func<int, int, ExchangeScope?> scopeForRow)
     {
         ArgumentNullException.ThrowIfNull(manifest);
+        ArgumentNullException.ThrowIfNull(manifestSource);
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(maxManifestBytes);
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(maxManifestDepth);
         ArgumentNullException.ThrowIfNull(datasetSource);
         ArgumentNullException.ThrowIfNull(limits);
         ArgumentNullException.ThrowIfNull(scopeForRow);
@@ -32,7 +35,7 @@ public static partial class ObservationExchange
         ArgumentNullException.ThrowIfNull(manifest);
         ArgumentNullException.ThrowIfNull(dataset);
         ArgumentNullException.ThrowIfNull(scopeForRow);
-        manifest.Validate(dataset.Catalogue);
+        manifest.Validate(dataset);
 
         var records = new ExchangeRecords();
         var pending = new List<(int Batch, int Row, Shared.ObservationContext Context, ExchangeScope? Scope)>();
@@ -56,7 +59,7 @@ public static partial class ObservationExchange
                 continue;
             }
 
-            if (expected.SourceKey != manifest.SourceKey || !ExchangeRecords.Matches(context, expected))
+            if (expected.SourceKey != manifest.SourceKey || !expected.Matches(context))
             {
                 rows.Add(new(b, i, null, new AssessmentIssue("ScopeMismatch", "context",
                     "The case or source differs from the trusted mapping.")));
@@ -95,7 +98,7 @@ public static partial class ObservationExchange
 
         Shared.ObservationContext Add<T>(Shared.Observation<T> row) where T : notnull
         {
-            if (expected is not null && ExchangeRecords.Matches(row.Context, expected)) records.TryAdd(row);
+            if (expected is not null && expected.Matches(row.Context)) records.TryAdd(row);
             return row.Context;
         }
     }

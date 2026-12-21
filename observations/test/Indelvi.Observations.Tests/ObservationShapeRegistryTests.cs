@@ -114,6 +114,7 @@ public sealed class ObservationShapeRegistryTests
 
         Assert.StartsWith("""{"type":9101,""", definition, StringComparison.Ordinal);
         var restored = Assert.IsType<Measure<Binary, TestParameter>>(JsonSerializer.Deserialize<Measure>(definition, options));
+        Assert.Equal(measure.Id, restored.Id);
         Assert.Equivalent(measure, restored, strict: true);
 
         Observation observation = new Observation<Binary, TestParameter>(

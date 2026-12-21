@@ -194,4 +194,17 @@ public sealed class MeasureIdTests
             Assert.Equal(kvp.Value, value);
         }
     }
+
+    // Stored answers refer to measures by these identifiers. A change here needs a migration.
+    [Fact]
+    public void DerivedIds_KeepTheirPublishedValues()
+    {
+        Assert.Equal(540188546050, MeasureId.FromUri(new Uri("https://example.org/practice-v1")).ToInt64());
+        Assert.Equal(225342227458, MeasureId.FromUri("https://example.org/practice-v2").ToInt64());
+        Assert.Equal(882841065320, MeasureId.FromUri("urn:\u00e9").ToInt64());
+        Assert.Equal(258292390010, MeasureId.FromUri("").ToInt64());
+
+        // Longer than the stack buffer.
+        Assert.Equal(573657870707, MeasureId.FromUri(new string('a', 5000)).ToInt64());
+    }
 }

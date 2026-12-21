@@ -22,6 +22,9 @@ public sealed record ExchangeScope
 
     /// <summary>The namespace for the original record key.</summary>
     public string SourceKey { get; }
+
+    internal bool Matches(Shared.ObservationContext context) =>
+        context.SourceKey == SourceKey && context.CaseKey == CaseKey;
 }
 
 /// <summary>A restored compact observation paired with its full, original shared context.</summary>

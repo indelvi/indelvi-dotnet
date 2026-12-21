@@ -12,7 +12,7 @@ public sealed class PercentTests
     {
         var value = (Percent)37.57852m;
         var json = JsonSerializer.Serialize(value);
-        Assert.Equal(value.ToString(null, CultureInfo.InvariantCulture), json);
+        Assert.Equal("37.57852", json);
     }
 
     [Theory]

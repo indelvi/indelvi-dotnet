@@ -19,7 +19,7 @@ public sealed class UnixTimeMillisecondsJsonConverterTests
 
         var json = JsonSerializer.Serialize(time, s_options);
 
-        Assert.Equal(time.ToUnixTimeMilliseconds().ToString(CultureInfo.InvariantCulture), json);
+        Assert.Equal("1796207415123", json);
     }
 
     [Fact]
@@ -33,6 +33,8 @@ public sealed class UnixTimeMillisecondsJsonConverterTests
 
     [Theory]
     [InlineData(long.MinValue)]
+    [InlineData(-62135596800001)]
+    [InlineData(253402300800000)]
     [InlineData(long.MaxValue)]
     public void Read_OutOfRange_ThrowsJsonException(long milliseconds)
     {

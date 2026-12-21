@@ -1,6 +1,8 @@
 // Licensed to Indelvi under one or more agreements.
 // Indelvi licenses this file to you under the MIT license.
 
+using System.Diagnostics.CodeAnalysis;
+
 namespace Indelvi.Observations;
 
 /// <summary>Creates reversible, scheme-qualified target keys for assessment protocols.</summary>
@@ -56,8 +58,8 @@ public sealed class TargetCodec<TParam> where TParam : struct, IEquatable<TParam
     /// <summary>Encodes a target and verifies that the decoder reconstructs it.</summary>
     public string Encode(TParam parameter)
     {
-        var key = Format(parameter);
-        if (!Decode(key).Equals(parameter))
+        var key = Format(parameter, nameof(parameter));
+        if (!Decode(key, nameof(parameter)).Equals(parameter))
         {
             throw new ArgumentException("The target does not round-trip.", nameof(parameter));
         }
@@ -69,9 +71,47 @@ public sealed class TargetCodec<TParam> where TParam : struct, IEquatable<TParam
     public TParam Decode(string key)
     {
         ArgumentNullException.ThrowIfNull(key);
+        return Decode(key, nameof(key));
+    }
+
+    internal bool TryEncode(TParam parameter, [NotNullWhen(true)] out string? key)
+    {
+        try
+        {
+            key = Encode(parameter);
+            return true;
+        }
+        catch (Exception exception) when (IsRejection(exception))
+        {
+            key = null;
+            return false;
+        }
+    }
+
+    internal bool TryDecode(string? key, out TParam parameter)
+    {
+        try
+        {
+            parameter = Decode(key ?? string.Empty);
+            return true;
+        }
+        catch (Exception exception) when (IsRejection(exception))
+        {
+            parameter = default;
+            return false;
+        }
+    }
+
+    // The application's parameter type and decoder reject an identifier with one of these exceptions.
+    private static bool IsRejection(Exception exception) =>
+        exception is ArgumentException or FormatException or OverflowException or ParameterTypeMismatchException;
+
+    // Reports a failure against the argument of the public method that was called.
+    private TParam Decode(string key, string argument)
+    {
         if (!key.StartsWith(_prefix, StringComparison.Ordinal))
         {
-            throw new ArgumentException("Unexpected target scheme.", nameof(key));
+            throw new ArgumentException("Unexpected target scheme.", argument);
         }
 
         var suffix = key.AsSpan(_prefix.Length);
@@ -81,49 +121,49 @@ public sealed class TargetCodec<TParam> where TParam : struct, IEquatable<TParam
             if (!ulong.TryParse(suffix, NumberStyles.None, CultureInfo.InvariantCulture, out var id)
                 || id > IObservationParameter.MaxIntegerId)
             {
-                throw new ArgumentException("Invalid integer identifier.", nameof(key));
+                throw new ArgumentException("Invalid integer identifier.", argument);
             }
 
             result = _integer(id);
         }
         else
         {
-            CheckText(suffix);
+            CheckText(suffix, argument);
             result = _text!(suffix.ToString());
         }
 
-        if (!string.Equals(Format(result), key, StringComparison.Ordinal))
+        if (!string.Equals(Format(result, argument), key, StringComparison.Ordinal))
         {
-            throw new ArgumentException("Noncanonical target key.", nameof(key));
+            throw new ArgumentException("Noncanonical target key.", argument);
         }
 
         return result;
     }
 
-    private string Format(TParam parameter)
+    private string Format(TParam parameter, string argument)
     {
         if (_integer is not null && parameter.ParameterType == MeasurementParameterType.Integer)
         {
             var id = parameter.GetIntegerId();
-            ArgumentOutOfRangeException.ThrowIfGreaterThan(id, IObservationParameter.MaxIntegerId);
+            ArgumentOutOfRangeException.ThrowIfGreaterThan(id, IObservationParameter.MaxIntegerId, argument);
             return _prefix + id.ToString(CultureInfo.InvariantCulture);
         }
 
         if (_text is not null && parameter.ParameterType == MeasurementParameterType.Text)
         {
             var text = parameter.GetTextId();
-            CheckText(text);
+            CheckText(text, argument);
             return string.Concat(_prefix, text);
         }
 
-        throw new ArgumentException("The parameter has the wrong identifier type.", nameof(parameter));
+        throw new ArgumentException("The parameter has the wrong identifier type.", argument);
     }
 
-    private static void CheckText(ReadOnlySpan<char> text)
+    private static void CheckText(ReadOnlySpan<char> text, string argument)
     {
         if (text.Length is < IObservationParameter.MinTextLength or > IObservationParameter.MaxTextLength)
         {
-            throw new ArgumentException("Invalid target text length.", nameof(text));
+            throw new ArgumentException("Invalid target text length.", argument);
         }
     }
 }

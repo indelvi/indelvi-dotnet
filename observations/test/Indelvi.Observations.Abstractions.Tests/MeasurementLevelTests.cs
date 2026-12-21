@@ -253,7 +253,16 @@ public class MeasurementLevelTests
     }
 
     [Fact]
-    public void An_uninitialised_level_sorts_below_nominal_and_is_no_stronger_than_nothing()
+    public void The_lookup_cannot_be_changed_by_a_caller()
+    {
+        Assert.Equal(MeasurementLevel.All.Count, MeasurementLevel.Lookup.Count);
+        Assert.All(MeasurementLevel.All, level => Assert.Equal(level, MeasurementLevel.Lookup[(AsciiString)level.ToString()]));
+        Assert.False(MeasurementLevel.Lookup is IDictionary<AsciiString, MeasurementLevel> { IsReadOnly: false });
+        Assert.False(YesNoUnsure.Lookup is IDictionary<AsciiString, YesNoUnsure> { IsReadOnly: false });
+    }
+
+    [Fact]
+    public void An_uninitialised_level_sorts_below_nominal_and_has_no_strength_to_compare()
     {
         var level = default(MeasurementLevel);
 

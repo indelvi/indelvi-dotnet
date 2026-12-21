@@ -13,7 +13,6 @@ namespace Indelvi.Observations;
 [JsonSerializable(typeof(Measure<Binary, TestParameter>))]
 [JsonSerializable(typeof(Measure<Completeness>))]
 [JsonSerializable(typeof(Measure<Count>))]
-[JsonSerializable(typeof(Measure<SignedRatio>))]
 [JsonSerializable(typeof(Measure<SpeechClarity>))]
 [JsonSerializable(typeof(Observation))]
 [JsonSerializable(typeof(Observation<Amount>))]

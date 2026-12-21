@@ -1,6 +1,7 @@
 // Licensed to Indelvi under one or more agreements.
 // Indelvi licenses this file to you under the MIT license.
 
+using System.Collections.Frozen;
 using System.Runtime.InteropServices;
 using System.Text.Json.Serialization;
 using Axiotypic.Values;
@@ -67,5 +68,5 @@ public readonly partial struct YesNoUnsure
     /// <summary>
     /// A lookup of all defined <see cref="YesNoUnsure"/> values keyed by their underlying value.
     /// </summary>
-    public static readonly IReadOnlyDictionary<AsciiString, YesNoUnsure> Lookup = All.ToDictionary(r => r._value);
+    public static readonly IReadOnlyDictionary<AsciiString, YesNoUnsure> Lookup = All.ToFrozenDictionary(r => r._value);
 }

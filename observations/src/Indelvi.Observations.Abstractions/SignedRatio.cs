@@ -92,34 +92,9 @@ public readonly partial struct SignedRatio
         return RepeatableHash64Provider.Default.GetRepeatableHashCode(ObservationsNumberHelper.NormalizeForHash(_value));
     }
 
-    bool IObservationValue.GetBinary()
-    {
-        return IObservationValue.ThrowValueMismatchException<bool>();
-    }
-
-    byte IObservationValue.GetCategory()
-    {
-        return IObservationValue.ThrowValueMismatchException<byte>();
-    }
-
-    ulong IObservationValue.GetCount()
-    {
-        return IObservationValue.ThrowValueMismatchException<ulong>();
-    }
-
-    decimal IObservationValue.GetAmount()
-    {
-        return IObservationValue.ThrowValueMismatchException<decimal>();
-    }
-
     /// <inheritdoc/>
     public decimal GetSignedRatio()
     {
         return _value;
-    }
-
-    decimal IObservationValue.GetProportion()
-    {
-        return IObservationValue.ThrowValueMismatchException<decimal>();
     }
 }

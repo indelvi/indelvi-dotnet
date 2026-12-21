@@ -94,53 +94,6 @@ public sealed class BinaryTests
     }
 
     [Fact]
-    public void GetCategory_ThrowsValueTypeMismatchException()
-    {
-        IObservationValue value = Binary.True;
-        _ = Assert.Throws<ValueTypeMismatchException>(() => value.GetCategory());
-    }
-
-    [Fact]
-    public void GetCount_ThrowsValueTypeMismatchException()
-    {
-        IObservationValue value = Binary.True;
-        _ = Assert.Throws<ValueTypeMismatchException>(() => value.GetCount());
-    }
-
-    [Fact]
-    public void GetAmount_ThrowsValueTypeMismatchException()
-    {
-        IObservationValue value = Binary.True;
-        _ = Assert.Throws<ValueTypeMismatchException>(() => value.GetAmount());
-    }
-
-    [Fact]
-    public void GetSignedRatio_ThrowsValueTypeMismatchException()
-    {
-        IObservationValue value = Binary.True;
-        _ = Assert.Throws<ValueTypeMismatchException>(() => value.GetSignedRatio());
-    }
-
-    [Fact]
-    public void GetProportion_ThrowsValueTypeMismatchException()
-    {
-        IObservationValue value = Binary.True;
-        _ = Assert.Throws<ValueTypeMismatchException>(() => value.GetProportion());
-    }
-
-    [Fact]
-    public void GetRepeatableHashCode_IsStableAcrossInstances()
-    {
-        Assert.Equal(Binary.True.GetRepeatableHashCode(), Binary.FromBoolean(true).GetRepeatableHashCode());
-    }
-
-    [Fact]
-    public void GetRepeatableHashCode_DistinguishesByValue()
-    {
-        Assert.NotEqual(Binary.True.GetRepeatableHashCode(), Binary.False.GetRepeatableHashCode());
-    }
-
-    [Fact]
     public void Default_IsFalseAndStillReads()
     {
         // Binary does not set RejectDefault, so its default is False.

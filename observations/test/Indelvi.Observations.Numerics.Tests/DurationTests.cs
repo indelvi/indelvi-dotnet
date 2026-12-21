@@ -100,6 +100,31 @@ public sealed class DurationTests
     }
 
     [Fact]
+    public void AnAnswerWithNoExactLengthInSecondsStillAdds()
+    {
+        // A third of an hour is 1200 s, but no decimal holds a third exactly.
+        var measure = new Measure<Amount>(new Uri("https://example.org/hours"),
+            MeasurementLevel.Ratio, "Practice", "How long?", unit: "h", isExtensive: true);
+        var binding = MeasureBinding.Duration(measure, new DefinitionId("hours", 1), "timer", 24m).WithAggregation(Sessions);
+        var handle = MeasureCatalogue.Create(ObservationShapeRegistry.Default, binding).Resolve<Amount, decimal>(measure.Id);
+        var context = new ObservationContext("child", "a", sourceKey: "timer1", procedureKey: "timer");
+        DurationSummary Total(decimal hours)
+        {
+            var batch = ObservationBatch.Create(handle.Variable, Shared.RecordStored(handle.Variable, context, hours));
+            var cohort = AssessmentCohort.Select(handle, batch, new("timer", ["child"], _ => true));
+            return AssessmentSummary.TotalDuration(cohort,
+                new DurationCoverage("session-v1", Window(0, 1200), (_, _) => Window(0, 1200)));
+        }
+
+        var total = Total(1m / 3m);
+        Assert.Equal(1m / 3m, total.Total.Amount);
+        Assert.Equal(CoverageStatus.Complete, total.Coverage);
+
+        // 0.3334 h is 1200.24 s, which does not fit.
+        Assert.Throws<ArgumentException>("coverage", () => Total(0.3334m));
+    }
+
+    [Fact]
     public void GapYieldsASubtotalAndOverlapOrUnverifiedCoverageCannotBeSummed()
     {
         var cohort = SessionsFor(["child"]);

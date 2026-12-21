@@ -18,10 +18,4 @@ public class YesNoUnsureExtensionsTests
         Assert.Equal(isUnsure, value.IsUnsure());
         Assert.Equal(isNoOrUnsure, value.IsNoOrUnsure());
     }
-
-    [Fact]
-    public void IsNoOrUnsure_False_ForYes()
-    {
-        Assert.False(YesNoUnsure.Yes.IsNoOrUnsure());
-    }
 }

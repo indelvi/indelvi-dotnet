@@ -13,6 +13,10 @@ namespace Indelvi.Observations;
 /// <summary>
 /// A (non-negative) count.
 /// </summary>
+/// <remarks>
+/// Arithmetic throws an <see cref="OverflowException"/> or <see cref="ArgumentOutOfRangeException"/> when the
+/// result is below zero or above <see cref="MaxValue"/>.
+/// </remarks>
 [DivisibleValue]
 [JsonConverter(typeof(JsonUInt64ValueConverter<Count>))]
 [StructLayout(LayoutKind.Sequential)]
@@ -176,35 +180,10 @@ public readonly partial struct Count
         return RepeatableHash64Provider.Default.GetRepeatableHashCode(_value);
     }
 
-    bool IObservationValue.GetBinary()
-    {
-        return IObservationValue.ThrowValueMismatchException<bool>();
-    }
-
-    byte IObservationValue.GetCategory()
-    {
-        return IObservationValue.ThrowValueMismatchException<byte>();
-    }
-
     /// <inheritdoc/>
     public ulong GetCount()
     {
         return _value;
-    }
-
-    decimal IObservationValue.GetAmount()
-    {
-        return IObservationValue.ThrowValueMismatchException<decimal>();
-    }
-
-    decimal IObservationValue.GetSignedRatio()
-    {
-        return IObservationValue.ThrowValueMismatchException<decimal>();
-    }
-
-    decimal IObservationValue.GetProportion()
-    {
-        return IObservationValue.ThrowValueMismatchException<decimal>();
     }
 
 #pragma warning disable CA2225 // The FromValue overloads and the underlying Value cover these conversions.

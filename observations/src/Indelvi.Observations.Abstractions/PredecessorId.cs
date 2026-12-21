@@ -1,15 +1,12 @@
 // Licensed to Indelvi under one or more agreements.
 // Indelvi licenses this file to you under the MIT license.
 
-using System.Buffers;
-using System.IO.Hashing;
+using System.Buffers.Binary;
 using System.Runtime.InteropServices;
-using System.Text;
 using System.Text.Json.Serialization;
 using Axiotypic.Values;
 using Axiotypic.Values.Primitives;
 using Axiotypic.Values.Primitives.Hashing;
-using Axiotypic.Values.Primitives.Runtime.Helpers;
 using Axiotypic.Values.Text.Json.Serialization;
 
 namespace Indelvi.Observations;
@@ -34,7 +31,6 @@ public readonly partial struct PredecessorId
     /// The maximum value of a <see cref="PredecessorId"/>.
     /// </summary>
     public const ulong MaxIdValue = 999999999999;
-    private const ulong MaxRange = MaxIdValue - MinIdValue;
 
     /// <summary>
     /// Gets the maximum length, in characters, of the serialized representation of a <see cref="PredecessorId"/>.
@@ -167,25 +163,7 @@ public readonly partial struct PredecessorId
     /// <param name="urn">The URI from which to derive the identifier.</param>
     public static PredecessorId FromUri(ReadOnlySpan<char> urn)
     {
-        var c = Encoding.UTF8.GetByteCount(urn);
-
-        byte[]? rented = null;
-        Span<byte> b = MemoryThresholds.CanStackalloc<byte>(c)
-            ? stackalloc byte[c]
-            : (rented = ArrayPool<byte>.Shared.Rent(c));
-
-        try
-        {
-            var written = Encoding.UTF8.GetBytes(urn, b);
-            return (PredecessorId)(MinIdValue + (ulong)(XxHash3.HashToUInt64(b[..written]) / (decimal)ulong.MaxValue * MaxRange));
-        }
-        finally
-        {
-            if (rented is not null)
-            {
-                ArrayPool<byte>.Shared.Return(rented);
-            }
-        }
+        return (PredecessorId)ObservationsHashedId.FromText(urn, MinIdValue, MaxIdValue);
     }
 
     /// <summary>
@@ -194,6 +172,8 @@ public readonly partial struct PredecessorId
     /// </summary>
     public static PredecessorId FromMeasures(Uri head, Uri tail)
     {
+        ArgumentNullException.ThrowIfNull(head);
+        ArgumentNullException.ThrowIfNull(tail);
         return FromMeasures(MeasureId.FromUri(head), MeasureId.FromUri(tail));
     }
 
@@ -204,9 +184,9 @@ public readonly partial struct PredecessorId
     public static PredecessorId FromMeasures(MeasureId head, MeasureId tail)
     {
         Span<byte> b = stackalloc byte[16];
-        _ = BitConverter.TryWriteBytes(b, head.ToUInt64());
-        _ = BitConverter.TryWriteBytes(b[8..], tail.ToUInt64());
-        return (PredecessorId)(MinIdValue + (ulong)(XxHash3.HashToUInt64(b) / (decimal)ulong.MaxValue * MaxRange));
+        BinaryPrimitives.WriteUInt64LittleEndian(b, head.ToUInt64());
+        BinaryPrimitives.WriteUInt64LittleEndian(b[8..], tail.ToUInt64());
+        return (PredecessorId)ObservationsHashedId.FromBytes(b, MinIdValue, MaxIdValue);
     }
 
     /// <inheritdoc/>

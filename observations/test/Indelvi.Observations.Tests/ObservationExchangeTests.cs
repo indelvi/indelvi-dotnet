@@ -56,9 +56,13 @@ public sealed class ObservationExchangeTests
     {
         var input = new DecimalQuantity(90m, KnownUnits.Second);
         var clock = new FakeTimeProvider(Now);
-        Assert.False(AssessmentRecording.TryRecordQuantity(Duration, input, Now.AddMinutes(2), clock, out var result, out var issue));
-        Assert.Null(result);
-        Assert.Equal("UnrepresentableTime", issue.Code);
+        DateTimeOffset[] times = [Observation.MinimumObservationTime.AddMilliseconds(-1), Now.AddMinutes(2)];
+        foreach (var time in times)
+        {
+            Assert.False(AssessmentRecording.TryRecordQuantity(Duration, input, time, clock, out var result, out var issue));
+            Assert.Null(result);
+            Assert.Equal("UnrepresentableTime", issue.Code);
+        }
     }
 
     [Fact]
@@ -203,7 +207,7 @@ public sealed class ObservationExchangeTests
     }
 
     [Fact]
-    public void AllDefaultShapesRoundTripIncludingValidZeroAndUpperBounds()
+    public void RatingsBinariesAndCountsRoundTripIncludingZeroAndTheLargestCount()
     {
         Verify(MeasurementLevel.Ordinal, SpeechClarity.Clear, (byte)90, MeasureBinding.SpeechClarity);
         Verify(MeasurementLevel.Ordinal, Completeness.Partial, (byte)10, MeasureBinding.Completeness);
@@ -227,6 +231,27 @@ public sealed class ObservationExchangeTests
             Assert.Equal(local, restored.Local);
             Assert.Equal(value, restored.Local.Value);
             Assert.Null(restored.Local.Recorded);
+        }
+    }
+
+    [Fact]
+    public void ATargetThatTheDecoderRejectsIsInvalid()
+    {
+        var word = new Measure<SpeechClarity, TestParameter>(new Uri("https://example.org/word"),
+            MeasurementLevel.Ordinal, "Clarity", "Clear?");
+        var shapes = ObservationShapeRegistry.Default.WithShapes(
+            [ObservationShape.Create<SpeechClarity, TestParameter>(MeasureType.SpeechClarityWord)]);
+        Exception[] rejections = [new ArgumentException(), new FormatException(), new OverflowException(), new ParameterTypeMismatchException()];
+        foreach (var rejection in rejections)
+        {
+            var handle = MeasureCatalogue.Create(shapes, MeasureBinding.SpeechClarity(word, new DefinitionId("word", 1),
+                "single", TargetCodec.Integer<TestParameter>("word-v1", _ => throw rejection)))
+                .Resolve<SpeechClarity, TestParameter, byte>(word.Id);
+            var shared = Shared.Observation.RecordStored(handle.Variable, new Shared.ObservationContext(
+                Scope.CaseKey, "42", Shared.EffectiveTime.At(Now), Scope.SourceKey, "word-v1:17", "single"), (byte)90);
+
+            Assert.False(ObservationExchange.TryImport(handle, shared, Scope, out _, out var issue));
+            Assert.Equal("InvalidTarget", issue.Code);
         }
     }
 

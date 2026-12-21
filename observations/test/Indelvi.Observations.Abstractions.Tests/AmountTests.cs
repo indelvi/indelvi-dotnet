@@ -62,15 +62,6 @@ public class AmountTests
     }
 
     [Fact]
-    public void GetCount_ThrowsValueTypeMismatchException()
-    {
-        var amount = new Amount(42m);
-        IObservationValue observationValue = amount;
-
-        _ = Assert.Throws<ValueTypeMismatchException>(() => observationValue.GetCount());
-    }
-
-    [Fact]
     public void CanInitialize_AtMaxAmount()
     {
         var amount = new Amount(IObservationValue.MaxAmount);

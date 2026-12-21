@@ -3,7 +3,7 @@
     <TargetFrameworks>$(LibraryTargetFrameworks)</TargetFrameworks>
     <Description>Protocol-aware assessment cohorts, measured projections and coverage checks for Numerics.</Description>
     <PackageTags>observations;measurements;assessment;statistics;numerics</PackageTags>
-    <PackageReleaseNotes>First preview of cohort selection, coverage checks and measured projections into Axiotypic.Numerics. Preserves source indices and supports F# units of measure.</PackageReleaseNotes>
+    <PackageReleaseNotes>Totals durations that have no exact length in seconds, such as a third of an hour.</PackageReleaseNotes>
   </PropertyGroup>
 
   <ItemGroup>

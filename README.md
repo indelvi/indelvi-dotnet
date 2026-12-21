@@ -30,10 +30,11 @@ FHIR and xAPI mappings remain future work.
 ```
 
 - **Build properties.** The family's `Directory.Build.props` imports the root one with `GetPathOfFileAbove`
-  and sets the family's version.
+  and sets the family's default version and any package that differs from it.
 - **Target frameworks.** Libraries target `$(LibraryTargetFrameworks)` unless the family sets its own.
 - **Tests.** Projects named `*.Tests` are test projects. `Directory.Build.targets` sets them up with xUnit v3
-  on Microsoft.Testing.Platform.
+  on Microsoft.Testing.Platform. The standalone consumers in `test/PackageConsumers` are plain programs that
+  run outside the solution.
 - **Release tags** take the form `<family>/v<version>`.
 - **CI.** The whole solution builds and runs its tests on Linux. Pull requests that change a family
   or shared build files also run that family's solution filter on Windows.
@@ -53,7 +54,7 @@ $env:NuGetPackageSourceCredentials_axiotypic = "Username=$(gh api user --jq .log
 
 ## Build and test
 
-You need the .NET SDK version that `global.json` names.
+You need the .NET SDK version that `global.json` names, or a later patch of it.
 
 ```shell
 dotnet build Indelvi.slnx
@@ -70,12 +71,12 @@ git fetch origin --tags
 ./observations/eng/Validate-Packages.ps1 -CheckOnly
 ```
 
-For an internal release, follow the [Observations publishing guide](docs/measurement-plan.md#publish-to-github-packages).
+To publish to GitHub Packages, follow the [Observations publishing guide](docs/measurement-plan.md#publish-to-github-packages).
 The manual workflow defaults to a dry run. Pushing a tag alone never publishes a package.
 
 ## Rules
 
-- **Public inputs only,** apart from the interim feed above while the repository is internal. Packages come
+- **Public inputs only,** apart from the interim feed above while the repository is private. Packages come
   from nuget.org. Actions are public and pinned by commit. The SDK is a public release. Add no other
   private feed, package, workflow, URL or internal identifier.
 - **Warnings are errors.** All .NET analyzers are on, with the severities in `eng/analyzers.globalconfig`.

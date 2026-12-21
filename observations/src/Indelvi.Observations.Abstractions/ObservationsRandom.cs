@@ -28,8 +28,6 @@ internal static class ObservationsRandom
 
     private static ulong GetUInt64ValueBelow(ulong exclusiveUpperBound)
     {
-        ArgumentOutOfRangeException.ThrowIfZero(exclusiveUpperBound);
-
         var range = exclusiveUpperBound - 1;
 
         if (range == 0)

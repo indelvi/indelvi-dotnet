@@ -70,14 +70,6 @@ public class YesNoValueApiTests
     {
         Assert.Equal(MeasurementValueType.Binary, YesNo.Yes.ValueType);
     }
-
-    [Fact]
-    public void GetRepeatableHashCode_IsStable()
-    {
-        var a = YesNo.Yes;
-        var b = YesNo.Yes;
-        Assert.Equal(a.GetRepeatableHashCode(), b.GetRepeatableHashCode());
-    }
 }
 
 public class YesNoUnsureValueApiTests

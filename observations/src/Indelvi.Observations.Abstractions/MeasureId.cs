@@ -1,15 +1,11 @@
 // Licensed to Indelvi under one or more agreements.
 // Indelvi licenses this file to you under the MIT license.
 
-using System.Buffers;
-using System.IO.Hashing;
 using System.Runtime.InteropServices;
-using System.Text;
 using System.Text.Json.Serialization;
 using Axiotypic.Values;
 using Axiotypic.Values.Primitives;
 using Axiotypic.Values.Primitives.Hashing;
-using Axiotypic.Values.Primitives.Runtime.Helpers;
 using Axiotypic.Values.Text.Json.Serialization;
 
 namespace Indelvi.Observations;
@@ -34,7 +30,6 @@ public readonly partial struct MeasureId
     /// The maximum value of a <see cref="MeasureId"/>.
     /// </summary>
     public const ulong MaxIdValue = 999999999999;
-    private const ulong MaxRange = MaxIdValue - MinIdValue;
 
     /// <summary>
     /// Gets the maximum length, in characters, of the serialized representation of a <see cref="MeasureId"/>.
@@ -167,25 +162,7 @@ public readonly partial struct MeasureId
     /// <param name="urn">The URI from which to derive the identifier.</param>
     public static MeasureId FromUri(ReadOnlySpan<char> urn)
     {
-        var c = Encoding.UTF8.GetByteCount(urn);
-
-        byte[]? rented = null;
-        Span<byte> b = MemoryThresholds.CanStackalloc<byte>(c)
-            ? stackalloc byte[c]
-            : (rented = ArrayPool<byte>.Shared.Rent(c));
-
-        try
-        {
-            var written = Encoding.UTF8.GetBytes(urn, b);
-            return (MeasureId)(MinIdValue + (ulong)(XxHash3.HashToUInt64(b[..written]) / (decimal)ulong.MaxValue * MaxRange));
-        }
-        finally
-        {
-            if (rented is not null)
-            {
-                ArrayPool<byte>.Shared.Return(rented);
-            }
-        }
+        return (MeasureId)ObservationsHashedId.FromText(urn, MinIdValue, MaxIdValue);
     }
 
     /// <inheritdoc/>

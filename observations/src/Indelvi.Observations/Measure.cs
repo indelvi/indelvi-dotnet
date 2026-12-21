@@ -76,7 +76,7 @@ public abstract class Measure : IMeasure, IEquatable<Measure>
         string? unit,
         bool isExtensive)
         : this(
-            MeasureId.FromUri(uri),
+            DeriveId(uri),
             uri,
             measurementLevel,
             strongestLevel,
@@ -174,6 +174,12 @@ public abstract class Measure : IMeasure, IEquatable<Measure>
         Sequence = sequence;
         Unit = unit;
         IsExtensive = isExtensive;
+    }
+
+    private static MeasureId DeriveId(Uri uri)
+    {
+        ArgumentNullException.ThrowIfNull(uri);
+        return MeasureId.FromUri(uri);
     }
 
     /// <inheritdoc/>

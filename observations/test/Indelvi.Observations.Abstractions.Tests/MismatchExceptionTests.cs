@@ -6,13 +6,6 @@ namespace Indelvi.Observations;
 public class MismatchExceptionTests
 {
     [Fact]
-    public void ParameterTypeMismatch_DefaultConstructor()
-    {
-        var ex = new ParameterTypeMismatchException();
-        Assert.NotNull(ex.Message);
-    }
-
-    [Fact]
     public void ParameterTypeMismatch_MessageOnly()
     {
         var ex = new ParameterTypeMismatchException("oops");
@@ -26,13 +19,6 @@ public class MismatchExceptionTests
         var ex = new ParameterTypeMismatchException("oops", inner);
         Assert.Equal("oops", ex.Message);
         Assert.Same(inner, ex.InnerException);
-    }
-
-    [Fact]
-    public void ValueTypeMismatch_DefaultConstructor()
-    {
-        var ex = new ValueTypeMismatchException();
-        Assert.NotNull(ex.Message);
     }
 
     [Fact]

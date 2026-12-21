@@ -8,6 +8,24 @@ namespace Indelvi.Observations;
 
 public sealed class ObservationTests
 {
+    private static readonly ObservationId s_id = ObservationId.FromInt64(3840829473618409);
+    private static readonly DateTimeOffset s_time = new(2024, 12, 1, 0, 0, 0, TimeSpan.Zero);
+
+    // The time falls between two milliseconds, so storing it must truncate.
+    private static readonly DateTimeOffset s_now = s_time.AddTicks(4567);
+
+    private static Observation<TValue> Stored<TValue>(TValue value)
+        where TValue : struct, IEquatable<TValue>, IObservationValue
+    {
+        return new Observation<TValue>(s_id, s_time, recorded: null, TestMeasures.BinaryMeasure.Id, value);
+    }
+
+    private static Observation<BehaviorFrequency, TestParameter> StoredFor(ulong parameter, BehaviorFrequency value)
+    {
+        return new Observation<BehaviorFrequency, TestParameter>(
+            s_id, s_time, recorded: null, TestMeasures.FrequencyWithParameter.Id, new TestParameter(parameter), value);
+    }
+
     [Fact]
     public void Create_RejectsClockBeforeMinimum()
     {
@@ -54,28 +72,22 @@ public sealed class ObservationTests
     [Fact]
     public void Create_Binary()
     {
-        var tp = new FakeTimeProvider();
-        var now = DateTimeOffset.Now;
-        tp.SetUtcNow(now);
-        var observation = Observation.Create(TestMeasures.BinaryMeasure, true, tp);
+        var observation = Observation.Create(TestMeasures.BinaryMeasure, true, new FakeTimeProvider(s_now));
+
         Assert.True(observation.Value);
-        Assert.Equal(DateTimeOffset.FromUnixTimeMilliseconds(now.ToUnixTimeMilliseconds()), observation.Time);
+        Assert.Equal(s_time, observation.Time);
+        Assert.Null(observation.Recorded);
     }
 
     [Fact]
     public void Create_Binary_Historic()
     {
-        var tp = new FakeTimeProvider();
-        var now = DateTimeOffset.Now;
-        tp.SetUtcNow(now);
         var observation = Observation.CreateHistorical(
-            TestMeasures.BinaryMeasure,
-            true,
-            now.AddDays(-7),
-            tp);
+            TestMeasures.BinaryMeasure, true, s_now.AddDays(-7), new FakeTimeProvider(s_now));
+
         Assert.True(observation.Value);
-        Assert.Equal(DateTimeOffset.FromUnixTimeMilliseconds(now.ToUnixTimeMilliseconds()), observation.Recorded);
-        Assert.Equal(DateTimeOffset.FromUnixTimeMilliseconds(now.ToUnixTimeMilliseconds()).AddDays(-7), observation.Time);
+        Assert.Equal(s_time, observation.Recorded);
+        Assert.Equal(s_time.AddDays(-7), observation.Time);
     }
 
     [Fact]
@@ -88,117 +100,57 @@ public sealed class ObservationTests
     }
 
     [Fact]
-    public void GetMeasurementHashCode_ShouldReturnMeasurementHashCode()
+    public void GetMeasurementHashCode_IgnoresTheAnswerAndItsTime()
     {
-        // Arrange
-        var observation = Observation.Create(TestMeasures.BinaryMeasure, true);
-        var expected = HashCode.Combine(observation.MeasureId);
+        var first = Observation.Create(TestMeasures.BinaryMeasure, true);
+        var second = new Observation<Binary>(s_id, s_time, recorded: null, first.MeasureId, false);
 
-        // Act
-        var hashCode = observation.GetMeasurementHashCode();
-
-        // Assert
-        Assert.Equal(expected, hashCode);
-        Assert.Equal(expected, observation.GetMeasurementHashCode());
+        Assert.Equal(first.GetMeasurementHashCode(), second.GetMeasurementHashCode());
+        Assert.Equal(first.GetMeasurementHashCode(), first.GetMeasurementHashCode());
+        Assert.Equal(
+            StoredFor(1, BehaviorFrequency.Achieved).GetMeasurementHashCode(),
+            Observation.Create(TestMeasures.FrequencyWithParameter, new TestParameter(1), BehaviorFrequency.Never)
+                .GetMeasurementHashCode());
     }
 
     [Fact]
-    public void GetMeasurementHashCode_WithParam_ShouldReturnMeasurementAndParamHashCode()
+    public void GetMeasurementHashCode_DistinguishesByMeasureAndParameter()
     {
-        // Arrange
-        var obs = Observation.Create(TestMeasures.BinaryWithParameter, new TestParameter(1), true);
-        var expected = HashCode.Combine(HashCode.Combine(obs.MeasureId), obs.Parameter);
+        Assert.NotEqual(
+            Observation.Create(TestMeasures.BinaryMeasure, true).GetMeasurementHashCode(),
+            Observation.Create(TestMeasures.BinaryMeasure2, true).GetMeasurementHashCode());
+        Assert.NotEqual(
+            StoredFor(1, BehaviorFrequency.Achieved).GetMeasurementHashCode(),
+            StoredFor(2, BehaviorFrequency.Achieved).GetMeasurementHashCode());
+    }
 
-        // Act
-        var parameterHashCode = obs.GetMeasurementHashCode();
+    public static TheoryData<Observation, int, string> CompactForms { get; } = new()
+    {
+        { Stored(Binary.True), 101, "\"1\"" },
+        { Stored(BehaviorFrequency.Developing), 1001, "50" },
+        { Stored(new Count(42)), 2001, "42" },
+        { Stored(new Amount(42.123m)), 2010, "42.123" },
+        { Stored(SpeechClarity.Developing), 3001, "50" },
+        { Stored(Completeness.Developing), 4001, "50" },
+    };
 
-        // Assert
-        Assert.Equal(expected, parameterHashCode);
-        Assert.Equal(expected, obs.GetMeasurementHashCode());
+    [Theory]
+    [MemberData(nameof(CompactForms))]
+    public void WritesItsCompactForm(Observation observation, int discriminator, string value)
+    {
+        ArgumentNullException.ThrowIfNull(observation);
+        var fields = $"\"i\":3840829473618409,\"t\":1733011200000,\"m\":203189995833,\"v\":{value}}}";
+
+        Assert.Equal("{" + fields, JsonSerializer.Serialize(observation, observation.GetType(), JsonContext.Default));
+        Assert.Equal($"{{\"d\":{discriminator},{fields}", JsonSerializer.Serialize(observation, JsonContext.Default.Observation));
     }
 
     [Fact]
-    public void GetMeasurementHashCode_ShouldDistinguishByParam()
+    public void WritesItsInterfaceForm()
     {
-        // Arrange
-        var obs1 = Observation.Create(TestMeasures.BinaryWithParameter, new TestParameter(1), true);
-        var obs2 = Observation.Create(TestMeasures.BinaryWithParameter, new TestParameter(2), true);
-
-        // Act
-        var obs1HashCode = obs1.GetMeasurementHashCode();
-        var obs2HashCode = obs2.GetMeasurementHashCode();
-
-        // Assert
-        Assert.NotEqual(obs1HashCode, obs2HashCode);
-    }
-
-    [Fact]
-    public void JsonSmokeTest_Abstract()
-    {
-        // Arrange
-        const string expected = """{"d":101,"i":3840829473618409,"t":1733011200000,"m":203189995833,"v":"1"}""";
-
-        var timeProvider = new FakeTimeProvider(new DateTimeOffset(2024, 12, 1, 0, 0, 0, TimeSpan.Zero));
-        var id = ObservationId.Parse("3840829473618409", CultureInfo.InvariantCulture);
-
-        var observation = new Observation<Binary>(
-            id,
-            timeProvider.GetUtcNow(),
-            TestMeasures.BinaryMeasure.Id,
-            true,
-            timeProvider);
-
-        // Act
-        var json = JsonSerializer.Serialize(observation, JsonContext.Default.Observation);
-
-        // Assert
-        Assert.Equal(expected, json);
-    }
-
-    [Fact]
-    public void JsonSmokeTest_Concrete()
-    {
-        // Arrange
-        const string expected = """{"i":3840829473618409,"t":1733011200000,"m":203189995833,"v":"1"}""";
-
-        var timeProvider = new FakeTimeProvider(new DateTimeOffset(2024, 12, 1, 0, 0, 0, TimeSpan.Zero));
-        var id = ObservationId.Parse("3840829473618409", CultureInfo.InvariantCulture);
-
-        var observation = new Observation<Binary>(
-            id,
-            timeProvider.GetUtcNow(),
-            TestMeasures.BinaryMeasure.Id,
-            true,
-            timeProvider);
-
-        // Act
-        var json = JsonSerializer.Serialize(observation, JsonContext.Default.ObservationBinary);
-
-        // Assert
-        Assert.Equal(expected, json);
-    }
-
-    [Fact]
-    public void JsonSmokeTest_Interface()
-    {
-        // Arrange
-        const string expected = """{"i":3840829473618409,"m":203189995833,"t":1733011200000,"v":"1"}""";
-
-        var timeProvider = new FakeTimeProvider(new DateTimeOffset(2024, 12, 1, 0, 0, 0, TimeSpan.Zero));
-        var id = ObservationId.Parse("3840829473618409", CultureInfo.InvariantCulture);
-
-        var observation = new Observation<Binary>(
-            id,
-            timeProvider.GetUtcNow(),
-            TestMeasures.BinaryMeasure.Id,
-            true,
-            timeProvider);
-
-        // Act
-        var json = JsonSerializer.Serialize(observation, JsonContext.Default.IObservation);
-
-        // Assert
-        Assert.Equal(expected, json);
+        Assert.Equal(
+            """{"i":3840829473618409,"m":203189995833,"t":1733011200000,"v":"1"}""",
+            JsonSerializer.Serialize(Stored(Binary.True), JsonContext.Default.IObservation));
     }
 
     [Theory]
@@ -241,103 +193,141 @@ public sealed class ObservationTests
     }
 
     [Fact]
-    public void RepeatableHash_Value_DistinguishesByValue()
+    public void RepeatableHash_DistinguishesByValueAndParameter()
     {
-        var tp = new FakeTimeProvider(new DateTimeOffset(2025, 1, 1, 0, 0, 0, TimeSpan.Zero));
-        var id = ObservationId.Parse("3840829473618409", CultureInfo.InvariantCulture);
+        Assert.NotEqual(Stored(Binary.True).GetRepeatableHashCode(), Stored(Binary.False).GetRepeatableHashCode());
 
-        var obs1 = new Observation<Binary>(id, tp.GetUtcNow(), TestMeasures.BinaryMeasure.Id, Binary.True, tp);
-        var obs2 = new Observation<Binary>(id, tp.GetUtcNow(), TestMeasures.BinaryMeasure.Id, Binary.False, tp);
+        var original = StoredFor(1, BehaviorFrequency.Achieved).GetRepeatableHashCode();
+        Assert.Equal(original, StoredFor(1, BehaviorFrequency.Achieved).GetRepeatableHashCode());
+        Assert.NotEqual(original, StoredFor(1, BehaviorFrequency.Developing).GetRepeatableHashCode());
+        Assert.NotEqual(original, StoredFor(2, BehaviorFrequency.Achieved).GetRepeatableHashCode());
+    }
 
-        Assert.NotEqual(obs1.GetRepeatableHashCode(), obs2.GetRepeatableHashCode());
+    // Applications can store these hashes. A change here needs a migration.
+    [Fact]
+    public void RepeatableHash_KeepsItsPublishedValues()
+    {
+        var recorded = new Observation<Binary>(s_id, s_time, s_time.AddDays(1), TestMeasures.BinaryMeasure.Id, true);
+
+        Assert.Equal(7845838536983050051UL, Stored(Binary.True).GetRepeatableHashCode());
+        Assert.Equal(10577679639167494611UL, recorded.GetRepeatableHashCode());
+        Assert.Equal(2361596875943327697UL, StoredFor(1, BehaviorFrequency.Achieved).GetRepeatableHashCode());
     }
 
     [Fact]
-    public void RepeatableHash_ValueParam_DistinguishesByValue()
+    public void Equality_DistinguishesByValueAndParameter()
     {
-        // Regression: Observation<TValue, TParam>.GetRepeatableHashCode previously hashed
-        // Parameter but not Value, so two observations differing only by Value collided.
-        var tp = new FakeTimeProvider(new DateTimeOffset(2025, 1, 1, 0, 0, 0, TimeSpan.Zero));
-        var id = ObservationId.Parse("3840829473618409", CultureInfo.InvariantCulture);
+        var original = StoredFor(1, BehaviorFrequency.Achieved);
+        var same = StoredFor(1, BehaviorFrequency.Achieved);
+        var other = StoredFor(2, BehaviorFrequency.Achieved);
 
-        var obs1 = new Observation<BehaviorFrequency, TestParameter>(
-            id, tp.GetUtcNow(), TestMeasures.FrequencyWithParameter.Id,
-            new TestParameter(1), BehaviorFrequency.Achieved, tp);
-        var obs2 = new Observation<BehaviorFrequency, TestParameter>(
-            id, tp.GetUtcNow(), TestMeasures.FrequencyWithParameter.Id,
-            new TestParameter(1), BehaviorFrequency.Developing, tp);
+        Assert.Equal(original, same);
+        Assert.Equal(original.GetHashCode(), same.GetHashCode());
+        Assert.NotEqual(original, StoredFor(1, BehaviorFrequency.Developing));
+        Assert.NotEqual(original, other);
 
-        Assert.NotEqual(obs1.GetRepeatableHashCode(), obs2.GetRepeatableHashCode());
+        // Unequal observations may legally collide. Including the parameter spreads them.
+        Assert.NotEqual(original.GetHashCode(), other.GetHashCode());
     }
 
     [Fact]
-    public void RepeatableHash_ValueParam_DistinguishesByParameter()
+    public void ConvertingTheValue_DoesNotAllocate()
     {
-        var tp = new FakeTimeProvider(new DateTimeOffset(2025, 1, 1, 0, 0, 0, TimeSpan.Zero));
-        var id = ObservationId.Parse("3840829473618409", CultureInfo.InvariantCulture);
+        var amount = Stored(new Amount(1.5m));
+        var rating = StoredFor(1, BehaviorFrequency.Developing);
+        double Total() => amount.ConvertValueToDouble() + (double)amount.ConvertValueToDecimal()
+            + rating.ConvertValueToDouble() + (double)rating.ConvertValueToDecimal();
 
-        var obs1 = new Observation<BehaviorFrequency, TestParameter>(
-            id, tp.GetUtcNow(), TestMeasures.FrequencyWithParameter.Id,
-            new TestParameter(1), BehaviorFrequency.Achieved, tp);
-        var obs2 = new Observation<BehaviorFrequency, TestParameter>(
-            id, tp.GetUtcNow(), TestMeasures.FrequencyWithParameter.Id,
-            new TestParameter(2), BehaviorFrequency.Achieved, tp);
+        Assert.Equal(103, Total());
+        var before = GC.GetAllocatedBytesForCurrentThread();
+        for (var i = 0; i < 100; i++)
+        {
+            _ = Total();
+        }
 
-        Assert.NotEqual(obs1.GetRepeatableHashCode(), obs2.GetRepeatableHashCode());
+        Assert.Equal(before, GC.GetAllocatedBytesForCurrentThread());
     }
 
     [Fact]
-    public void RepeatableHash_ValueParam_StableAcrossInstances()
+    public void Equality_IsSymmetricWithACustomObservation()
     {
-        var tp = new FakeTimeProvider(new DateTimeOffset(2025, 1, 1, 0, 0, 0, TimeSpan.Zero));
-        var id = ObservationId.Parse("3840829473618409", CultureInfo.InvariantCulture);
+        Observation answer = Stored(Binary.True);
+        Observation custom = new CustomObservation(s_id, s_time, TestMeasures.BinaryMeasure.Id);
 
-        var obs1 = new Observation<BehaviorFrequency, TestParameter>(
-            id, tp.GetUtcNow(), TestMeasures.FrequencyWithParameter.Id,
-            new TestParameter(1), BehaviorFrequency.Achieved, tp);
-        var obs2 = new Observation<BehaviorFrequency, TestParameter>(
-            id, tp.GetUtcNow(), TestMeasures.FrequencyWithParameter.Id,
-            new TestParameter(1), BehaviorFrequency.Achieved, tp);
+        Assert.False(answer.Equals(custom));
+        Assert.False(custom.Equals(answer));
+        Assert.True(custom.Equals(new CustomObservation(s_id, s_time, TestMeasures.BinaryMeasure.Id)));
+    }
 
-        Assert.Equal(obs1.GetRepeatableHashCode(), obs2.GetRepeatableHashCode());
+    // The offset is in ticks. The tolerance of 60 seconds includes its upper bound.
+    [Theory]
+    [InlineData(0, true)]
+    [InlineData(60 * TimeSpan.TicksPerSecond, true)]
+    [InlineData((60 * TimeSpan.TicksPerSecond) + 1, false)]
+    public void ClockTolerance_IncludesItsUpperBound(long offset, bool accepted)
+    {
+        var clock = new FakeTimeProvider(s_time);
+        var time = s_time.AddTicks(offset);
+        var parameter = new TestParameter(1);
+        Func<Observation>[] attempts =
+        [
+            () => Observation.CreateHistorical(TestMeasures.BinaryMeasure, true, time, clock),
+            () => Observation.CreateHistorical(TestMeasures.BinaryWithParameter, parameter, true, time, clock),
+            () => new Observation<Binary, TestParameter>(s_id, time, TestMeasures.BinaryWithParameter.Id, parameter, true, clock),
+        ];
+
+        foreach (var attempt in attempts)
+        {
+            if (accepted)
+            {
+                Assert.Equal(time, attempt().Time);
+            }
+            else
+            {
+                _ = Assert.Throws<ArgumentOutOfRangeException>("time", attempt);
+            }
+        }
     }
 
     [Fact]
-    public void GetHashCode_ValueParam_DistinguishesByParameter()
+    public void ObservationTime_AcceptsItsMinimumAndNoEarlier()
     {
-        // Regression: Observation<TValue, TParam>.GetHashCode previously combined Value
-        // with the base hash but ignored Parameter, causing all observations that differed
-        // only by Parameter to share a hash. Unequal values may legally collide, but including
-        // Parameter improves the hash's distribution.
-        var tp = new FakeTimeProvider(new DateTimeOffset(2025, 1, 1, 0, 0, 0, TimeSpan.Zero));
-        var id = ObservationId.Parse("3840829473618409", CultureInfo.InvariantCulture);
+        var clock = new FakeTimeProvider(s_time);
+        var minimum = Observation.MinimumObservationTime;
 
-        var obs1 = new Observation<BehaviorFrequency, TestParameter>(
-            id, tp.GetUtcNow(), TestMeasures.FrequencyWithParameter.Id,
-            new TestParameter(1), BehaviorFrequency.Achieved, tp);
-        var obs2 = new Observation<BehaviorFrequency, TestParameter>(
-            id, tp.GetUtcNow(), TestMeasures.FrequencyWithParameter.Id,
-            new TestParameter(2), BehaviorFrequency.Achieved, tp);
-
-        Assert.NotEqual(obs1, obs2);
-        Assert.NotEqual(obs1.GetHashCode(), obs2.GetHashCode());
+        Assert.Equal(minimum, Observation.CreateHistorical(TestMeasures.BinaryMeasure, true, minimum, clock).Time);
+        _ = Assert.Throws<ArgumentOutOfRangeException>("time", () =>
+            Observation.CreateHistorical(TestMeasures.BinaryMeasure, true, minimum.AddTicks(-1), clock));
     }
 
     [Fact]
-    public void GetHashCode_ValueParam_StableAcrossEqualInstances()
+    public void ClockTolerance_AppliesToTheRecordingTime()
     {
-        var tp = new FakeTimeProvider(new DateTimeOffset(2025, 1, 1, 0, 0, 0, TimeSpan.Zero));
-        var id = ObservationId.Parse("3840829473618409", CultureInfo.InvariantCulture);
+        var clock = new FakeTimeProvider(s_time.AddDays(1));
+        Observation At(int seconds) => new Observation<Binary, TestParameter>(s_id, s_time.AddSeconds(seconds), s_time,
+            TestMeasures.BinaryWithParameter.Id, new TestParameter(1), true, clock);
 
-        var obs1 = new Observation<BehaviorFrequency, TestParameter>(
-            id, tp.GetUtcNow(), TestMeasures.FrequencyWithParameter.Id,
-            new TestParameter(1), BehaviorFrequency.Achieved, tp);
-        var obs2 = new Observation<BehaviorFrequency, TestParameter>(
-            id, tp.GetUtcNow(), TestMeasures.FrequencyWithParameter.Id,
-            new TestParameter(1), BehaviorFrequency.Achieved, tp);
+        Assert.Equal(s_time.AddSeconds(60), At(60).Time);
+        _ = Assert.Throws<ArgumentOutOfRangeException>("time", () => At(61));
+    }
 
-        Assert.Equal(obs1, obs2);
-        Assert.Equal(obs1.GetHashCode(), obs2.GetHashCode());
+    [Fact]
+    public void RecordingTime_CanBeTheLatestRepresentableTime()
+    {
+        var restored = new Observation<Binary, TestParameter>(s_id, s_time, DateTimeOffset.MaxValue,
+            TestMeasures.BinaryWithParameter.Id, new TestParameter(1), true, new FakeTimeProvider(s_time));
+
+        Assert.Equal(DateTimeOffset.FromUnixTimeMilliseconds(253402300799999), restored.Recorded);
+    }
+
+    private sealed class CustomObservation(ObservationId id, DateTimeOffset time, MeasureId measure)
+        : Observation(id, time, null, measure, new FakeTimeProvider(time))
+    {
+        public override double ConvertValueToDouble() => 0;
+        public override decimal ConvertValueToDecimal() => 0;
+        protected override object GetValueCore() => false;
+        protected override object? GetParameterCore() => null;
+        protected override object? GetParameter2Core() => null;
     }
 
     [Fact]
@@ -428,21 +418,11 @@ public sealed class ObservationTests
     [Fact]
     public void New_WithTime_ShouldTruncateToMilliseconds()
     {
-        // Arrange
-        var time = DateTimeOffset.Now;
-        var recorded = time.AddMilliseconds(123);
-
-        // Act
         var observation = new Observation<Binary>(
-            ObservationId.GetRandomId(),
-            time,
-            recorded,
-            TestMeasures.BinaryMeasure.Id,
-            true);
+            s_id, s_now, s_now.AddMilliseconds(123), TestMeasures.BinaryMeasure.Id, true);
 
-        // Assert
-        Assert.Equal(DateTimeOffset.FromUnixTimeMilliseconds(time.ToUnixTimeMilliseconds()), observation.Time);
-        Assert.Equal(DateTimeOffset.FromUnixTimeMilliseconds(recorded.ToUnixTimeMilliseconds()), observation.Recorded);
+        Assert.Equal(s_time, observation.Time);
+        Assert.Equal(s_time.AddMilliseconds(123), observation.Recorded);
     }
 
     [Theory]
@@ -476,127 +456,7 @@ public sealed class ObservationTests
             var json = JsonSerializer.Serialize(observation, JsonContext.Default.Observation);
             var restored = JsonSerializer.Deserialize(json, JsonContext.Default.Observation);
             Assert.IsType(observation.GetType(), restored);
-            Assert.Equivalent(observation, restored, strict: true);
+            Assert.Equal(observation, restored);
         }
-    }
-
-    [Fact]
-    public void JsonSmokeTest_Concrete_BehaviorFrequency()
-    {
-        const string expected = """{"i":3840829473618409,"t":1733011200000,"m":203189995833,"v":50}""";
-
-        var timeProvider = new FakeTimeProvider(new DateTimeOffset(2024, 12, 1, 0, 0, 0, TimeSpan.Zero));
-        var id = ObservationId.Parse("3840829473618409", CultureInfo.InvariantCulture);
-
-        var observation = new Observation<BehaviorFrequency>(
-            id,
-            timeProvider.GetUtcNow(),
-            TestMeasures.BinaryMeasure.Id,
-            BehaviorFrequency.Developing,
-            timeProvider);
-
-        var json = JsonSerializer.Serialize(observation, JsonContext.Default.ObservationBehaviorFrequency);
-
-        Assert.Equal(expected, json);
-    }
-
-    [Fact]
-    public void JsonSmokeTest_Concrete_SpeechClarity()
-    {
-        const string expected = """{"i":3840829473618409,"t":1733011200000,"m":203189995833,"v":50}""";
-
-        var timeProvider = new FakeTimeProvider(new DateTimeOffset(2024, 12, 1, 0, 0, 0, TimeSpan.Zero));
-        var id = ObservationId.Parse("3840829473618409", CultureInfo.InvariantCulture);
-
-        var observation = new Observation<SpeechClarity>(
-            id,
-            timeProvider.GetUtcNow(),
-            TestMeasures.BinaryMeasure.Id,
-            SpeechClarity.Developing,
-            timeProvider);
-
-        var json = JsonSerializer.Serialize(observation, JsonContext.Default.ObservationSpeechClarity);
-
-        Assert.Equal(expected, json);
-    }
-
-    [Fact]
-    public void JsonSmokeTest_Concrete_Completeness()
-    {
-        const string expected = """{"i":3840829473618409,"t":1733011200000,"m":203189995833,"v":50}""";
-
-        var timeProvider = new FakeTimeProvider(new DateTimeOffset(2024, 12, 1, 0, 0, 0, TimeSpan.Zero));
-        var id = ObservationId.Parse("3840829473618409", CultureInfo.InvariantCulture);
-
-        var observation = new Observation<Completeness>(
-            id,
-            timeProvider.GetUtcNow(),
-            TestMeasures.BinaryMeasure.Id,
-            Completeness.Developing,
-            timeProvider);
-
-        var json = JsonSerializer.Serialize(observation, JsonContext.Default.ObservationCompleteness);
-
-        Assert.Equal(expected, json);
-    }
-
-    [Fact]
-    public void JsonSmokeTest_Abstract_BehaviorFrequency()
-    {
-        const string expected = """{"d":1001,"i":3840829473618409,"t":1733011200000,"m":203189995833,"v":50}""";
-
-        var timeProvider = new FakeTimeProvider(new DateTimeOffset(2024, 12, 1, 0, 0, 0, TimeSpan.Zero));
-        var id = ObservationId.Parse("3840829473618409", CultureInfo.InvariantCulture);
-
-        Observation observation = new Observation<BehaviorFrequency>(
-            id,
-            timeProvider.GetUtcNow(),
-            TestMeasures.BinaryMeasure.Id,
-            BehaviorFrequency.Developing,
-            timeProvider);
-
-        var json = JsonSerializer.Serialize(observation, JsonContext.Default.Observation);
-
-        Assert.Equal(expected, json);
-    }
-
-    [Fact]
-    public void JsonSmokeTest_Abstract_SpeechClarity()
-    {
-        const string expected = """{"d":3001,"i":3840829473618409,"t":1733011200000,"m":203189995833,"v":50}""";
-
-        var timeProvider = new FakeTimeProvider(new DateTimeOffset(2024, 12, 1, 0, 0, 0, TimeSpan.Zero));
-        var id = ObservationId.Parse("3840829473618409", CultureInfo.InvariantCulture);
-
-        Observation observation = new Observation<SpeechClarity>(
-            id,
-            timeProvider.GetUtcNow(),
-            TestMeasures.BinaryMeasure.Id,
-            SpeechClarity.Developing,
-            timeProvider);
-
-        var json = JsonSerializer.Serialize(observation, JsonContext.Default.Observation);
-
-        Assert.Equal(expected, json);
-    }
-
-    [Fact]
-    public void JsonSmokeTest_Abstract_Completeness()
-    {
-        const string expected = """{"d":4001,"i":3840829473618409,"t":1733011200000,"m":203189995833,"v":50}""";
-
-        var timeProvider = new FakeTimeProvider(new DateTimeOffset(2024, 12, 1, 0, 0, 0, TimeSpan.Zero));
-        var id = ObservationId.Parse("3840829473618409", CultureInfo.InvariantCulture);
-
-        Observation observation = new Observation<Completeness>(
-            id,
-            timeProvider.GetUtcNow(),
-            TestMeasures.BinaryMeasure.Id,
-            Completeness.Developing,
-            timeProvider);
-
-        var json = JsonSerializer.Serialize(observation, JsonContext.Default.Observation);
-
-        Assert.Equal(expected, json);
     }
 }
