@@ -1,0 +1,22 @@
+{
+  "name": "indelvi-dotnet",
+  "private": true,
+  "description": "Spelling and lint checks for the repository. The libraries themselves do not use Node.js.",
+  "license": "MIT",
+  "packageManager": "pnpm@12.30.1",
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "scripts": {
+    "lint": "pnpm lint:spelling && pnpm lint:markdown && pnpm lint:powershell",
+    "lint:spelling": "cspell lint --dot --no-progress --show-suggestions",
+    "lint:markdown": "markdownlint-cli2",
+    "lint:powershell": "pwsh -NoProfile -File eng/Test-PowerShell.ps1",
+    "fix:markdown": "markdownlint-cli2 --fix"
+  },
+  "devDependencies": {
+    "@cspell/dict-en-gb": "5.0.41",
+    "cspell": "10.7.0",
+    "markdownlint-cli2": "0.25.0"
+  }
+}

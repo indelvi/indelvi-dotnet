@@ -1,0 +1,4 @@
+# Install only package versions that have been public for at least a day, as NuGet.config does.
+minimumReleaseAge: 1440
+# No dependency needs an install script.
+allowBuilds: {}

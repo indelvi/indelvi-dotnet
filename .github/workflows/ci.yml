@@ -1,6 +1,6 @@
 name: CI
 
-# Builds and tests the whole repository. Pull requests from forks run without secrets and with a
+# Builds, tests and lints the whole repository. Pull requests from forks run without secrets and with a
 # read-only token.
 
 on:
@@ -22,6 +22,39 @@ jobs:
     uses: ./.github/workflows/build.yml
     with:
       solution: Indelvi.slnx
+
+  lint:
+    name: Spelling and lint
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Takes the pnpm version from package.json.
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+
+      - name: Install
+        id: install
+        run: pnpm install --frozen-lockfile
+
+      # Run every check even when an earlier one fails, so one run reports everything.
+      - name: Check spelling
+        run: pnpm lint:spelling
+
+      - name: Lint Markdown
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: pnpm lint:markdown
+
+      - name: Lint PowerShell
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: pnpm lint:powershell
 
   packages:
     name: Validate Observations packages

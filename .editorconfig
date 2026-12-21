@@ -353,7 +353,7 @@ charset = utf-16le
 file_header_template = Licensed to Indelvi under one or more agreements.\nIndelvi licenses this file to you under the MIT license.
 
 # Spelling, checked by Visual Studio, with British and American spellings both accepted. Add a word to
-# spelling.dic only when it is spelled correctly, such as a name.
+# spelling.dic only when it is spelled correctly, such as a name. cspell.yaml reads the same list.
 spelling_languages = en-us,en-gb
 spelling_checkable_types = strings,identifiers,comments
 spelling_error_severity = information

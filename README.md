@@ -74,11 +74,33 @@ git fetch origin --tags
 To publish to GitHub Packages, follow the [Observations publishing guide](docs/measurement-plan.md#publish-to-github-packages).
 The manual workflow defaults to a dry run. Pushing a tag alone never publishes a package.
 
+## Spelling and lint
+
+CI also checks spelling, Markdown and PowerShell. You need Node.js 22.18 or later, [pnpm](https://pnpm.io)
+and PowerShell 7.4 or later.
+
+```shell
+pnpm install
+pnpm lint
+```
+
+| Command | Checks | Configuration |
+| --- | --- | --- |
+| `pnpm lint:spelling` | Every text file, with [CSpell](https://cspell.org) | `cspell.yaml`, `spelling.dic` |
+| `pnpm lint:markdown` | Markdown, with [markdownlint](https://github.com/DavidAnson/markdownlint-cli2) | `.markdownlint-cli2.yaml` |
+| `pnpm lint:powershell` | Scripts, with [PSScriptAnalyzer](https://github.com/PowerShell/PSScriptAnalyzer) | `PSScriptAnalyzerSettings.psd1` |
+
+`pnpm fix:markdown` corrects what it can. The first PowerShell run downloads the pinned analyzer to `artifacts/tools`.
+
+British and American spellings both pass. Add a correctly spelled name or domain term to `spelling.dic`, which
+Visual Studio reads too. Add a keyword, tool name or file type to `cspell.yaml`.
+
 ## Rules
 
 - **Public inputs only,** apart from the interim feed above while the repository is private. Packages come
-  from nuget.org. Actions are public and pinned by commit. The SDK is a public release. Add no other
-  private feed, package, workflow, URL or internal identifier.
+  from nuget.org, and the lint tools from the npm registry and the PowerShell Gallery. Actions are public
+  and pinned by commit. The SDK is a public release. Add no other private feed, package, workflow, URL or
+  internal identifier.
 - **Warnings are errors.** All .NET analyzers are on, with the severities in `eng/analyzers.globalconfig`.
   The build also fails on the code-style rules in `.editorconfig` that are warnings, including a missing
   licence header. Public APIs need XML documentation.

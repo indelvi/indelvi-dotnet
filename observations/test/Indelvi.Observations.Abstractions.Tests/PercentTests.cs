@@ -45,7 +45,7 @@ public sealed class PercentTests
     public void ToSignedRatio_FromSignedRatio_Roundtrip()
     {
         var original = (SignedRatio)0.37m;
-        var roundtripped = Percent.FromSignedRatio(original).ToSignedRatio();
-        Assert.Equal(original, roundtripped);
+        var roundTripped = Percent.FromSignedRatio(original).ToSignedRatio();
+        Assert.Equal(original, roundTripped);
     }
 }

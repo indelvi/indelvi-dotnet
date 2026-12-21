@@ -97,7 +97,8 @@ function Get-ReleaseChecksum {
 function Write-ReleaseBundle {
   param([string] $Directory, [string] $Version, [string] $Commit)
   $packages = @(Get-ReleasePackage -Directory $Directory -Version $Version -Commit $Commit)
-  $notes = @("# Observations $Version", '', "Source commit $Commit", '', 'Targets .NET 11. Restore from GitHub Packages.')
+  $notes = @("# Observations $Version", '', "Source commit $Commit", '',
+             'Targets .NET 11. Restore from GitHub Packages.')
   foreach ($package in $packages) {
     $notes += '', "## $($package.Id) $Version", '', $package.Notes
   }
@@ -113,6 +114,8 @@ function Read-ReleaseBundle {
   if ((Get-FileHash -LiteralPath $list).Hash -cne $Digest) { throw 'Release checksum list differs from validation.' }
   $packages = @(Get-ReleasePackage -Directory $Directory -Version $Version -Commit $Commit)
   $sums = Get-ReleaseChecksum $Directory $packages
-  if (Compare-Object $sums (Get-Content -LiteralPath $list) -CaseSensitive) { throw 'Release files differ from validation.' }
+  if (Compare-Object $sums (Get-Content -LiteralPath $list) -CaseSensitive) {
+    throw 'Release files differ from validation.'
+  }
   return $packages
 }

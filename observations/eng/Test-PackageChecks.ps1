@@ -94,7 +94,8 @@ $fixture = [xml]@"
 </metadata>
 "@
 $manifest = {
-  Assert-PackageManifest -Metadata $fixture.metadata -Id $id -Versions $versions -Dependencies "$id.Abstractions" -Commit 'fixture'
+  $expected = @{ Id = $id; Versions = $versions; Dependencies = "$id.Abstractions"; Commit = 'fixture' }
+  Assert-PackageManifest -Metadata $fixture.metadata @expected
 }
 & $manifest
 $fixture.metadata.dependencies.group.dependency.version = $next

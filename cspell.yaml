@@ -1,0 +1,69 @@
+$schema: https://raw.githubusercontent.com/streetsidesoftware/cspell/main/cspell.schema.json
+version: "0.2"
+import:
+  - "@cspell/dict-en-gb/cspell-ext.json"
+# Accept British and American spellings, as spelling_languages in .editorconfig does.
+language: en,en-GB
+useGitignore: true
+validateDirectives: true
+files:
+  - "**/*"
+ignorePaths:
+  - .git/**
+  # A template full of character classes such as [Dd]ebug.
+  - .gitignore
+  - cspell.yaml
+  - pnpm-lock.yaml
+  - spelling.dic
+dictionaryDefinitions:
+  # Names and domain terms. Visual Studio reads the same list, so add each one only there.
+  - name: repository
+    path: ./spelling.dic
+    addWords: true
+dictionaries:
+  - repository
+  - powershell
+# Keywords, tool names, settings and file types that Visual Studio does not check.
+words:
+  - allman
+  - antiforgery
+  - binlog
+  - buildtransitive
+  - configfile
+  - contentfiles
+  - encryptor
+  - failwith
+  - finalizer
+  - finalizers
+  - globalconfig
+  - lastexitcode
+  - linq
+  - nameof
+  - nologo
+  - optout
+  - pscustomobject
+  - pshome
+  - resharper
+  - resx
+  - slnf
+  - slnx
+  - snupkg
+  - stackalloc
+  - subclassing
+  - xunit
+ignoreWords:
+  # A French category label in the catalogue tests.
+  - progrès
+ignoreRegExpList:
+  # A character escape and the rest of its word, such as \u006eominal.
+  - /\\u[0-9a-f]{4}\w*/gi
+languageSettings:
+  - languageId: powershell
+    ignoreRegExpList:
+      # An escape such as `n runs into the word after it.
+      - /`[0abefnrtv]/g
+overrides:
+  - filename: .editorconfig
+    ignoreRegExpList:
+      # Section headers list file extensions.
+      - /^\[.*\]$/gm

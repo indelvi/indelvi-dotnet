@@ -12,6 +12,8 @@ while the repository is private ([dependencies](README.md#dependencies)).
   narrow and say why.
 - **Formatting:** run `dotnet format Indelvi.slnx` before committing; CI runs it with `--verify-no-changes`.
   Start each C# file with the licence header that `.editorconfig` sets.
+- **Spelling and lint:** run `pnpm install` once, then `pnpm lint` before committing. Fix the text rather than
+  add a word. Add a name or domain term to `spelling.dic`, and a keyword or tool name to `cspell.yaml`.
 - **Workflows:** pin each action to a full commit SHA, with its release in a comment:
   `owner/repo@<sha> # v1.2.3`. Give a workflow read-only permissions unless a job needs more. Run fork
   builds on GitHub-hosted runners, never on Indelvi's own.

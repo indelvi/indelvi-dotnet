@@ -1,0 +1,16 @@
+# Every markdownlint rule is on unless it is changed here.
+gitignore: true
+globs:
+  - "**/*.md"
+config:
+  default: true
+  # Headings use the open style, `## Title`.
+  MD003:
+    style: atx
+  # The limit in .editorconfig. Tables and code samples cannot wrap.
+  MD013:
+    line_length: 120
+    tables: false
+    code_blocks: false
+  # Reads a heading that ends in "F#" as an unfinished closed heading. MD003 already rejects closed headings.
+  MD020: false
