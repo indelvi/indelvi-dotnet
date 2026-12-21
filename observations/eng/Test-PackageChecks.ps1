@@ -36,6 +36,32 @@ Assert-Rejection {
   Assert-CandidateVersion -Id $id -Version $next -Published @("$id@$next")
 } '*Expected PackageId/Version*'
 
+foreach ($alias in @('1.1', '1.1.0.0', '01.001.0+published')) {
+  Assert-Rejection {
+    Assert-CandidateVersion -Id $id -Version '1.1.0' -Published @("$id/$alias")
+  } '*already in the supplied package inventory*'
+  Assert-Rejection {
+    Assert-CandidateVersion -Id $id -Version $alias -Published @("$id/1.1.0")
+  } '*already in the supplied package inventory*'
+  Assert-Rejection {
+    Assert-CandidateVersion -Id $id -Version '1.1.0' -Tags @("observations/v$alias")
+  } '*already has a release tag*'
+}
+Assert-Rejection {
+  Assert-CandidateVersion -Id $id -Version $next -Tags @("observations/v$next+published")
+} '*already has a release tag*'
+Assert-Rejection {
+  Assert-CandidateVersion -Id $id -Version "$next+rebuild" -Tags @('observations/v1.1.0.0-PREVIEW.1+published')
+} '*already has a release tag*'
+Assert-CandidateVersion -Id $id -Version '1.1.0' -Tags @("observations/v$next", 'other/v1.1') -Published @(
+  "$id/1.1.0.1", "$id.Numerics/1.1", "$id/1.1.0-preview.1")
+Assert-CandidateVersion -Id $id -Version $next -Tags @('observations/v1.1.0-preview.2+published')
+Assert-CandidateVersion -Id $id -Version '1.1.0.1' -Baseline '1.1'
+Assert-CandidateVersion -Id $id -Version '1.1.0-preview.10' -Baseline '1.1.0-preview.2'
+Assert-Rejection {
+  Assert-CandidateVersion -Id $id -Version '1.1' -Baseline '1.1.0.0+published'
+} '*must advance*'
+
 $versions = @{ $id = $next; "$id.Abstractions" = $prior }
 $libraries = @{ "$id/$next" = @{ type = 'package' }; "$id.Abstractions/$prior" = @{ type = 'package' } }
 $recording = { Assert-ConsumerGraph -Libraries $libraries -Consumer 'Recording.Tests' -Versions $versions }

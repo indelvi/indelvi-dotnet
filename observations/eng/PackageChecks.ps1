@@ -1,21 +1,45 @@
 # Release rules shared by the package validator and its negative tests.
 Set-StrictMode -Version Latest
 
+function ConvertTo-PackageIdentity {
+  param([string] $Version)
+  # NuGet pads missing components, drops a zero fourth component and ignores build metadata.
+  # Preserve the complete prerelease label, including its hyphens and numeric identifiers.
+  $parts = $Version.Trim().Split('+', 2)[0].Split('-', 2)
+  if ($parts[0] -notmatch '^[0-9]+(\.[0-9]+){0,3}$') { throw "Invalid package version '$Version'." }
+  $numbers = [int[]]::new(4)
+  ([int[]]$parts[0].Split('.')).CopyTo($numbers, 0)
+  $identity = $numbers[0..2] -join '.'
+  if ($numbers[3] -gt 0) { $identity += ".$($numbers[3])" }
+  if ($parts.Length -eq 2) { $identity += "-$($parts[1])" }
+  return $identity
+}
+
 function Assert-CandidateVersion {
   param([string] $Id, [string] $Version, [string] $Baseline, [string[]] $Tags, [string[]] $Published)
-  # NuGet identities exclude SemVer build metadata.
-  $identity = $Version.Split('+')[0]
+  $identity = ConvertTo-PackageIdentity $Version
   foreach ($entry in $Published) {
     if ($entry -notmatch '^[^/\s]+/[^/\s]+$') { throw "Expected PackageId/Version in the package inventory." }
-    if ($entry.Split('+')[0] -eq "$Id/$identity") {
+    $name, $publishedVersion = $entry.Split('/')
+    if ($name -eq $Id -and (ConvertTo-PackageIdentity $publishedVersion) -eq $identity) {
       throw "$Id $identity is already in the supplied package inventory."
     }
   }
-  if ($Tags -contains "observations/v$identity") {
-    throw "$Id $Version already has a release tag."
+  foreach ($tag in $Tags) {
+    if ($tag -match '^observations/v(.+)$' -and (ConvertTo-PackageIdentity $Matches[1]) -eq $identity) {
+      throw "$Id $Version already has a release tag."
+    }
   }
-  if ($Baseline -and [semver]$Version -le [semver]$Baseline) {
-    throw "$Id $Version must advance past the baseline $Baseline."
+  if ($Baseline) {
+    # NuGet permits a nonzero fourth component. Compare it before SemVer prerelease labels.
+    $candidate = $identity.ToLowerInvariant().Split('-', 2)
+    $previous = (ConvertTo-PackageIdentity $Baseline).ToLowerInvariant().Split('-', 2)
+    $order = ([version]$candidate[0]).CompareTo([version]$previous[0])
+    if ($order -eq 0) {
+      $candidate[0] = $previous[0] = '0.0.0'
+      $order = ([semver]($candidate -join '-')).CompareTo([semver]($previous -join '-'))
+    }
+    if ($order -le 0) { throw "$Id $Version must advance past the baseline $Baseline." }
   }
 }
 
