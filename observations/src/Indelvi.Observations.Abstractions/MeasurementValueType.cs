@@ -30,19 +30,19 @@ public enum MeasurementValueType
     Count = 2,
 
     /// <summary>
-    /// A <see cref="Decimal"/> value representing an amount in the inclusive range
+    /// A <see cref="decimal"/> value representing an amount in the inclusive range
     /// of 0 to 999999999999.9999999999999999.
     /// </summary>
     Amount = 3,
 
     /// <summary>
-    /// A <see cref="Decimal"/> value representing a signed ratio in the inclusive range
+    /// A <see cref="decimal"/> value representing a signed ratio in the inclusive range
     /// of -1.000000000000000000 to 1.000000000000000000.
     /// </summary>
     SignedRatio = 4,
 
     /// <summary>
-    /// A <see cref="Decimal"/> value representing a proportion of a whole in the inclusive range
+    /// A <see cref="decimal"/> value representing a proportion of a whole in the inclusive range
     /// of 0 to 1.000000000000000000.
     /// </summary>
     // This number once meant a frequency, but no observation value carried it.

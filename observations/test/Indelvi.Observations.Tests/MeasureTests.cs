@@ -27,14 +27,56 @@ public sealed class MeasureTests
             new Measure<Binary, TestParameter>(null!, MeasurementLevel.Nominal, "Present", "Is present"));
     }
 
+    // The two constructors that take an identifier have the same parameter names.
     [Fact]
-    public void Deserialize_MissingId_RejectsDefinition()
+    public void ExplicitId_NamedArgumentsSelectTheConstructorThatThrowsArgumentException()
+    {
+        _ = Assert.Throws<ArgumentException>("id", () => new Measure<Count>(
+            id: default, uri: s_measureUri, measurementLevel: MeasurementLevel.Ordinal, name: "Count",
+            statement: "Counts items", sequence: 0));
+        _ = Assert.Throws<ArgumentException>("id", () => new Measure<Binary, TestParameter>(
+            id: default, uri: s_measureUri, measurementLevel: MeasurementLevel.Nominal, name: "Present",
+            statement: "Is present", sequence: 0));
+    }
+
+    // A web application reports JsonException as a bad request and any other exception as a server error.
+    [Theory]
+    [InlineData("\"id\":540188546050,", "")]
+    [InlineData("\"uri\":\"https://example.test/measure\",", "")]
+    [InlineData("\"https://example.test/measure\"", "null")]
+    [InlineData("\"Practice\"", "\" \"")]
+    [InlineData("\"Duration\"", "null")]
+    [InlineData("\"level\":\"ratio\",", "")]
+    [InlineData("\"min\"", "\"m in\"")]
+    [InlineData("\"ratio\"", "\"ordinal\"")]
+    [InlineData("\"level\":\"ratio\",\"unit\":\"min\"", "\"level\":\"interval\"")]
+    public void Deserialize_InvalidDefinition_ThrowsJsonException(string valid, string invalid)
+    {
+        const string definition = """
+            "id":540188546050,"uri":"https://example.test/measure","name":"Practice","statement":"Duration","level":"ratio","unit":"min","extensive":true
+            """;
+        var changed = definition.Replace(valid, invalid, StringComparison.Ordinal);
+        Assert.NotEqual(definition, changed);
+
+        Assert.NotNull(JsonSerializer.Deserialize("{" + definition + "}", JsonContext.Default.MeasureAmount));
+        _ = Assert.Throws<JsonException>(() => JsonSerializer.Deserialize<Measure<Amount>>("{" + changed + "}"));
+        _ = Assert.Throws<JsonException>(() => JsonSerializer.Deserialize("{" + changed + "}", JsonContext.Default.MeasureAmount));
+
+        var polymorphic = $$"""{"type":{{(int)MeasureType.Amount}},{{changed}}}""";
+        _ = Assert.Throws<JsonException>(() => JsonSerializer.Deserialize<Measure>(polymorphic));
+        _ = Assert.Throws<JsonException>(() => JsonSerializer.Deserialize(polymorphic, JsonContext.Default.Measure));
+    }
+
+    [Fact]
+    public void Deserialize_InvalidDefinitionWithAParameter_ThrowsJsonException()
     {
         const string json = """
-            {"uri":"https://example.test/measure","level":"ordinal","name":"Count","statement":"Counts items","sequence":0}
+            {"uri":"https://example.test/measure","level":"nominal","name":"Present","statement":"Is present"}
             """;
 
-        _ = Assert.Throws<ArgumentException>("id", () => JsonSerializer.Deserialize(json, JsonContext.Default.MeasureCount));
+        _ = Assert.Throws<JsonException>(() => JsonSerializer.Deserialize<Measure<Binary, TestParameter>>(json));
+        _ = Assert.Throws<JsonException>(
+            () => JsonSerializer.Deserialize(json, JsonContext.Default.MeasureBinaryTestParameter));
     }
 
     [Fact]

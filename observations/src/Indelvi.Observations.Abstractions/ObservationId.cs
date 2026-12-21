@@ -1,6 +1,7 @@
 // Licensed to Indelvi under one or more agreements.
 // Indelvi licenses this file to you under the MIT license.
 
+using System.ComponentModel;
 using System.Runtime.InteropServices;
 using System.Text.Json.Serialization;
 using Axiotypic.Values;
@@ -109,14 +110,28 @@ public readonly partial struct ObservationId
     }
 
     /// <summary>
-    /// Returns the underlying value of the specified <see cref="ObservationId"/> as a <see cref="long"/>.
+    /// Returns the underlying value of this <see cref="ObservationId"/> as a <see cref="long"/>.
     /// </summary>
-    public static long ToInt64(ObservationId value)
+    public long ToInt64()
     {
         unchecked
         {
-            return (long)value._value;
+            return (long)_value;
         }
+    }
+
+    /// <summary>
+    /// Supports published versions of <c>Indelvi.Observations</c>. Do not use it in other code.
+    /// </summary>
+    /// <remarks>
+    /// Versions 0.1.0 and 0.2.0-preview.1 call this method. Without it they fail with
+    /// <see cref="MissingMethodException"/> once an application restores a later version of this package.
+    /// </remarks>
+    [Obsolete("Call ToInt64() on the identifier.")]
+    [EditorBrowsable(EditorBrowsableState.Never)]
+    public static long ToInt64(ObservationId value)
+    {
+        return value.ToInt64();
     }
 
     /// <summary>
@@ -124,7 +139,7 @@ public readonly partial struct ObservationId
     /// </summary>
     public static implicit operator long(ObservationId value)
     {
-        return ToInt64(value);
+        return value.ToInt64();
     }
 
     /// <summary>

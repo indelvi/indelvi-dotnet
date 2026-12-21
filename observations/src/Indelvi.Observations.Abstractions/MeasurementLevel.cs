@@ -75,7 +75,7 @@ public readonly partial struct MeasurementLevel
 
     /// <summary>
     /// Values name categories that have no order, such as a blood type. A value keeps its meaning
-    /// under any relabelling. Equality is meaningful, so counts, proportions and the mode apply.
+    /// under any relabeling. Equality is meaningful, so counts, proportions and the mode apply.
     /// </summary>
     public static readonly MeasurementLevel Nominal = new((AsciiString)"nominal", true);
 
@@ -153,7 +153,7 @@ public readonly partial struct MeasurementLevel
     private const int RatioRank = 3;
     private const int AbsoluteRank = 4;
 
-    // An uninitialised level has no place among the five. It sorts below nominal, so it supports
+    // An uninitialized level has no place among the five. It sorts below nominal, so it supports
     // nothing.
     private const int NoRank = -1;
 
@@ -194,28 +194,28 @@ public readonly partial struct MeasurementLevel
     /// Gets a value indicating whether values measured at this level have a meaningful order, so
     /// that a median or a percentile by rank applies.
     /// </summary>
-    /// <remarks>An uninitialised level supports nothing.</remarks>
+    /// <remarks>An uninitialized level supports nothing.</remarks>
     public bool SupportsOrder => Rank >= OrdinalRank;
 
     /// <summary>
     /// Gets a value indicating whether the difference between two values measured at this level
     /// is meaningful, so that a mean or a standard deviation applies.
     /// </summary>
-    /// <remarks>An uninitialised level supports nothing.</remarks>
+    /// <remarks>An uninitialized level supports nothing.</remarks>
     public bool SupportsDifferences => Rank >= IntervalRank;
 
     /// <summary>
     /// Gets a value indicating whether the ratio of two values measured at this level is
     /// meaningful, because zero means none of what is measured.
     /// </summary>
-    /// <remarks>An uninitialised level supports nothing.</remarks>
+    /// <remarks>An uninitialized level supports nothing.</remarks>
     public bool SupportsRatios => Rank >= RatioRank;
 
     /// <summary>
     /// Gets a value indicating whether the unit of this level is fixed, so that a value needs no
     /// unit to be understood.
     /// </summary>
-    /// <remarks>An uninitialised level supports nothing.</remarks>
+    /// <remarks>An uninitialized level supports nothing.</remarks>
     public bool HasFixedUnit => Rank == AbsoluteRank;
 
     /// <summary>
@@ -267,7 +267,7 @@ public readonly partial struct MeasurementLevel
     /// type may support less, as its <see cref="IObservationValue.StrongestLevel"/> says.
     /// </para>
     /// <para>
-    /// An uninitialised level is not valid for any value type.
+    /// An uninitialized level is not valid for any value type.
     /// </para>
     /// </remarks>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="valueType"/> is not a defined
@@ -283,7 +283,7 @@ public readonly partial struct MeasurementLevel
     /// </summary>
     /// <param name="strongest">The strongest level that the values support.</param>
     /// <returns>
-    /// <see langword="true"/> if this level is initialised and is <paramref name="strongest"/> or
+    /// <see langword="true"/> if this level is initialized and is <paramref name="strongest"/> or
     /// a weaker level; otherwise, <see langword="false"/>.
     /// </returns>
     public bool IsNoStrongerThan(MeasurementLevel strongest)
@@ -298,11 +298,11 @@ public readonly partial struct MeasurementLevel
     /// <param name="other">The level to compare with.</param>
     /// <returns>
     /// A negative value if this level is weaker than <paramref name="other"/>, zero if they are
-    /// the same level and a positive value if it is stronger. An uninitialised level sorts below
+    /// the same level and a positive value if it is stronger. An uninitialized level sorts below
     /// <see cref="Nominal"/>.
     /// </returns>
     /// <remarks>
-    /// The comparison and its operators order levels and do not validate them: an uninitialised
+    /// The comparison and its operators order levels and do not validate them: an uninitialized
     /// level compares as weaker than every level. To check the level a measure declares, use
     /// <see cref="IsNoStrongerThan"/> or <see cref="IsValidFor(MeasureType)"/>, which reject it.
     /// </remarks>
@@ -314,7 +314,7 @@ public readonly partial struct MeasurementLevel
     /// <summary>
     /// Determines whether one level is weaker than another.
     /// </summary>
-    /// <remarks>See <see cref="CompareTo"/>. An uninitialised level is weaker than every level.</remarks>
+    /// <remarks>See <see cref="CompareTo"/>. An uninitialized level is weaker than every level.</remarks>
     public static bool operator <(MeasurementLevel left, MeasurementLevel right)
     {
         return left.CompareTo(right) < 0;
@@ -324,7 +324,7 @@ public readonly partial struct MeasurementLevel
     /// Determines whether one level is weaker than or the same as another.
     /// </summary>
     /// <remarks>
-    /// See <see cref="CompareTo"/>. An uninitialised level is weaker than every level, so this
+    /// See <see cref="CompareTo"/>. An uninitialized level is weaker than every level, so this
     /// does not check that <paramref name="left"/> is a level a measure can declare.
     /// </remarks>
     public static bool operator <=(MeasurementLevel left, MeasurementLevel right)
@@ -350,7 +350,7 @@ public readonly partial struct MeasurementLevel
         return left.CompareTo(right) >= 0;
     }
 
-    // The position of this level among the five, or NoRank when the level is uninitialised.
+    // The position of this level among the five, or NoRank when the level is uninitialized.
     private int Rank
     {
         get

@@ -195,6 +195,28 @@ public sealed class PredecessorIdTests
         }
     }
 
+    // The identifiers are those that the Uri overload has always given.
+    [Theory]
+    [InlineData("https://example.org", 599826225306)]
+    [InlineData("https://EXAMPLE.org:443/x", 465925231802)]
+    [InlineData(" https://example.org/x ", 465925231802)]
+    [InlineData("https://example.org/caf%C3%A9", 930111625202)]
+    [InlineData("https://example.org/a%2520b", 613066206774)]
+    [InlineData("https://example.org/a%23b", 848404380009)]
+    [InlineData("urn:example:Practice", 670919612494)]
+    public void FromUri_GivesOneIdForAUriAndItsText(string uri, long expected)
+    {
+        Assert.Equal(expected, PredecessorId.FromUri(new Uri(uri)).ToInt64());
+        Assert.Equal(expected, PredecessorId.FromUri(uri).ToInt64());
+    }
+
+    // Unix parses this as a file URI and Windows does not.
+    [Fact]
+    public void FromUri_TextWithALeadingSlash_IsTheSameOnEveryPlatform()
+    {
+        Assert.Equal(359953764011, PredecessorId.FromUri("/foo").ToInt64());
+    }
+
     // Applications store these identifiers. A change here needs a migration.
     [Fact]
     public void DerivedIds_KeepTheirPublishedValuesAndTheLinkDirection()

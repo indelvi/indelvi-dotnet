@@ -8,8 +8,8 @@ using Shared = Axiotypic.Observations;
 namespace Indelvi.Observations;
 
 /// <summary>A trusted, versioned mapping from shared results to local measures for one source.</summary>
-/// <remarks>Build from the application's catalogue. The companion JSON file can verify this mapping
-/// but cannot select types or supply code. Use a smaller catalogue to disambiguate a source.</remarks>
+/// <remarks>Build from the application's catalog. The companion JSON file can verify this mapping
+/// but cannot select types or supply code. Use a smaller catalog to disambiguate a source.</remarks>
 public sealed class BindingManifest
 {
     private const int Format = 1;
@@ -17,18 +17,21 @@ public sealed class BindingManifest
     private readonly Dictionary<(DefinitionId Definition, string Procedure, string? Scheme), IExchangeRegistration?> _routes = [];
     private readonly HashSet<(DefinitionId Definition, string Procedure)> _procedures = [];
 
-    private BindingManifest(MeasureCatalogue catalogue, string sourceKey, int catalogueRevision)
+    private BindingManifest(MeasureCatalog catalog, string sourceKey, int catalogRevision)
     {
         SourceKey = sourceKey;
-        CatalogueRevision = catalogueRevision;
-        Variables = catalogue.Variables;
-        _bindings = catalogue.Registrations.ToDictionary(r => r.Measure.Id);
+        CatalogRevision = catalogRevision;
+        Variables = catalog.Variables;
+        _bindings = catalog.Registrations.ToDictionary(r => r.Measure.Id);
         foreach (var binding in _bindings.Values)
         {
             var key = (binding.Variable.Id, binding.ProcedureKey, binding.TargetScheme);
-            _procedures.Add((binding.Variable.Id, binding.ProcedureKey));
+            _ = _procedures.Add((binding.Variable.Id, binding.ProcedureKey));
             // Never use registration order to break a tie.
-            if (!_routes.TryAdd(key, binding)) _routes[key] = null;
+            if (!_routes.TryAdd(key, binding))
+            {
+                _routes[key] = null;
+            }
         }
     }
 
@@ -36,30 +39,37 @@ public sealed class BindingManifest
     public string SourceKey { get; }
 
     /// <summary>The immutable revision of the local mapping.</summary>
-    public int CatalogueRevision { get; }
+    public int CatalogRevision { get; }
 
     /// <summary>The exact shared definitions expected by this mapping.</summary>
     public VariableCatalogue Variables { get; }
 
     /// <summary>Creates a portable mapping using only already registered measures.</summary>
-    public static BindingManifest Create(MeasureCatalogue catalogue, string sourceKey, int catalogueRevision)
+    public static BindingManifest Create(MeasureCatalog catalog, string sourceKey, int catalogRevision)
     {
-        ArgumentNullException.ThrowIfNull(catalogue);
+        ArgumentNullException.ThrowIfNull(catalog);
         ArgumentException.ThrowIfNullOrWhiteSpace(sourceKey);
-        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(catalogueRevision);
-        CatalogueJson.CheckPortable(catalogue.Variables);
-        return new(catalogue, sourceKey, catalogueRevision);
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(catalogRevision);
+        CatalogueJson.CheckPortable(catalog.Variables);
+        return new(catalog, sourceKey, catalogRevision);
     }
 
     /// <summary>Writes a separate format 1 manifest in measure identifier order, leaving the stream open.</summary>
-    public void Write(Stream destination)
+    public Task WriteAsync(Stream destination, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(destination);
-        using var writer = new Utf8JsonWriter(destination);
+        return ExchangeStream.WriteAsync(destination, Serialize(), cancellationToken);
+    }
+
+    internal MemoryStream Serialize()
+    {
+        var content = new MemoryStream();
+        using var writer = new Utf8JsonWriter(content);
         writer.WriteStartObject();
         writer.WriteNumber("format", Format);
         writer.WriteString("sourceKey", SourceKey);
-        writer.WriteNumber("catalogueRevision", CatalogueRevision);
+        // Sources store this text, so the field keeps its spelling within format 1.
+        writer.WriteNumber("catalogueRevision", CatalogRevision);
         writer.WriteStartArray("bindings");
         foreach (var binding in _bindings.Values.OrderBy(b => b.Measure.Id.ToInt64()))
         {
@@ -82,6 +92,7 @@ public sealed class BindingManifest
             {
                 writer.WriteString("aggregationProtocol", protocol);
             }
+
             if (binding.TargetScheme is not null)
             {
                 writer.WriteString("targetScheme", binding.TargetScheme);
@@ -94,37 +105,38 @@ public sealed class BindingManifest
 
         writer.WriteEndArray();
         writer.WriteEndObject();
+        writer.Flush();
+        content.Position = 0;
+        return content;
     }
 
     /// <summary>Checks the supplied manifest against this trusted snapshot before reading any answers.</summary>
     /// <exception cref="JsonException">The document is invalid, exceeds a limit or describes a different mapping.</exception>
-    public void Verify(Stream source, int maxBytes, int maxDepth)
+    public Task VerifyAsync(Stream source, int maxBytes, int maxDepth, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(source);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(maxBytes);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(maxDepth);
-        using var buffer = new MemoryStream();
-        Span<byte> block = stackalloc byte[4096];
-        while (buffer.Length < maxBytes)
-        {
-            int count = source.Read(block[..Math.Min(block.Length, maxBytes - (int)buffer.Length)]);
-            if (count == 0) break;
-            buffer.Write(block[..count]);
-        }
+        return ReadAndVerifyAsync(source, maxBytes, maxDepth, cancellationToken);
+    }
 
-        if (buffer.Length == maxBytes && source.ReadByte() != -1)
+    private async Task ReadAndVerifyAsync(Stream source, int maxBytes, int maxDepth, CancellationToken cancellationToken)
+    {
+        var content = await ExchangeStream.ReadAsync(source, maxBytes, cancellationToken).ConfigureAwait(false);
+        if (content.Length > maxBytes)
         {
             throw new JsonException("The binding manifest exceeds its byte limit.");
         }
 
-        buffer.Position = 0;
-        using var expected = new MemoryStream();
-        Write(expected);
-        expected.Position = 0;
-        using var reference = JsonDocument.Parse(expected);
+        Verify(content, maxDepth);
+    }
+
+    private void Verify(MemoryStream content, int maxDepth)
+    {
+        using var reference = JsonDocument.Parse(Serialize());
         try
         {
-            using var actual = JsonDocument.Parse(buffer, new JsonDocumentOptions
+            using var actual = JsonDocument.Parse(content, new JsonDocumentOptions
             {
                 MaxDepth = maxDepth,
                 AllowDuplicateProperties = false,
@@ -148,7 +160,10 @@ public sealed class BindingManifest
         }
     }
 
-    internal IExchangeRegistration? Find(MeasureId id) => _bindings.GetValueOrDefault(id);
+    internal IExchangeRegistration? Find(MeasureId id)
+    {
+        return _bindings.GetValueOrDefault(id);
+    }
 
     internal void Validate(Shared.ObservationDataset dataset)
     {
@@ -157,7 +172,7 @@ public sealed class BindingManifest
             if (!Variables.TryGetDefinition(definition.Id, out var trusted) ||
                 !DefinitionCompatibility.Compare(definition, trusted).HasSameRepresentation)
             {
-                throw new ArgumentException("The source catalogue contains an unknown revision or an incompatible definition.", nameof(dataset));
+                throw new ArgumentException("The source catalog contains an unknown revision or an incompatible definition.", nameof(dataset));
             }
         }
     }
@@ -174,7 +189,7 @@ public sealed class BindingManifest
         string? scheme = null;
         if (context.TargetKey is { } key)
         {
-            int colon = key.IndexOf(':', StringComparison.Ordinal);
+            var colon = key.IndexOf(':', StringComparison.Ordinal);
             scheme = colon > 0 ? key[..colon] : string.Empty;
         }
 
@@ -190,6 +205,8 @@ public sealed class BindingManifest
         return registration;
     }
 
-    internal bool IsUnique(IExchangeRegistration registration) =>
-        _routes[(registration.Variable.Id, registration.ProcedureKey, registration.TargetScheme)] is not null;
+    internal bool IsUnique(IExchangeRegistration registration)
+    {
+        return _routes[(registration.Variable.Id, registration.ProcedureKey, registration.TargetScheme)] is not null;
+    }
 }

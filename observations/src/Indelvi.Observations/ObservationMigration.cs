@@ -18,7 +18,7 @@ public enum MigrationStatus
     Conflicting,
 }
 
-/// <summary>The disposition of one historical identifier in a source catalogue revision.</summary>
+/// <summary>The disposition of one historical identifier in a source catalog revision.</summary>
 public sealed class MigrationEntry
 {
     internal MigrationEntry(Measure original, IExchangeRegistration? destination, MigrationStatus status,
@@ -43,18 +43,18 @@ public sealed class MigrationEntry
     internal UnitDefinition? SourceUnit { get; }
 }
 
-/// <summary>Inventories one source catalogue revision before reading compact records.</summary>
+/// <summary>Inventories one source catalog revision before reading compact records.</summary>
 public static class ObservationMigration
 {
     /// <summary>Compares archived definitions with trusted registrations, without changing the originals.</summary>
     /// <remarks>Use a separate plan for each source and revision. Supply explicit old-to-new measure IDs
     /// for duration conversions. A new storage unit needs a new URI. Mixing conflicting declarations of
     /// the same identifier blocks even an explicit conversion.</remarks>
-    public static MigrationPlan Inspect(BindingManifest manifest, int sourceCatalogueRevision,
+    public static MigrationPlan Inspect(BindingManifest manifest, int sourceCatalogRevision,
         IEnumerable<Measure> definitions, IReadOnlyDictionary<MeasureId, MeasureId>? durationMappings = null)
     {
         ArgumentNullException.ThrowIfNull(manifest);
-        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(sourceCatalogueRevision);
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(sourceCatalogRevision);
         ArgumentNullException.ThrowIfNull(definitions);
         var entries = new OrderedDictionary<MeasureId, MigrationEntry>();
         foreach (var original in definitions)
@@ -74,13 +74,15 @@ public static class ObservationMigration
             entries.Add(original.Id, Classify(original, manifest, destinationId));
         }
 
-        return new(manifest, sourceCatalogueRevision, entries);
+        return new(manifest, sourceCatalogRevision, entries);
     }
 
-    private static bool Equivalent(Measure left, Measure right) =>
-        left.GetType() == right.GetType() && left.Uri.ToString() == right.Uri.ToString() &&
+    private static bool Equivalent(Measure left, Measure right)
+    {
+        return left.GetType() == right.GetType() && left.Uri.ToString() == right.Uri.ToString() &&
         left.MeasurementLevel == right.MeasurementLevel && left.IsExtensive == right.IsExtensive &&
         left.Unit == right.Unit;
+    }
 
     private static MigrationEntry Classify(Measure original, BindingManifest manifest, MeasureId id)
     {

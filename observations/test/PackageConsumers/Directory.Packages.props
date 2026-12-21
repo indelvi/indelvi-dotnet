@@ -10,7 +10,7 @@
     <PackageVersion Include="Indelvi.Observations" Version="0.2.0-preview.2" BaselineVersion="0.2.0-preview.1" />
     <PackageVersion Include="Indelvi.Observations.Numerics" Version="0.2.0-preview.2" BaselineVersion="0.2.0-preview.1" />
     <!-- The untagged EF Core release records this source commit in its published manifest. -->
-    <PackageVersion Include="Indelvi.Observations.EntityFrameworkCore" Version="0.2.0" BaselineVersion="0.2.0"
+    <PackageVersion Include="Indelvi.Observations.EntityFrameworkCore" Version="0.3.0" BaselineVersion="0.2.0"
                     BaselineCommit="9d0d88c1c35d9f2370394608275efbb254f0a945" />
   </ItemGroup>
 </Project>

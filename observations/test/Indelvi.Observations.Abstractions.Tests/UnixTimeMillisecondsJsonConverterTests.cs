@@ -40,6 +40,6 @@ public sealed class UnixTimeMillisecondsJsonConverterTests
     {
         var json = milliseconds.ToString(CultureInfo.InvariantCulture);
 
-        Assert.Throws<JsonException>(() => JsonSerializer.Deserialize<DateTimeOffset>(json, s_options));
+        _ = Assert.Throws<JsonException>(() => JsonSerializer.Deserialize<DateTimeOffset>(json, s_options));
     }
 }

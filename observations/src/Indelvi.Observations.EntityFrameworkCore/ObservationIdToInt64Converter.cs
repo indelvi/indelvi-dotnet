@@ -16,7 +16,7 @@ public sealed class ObservationIdToInt64Converter : ValueConverter<ObservationId
     public static readonly ObservationIdToInt64Converter Default = new();
 
     /// <summary>
-    /// Converts zero to an uninitialised identifier for EF Core compiled models.
+    /// Converts zero to an uninitialized identifier for EF Core compiled models.
     /// Use only when the database excludes zero from this column.
     /// </summary>
     public static ValueConverter<ObservationId, long> WithZeroSentinel { get; } =

@@ -71,8 +71,10 @@ public sealed class MigrationPreview
 
     /// <summary>Writes a shared dataset and separate binding manifest to distinct, caller-owned streams.</summary>
     /// <remarks>Supply empty destinations alongside the originals. Re-read both files before adopting them.
-    /// Explicitly opt in to exporting a subset if there are rejected rows. The streams remain open.</remarks>
-    public void Write(Stream datasetDestination, Stream manifestDestination, bool allowPartial = false)
+    /// Explicitly opt in to exporting a subset if there are rejected rows. The streams remain open.
+    /// Discard both files if the operation fails or is canceled, because either may be incomplete.</remarks>
+    public Task WriteAsync(Stream datasetDestination, Stream manifestDestination, bool allowPartial = false,
+        CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(datasetDestination);
         ArgumentNullException.ThrowIfNull(manifestDestination);
@@ -92,7 +94,17 @@ public sealed class MigrationPreview
             throw new InvalidOperationException("Resolve the rejected rows or explicitly allow a partial export.");
         }
 
-        Shared.ObservationJson.WriteDataset(datasetDestination, Dataset);
-        Plan.Manifest.Write(manifestDestination);
+        return WriteFilesAsync(datasetDestination, manifestDestination, cancellationToken);
+    }
+
+    private async Task WriteFilesAsync(Stream datasetDestination, Stream manifestDestination,
+        CancellationToken cancellationToken)
+    {
+        // Serialize both files first, so an error in either leaves both destinations empty.
+        var dataset = new MemoryStream();
+        Shared.ObservationJson.WriteDataset(dataset, Dataset);
+        var manifest = Plan.Manifest.Serialize();
+        await ExchangeStream.WriteAsync(datasetDestination, dataset, cancellationToken).ConfigureAwait(false);
+        await ExchangeStream.WriteAsync(manifestDestination, manifest, cancellationToken).ConfigureAwait(false);
     }
 }

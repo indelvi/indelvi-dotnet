@@ -26,14 +26,14 @@ open Indelvi.Observations
 
 let practice =
     Measure<Amount>(Uri "https://example.org/measures/practice-minutes",
-                    MeasurementLevel.Ratio, "Practice", "Time spent practising independently.",
+                    MeasurementLevel.Ratio, "Practice", "Time spent practicing independently.",
                     unit = "min", isExtensive = true)
 
 let binding =
     MeasureBinding.Duration(practice, DefinitionId("practice.duration", 1), "independent-v1", 240M)
 
-let catalogue = MeasureCatalogue.Create(ObservationShapeRegistry.Default, binding)
-let handle = catalogue.Resolve<Amount, decimal>(practice.Id)
+let catalog = MeasureCatalog.Create(ObservationShapeRegistry.Default, binding)
+let handle = catalog.Resolve<Amount, decimal>(practice.Id)
 let timer (elapsed: decimal<s>) = UnitBindings.ofDecimal UnitBindings.seconds elapsed
 let scope = ExchangeScope("child-7", "timer-1")
 
@@ -90,12 +90,12 @@ open Axiotypic.Observations
 
 let practice =
     Measure<Amount>(Uri "https://example.org/measures/practice-minutes",
-                    MeasurementLevel.Ratio, "Practice", "Time spent practising independently.",
+                    MeasurementLevel.Ratio, "Practice", "Time spent practicing independently.",
                     unit = "min", isExtensive = true)
 let procedure = "independent-v1"
 let binding = MeasureBinding.Duration(practice, DefinitionId("practice.duration", 1), procedure, 240M)
-let catalogue = MeasureCatalogue.Create(ObservationShapeRegistry.Default, binding)
-let handle = catalogue.Resolve<Amount, decimal>(practice.Id)
+let catalog = MeasureCatalog.Create(ObservationShapeRegistry.Default, binding)
+let handle = catalog.Resolve<Amount, decimal>(practice.Id)
 
 let context child record =
     ObservationContext(child, record, sourceKey = "timer-1", procedureKey = procedure)
@@ -135,7 +135,7 @@ declined gives `None`. A present, zero-length practice session would contribute 
 and increase the denominator. These data have one attempt per child. With repeated
 attempts, decide how to weight them before projecting.
 
-## Summarise ordered ratings
+## Summarize ordered ratings
 
 Reference `Indelvi.Observations.Numerics`. Clarity has ordered categories. Its storage
 codes can be counted and ranked without treating the gaps as measured distances.
@@ -152,8 +152,8 @@ let clarity =
     Measure<SpeechClarity>(Uri "https://example.org/measures/clarity",
                            MeasurementLevel.Ordinal, "Clarity", "How clear was the word?")
 let binding = MeasureBinding.SpeechClarity(clarity, DefinitionId("speech.clarity", 1), "speech")
-let catalogue = MeasureCatalogue.Create(ObservationShapeRegistry.Default, binding)
-let handle = catalogue.Resolve<SpeechClarity, byte>(clarity.Id)
+let catalog = MeasureCatalog.Create(ObservationShapeRegistry.Default, binding)
+let handle = catalog.Resolve<SpeechClarity, byte>(clarity.Id)
 let variable = handle.Variable
 let attempt key = ObservationContext("a", key, sourceKey = "clinic", procedureKey = "speech")
 let batch =

@@ -33,7 +33,7 @@ public sealed record AggregationRule
     /// <summary>The versioned protocol that defines a session or trial group, if applicable.</summary>
     public string? ProtocolKey { get; }
 
-    /// <summary>The default rule. This does not authorise totals.</summary>
+    /// <summary>The default rule. This does not authorize totals.</summary>
     public static AggregationRule Descriptive { get; } = new(AggregationKind.Descriptive, null);
 
     /// <summary>Permits totals over independently verified disjoint sessions.</summary>
@@ -52,14 +52,19 @@ public sealed record AggregationRule
 
     internal void Validate(Binding binding)
     {
-        if (Kind == AggregationKind.Descriptive) return;
+        if (Kind == AggregationKind.Descriptive)
+        {
+            return;
+        }
+
         var variable = binding.Variable;
-        bool suitable = Kind switch
+        var suitable = Kind switch
         {
             AggregationKind.DisjointDurations => variable.Scale == MeasurementScale.Ratio &&
                 variable.StorageUnit?.Kind == QuantityKind.Duration && variable.ValueType == typeof(decimal),
             AggregationKind.DisjointTrials => variable.Scale == MeasurementScale.Absolute &&
                 variable.ValueType == typeof(ulong),
+            AggregationKind.Descriptive => false,
             _ => false,
         };
         if (!binding.Measure.IsExtensive || !suitable)

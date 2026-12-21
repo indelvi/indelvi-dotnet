@@ -26,12 +26,12 @@ public sealed class CompletenessToByteConverter : ValueConverter<Completeness, b
     /// Converts a <see cref="Completeness"/> to a <see cref="byte"/> for storage.
     /// </summary>
     /// <remarks>Kept public for EF Core compiled models.</remarks>
-    /// <exception cref="InvalidOperationException">The value is uninitialised.</exception>
+    /// <exception cref="InvalidOperationException">The value is uninitialized.</exception>
     public static byte ConvertTo(Completeness value)
     {
         if (value == default)
         {
-            throw new InvalidOperationException("Cannot store an uninitialised Completeness.");
+            throw new InvalidOperationException("Cannot store an uninitialized Completeness.");
         }
 
         return (byte)value;

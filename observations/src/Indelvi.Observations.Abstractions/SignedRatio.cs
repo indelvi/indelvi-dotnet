@@ -43,7 +43,7 @@ public readonly partial struct SignedRatio
     public static SignedRatio Zero { get; } = new(0);
 
     /// <inheritdoc/>
-    public MeasurementValueType ValueType => Observations.MeasurementValueType.SignedRatio;
+    public MeasurementValueType ValueType => MeasurementValueType.SignedRatio;
 
     /// <inheritdoc/>
     public MeasurementLevel StrongestLevel => MeasurementLevel.Absolute;

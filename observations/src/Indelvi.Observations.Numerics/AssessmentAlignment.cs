@@ -42,13 +42,16 @@ public static class AssessmentAlignment
         var rows = new List<AssessmentMatch>();
         foreach (var (key, i) in first)
         {
-            int? other = second.TryGetValue(key, out int j) ? j : null;
+            int? other = second.TryGetValue(key, out var j) ? j : null;
             rows.Add(new(key, i, other, left.Source[i].Reason, other.HasValue ? right.Source[j].Reason : null));
         }
 
         foreach (var (key, j) in second)
         {
-            if (!first.ContainsKey(key)) rows.Add(new(key, null, j, null, right.Source[j].Reason));
+            if (!first.ContainsKey(key))
+            {
+                rows.Add(new(key, null, j, null, right.Source[j].Reason));
+            }
         }
 
         return new(left, right, rows.AsReadOnly());
@@ -58,9 +61,13 @@ public static class AssessmentAlignment
         where T : notnull, IEquatable<T>
     {
         var index = new OrderedDictionary<AttemptKey, int>();
-        for (int i = 0; i < cohort.Source.Count; i++)
+        for (var i = 0; i < cohort.Source.Count; i++)
         {
-            if (!cohort.Eligibility[i]) continue;
+            if (!cohort.Eligibility[i])
+            {
+                continue;
+            }
+
             var key = mapping.Resolve(cohort.Source[i].Context, left);
             if (!index.TryAdd(key, i))
             {
@@ -99,7 +106,7 @@ public sealed class AssessmentAlignment<TLeft, TRight>
     public MeasuredFrame Project(string leftName, string rightName, MissingPolicy missingPolicy)
     {
         var selected = new bool[Rows.Count];
-        for (int i = 0; i < Rows.Count; i++)
+        for (var i = 0; i < Rows.Count; i++)
         {
             selected[i] = missingPolicy == MissingPolicy.Omit ? Rows[i].Complete : Rows[i].Matched;
         }
@@ -119,8 +126,12 @@ public sealed class AssessmentAlignment<TLeft, TRight>
         public bool TryGetValue(int index, [MaybeNullWhen(false)] out T value)
         {
             var row = rows[index];
-            int? position = left ? row.LeftIndex : row.RightIndex;
-            if (position.HasValue) return batch[position.Value].TryGetValue(out value);
+            var position = left ? row.LeftIndex : row.RightIndex;
+            if (position.HasValue)
+            {
+                return batch[position.Value].TryGetValue(out value);
+            }
+
             value = default;
             return false;
         }

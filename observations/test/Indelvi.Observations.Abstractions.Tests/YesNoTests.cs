@@ -24,6 +24,19 @@ public class YesNoTests
     }
 
     [Fact]
+    public void Default_HasNoBooleanEquivalent()
+    {
+        YesNo value = default;
+
+        _ = Assert.Throws<InvalidOperationException>(() => value.ToBoolean());
+        _ = Assert.Throws<InvalidOperationException>(() => value.GetBinary());
+        _ = Assert.Throws<InvalidOperationException>(() => (bool)value);
+        _ = Assert.Throws<InvalidOperationException>(() => value.ConvertToDecimal());
+        Assert.False(value.IsNo());
+        Assert.False(value.IsYes());
+    }
+
+    [Fact]
     public void FromBoolean()
     {
         Assert.Equal(YesNo.Yes, YesNo.FromBoolean(true));

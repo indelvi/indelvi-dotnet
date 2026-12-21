@@ -44,7 +44,7 @@ public sealed class MeasureScaleTests
     }
 
     [Fact]
-    public void A_measure_rejects_an_uninitialised_level()
+    public void A_measure_rejects_an_uninitialized_level()
     {
         var ex = Assert.Throws<ArgumentException>(
             () => new Measure<Count>(s_uri, default, "Words", "[subject] says words"));
@@ -84,11 +84,11 @@ public sealed class MeasureScaleTests
         var level = MeasurementLevel.Parse(levelName, CultureInfo.InvariantCulture);
 
         var ex = Assert.Throws<ArgumentException>(
-            () => new Measure<Amount>(s_uri, level, "Practice", "[subject] practises"));
+            () => new Measure<Amount>(s_uri, level, "Practice", "[subject] practices"));
 
         Assert.Equal("unit", ex.ParamName);
 
-        var measure = new Measure<Amount>(s_uri, level, "Practice", "[subject] practises", unit: "min");
+        var measure = new Measure<Amount>(s_uri, level, "Practice", "[subject] practices", unit: "min");
 
         Assert.Equal("min", measure.Unit);
     }
@@ -147,7 +147,7 @@ public sealed class MeasureScaleTests
         Assert.False(Measure.IsValidUnit(unit));
 
         var ex = Assert.Throws<ArgumentException>(
-            () => new Measure<Amount>(s_uri, MeasurementLevel.Ratio, "Practice", "[subject] practises", unit: unit));
+            () => new Measure<Amount>(s_uri, MeasurementLevel.Ratio, "Practice", "[subject] practices", unit: unit));
 
         Assert.Equal("unit", ex.ParamName);
     }
@@ -195,7 +195,7 @@ public sealed class MeasureScaleTests
             s_uri,
             MeasurementLevel.Ratio,
             "Practice",
-            "[subject] practises",
+            "[subject] practices",
             unit: "min",
             isExtensive: true);
         var words = new Measure<Count>(
@@ -217,7 +217,7 @@ public sealed class MeasureScaleTests
             s_uri,
             MeasurementLevel.Ratio,
             "Practice",
-            "[subject] practises",
+            "[subject] practices",
             unit: "min",
             isExtensive: true);
 
@@ -233,7 +233,7 @@ public sealed class MeasureScaleTests
             s_uri,
             MeasurementLevel.Ratio,
             "Practice",
-            "[subject] practises",
+            "[subject] practices",
             unit: "min",
             isExtensive: true);
 
@@ -356,9 +356,9 @@ public sealed class MeasureScaleTests
     {
         var json = OldDefinition(TestMeasures.SpeechClarityMeasure, "ordinal", levelName);
 
-        var ex = Assert.ThrowsAny<Exception>(() => JsonSerializer.Deserialize<Measure>(json));
+        var ex = Assert.Throws<JsonException>(() => JsonSerializer.Deserialize<Measure>(json));
 
-        Assert.IsType<ArgumentException>(ex.GetBaseException());
+        Assert.Contains("is stronger than the values of the measure support", ex.Message, StringComparison.Ordinal);
     }
 
     // The 12 names a definition could carry before the levels were narrowed to five, and the

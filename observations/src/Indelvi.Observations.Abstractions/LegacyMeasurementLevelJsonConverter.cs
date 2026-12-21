@@ -4,7 +4,6 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using Axiotypic.Values;
 using Axiotypic.Values.Primitives;
 using Axiotypic.Values.Text.Json.Serialization;
 

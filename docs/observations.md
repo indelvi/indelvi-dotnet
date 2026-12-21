@@ -1,7 +1,7 @@
 # Developmental measures and observations
 
-A child practises for 90 seconds and says the same word twice. How should we store the
-duration, distinguish the two attempts and decide which answers count towards a summary?
+A child practices for 90 seconds and says the same word twice. How should we store the
+duration, distinguish the two attempts and decide which answers count toward a summary?
 These are separate decisions. This guide follows them from a local measure through exchange
 to analysis.
 
@@ -40,24 +40,24 @@ has no interpretation as a ratio of clarity.
 descriptive, even for an extensive measure. To total durations or pool trials, declare
 a protocol and supply evidence about the intervals or attempts being combined.
 
-## Bindings and catalogues
+## Bindings and catalogs
 
 Use `Indelvi.Observations` on .NET 11 for the first two C# examples. Each code block
 is a complete program. Unbound measures continue to work with the local factories and
-serialisers. A binding adds a checked route to a shared variable.
+serializers. A binding adds a checked route to a shared variable.
 
 1. Choose a stable absolute URI for the local measure. Keep the archived declaration
    with its ID. Give an incompatible change of meaning or stored unit a new URI.
 2. Choose the shared `DefinitionId` (key and revision) and a non-blank procedure key.
    Version the procedure when the administration rules change. Several procedures can
    use the same variable.
-3. Create a `MeasureBinding` and register it with `MeasureCatalogue.Create`. The catalogue
+3. Create a `MeasureBinding` and register it with `MeasureCatalog.Create`. The catalog
    checks the URI-derived ID, the closed JSON shape and the consistency of repeated
    declarations. Reuse the same target codec for duplicate registrations. Two decoder
    delegates can behave alike without comparing equal.
 4. Resolve the typed handle once. It exposes `Measure`, `Variable`, `ProcedureKey`, `Shape`
    and `Aggregation`. Targeted handles also expose `Target`. Use `TryResolve` to distinguish
-   `UnknownMeasure` from `ShapeMismatch`. Use `catalogue.Variables` for shared JSON.
+   `UnknownMeasure` from `ShapeMismatch`. Use `catalog.Variables` for shared JSON.
 
 Matching a key or a CLR storage type alone is insufficient. Exchange requires the same
 definition ID and representation. This includes the scale, domain, unit, quantity kind
@@ -100,12 +100,12 @@ using Indelvi.Observations;
 
 var practice = new Measure<Amount>(
     new Uri("https://example.org/measures/practice-minutes"),
-    MeasurementLevel.Ratio, "Practice", "Time spent practising independently.",
+    MeasurementLevel.Ratio, "Practice", "Time spent practicing independently.",
     unit: "min", isExtensive: true);
 var binding = MeasureBinding.Duration(practice, new DefinitionId("practice.duration", 1),
     procedureKey: "independent-v1", maximum: 240m);
-var catalogue = MeasureCatalogue.Create(ObservationShapeRegistry.Default, binding);
-var handle = catalogue.Resolve<Amount, decimal>(practice.Id);
+var catalog = MeasureCatalog.Create(ObservationShapeRegistry.Default, binding);
+var handle = catalog.Resolve<Amount, decimal>(practice.Id);
 
 var local = AssessmentRecording.RecordQuantity(handle,
     new DecimalQuantity(90m, KnownUnits.Second), TimeProvider.System);
@@ -147,8 +147,8 @@ var shapes = ObservationShapeRegistry.Default.WithShapes(
 var target = TargetCodec.Integer<WordId>("word-v1", id => new WordId(id));
 var binding = MeasureBinding.SpeechClarity(clarity, new DefinitionId("speech.clarity", 1),
     procedureKey: "single-word-v1", target: target);
-var catalogue = MeasureCatalogue.Create(shapes, binding);
-var handle = catalogue.Resolve<SpeechClarity, WordId, byte>(clarity.Id);
+var catalog = MeasureCatalog.Create(shapes, binding);
+var handle = catalog.Resolve<SpeechClarity, WordId, byte>(clarity.Id);
 
 var first = clarity.CreateObservation(new WordId(17), SpeechClarity.Clear);
 var second = clarity.CreateObservation(new WordId(17), SpeechClarity.Developing);
@@ -241,14 +241,14 @@ combining separate imports must enforce the same rule across stored records.
   checks the definition even for an empty batch. Each `Rows` entry has its original
   `RowIndex` and either an `Imported` pair or an `Issue`. A null expected scope produces
   `UnknownScope`. Keep `Source` and use `IssueCounts` to review failures.
-* For several variables, `ObservationDataset.Create` combines a variable catalogue
+* For several variables, `ObservationDataset.Create` combines a variable catalog
   with batches. `ObservationJson.WriteDataset` and `ReadDataset` use a format 1 root.
-  Use `CatalogueJson` for a standalone shared catalogue. An Indelvi receiver also needs
+  Use `CatalogueJson` for a standalone shared catalog. An Indelvi receiver also needs
   the local mappings described by the [binding manifest](measurement-plan.md#binding-manifest).
-* For incoming files, use the stream overload of `ObservationExchange.ImportDataset`.
+* For incoming files, use `ObservationExchange.ImportDatasetAsync`.
   It verifies the manifest, bounds the dataset and checks every supplied definition,
   even one with no observations. A compatible subset is sufficient. A malformed file
-  or incompatible catalogue fails before row processing.
+  or incompatible catalog fails before row processing.
 * The expected source must match both the manifest and the row. A batch may contain
   several procedures or target schemes. Each row must match one
   registration by definition, procedure and target scheme. An ambiguous match yields
@@ -259,7 +259,7 @@ combining separate imports must enforce the same rule across stored records.
 ## Analysis belongs to the protocol
 
 Reference `Indelvi.Observations.Numerics` for this section. It adapts shared batches to
-`Axiotypic.Measurements.Numerics` projections. You can analyse a missing answer or a
+`Axiotypic.Measurements.Numerics` projections. You can analyze a missing answer or a
 reported interval directly in a shared batch even when compact import would fail.
 
 ### Select attempts before handling missing answers
@@ -273,7 +273,7 @@ the definition requires it. To study several words, select a cohort for each wor
 Selection checks the variable against the registration. The same source and record
 keys with identical context and result count once. Conflicting copies fail. A second
 record for the same case and target is a distinct attempt. If every child should have
-equal weight, specify how to select one attempt per child or summarise within each child
+equal weight, specify how to select one attempt per child or summarize within each child
 first. A mean over all attempts gives more weight to children with more attempts.
 
 Call `cohort.Project("clarity", policy)`. `Report.Rows` explains each original position
@@ -323,8 +323,8 @@ AssessmentCohort<ulong> Counts(string procedure, params (string Case, ulong Valu
         MeasurementLevel.Absolute, procedure, "How many?", isExtensive: true);
     var binding = MeasureBinding.AbsoluteCount(measure, new DefinitionId(procedure, 1), procedure)
         .WithAggregation(AggregationRule.DisjointTrials(protocol));
-    var catalogue = MeasureCatalogue.Create(ObservationShapeRegistry.Default, binding);
-    var handle = catalogue.Resolve<Count, ulong>(measure.Id);
+    var catalog = MeasureCatalog.Create(ObservationShapeRegistry.Default, binding);
+    var handle = catalog.Resolve<Count, ulong>(measure.Id);
     var batch = ObservationBatch.Create(handle.Variable, rows.Select(row =>
     {
         var context = new ObservationContext(row.Case, procedure[0] + "a",

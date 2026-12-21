@@ -15,17 +15,17 @@ namespace Indelvi.Observations;
 /// </remarks>
 public class ValueTypeMismatchException : InvalidOperationException
 {
-    /// <summary>Initialises a new exception with the default message.</summary>
+    /// <summary>Initializes a new exception with the default message.</summary>
     public ValueTypeMismatchException()
     {
     }
 
-    /// <summary>Initialises a new exception with the specified message.</summary>
+    /// <summary>Initializes a new exception with the specified message.</summary>
     public ValueTypeMismatchException(string message) : base(message)
     {
     }
 
-    /// <summary>Initialises a new exception with a message and inner exception.</summary>
+    /// <summary>Initializes a new exception with a message and inner exception.</summary>
     public ValueTypeMismatchException(string message, Exception innerException) : base(message, innerException)
     {
     }

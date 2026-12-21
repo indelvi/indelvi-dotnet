@@ -16,12 +16,12 @@ open Axiotypic.Observations
 
 let private practice =
     Measure<Amount>(Uri "https://example.org/measures/practice-v1", MeasurementLevel.Ratio,
-                    "Practice", "Time spent practising independently.", unit = "min", isExtensive = true)
+                    "Practice", "Time spent practicing independently.", unit = "min", isExtensive = true)
 
 let private binding =
     MeasureBinding.Duration(practice, DefinitionId("practice.duration", 1), "independent-practice-v1", 240M)
 
-let private measures = MeasureCatalogue.Create(ObservationShapeRegistry.Default, binding)
+let private measures = MeasureCatalog.Create(ObservationShapeRegistry.Default, binding)
 let private handle = measures.Resolve<Amount, decimal>(practice.Id)
 let private scope = ExchangeScope("child-7", "timer-1")
 let private timer (seconds: decimal<s>) = UnitBindings.ofDecimal UnitBindings.seconds seconds
@@ -80,8 +80,8 @@ let ``a word target is independent of case and clarity code`` () =
             [| ObservationShape.Create<SpeechClarity, WordId>(MeasureType.SpeechClarityWord) |])
     let target = TargetCodec.Integer<WordId>("word-v1", fun id -> { Id = id })
     let rating = MeasureBinding.SpeechClarity(clarity, DefinitionId("speech.clarity", 1), "single-word-v1", target)
-    let catalogue = MeasureCatalogue.Create(shapes, rating)
-    let registered = catalogue.Resolve<SpeechClarity, WordId, byte>(clarity.Id)
+    let catalog = MeasureCatalog.Create(shapes, rating)
+    let registered = catalog.Resolve<SpeechClarity, WordId, byte>(clarity.Id)
     let local = clarity.CreateObservation({ Id = 17UL }, SpeechClarity.Clear)
     let shared = ObservationExchange.Export(registered, local, scope)
     let restored = ObservationExchange.Import(registered, shared, scope)
@@ -101,31 +101,33 @@ let ``a word target is independent of case and clarity code`` () =
 
 [<Fact>]
 let ``a duration archive migrates exactly and is verified against the trusted manifest`` () =
-    let legacy =
-        Measure<Amount>(Uri "https://example.org/measures/seconds", MeasurementLevel.Ratio,
-                        "Practice", "Duration", unit = "s", isExtensive = true)
-    let mappings = System.Collections.Generic.Dictionary<MeasureId, MeasureId>()
-    mappings.Add(legacy.Id, practice.Id)
-    let manifest = BindingManifest.Create(measures, scope.SourceKey, 2)
-    let plan = ObservationMigration.Inspect(manifest, 1, [| legacy :> Measure |], mappings)
-    Assert.Equal(MigrationStatus.Convertible, plan.Inventory[0].Status)
-    let original = legacy.CreateObservation(Amount((timer 90M<s>).Amount))
-    let preview = plan.DryRun([| original :> Indelvi.Observations.Observation |], fun _ -> scope)
-    Assert.Equal(1, preview.AcceptedCount)
-    use data = new MemoryStream()
-    use metadata = new MemoryStream()
-    preview.Write(data, metadata)
-    data.Position <- 0L
-    metadata.Position <- 0L
-    let report =
-        ObservationExchange.ImportDataset(manifest, metadata, 8192, 8, data,
-                                          ObservationDatasetLimits(65536, 16, 1, 1, 1, 1),
-                                          fun _ _ -> scope)
-    let restored = nonNull report.Rows[0].Local :?> Indelvi.Observations.Observation<Amount>
-    Assert.Equal(original.Id, restored.Id)
-    Assert.Equal(original.Time, restored.Time)
-    Assert.Equal(practice.Id, restored.MeasureId)
-    Assert.Equal(1.5M, restored.Value.GetAmount())
-    let quantity = DecimalQuantity(restored.Value.GetAmount(), nonNull handle.Variable.StorageUnit)
-    let seconds: decimal<s> = UnitBindings.inExact UnitBindings.seconds quantity
-    Assert.Equal(90M<s>, seconds)
+    task {
+        let legacy =
+            Measure<Amount>(Uri "https://example.org/measures/seconds", MeasurementLevel.Ratio,
+                            "Practice", "Duration", unit = "s", isExtensive = true)
+        let mappings = System.Collections.Generic.Dictionary<MeasureId, MeasureId>()
+        mappings.Add(legacy.Id, practice.Id)
+        let manifest = BindingManifest.Create(measures, scope.SourceKey, 2)
+        let plan = ObservationMigration.Inspect(manifest, 1, [| legacy :> Measure |], mappings)
+        Assert.Equal(MigrationStatus.Convertible, plan.Inventory[0].Status)
+        let original = legacy.CreateObservation(Amount((timer 90M<s>).Amount))
+        let preview = plan.DryRun([| original :> Indelvi.Observations.Observation |], fun _ -> scope)
+        Assert.Equal(1, preview.AcceptedCount)
+        use data = new MemoryStream()
+        use metadata = new MemoryStream()
+        do! preview.WriteAsync(data, metadata, cancellationToken = TestContext.Current.CancellationToken)
+        data.Position <- 0L
+        metadata.Position <- 0L
+        let! report =
+            ObservationExchange.ImportDatasetAsync(manifest, metadata, 8192, 8, data,
+                                                   ObservationDatasetLimits(65536, 16, 1, 1, 1, 1),
+                                                   (fun _ _ -> scope), TestContext.Current.CancellationToken)
+        let restored = nonNull report.Rows[0].Local :?> Indelvi.Observations.Observation<Amount>
+        Assert.Equal(original.Id, restored.Id)
+        Assert.Equal(original.Time, restored.Time)
+        Assert.Equal(practice.Id, restored.MeasureId)
+        Assert.Equal(1.5M, restored.Value.GetAmount())
+        let quantity = DecimalQuantity(restored.Value.GetAmount(), nonNull handle.Variable.StorageUnit)
+        let seconds: decimal<s> = UnitBindings.inExact UnitBindings.seconds quantity
+        Assert.Equal(90M<s>, seconds)
+    }

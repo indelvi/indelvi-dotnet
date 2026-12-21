@@ -66,13 +66,13 @@ public readonly partial struct SpeechClarity
 
     /// <summary>
     /// Sometimes recognizable to familiar listeners, but unclear and usually not
-    /// recognised by unfamiliar listeners.
+    /// recognized by unfamiliar listeners.
     /// </summary>
     public static SpeechClarity Unclear => new(UnclearValue);
 
     /// <summary>
     /// Clarity is improving, but still not ideal: mostly understood by familiar listeners, but
-    /// only occasionally recognised by unfamiliar listeners.
+    /// only occasionally recognized by unfamiliar listeners.
     /// </summary>
     public static SpeechClarity Developing => new(DevelopingValue);
 

@@ -17,13 +17,21 @@ public sealed class AssessmentSelection
         ArgumentException.ThrowIfNullOrWhiteSpace(procedureKey);
         ArgumentNullException.ThrowIfNull(caseKeys);
         ArgumentNullException.ThrowIfNull(isEligible);
-        if (targetKey is not null) ArgumentException.ThrowIfNullOrWhiteSpace(targetKey);
-        if (populationKey is not null) ArgumentException.ThrowIfNullOrWhiteSpace(populationKey);
+        if (targetKey is not null)
+        {
+            ArgumentException.ThrowIfNullOrWhiteSpace(targetKey);
+        }
+
+        if (populationKey is not null)
+        {
+            ArgumentException.ThrowIfNullOrWhiteSpace(populationKey);
+        }
+
         var cases = new HashSet<string>(StringComparer.Ordinal);
         foreach (var key in caseKeys)
         {
             ArgumentException.ThrowIfNullOrWhiteSpace(key);
-            cases.Add(key);
+            _ = cases.Add(key);
         }
 
         CaseKeys = cases.ToFrozenSet(StringComparer.Ordinal);

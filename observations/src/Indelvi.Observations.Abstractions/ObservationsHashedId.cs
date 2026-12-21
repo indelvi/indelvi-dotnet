@@ -15,6 +15,26 @@ namespace Indelvi.Observations;
 internal static class ObservationsHashedId
 {
     /// <summary>
+    /// Derives an identifier from the text that <see cref="Uri.ToString"/> gives.
+    /// </summary>
+    public static ulong FromUri(Uri uri, ulong minimum, ulong maximum)
+    {
+        return FromText(uri.ToString(), minimum, maximum);
+    }
+
+    /// <summary>
+    /// Derives the identifier of the equivalent <see cref="Uri"/> when <paramref name="text"/> is an absolute
+    /// URI. Derives it from any other text as written.
+    /// </summary>
+    public static ulong FromUri(ReadOnlySpan<char> text, ulong minimum, ulong maximum)
+    {
+        // Unix also parses a path with a leading slash. Keep it as written, so that every platform agrees.
+        return text is not ['/', ..] && Uri.TryCreate(text.ToString(), UriKind.Absolute, out var uri)
+            ? FromUri(uri, minimum, maximum)
+            : FromText(text, minimum, maximum);
+    }
+
+    /// <summary>
     /// Derives an identifier from the UTF-8 encoding of <paramref name="text"/>.
     /// </summary>
     public static ulong FromText(ReadOnlySpan<char> text, ulong minimum, ulong maximum)
@@ -22,7 +42,7 @@ internal static class ObservationsHashedId
         var count = Encoding.UTF8.GetByteCount(text);
 
         byte[]? rented = null;
-        Span<byte> buffer = MemoryThresholds.CanStackalloc<byte>(count)
+        var buffer = MemoryThresholds.CanStackalloc<byte>(count)
             ? stackalloc byte[count]
             : (rented = ArrayPool<byte>.Shared.Rent(count));
 

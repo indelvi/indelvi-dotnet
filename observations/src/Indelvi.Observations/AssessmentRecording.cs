@@ -11,25 +11,33 @@ public static class AssessmentRecording
 {
     /// <summary>Converts the input to the registered storage unit and records a present answer.</summary>
     public static Observation<Amount> RecordQuantity(RegisteredMeasure<Amount, decimal> handle,
-        DecimalQuantity input, TimeProvider clock) =>
-        TryRecordQuantity(handle, input, clock, out var result, out var issue) ? result : throw issue.ToException();
+        DecimalQuantity input, TimeProvider clock)
+    {
+        return TryRecordQuantity(handle, input, clock, out var result, out var issue) ? result : throw issue.ToException();
+    }
 
     /// <summary>Reports conversion, domain and clock failures without creating a local observation.</summary>
     public static bool TryRecordQuantity(RegisteredMeasure<Amount, decimal> handle,
         DecimalQuantity input, TimeProvider clock, [NotNullWhen(true)] out Observation<Amount>? result,
-        [NotNullWhen(false)] out AssessmentIssue? issue) =>
-        TryRecord(handle, input, null, clock, out result, out issue);
+        [NotNullWhen(false)] out AssessmentIssue? issue)
+    {
+        return TryRecord(handle, input, null, clock, out result, out issue);
+    }
 
     /// <summary>Records an earlier observation, with the recording time supplied by the clock.</summary>
     public static Observation<Amount> RecordQuantity(RegisteredMeasure<Amount, decimal> handle,
-        DecimalQuantity input, DateTimeOffset observedAt, TimeProvider clock) =>
-        TryRecordQuantity(handle, input, observedAt, clock, out var result, out var issue) ? result : throw issue.ToException();
+        DecimalQuantity input, DateTimeOffset observedAt, TimeProvider clock)
+    {
+        return TryRecordQuantity(handle, input, observedAt, clock, out var result, out var issue) ? result : throw issue.ToException();
+    }
 
     /// <summary>Checks conversion, bounds and the supplied observation time for an earlier answer.</summary>
     public static bool TryRecordQuantity(RegisteredMeasure<Amount, decimal> handle,
         DecimalQuantity input, DateTimeOffset observedAt, TimeProvider clock,
-        [NotNullWhen(true)] out Observation<Amount>? result, [NotNullWhen(false)] out AssessmentIssue? issue) =>
-        TryRecord(handle, input, observedAt, clock, out result, out issue);
+        [NotNullWhen(true)] out Observation<Amount>? result, [NotNullWhen(false)] out AssessmentIssue? issue)
+    {
+        return TryRecord(handle, input, observedAt, clock, out result, out issue);
+    }
 
     private static bool TryRecord(RegisteredMeasure<Amount, decimal> handle,
         DecimalQuantity input, DateTimeOffset? observedAt, TimeProvider clock,
@@ -38,7 +46,10 @@ public static class AssessmentRecording
         ArgumentNullException.ThrowIfNull(handle);
         ArgumentNullException.ThrowIfNull(clock);
         result = null;
-        if (!TryConvert(handle, input, out var amount, out issue)) return false;
+        if (!TryConvert(handle, input, out var amount, out issue))
+        {
+            return false;
+        }
 
         try
         {

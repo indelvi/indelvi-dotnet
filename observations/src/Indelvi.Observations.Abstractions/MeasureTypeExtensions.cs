@@ -52,6 +52,7 @@ public static class MeasureTypeExtensions
             case MeasureType.Amount:
                 valueType = MeasurementValueType.Amount;
                 return true;
+            case MeasureType.Unknown:
             default:
                 valueType = default;
                 return false;

@@ -16,8 +16,8 @@ let measure =
                     "Practice", "Duration", unit = "min", isExtensive = true)
 
 let binding = MeasureBinding.Duration(measure, DefinitionId("duration", 1), "timer", 240M)
-let catalogue = MeasureCatalogue.Create(ObservationShapeRegistry.Default, binding)
-let handle = catalogue.Resolve<Amount, decimal>(measure.Id)
+let catalog = MeasureCatalog.Create(ObservationShapeRegistry.Default, binding)
+let handle = catalog.Resolve<Amount, decimal>(measure.Id)
 
 let record (elapsed: decimal<s>) =
     let quantity = UnitBindings.ofDecimal UnitBindings.seconds elapsed

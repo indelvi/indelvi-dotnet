@@ -103,8 +103,10 @@ public sealed class TargetCodec<TParam> where TParam : struct, IEquatable<TParam
     }
 
     // The application's parameter type and decoder reject an identifier with one of these exceptions.
-    private static bool IsRejection(Exception exception) =>
-        exception is ArgumentException or FormatException or OverflowException or ParameterTypeMismatchException;
+    private static bool IsRejection(Exception exception)
+    {
+        return exception is ArgumentException or FormatException or OverflowException or ParameterTypeMismatchException;
+    }
 
     // Reports a failure against the argument of the public method that was called.
     private TParam Decode(string key, string argument)

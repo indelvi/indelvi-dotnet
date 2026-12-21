@@ -81,7 +81,10 @@ public sealed class ObservationValueTests
     {
         public MeasurementValueType ValueType => type;
         public MeasurementLevel StrongestLevel => MeasurementLevel.Absolute;
-        public ulong GetCount() => 7;
+        public ulong GetCount()
+        {
+            return 7;
+        }
     }
 
     [Fact]

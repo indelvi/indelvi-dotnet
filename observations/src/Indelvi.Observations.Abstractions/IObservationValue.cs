@@ -16,7 +16,7 @@ public interface IObservationValue
 {
     /// <summary>
     /// Whether this type's default value can be recorded. Override this for types that
-    /// reserve the default value for an uninitialised instance.
+    /// reserve the default value for an uninitialized instance.
     /// </summary>
     static virtual bool IsDefaultValid => true;
 

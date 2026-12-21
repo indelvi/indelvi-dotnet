@@ -38,9 +38,16 @@ internal sealed class ExportBuffer<TLocal, TStored>(VariableDefinition<TStored> 
     public AssessmentIssue? Append(Observation row, ExchangeScope scope)
     {
         var (result, issue) = export((TLocal)row, scope);
-        if (result is not null) _rows.Add(result);
+        if (result is not null)
+        {
+            _rows.Add(result);
+        }
+
         return issue;
     }
 
-    public Shared.IObservationBatch Build() => Shared.ObservationBatch.Create(variable, _rows);
+    public Shared.IObservationBatch Build()
+    {
+        return Shared.ObservationBatch.Create(variable, _rows);
+    }
 }

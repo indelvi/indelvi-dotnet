@@ -11,9 +11,9 @@ public sealed class GroundPointTests
     [Theory]
     [InlineData(0)]
     [InlineData(5)]
-    public void JsonRoundtrip_PreservesCoordinatesAndAccuracy(double accuracyInMetres)
+    public void JsonRoundtrip_PreservesCoordinatesAndAccuracy(double accuracyInMeters)
     {
-        var point = new GroundPoint(51.5, -0.1, Length.FromMetres(accuracyInMetres));
+        var point = new GroundPoint(51.5, -0.1, Length.FromMetres(accuracyInMeters));
 
         var restored = JsonSerializer.Deserialize<GroundPoint>(JsonSerializer.Serialize(point));
 

@@ -22,13 +22,13 @@ public static class AssessmentSummary
         ArgumentNullException.ThrowIfNull(coverage);
         if (cohort.Aggregation != AggregationRule.DisjointDurations(coverage.ProtocolKey))
         {
-            throw new ArgumentException("The binding does not authorise this duration protocol.", nameof(cohort));
+            throw new ArgumentException("The binding does not authorize this duration protocol.", nameof(cohort));
         }
 
         var projection = cohort.Project("duration", MissingPolicy.Omit);
         var unit = cohort.Source.Definition.StorageUnit!;
         var sessions = new List<CoveredSession>();
-        foreach (int index in projection.Column.SourceIndices)
+        foreach (var index in projection.Column.SourceIndices)
         {
             var row = cohort.Source[index];
             var context = row.Context;
@@ -51,8 +51,8 @@ public static class AssessmentSummary
             sessions.Add(new(index, interval));
         }
 
-        bool complete = projection.Column.MissingCount == 0 && cohort.Selection.CaseKeys.Count > 0;
-        int cases = 0;
+        var complete = projection.Column.MissingCount == 0 && cohort.Selection.CaseKeys.Count > 0;
+        var cases = 0;
         foreach (var group in sessions.GroupBy(s => cohort.Source[s.SourceIndex].Context.CaseKey, StringComparer.Ordinal))
         {
             cases++;
@@ -64,11 +64,18 @@ public static class AssessmentSummary
                     throw new ArgumentException($"Overlapping coverage at source row {session.SourceIndex}.", nameof(coverage));
                 }
 
-                if (session.Interval.Start != cursor) complete = false;
+                if (session.Interval.Start != cursor)
+                {
+                    complete = false;
+                }
+
                 cursor = session.Interval.End!.Value;
             }
 
-            if (cursor != coverage.Window.End) complete = false;
+            if (cursor != coverage.Window.End)
+            {
+                complete = false;
+            }
         }
 
         complete &= cases == cohort.Selection.CaseKeys.Count;
@@ -101,14 +108,22 @@ public static class AssessmentSummary
 
         var absent = coverage.Expected.ToHashSet();
         ulong numerator = 0, denominator = 0;
-        decimal fractionSum = 0m;
+        var fractionSum = 0m;
         int count = 0, empty = 0;
         foreach (var pair in alignment.Rows)
         {
-            if (!absent.Remove(pair.Key)) throw new ArgumentException("Unexpected trial group.", nameof(coverage));
-            if (!pair.Complete) continue;
-            ulong hits = successes.Source[pair.LeftIndex!.Value].Value;
-            ulong trials = opportunities.Source[pair.RightIndex!.Value].Value;
+            if (!absent.Remove(pair.Key))
+            {
+                throw new ArgumentException("Unexpected trial group.", nameof(coverage));
+            }
+
+            if (!pair.Complete)
+            {
+                continue;
+            }
+
+            var hits = successes.Source[pair.LeftIndex!.Value].Value;
+            var trials = opportunities.Source[pair.RightIndex!.Value].Value;
             if (hits > trials)
             {
                 throw new ArgumentException($"Successes exceed trials at source row {pair.LeftIndex}.", nameof(successes));
@@ -117,8 +132,14 @@ public static class AssessmentSummary
             numerator = checked(numerator + hits);
             denominator = checked(denominator + trials);
             count++;
-            if (trials == 0) empty++;
-            else fractionSum += (decimal)hits / trials;
+            if (trials == 0)
+            {
+                empty++;
+            }
+            else
+            {
+                fractionSum += (decimal)hits / trials;
+            }
         }
 
         return new(alignment, absent.OrderBy(k => k.CaseKey, StringComparer.Ordinal)
@@ -160,11 +181,11 @@ public static class AssessmentSummary
                 throw new ArgumentException("Supply targeted cohorts for the same measure and population.", nameof(cohorts));
             }
 
-            for (int i = 0; i < cohort.Source.Count; i++)
+            for (var i = 0; i < cohort.Source.Count; i++)
             {
                 if (cohort.Eligibility[i] && cohort.Source[i].TryGetValue(out var value) && qualifies(value))
                 {
-                    targets.Add(target);
+                    _ = targets.Add(target);
                     break;
                 }
             }

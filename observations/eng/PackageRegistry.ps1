@@ -31,7 +31,7 @@ function Assert-RegistryFile {
 
 function Get-UploadPlan {
   param([array] $Packages, [string] $Version, [hashtable] $Registry)
-  # Materialise the entire plan before the first write, even on a retry after a partial release.
+  # Materialize the entire plan before the first write, even on a retry after a partial release.
   $pending = @()
   foreach ($package in $Packages) {
     foreach ($entry in $package.Required.GetEnumerator()) {

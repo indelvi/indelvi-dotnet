@@ -3,7 +3,7 @@
     <TargetFrameworks>$(LibraryTargetFrameworks)</TargetFrameworks>
     <Description>Record typed developmental observations, bind measures to Axiotypic definitions and exchange or migrate batches of assessments.</Description>
     <PackageTags>observations;measurements;assessment;development;exchange</PackageTags>
-    <PackageReleaseNotes>Fixes the hash code of an observation shared between threads, equality with custom observation types, the boundary of the 60-second clock tolerance and the error for invalid text in a binding manifest. Converts values without boxing.</PackageReleaseNotes>
+    <PackageReleaseNotes>Fixes the hash code of an observation shared between threads, equality with custom observation types, the boundary of the 60-second clock tolerance and the error for invalid text in a binding manifest. Converts values without boxing. An invalid measure in JSON throws JsonException instead of ArgumentException. WriteAsync, VerifyAsync and ImportDatasetAsync replace the methods that read or wrote a stream synchronously, and accept a cancellation token. Public names use US English: MeasureCatalog, CatalogRevision and SourceCatalogRevision replace the earlier spellings. The binding manifest format does not change.</PackageReleaseNotes>
   </PropertyGroup>
 
   <ItemGroup>
@@ -14,6 +14,7 @@
     <PackageReference Include="Axiotypic.Values.Primitives" />
     <PackageReference Include="CommunityToolkit.Diagnostics" />
     <Using Include="CommunityToolkit.Diagnostics" />
+    <Compile Include="../Shared/ObservationValueNumber.cs" LinkBase="Shared" />
     <InternalsVisibleTo Include="Indelvi.Observations.Tests" />
   </ItemGroup>
 </Project>

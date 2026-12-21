@@ -81,9 +81,20 @@ public sealed class ObservationComparerTests
         public MeasurementParameterType ParameterType =>
             Text is null ? MeasurementParameterType.Integer : MeasurementParameterType.Text;
 
-        public ulong GetIntegerId() => Number;
-        public ReadOnlySpan<char> GetTextId() => Text;
-        public override string ToString() => "same display text";
+        public ulong GetIntegerId()
+        {
+            return Number;
+        }
+
+        public ReadOnlySpan<char> GetTextId()
+        {
+            return Text;
+        }
+
+        public override string ToString()
+        {
+            return "same display text";
+        }
     }
 
     [Fact]

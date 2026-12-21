@@ -26,12 +26,12 @@ public sealed class YesNoToBooleanConverter : ValueConverter<YesNo, bool>
     /// Converts a <see cref="YesNo"/> to a <see cref="bool"/> for storage.
     /// </summary>
     /// <remarks>Kept public for EF Core compiled models.</remarks>
-    /// <exception cref="InvalidOperationException">The value is uninitialised.</exception>
+    /// <exception cref="InvalidOperationException">The value is uninitialized.</exception>
     public static bool ConvertTo(YesNo value)
     {
         if (value == default)
         {
-            throw new InvalidOperationException("Cannot store an uninitialised YesNo.");
+            throw new InvalidOperationException("Cannot store an uninitialized YesNo.");
         }
 
         return value.ToBoolean();

@@ -45,11 +45,11 @@ public sealed class ValueConverterTests
     }
 
     [Fact]
-    public void RejectsUninitialisedValuesInsteadOfStoringAnAnswerOrCode()
+    public void RejectsUninitializedValuesInsteadOfStoringAnAnswerOrCode()
     {
-        Assert.Throws<InvalidOperationException>(() => YesNoToBooleanConverter.ConvertTo(default));
-        Assert.Throws<InvalidOperationException>(() => SpeechClarityToByteConverter.ConvertTo(default));
-        Assert.Throws<InvalidOperationException>(() => CompletenessToByteConverter.ConvertTo(default));
+        _ = Assert.Throws<InvalidOperationException>(() => YesNoToBooleanConverter.ConvertTo(default));
+        _ = Assert.Throws<InvalidOperationException>(() => SpeechClarityToByteConverter.ConvertTo(default));
+        _ = Assert.Throws<InvalidOperationException>(() => CompletenessToByteConverter.ConvertTo(default));
     }
 
     [Theory]
@@ -58,17 +58,17 @@ public sealed class ValueConverterTests
     [InlineData(byte.MaxValue)]
     public void RejectsUnknownRatingCodes(byte code)
     {
-        Assert.Throws<InvalidOperationException>(() => BehaviorFrequencyToByteConverter.ConvertFrom(code));
-        Assert.Throws<InvalidOperationException>(() => SpeechClarityToByteConverter.ConvertFrom(code));
-        Assert.Throws<InvalidOperationException>(() => CompletenessToByteConverter.ConvertFrom(code));
+        _ = Assert.Throws<InvalidOperationException>(() => BehaviorFrequencyToByteConverter.ConvertFrom(code));
+        _ = Assert.Throws<InvalidOperationException>(() => SpeechClarityToByteConverter.ConvertFrom(code));
+        _ = Assert.Throws<InvalidOperationException>(() => CompletenessToByteConverter.ConvertFrom(code));
     }
 
     [Fact]
     public void OnlyFrequencyAcceptsZeroAsARating()
     {
         Assert.Equal(BehaviorFrequency.Never, BehaviorFrequencyToByteConverter.ConvertFrom(0));
-        Assert.Throws<InvalidOperationException>(() => SpeechClarityToByteConverter.ConvertFrom(0));
-        Assert.Throws<InvalidOperationException>(() => CompletenessToByteConverter.ConvertFrom(0));
+        _ = Assert.Throws<InvalidOperationException>(() => SpeechClarityToByteConverter.ConvertFrom(0));
+        _ = Assert.Throws<InvalidOperationException>(() => CompletenessToByteConverter.ConvertFrom(0));
     }
 
     [Theory]
@@ -113,6 +113,19 @@ public sealed class ValueConverterTests
     }
 
     [Fact]
+    public void AmountColumnsHoldTheLargestAmountByDefault()
+    {
+        // Without a hint, SQL Server uses decimal(18,2) and rounds without a warning.
+        var hints = AmountToDecimalConverter.Default.MappingHints;
+        Assert.Equal(28, hints?.Precision);
+        Assert.Equal(16, hints?.Scale);
+
+        var digits = IObservationValue.MaxAmount.ToString(CultureInfo.InvariantCulture).Split('.');
+        Assert.Equal(12, digits[0].Length);
+        Assert.Equal(16, digits[1].Length);
+    }
+
+    [Fact]
     public void CompiledModelsCanRoundTripTheDefaultIdentifiers()
     {
         var observations = ObservationIdToInt64Converter.WithZeroSentinel;
@@ -122,15 +135,15 @@ public sealed class ValueConverterTests
         Assert.Equal(default(ObservationId), observations.ConvertFromProvider(0L));
         Assert.Equal(0L, measures.ConvertToProvider(default(MeasureId)));
         Assert.Equal(default(MeasureId), measures.ConvertFromProvider(0L));
-        Assert.Throws<InvalidOperationException>(() => observations.ConvertFromProvider(-1L));
-        Assert.Throws<InvalidOperationException>(() => measures.ConvertFromProvider(1L));
+        _ = Assert.Throws<InvalidOperationException>(() => observations.ConvertFromProvider(-1L));
+        _ = Assert.Throws<InvalidOperationException>(() => measures.ConvertFromProvider(1L));
     }
 
     [Fact]
     public void DefaultConvertersRejectZeroIdentifiers()
     {
-        Assert.Throws<InvalidOperationException>(() => ObservationIdToInt64Converter.Default.ConvertFromProvider(0L));
-        Assert.Throws<InvalidOperationException>(() => MeasureIdToInt64Converter.Default.ConvertFromProvider(0L));
+        _ = Assert.Throws<InvalidOperationException>(() => ObservationIdToInt64Converter.Default.ConvertFromProvider(0L));
+        _ = Assert.Throws<InvalidOperationException>(() => MeasureIdToInt64Converter.Default.ConvertFromProvider(0L));
     }
 
     [Theory]
@@ -138,7 +151,7 @@ public sealed class ValueConverterTests
     [InlineData((long)ObservationId.MaxIdValue + 1)]
     public void RejectsInvalidObservationIds(long value)
     {
-        Assert.Throws<InvalidOperationException>(() => ObservationIdToInt64Converter.ConvertFrom(value));
+        _ = Assert.Throws<InvalidOperationException>(() => ObservationIdToInt64Converter.ConvertFrom(value));
     }
 
     [Theory]
@@ -147,7 +160,7 @@ public sealed class ValueConverterTests
     [InlineData((long)MeasureId.MaxIdValue + 1)]
     public void RejectsInvalidMeasureIds(long value)
     {
-        Assert.Throws<InvalidOperationException>(() => MeasureIdToInt64Converter.ConvertFrom(value));
+        _ = Assert.Throws<InvalidOperationException>(() => MeasureIdToInt64Converter.ConvertFrom(value));
     }
 
     [Theory]
@@ -155,13 +168,13 @@ public sealed class ValueConverterTests
     [InlineData((long)Count.MaxValue + 1)]
     public void RejectsInvalidCounts(long value)
     {
-        Assert.Throws<InvalidOperationException>(() => CountToInt64Converter.ConvertFrom(value));
+        _ = Assert.Throws<InvalidOperationException>(() => CountToInt64Converter.ConvertFrom(value));
     }
 
     [Fact]
     public void RejectsInvalidAmounts()
     {
-        Assert.Throws<InvalidOperationException>(() => AmountToDecimalConverter.ConvertFrom(-0.01m));
-        Assert.Throws<InvalidOperationException>(() => AmountToDecimalConverter.ConvertFrom(1_000_000_000_000m));
+        _ = Assert.Throws<InvalidOperationException>(() => AmountToDecimalConverter.ConvertFrom(-0.01m));
+        _ = Assert.Throws<InvalidOperationException>(() => AmountToDecimalConverter.ConvertFrom(1_000_000_000_000m));
     }
 }

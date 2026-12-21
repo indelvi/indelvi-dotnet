@@ -14,17 +14,17 @@ namespace Indelvi.Observations;
 /// </remarks>
 public class ParameterTypeMismatchException : InvalidOperationException
 {
-    /// <summary>Initialises a new exception with the default message.</summary>
+    /// <summary>Initializes a new exception with the default message.</summary>
     public ParameterTypeMismatchException()
     {
     }
 
-    /// <summary>Initialises a new exception with the specified message.</summary>
+    /// <summary>Initializes a new exception with the specified message.</summary>
     public ParameterTypeMismatchException(string message) : base(message)
     {
     }
 
-    /// <summary>Initialises a new exception with a message and inner exception.</summary>
+    /// <summary>Initializes a new exception with a message and inner exception.</summary>
     public ParameterTypeMismatchException(string message, Exception innerException) : base(message, innerException)
     {
     }

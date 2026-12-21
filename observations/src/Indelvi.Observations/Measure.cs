@@ -3,6 +3,8 @@
 
 using System.ComponentModel;
 using System.Diagnostics.CodeAnalysis;
+using System.Runtime.CompilerServices;
+using System.Text.Json;
 using System.Text.Json.Serialization;
 
 namespace Indelvi.Observations;
@@ -15,7 +17,7 @@ namespace Indelvi.Observations;
 /// A measure declares a measurement level no stronger than its values support. At the interval
 /// and ratio levels it states a unit, and at no other level. Only a ratio or an absolute measure
 /// can be extensive. A constructor throws <see cref="ArgumentException"/> for a definition that
-/// breaks one of these rules, and so does deserializing one from JSON.
+/// breaks one of these rules. Deserializing one from JSON throws <see cref="JsonException"/>.
 /// </para>
 /// <para>
 /// A definition written before the levels were narrowed to five may carry a retired level name.
@@ -120,19 +122,56 @@ public abstract class Measure : IMeasure, IEquatable<Measure>
         uint sequence,
         string? unit,
         bool isExtensive)
+        : this(
+            id,
+            uri,
+            measurementLevel,
+            strongestLevel,
+            name,
+            statement,
+            sequence,
+            unit,
+            isExtensive,
+            fromJson: false)
+    {
+    }
+
+    /// <summary>
+    /// Initializes a new <see cref="Measure"/>. An invalid definition throws <see cref="JsonException"/> when
+    /// <paramref name="fromJson"/> is <see langword="true"/>, because a web application reports any other
+    /// exception from a request body as a server error. Otherwise it throws <see cref="ArgumentException"/>.
+    /// </summary>
+    private protected Measure(
+        MeasureId id,
+        Uri uri,
+        MeasurementLevel measurementLevel,
+        MeasurementLevel strongestLevel,
+        string name,
+        string statement,
+        uint sequence,
+        string? unit,
+        bool isExtensive,
+        bool fromJson)
     {
         if (!MeasureId.IsValidValue(id.ToUInt64()))
         {
-            throw new ArgumentException("A measure needs a valid identifier.", nameof(id));
+            throw Invalid("A measure needs a valid identifier.", nameof(id));
         }
 
-        ArgumentNullException.ThrowIfNull(uri);
-        ArgumentException.ThrowIfNullOrWhiteSpace(name);
-        ArgumentException.ThrowIfNullOrWhiteSpace(statement);
+        if (!fromJson)
+        {
+            ArgumentNullException.ThrowIfNull(uri);
+            ArgumentException.ThrowIfNullOrWhiteSpace(name);
+            ArgumentException.ThrowIfNullOrWhiteSpace(statement);
+        }
+        else if (uri is null || string.IsNullOrWhiteSpace(name) || string.IsNullOrWhiteSpace(statement))
+        {
+            throw new JsonException("A measure needs a 'uri', a 'name' and a 'statement'.");
+        }
 
         if (!measurementLevel.IsNoStrongerThan(strongestLevel))
         {
-            throw new ArgumentException(
+            throw Invalid(
                 measurementLevel == default
                     ? "A measure needs a measurement level."
                     : $"The '{measurementLevel}' level is stronger than the values of the measure support. "
@@ -144,7 +183,7 @@ public abstract class Measure : IMeasure, IEquatable<Measure>
         {
             if (!measurementLevel.RequiresUnit)
             {
-                throw new ArgumentException(
+                throw Invalid(
                     $"A measure at the '{measurementLevel}' level has no unit. "
                         + "Only an interval or a ratio measure states one.",
                     nameof(unit));
@@ -152,7 +191,7 @@ public abstract class Measure : IMeasure, IEquatable<Measure>
 
             if (!IsValidUnit(unit))
             {
-                throw new ArgumentException(
+                throw Invalid(
                     $"A unit is 1 to {MaxUnitLength} printable ASCII characters with no spaces.",
                     nameof(unit));
             }
@@ -160,7 +199,7 @@ public abstract class Measure : IMeasure, IEquatable<Measure>
 
         if (isExtensive && !measurementLevel.SupportsRatios)
         {
-            throw new ArgumentException(
+            throw Invalid(
                 $"A measure at the '{measurementLevel}' level cannot be extensive. "
                     + "Only ratio and absolute values add.",
                 nameof(isExtensive));
@@ -174,6 +213,11 @@ public abstract class Measure : IMeasure, IEquatable<Measure>
         Sequence = sequence;
         Unit = unit;
         IsExtensive = isExtensive;
+
+        Exception Invalid(string message, string parameter)
+        {
+            return fromJson ? new JsonException(message) : new ArgumentException(message, parameter);
+        }
     }
 
     private static MeasureId DeriveId(Uri uri)
@@ -284,7 +328,7 @@ public sealed class Measure<TValue> : Measure, IMeasure<TValue>
     /// when <paramref name="measurementLevel"/> is interval or ratio and not permitted otherwise.</param>
     /// <param name="isExtensive">Whether values add across disjoint parts, as words said do. It is
     /// permitted only when <paramref name="measurementLevel"/> is ratio or absolute.</param>
-    /// <exception cref="ArgumentException"><paramref name="measurementLevel"/> is uninitialised or is
+    /// <exception cref="ArgumentException"><paramref name="measurementLevel"/> is uninitialized or is
     /// stronger than <typeparamref name="TValue"/> supports, or <paramref name="unit"/> or
     /// <paramref name="isExtensive"/> is not valid at that level.</exception>
     public Measure(
@@ -300,8 +344,8 @@ public sealed class Measure<TValue> : Measure, IMeasure<TValue>
     }
 
     /// <summary>
-    /// Initializes a new <see cref="Measure{TValue}"/> with an explicit identifier. This constructor
-    /// is intended for deserialization scenarios.
+    /// Initializes a new <see cref="Measure{TValue}"/> with an explicit identifier, to rebuild a
+    /// stored definition.
     /// </summary>
     /// <param name="id">The identifier for the measure.</param>
     /// <param name="uri">A URI that uniquely identifies the measure.</param>
@@ -315,10 +359,9 @@ public sealed class Measure<TValue> : Measure, IMeasure<TValue>
     /// <param name="isExtensive">Whether values add across disjoint parts. It is permitted only
     /// when <paramref name="measurementLevel"/> is ratio or absolute.</param>
     /// <exception cref="ArgumentException"><paramref name="id"/> is invalid,
-    /// <paramref name="measurementLevel"/> is uninitialised or is
+    /// <paramref name="measurementLevel"/> is uninitialized or is
     /// stronger than <typeparamref name="TValue"/> supports, or <paramref name="unit"/> or
     /// <paramref name="isExtensive"/> is not valid at that level.</exception>
-    [JsonConstructor]
     [EditorBrowsable(EditorBrowsableState.Never)]
     public Measure(
         MeasureId id,
@@ -339,6 +382,40 @@ public sealed class Measure<TValue> : Measure, IMeasure<TValue>
             sequence,
             unit,
             isExtensive)
+    {
+    }
+
+    /// <summary>
+    /// Initializes a new <see cref="Measure{TValue}"/> when deserializing.
+    /// </summary>
+    /// <remarks>
+    /// System.Text.Json binds the parameters by name. The identifier comes second only to give this constructor
+    /// a different signature from the one that throws <see cref="ArgumentException"/>.
+    /// </remarks>
+    /// <exception cref="JsonException">The definition is not valid.</exception>
+    [JsonConstructor]
+    [EditorBrowsable(EditorBrowsableState.Never)]
+    [OverloadResolutionPriority(-1)]
+    public Measure(
+        Uri uri,
+        MeasureId id,
+        MeasurementLevel measurementLevel,
+        string name,
+        string statement,
+        uint sequence,
+        string? unit = null,
+        bool isExtensive = false)
+        : base(
+            id,
+            uri,
+            measurementLevel,
+            default(TValue).StrongestLevel,
+            name,
+            statement,
+            sequence,
+            unit,
+            isExtensive,
+            fromJson: true)
     {
     }
 
@@ -384,7 +461,7 @@ public sealed class Measure<TValue, TParam> : Measure, IMeasure<TValue, TParam>
     /// when <paramref name="measurementLevel"/> is interval or ratio and not permitted otherwise.</param>
     /// <param name="isExtensive">Whether values add across disjoint parts, as words said do. It is
     /// permitted only when <paramref name="measurementLevel"/> is ratio or absolute.</param>
-    /// <exception cref="ArgumentException"><paramref name="measurementLevel"/> is uninitialised or is
+    /// <exception cref="ArgumentException"><paramref name="measurementLevel"/> is uninitialized or is
     /// stronger than <typeparamref name="TValue"/> supports, or <paramref name="unit"/> or
     /// <paramref name="isExtensive"/> is not valid at that level.</exception>
     public Measure(
@@ -400,8 +477,8 @@ public sealed class Measure<TValue, TParam> : Measure, IMeasure<TValue, TParam>
     }
 
     /// <summary>
-    /// Initializes a new <see cref="Measure{TValue, TParam}"/> with an explicit identifier. This
-    /// constructor is intended for deserialization scenarios.
+    /// Initializes a new <see cref="Measure{TValue, TParam}"/> with an explicit identifier, to
+    /// rebuild a stored definition.
     /// </summary>
     /// <param name="id">The identifier for the measure.</param>
     /// <param name="uri">A URI that uniquely identifies the measure.</param>
@@ -415,10 +492,9 @@ public sealed class Measure<TValue, TParam> : Measure, IMeasure<TValue, TParam>
     /// <param name="isExtensive">Whether values add across disjoint parts. It is permitted only
     /// when <paramref name="measurementLevel"/> is ratio or absolute.</param>
     /// <exception cref="ArgumentException"><paramref name="id"/> is invalid,
-    /// <paramref name="measurementLevel"/> is uninitialised or is
+    /// <paramref name="measurementLevel"/> is uninitialized or is
     /// stronger than <typeparamref name="TValue"/> supports, or <paramref name="unit"/> or
     /// <paramref name="isExtensive"/> is not valid at that level.</exception>
-    [JsonConstructor]
     [EditorBrowsable(EditorBrowsableState.Never)]
     public Measure(
         MeasureId id,
@@ -439,6 +515,40 @@ public sealed class Measure<TValue, TParam> : Measure, IMeasure<TValue, TParam>
             sequence,
             unit,
             isExtensive)
+    {
+    }
+
+    /// <summary>
+    /// Initializes a new <see cref="Measure{TValue, TParam}"/> when deserializing.
+    /// </summary>
+    /// <remarks>
+    /// System.Text.Json binds the parameters by name. The identifier comes second only to give this constructor
+    /// a different signature from the one that throws <see cref="ArgumentException"/>.
+    /// </remarks>
+    /// <exception cref="JsonException">The definition is not valid.</exception>
+    [JsonConstructor]
+    [EditorBrowsable(EditorBrowsableState.Never)]
+    [OverloadResolutionPriority(-1)]
+    public Measure(
+        Uri uri,
+        MeasureId id,
+        MeasurementLevel measurementLevel,
+        string name,
+        string statement,
+        uint sequence,
+        string? unit = null,
+        bool isExtensive = false)
+        : base(
+            id,
+            uri,
+            measurementLevel,
+            default(TValue).StrongestLevel,
+            name,
+            statement,
+            sequence,
+            unit,
+            isExtensive,
+            fromJson: true)
     {
     }
 

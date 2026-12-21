@@ -11,8 +11,8 @@ namespace Indelvi.Observations.Numerics;
 
 public sealed class DurationTests
 {
-    private static readonly DateTimeOffset Start = DateTimeOffset.FromUnixTimeSeconds(1800000000);
-    private static readonly AggregationRule Sessions = AggregationRule.DisjointDurations("session-v1");
+    private static readonly DateTimeOffset s_start = DateTimeOffset.FromUnixTimeSeconds(1800000000);
+    private static readonly AggregationRule s_sessions = AggregationRule.DisjointDurations("session-v1");
 
     private static IMeasureBinding Binding(bool extensive = true)
     {
@@ -23,11 +23,14 @@ public sealed class DurationTests
 
     internal static RegisteredMeasure<Amount, decimal> Duration()
     {
-        var binding = Binding().WithAggregation(Sessions);
-        return MeasureCatalogue.Create(ObservationShapeRegistry.Default, binding).Resolve<Amount, decimal>(binding.Measure.Id);
+        var binding = Binding().WithAggregation(s_sessions);
+        return MeasureCatalog.Create(ObservationShapeRegistry.Default, binding).Resolve<Amount, decimal>(binding.Measure.Id);
     }
 
-    private static EffectiveTime Window(int from, int to) => EffectiveTime.During(Start.AddSeconds(from), Start.AddSeconds(to));
+    private static EffectiveTime Window(int from, int to)
+    {
+        return EffectiveTime.During(s_start.AddSeconds(from), s_start.AddSeconds(to));
+    }
 
     private static AssessmentCohort<decimal> SessionsFor(string[] cases, bool missing = false)
     {
@@ -41,32 +44,32 @@ public sealed class DurationTests
     }
 
     [Fact]
-    public void AggregationIsOptInCheckedAndPartOfTheVerifiedRegistration()
+    public async Task AggregationIsOptInCheckedAndPartOfTheVerifiedRegistration()
     {
         var plain = Binding();
-        var declared = plain.WithAggregation(Sessions);
+        var declared = plain.WithAggregation(s_sessions);
         Assert.Equal(AggregationRule.Descriptive, plain.Aggregation);
-        Assert.Equal(Sessions, declared.Aggregation);
+        Assert.Equal(s_sessions, declared.Aggregation);
         var shapes = ObservationShapeRegistry.Default;
-        var plainCatalogue = MeasureCatalogue.Create(shapes, plain);
-        var extended = MeasureCatalogue.Create(shapes, declared, plain.WithAggregation(Sessions));
-        Assert.Throws<ArgumentException>(() => MeasureCatalogue.Create(shapes, plain, declared));
-        Assert.Throws<ArgumentException>(() => Binding(false).WithAggregation(Sessions));
-        Assert.Throws<ArgumentException>(() => plain.WithAggregation(AggregationRule.DisjointTrials("trial")));
-        var handle = plainCatalogue.Resolve<Amount, decimal>(plain.Measure.Id);
+        var plainCatalog = MeasureCatalog.Create(shapes, plain);
+        var extended = MeasureCatalog.Create(shapes, declared, plain.WithAggregation(s_sessions));
+        _ = Assert.Throws<ArgumentException>(() => MeasureCatalog.Create(shapes, plain, declared));
+        _ = Assert.Throws<ArgumentException>(() => Binding(false).WithAggregation(s_sessions));
+        _ = Assert.Throws<ArgumentException>(() => plain.WithAggregation(AggregationRule.DisjointTrials("trial")));
+        var handle = plainCatalog.Resolve<Amount, decimal>(plain.Measure.Id);
         var cohort = AssessmentCohort.Select(handle, ObservationBatch.Create(handle.Variable), new("timer", ["child"], _ => true));
-        Assert.Throws<ArgumentException>(() => AssessmentSummary.TotalDuration(cohort,
+        _ = Assert.Throws<ArgumentException>(() => AssessmentSummary.TotalDuration(cohort,
             new DurationCoverage("session-v1", Window(0, 120), (_, _) => null)));
 
         using var mapping = new MemoryStream();
-        BindingManifest.Create(extended, "archive", 1).Write(mapping);
+        await BindingManifest.Create(extended, "archive", 1).WriteAsync(mapping, TestContext.Current.CancellationToken);
         mapping.Position = 0;
-        Assert.Throws<JsonException>(() => BindingManifest.Create(plainCatalogue, "archive", 1).Verify(mapping, 8192, 8));
+        _ = await Assert.ThrowsAsync<JsonException>(() => BindingManifest.Create(plainCatalog, "archive", 1).VerifyAsync(mapping, 8192, 8, TestContext.Current.CancellationToken));
         mapping.Position = 0;
-        BindingManifest.Create(extended, "archive", 1).Verify(mapping, 8192, 8);
+        await BindingManifest.Create(extended, "archive", 1).VerifyAsync(mapping, 8192, 8, TestContext.Current.CancellationToken);
         mapping.Position = 0;
-        var other = MeasureCatalogue.Create(shapes, plain.WithAggregation(AggregationRule.DisjointDurations("other")));
-        Assert.Throws<JsonException>(() => BindingManifest.Create(other, "archive", 1).Verify(mapping, 8192, 8));
+        var other = MeasureCatalog.Create(shapes, plain.WithAggregation(AggregationRule.DisjointDurations("other")));
+        _ = await Assert.ThrowsAsync<JsonException>(() => BindingManifest.Create(other, "archive", 1).VerifyAsync(mapping, 8192, 8, TestContext.Current.CancellationToken));
     }
 
     [Fact]
@@ -88,7 +91,7 @@ public sealed class DurationTests
         Assert.Equal([0, 1], total.Sessions.Select(s => s.SourceIndex));
         Assert.Equal(120m, UnitConverter.ConvertExact(total.Total, KnownUnits.Second).Amount);
         Assert.Equal(5m, AssessmentSummary.Rate(10, total.Total));
-        Assert.Throws<ArgumentException>(() => AssessmentSummary.Rate(10, new DecimalQuantity(0, KnownUnits.Minute)));
+        _ = Assert.Throws<ArgumentException>(() => AssessmentSummary.Rate(10, new DecimalQuantity(0, KnownUnits.Minute)));
         Assert.Equal(CoverageStatus.Partial, AssessmentSummary.TotalDuration(SessionsFor(["child", "absent"]), coverage).Coverage);
         var partial = AssessmentSummary.TotalDuration(SessionsFor(["child"], missing: true), coverage);
         Assert.Equal(CoverageStatus.Partial, partial.Coverage);
@@ -105,8 +108,8 @@ public sealed class DurationTests
         // A third of an hour is 1200 s, but no decimal holds a third exactly.
         var measure = new Measure<Amount>(new Uri("https://example.org/hours"),
             MeasurementLevel.Ratio, "Practice", "How long?", unit: "h", isExtensive: true);
-        var binding = MeasureBinding.Duration(measure, new DefinitionId("hours", 1), "timer", 24m).WithAggregation(Sessions);
-        var handle = MeasureCatalogue.Create(ObservationShapeRegistry.Default, binding).Resolve<Amount, decimal>(measure.Id);
+        var binding = MeasureBinding.Duration(measure, new DefinitionId("hours", 1), "timer", 24m).WithAggregation(s_sessions);
+        var handle = MeasureCatalog.Create(ObservationShapeRegistry.Default, binding).Resolve<Amount, decimal>(measure.Id);
         var context = new ObservationContext("child", "a", sourceKey: "timer1", procedureKey: "timer");
         DurationSummary Total(decimal hours)
         {
@@ -121,23 +124,27 @@ public sealed class DurationTests
         Assert.Equal(CoverageStatus.Complete, total.Coverage);
 
         // 0.3334 h is 1200.24 s, which does not fit.
-        Assert.Throws<ArgumentException>("coverage", () => Total(0.3334m));
+        _ = Assert.Throws<ArgumentException>("coverage", () => Total(0.3334m));
     }
 
     [Fact]
     public void GapYieldsASubtotalAndOverlapOrUnverifiedCoverageCannotBeSummed()
     {
         var cohort = SessionsFor(["child"]);
-        DurationSummary Summarise(EffectiveTime? second) => AssessmentSummary.TotalDuration(cohort,
+        DurationSummary Summarize(EffectiveTime? second)
+        {
+            return AssessmentSummary.TotalDuration(cohort,
             new DurationCoverage("session-v1", Window(0, 150), (_, key) => key == "a" ? Window(0, 90) : second));
-        Assert.Equal(CoverageStatus.Partial, Summarise(Window(120, 150)).Coverage);
-        Assert.Throws<ArgumentException>(() => Summarise(Window(60, 120)));
-        Assert.Throws<ArgumentException>(() => Summarise(Window(0, 90)));
-        Assert.Throws<ArgumentException>(() => Summarise(Window(90, 100)));
-        Assert.Throws<ArgumentException>(() => Summarise(Window(120, 180)));
-        Assert.Throws<ArgumentException>(() => Summarise(null));
-        Assert.Throws<ArgumentException>(() => Summarise(EffectiveTime.At(Start)));
-        Assert.Throws<ArgumentException>(() => AssessmentSummary.TotalDuration(cohort,
+        }
+
+        Assert.Equal(CoverageStatus.Partial, Summarize(Window(120, 150)).Coverage);
+        _ = Assert.Throws<ArgumentException>(() => Summarize(Window(60, 120)));
+        _ = Assert.Throws<ArgumentException>(() => Summarize(Window(0, 90)));
+        _ = Assert.Throws<ArgumentException>(() => Summarize(Window(90, 100)));
+        _ = Assert.Throws<ArgumentException>(() => Summarize(Window(120, 180)));
+        _ = Assert.Throws<ArgumentException>(() => Summarize(null));
+        _ = Assert.Throws<ArgumentException>(() => Summarize(EffectiveTime.At(s_start)));
+        _ = Assert.Throws<ArgumentException>(() => AssessmentSummary.TotalDuration(cohort,
             new DurationCoverage("some-other-rule", Window(0, 150), (_, _) => null)));
     }
 
@@ -150,7 +157,7 @@ public sealed class DurationTests
         var destination = new Measure<Amount>(new Uri("https://example.org/report"), MeasurementLevel.Ratio,
             "Reported duration", "How long?", unit: "min");
         var binding = MeasureBinding.Duration(destination, new DefinitionId("report", 1), "report", 1m);
-        var handle = MeasureCatalogue.Create(ObservationShapeRegistry.Default, binding).Resolve<Amount, decimal>(destination.Id);
+        var handle = MeasureCatalog.Create(ObservationShapeRegistry.Default, binding).Resolve<Amount, decimal>(destination.Id);
         Assert.False(AssessmentRecording.TryRecordQuantity(handle, summary.Total, TimeProvider.System, out var row, out var issue));
         Assert.Null(row);
         Assert.Equal("OutOfDomain", issue.Code);

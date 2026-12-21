@@ -7,8 +7,8 @@
   </PropertyGroup>
 
   <!-- Language, nullability and analysis. Warnings are errors; a project that still has some lists
-       their codes in WarningsNotAsErrors. The build also checks the code-style rules that .editorconfig
-       and eng/analyzers.globalconfig set to warning. -->
+       their codes in WarningsNotAsErrors. The build also checks the code-style rules, which .editorconfig
+       sets to warning. -->
   <PropertyGroup>
     <LangVersion>preview</LangVersion>
     <Nullable>enable</Nullable>
@@ -44,6 +44,8 @@
     <OutputType>Exe</OutputType>
     <UseMicrosoftTestingPlatformRunner>true</UseMicrosoftTestingPlatformRunner>
     <IsPackable>false</IsPackable>
+    <!-- The compiler reports an unused using directive (IDE0005) only when it writes this file. -->
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
   </PropertyGroup>
 
   <!-- Every other project is a library that builds a package and runs the AOT checks. -->

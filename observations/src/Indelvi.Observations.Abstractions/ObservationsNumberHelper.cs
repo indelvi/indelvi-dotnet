@@ -4,7 +4,7 @@
 namespace Indelvi.Observations;
 
 /// <summary>
-/// Numeric limits and normalisation for observation values.
+/// Numeric limits and normalization for observation values.
 /// </summary>
 internal static class ObservationsNumberHelper
 {

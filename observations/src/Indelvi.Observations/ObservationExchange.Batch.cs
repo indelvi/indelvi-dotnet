@@ -40,7 +40,7 @@ public static partial class ObservationExchange
     {
         var batch = Shared.ObservationBatch.Create(variable, rows);
         var records = new ExchangeRecords();
-        for (int i = 0; i < batch.Count; i++)
+        for (var i = 0; i < batch.Count; i++)
         {
             if (!records.TryAdd(batch[i]))
             {
@@ -62,7 +62,7 @@ public static partial class ObservationExchange
         ArgumentNullException.ThrowIfNull(handle);
         return ReadRows<Observation<TValue>, TStored>(handle.Variable, batch, scopeForRow, (i, scope) =>
         {
-            TryImport(handle, batch[i], scope, out var imported, out var issue);
+            _ = TryImport(handle, batch[i], scope, out var imported, out var issue);
             return new(i, imported, issue);
         });
     }
@@ -79,7 +79,7 @@ public static partial class ObservationExchange
         ArgumentNullException.ThrowIfNull(handle);
         return ReadRows<Observation<TValue, TParam>, TStored>(handle.Variable, batch, scopeForRow, (i, scope) =>
         {
-            TryImport(handle, batch[i], scope, out var imported, out var issue);
+            _ = TryImport(handle, batch[i], scope, out var imported, out var issue);
             return new(i, imported, issue);
         });
     }
@@ -99,17 +99,17 @@ public static partial class ObservationExchange
 
         var records = new ExchangeRecords();
         var scopes = new ExchangeScope?[batch.Count];
-        for (int i = 0; i < batch.Count; i++)
+        for (var i = 0; i < batch.Count; i++)
         {
             scopes[i] = scopeForRow(i);
             if (scopes[i] is { } scope && scope.Matches(batch[i].Context))
             {
-                records.TryAdd(batch[i]);
+                _ = records.TryAdd(batch[i]);
             }
         }
 
         var rows = new BatchImportRow<TLocal, TStored>[batch.Count];
-        for (int i = 0; i < rows.Length; i++)
+        for (var i = 0; i < rows.Length; i++)
         {
             var context = batch[i].Context;
             if (scopes[i] is not { } scope)
@@ -129,6 +129,8 @@ public static partial class ObservationExchange
         return new(batch, rows);
     }
 
-    internal static AssessmentIssue UnknownScope() =>
-        new("UnknownScope", "context", "No trusted case and source mapping is available for this row.");
+    internal static AssessmentIssue UnknownScope()
+    {
+        return new("UnknownScope", "context", "No trusted case and source mapping is available for this row.");
+    }
 }

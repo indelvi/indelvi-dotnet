@@ -20,8 +20,15 @@ public sealed class TrialCoverage
             ArgumentNullException.ThrowIfNull(key);
             ArgumentException.ThrowIfNullOrWhiteSpace(key.CaseKey);
             ArgumentException.ThrowIfNullOrWhiteSpace(key.Attempt);
-            if (key.TargetKey is not null) ArgumentException.ThrowIfNullOrWhiteSpace(key.TargetKey);
-            if (!keys.Add(key)) throw new ArgumentException("Duplicate expected trial group.", nameof(expected));
+            if (key.TargetKey is not null)
+            {
+                ArgumentException.ThrowIfNullOrWhiteSpace(key.TargetKey);
+            }
+
+            if (!keys.Add(key))
+            {
+                throw new ArgumentException("Duplicate expected trial group.", nameof(expected));
+            }
         }
 
         ProtocolKey = protocolKey;

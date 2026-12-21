@@ -3,7 +3,7 @@
 Indelvi's open-source .NET libraries.
 
 The repository is private while the libraries are in development. The package names are provisional.
-Indelvi licenses the code under the [MIT licence](LICENSE).
+Indelvi licenses the code under the [MIT license](LICENSE).
 
 ## Families
 
@@ -32,6 +32,8 @@ FHIR and xAPI mappings remain future work.
 - **Build properties.** The family's `Directory.Build.props` imports the root one with `GetPathOfFileAbove`
   and sets the family's default version and any package that differs from it.
 - **Target frameworks.** Libraries target `$(LibraryTargetFrameworks)` unless the family sets its own.
+- **Shared source.** Code that two packages need, but should not publish, goes in `src/Shared` and is
+  compiled into each. The packages have separate versions, so one must not use another's internal members.
 - **Tests.** Projects named `*.Tests` are test projects. `Directory.Build.targets` sets them up with xUnit v3
   on Microsoft.Testing.Platform. The standalone consumers in `test/PackageConsumers` are plain programs that
   run outside the solution.
@@ -94,8 +96,9 @@ pnpm lint
 `pnpm fix:markdown` and `pnpm fix:yaml` correct what they can. The first PowerShell run downloads the pinned
 analyzer to `artifacts/tools`.
 
-British and American spellings both pass. Add a correctly spelled name or domain term to `spelling.dic`, which
-Visual Studio reads too. Add a keyword, tool name or file type to `cspell.yaml`.
+Use US English in code, comments and documentation. Keep another package's own spelling in its names, such as
+Axiotypic's `VariableCatalogue`. Add a correctly spelled name or domain term to `spelling.dic`, which Visual
+Studio reads too. Add a keyword, tool name or file type to `cspell.yaml`.
 
 ## Rules
 
@@ -104,10 +107,11 @@ Visual Studio reads too. Add a keyword, tool name or file type to `cspell.yaml`.
   and pinned by commit. The SDK is a public release. Add no other private feed, package, workflow, URL or
   internal identifier.
 - **Warnings are errors.** All .NET analyzers are on, with the severities in `eng/analyzers.globalconfig`.
-  The build also fails on the code-style rules in `.editorconfig` that are warnings, including a missing
-  licence header. Public APIs need XML documentation.
-- **Formatting follows `.editorconfig`.** Run `dotnet format Indelvi.slnx` before you push. CI fails if it
-  would change anything.
+  The code-style rules in `.editorconfig` are warnings too, so the build fails on a missing brace, a badly
+  named field or a missing license header. Public APIs need XML documentation.
+- **Formatting follows `.editorconfig`.** Run `dotnet format Indelvi.slnx` before you push. It fixes most style
+  violations as well as the layout. Run it again if the build still reports some, because one fix can block
+  another. CI fails if it would change anything.
 - **Package versions are central,** in `Directory.Packages.props`.
 
 ## Before going public

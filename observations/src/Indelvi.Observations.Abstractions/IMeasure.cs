@@ -50,7 +50,7 @@ public interface IMeasure
 
     /// <summary>
     /// Gets a value indicating whether values add across disjoint parts, as words said or
-    /// minutes practised do. Only these values admit a sum.
+    /// minutes practiced do. Only these values admit a sum.
     /// </summary>
     /// <value>
     /// <see langword="true"/> only for a measure at the ratio or absolute level; otherwise,

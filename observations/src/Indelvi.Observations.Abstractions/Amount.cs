@@ -46,7 +46,7 @@ public readonly partial struct Amount
     public Amount(Half value) : this((decimal)value) { }
 
     /// <inheritdoc/>
-    public MeasurementValueType ValueType => Observations.MeasurementValueType.Amount;
+    public MeasurementValueType ValueType => MeasurementValueType.Amount;
 
     /// <inheritdoc/>
     public MeasurementLevel StrongestLevel => MeasurementLevel.Ratio;

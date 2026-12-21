@@ -7,15 +7,15 @@ using Shared = Axiotypic.Observations;
 
 namespace Indelvi.Observations;
 
-/// <summary>A snapshot of the decisions for one historical catalogue and trusted destination.</summary>
+/// <summary>A snapshot of the decisions for one historical catalog and trusted destination.</summary>
 public sealed class MigrationPlan
 {
     private readonly OrderedDictionary<MeasureId, MigrationEntry> _entries;
 
-    internal MigrationPlan(BindingManifest manifest, int sourceCatalogueRevision, OrderedDictionary<MeasureId, MigrationEntry> entries)
+    internal MigrationPlan(BindingManifest manifest, int sourceCatalogRevision, OrderedDictionary<MeasureId, MigrationEntry> entries)
     {
         Manifest = manifest;
-        SourceCatalogueRevision = sourceCatalogueRevision;
+        SourceCatalogRevision = sourceCatalogRevision;
         _entries = entries;
         Inventory = Array.AsReadOnly(entries.Values.ToArray());
         StatusCounts = Inventory.CountBy(entry => entry.Status).ToDictionary().AsReadOnly();
@@ -24,8 +24,8 @@ public sealed class MigrationPlan
     /// <summary>The trusted binding revision and source namespace for the exported dataset.</summary>
     public BindingManifest Manifest { get; }
 
-    /// <summary>The original catalogue revision for provenance and rollback.</summary>
-    public int SourceCatalogueRevision { get; }
+    /// <summary>The original catalog revision for provenance and rollback.</summary>
+    public int SourceCatalogRevision { get; }
 
     /// <summary>One decision per historical identifier, in first occurrence order.</summary>
     public ReadOnlyCollection<MigrationEntry> Inventory { get; }
@@ -51,7 +51,11 @@ public sealed class MigrationPlan
             ArgumentNullException.ThrowIfNull(row);
             var scope = scopeForRow(archive.Count);
             archive.Add((row, scope));
-            if (scope is null || scope.SourceKey != Manifest.SourceKey) continue;
+            if (scope is null || scope.SourceKey != Manifest.SourceKey)
+            {
+                continue;
+            }
+
             if (!records.TryAdd(row.Id, (scope.CaseKey, row)) && records[row.Id] is { } first &&
                 (first.Case != scope.CaseKey || !first.Row.Equals(row)))
             {
@@ -65,7 +69,7 @@ public sealed class MigrationPlan
         IExportBuffer? buffer = null;
         foreach (var (row, scope) in archive)
         {
-            int index = results.Count;
+            var index = results.Count;
             if (scope?.SourceKey == Manifest.SourceKey && records[row.Id] is null)
             {
                 results.Add(new(index, row, null, null, null, ExchangeRecords.Conflict()));
@@ -92,7 +96,11 @@ public sealed class MigrationPlan
 
             if (registration != previous)
             {
-                if (buffer is not null) batches.Add(buffer.Build());
+                if (buffer is not null)
+                {
+                    batches.Add(buffer.Build());
+                }
+
                 buffer = next;
                 previous = registration;
             }
@@ -100,7 +108,11 @@ public sealed class MigrationPlan
             results.Add(new(index, row, candidate, batches.Count, next.Count - 1, null));
         }
 
-        if (buffer is not null) batches.Add(buffer.Build());
+        if (buffer is not null)
+        {
+            batches.Add(buffer.Build());
+        }
+
         var dataset = Shared.ObservationDataset.Create(Manifest.Variables, [.. batches]);
         return new(this, results, dataset);
     }
@@ -119,7 +131,11 @@ public sealed class MigrationPlan
             return new("DefinitionConflict", "measure", "The historic definition has conflicting interpretations.");
         }
 
-        if (scope is null) return ObservationExchange.UnknownScope();
+        if (scope is null)
+        {
+            return ObservationExchange.UnknownScope();
+        }
+
         if (scope.SourceKey != Manifest.SourceKey)
         {
             return new("ScopeMismatch", "context.sourceKey", "The scope belongs to another source.");
@@ -139,7 +155,10 @@ public sealed class MigrationPlan
 
         var input = new DecimalQuantity(((Observation<Amount>)original).Value.GetAmount(), entry.SourceUnit!);
         var handle = (RegisteredMeasure<Amount, decimal>)destination;
-        if (!AssessmentRecording.TryConvert(handle, input, out var amount, out var issue)) return issue;
+        if (!AssessmentRecording.TryConvert(handle, input, out var amount, out var issue))
+        {
+            return issue;
+        }
 
         candidate = new Observation<Amount>(original.Id, original.Time, original.Recorded,
             destination.Measure.Id, amount);

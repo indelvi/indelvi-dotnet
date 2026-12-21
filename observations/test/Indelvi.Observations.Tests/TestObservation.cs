@@ -9,7 +9,18 @@ internal sealed record TestObservation(MeasureId MeasureId, object? Parameter, o
     public ObservationId Id => new(1);
     public DateTimeOffset Time => default;
     public object Value => false;
-    public int GetMeasurementHashCode() => Hash;
-    public double ConvertValueToDouble() => 0;
-    public decimal ConvertValueToDecimal() => 0;
+    public int GetMeasurementHashCode()
+    {
+        return Hash;
+    }
+
+    public double ConvertValueToDouble()
+    {
+        return 0;
+    }
+
+    public decimal ConvertValueToDecimal()
+    {
+        return 0;
+    }
 }

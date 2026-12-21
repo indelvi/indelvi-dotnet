@@ -185,9 +185,6 @@ importers:
 
   .:
     devDependencies:
-      '@cspell/dict-en-gb':
-        specifier: 5.0.41
-        version: 5.0.41
       cspell:
         specifier: 10.7.0
         version: 10.7.0
@@ -291,9 +288,6 @@ packages:
 
   '@cspell/dict-en-gb-mit@3.1.35':
     resolution: {integrity: sha512-gqlbXOPqdTMbJD6ldII9pvvf+ZLAq2as2+G1seudyc2UaltvZUyNw/mWtxgAGTKpielj1Q+kVfpbxnPTEHygYg==}
-
-  '@cspell/dict-en-gb@5.0.41':
-    resolution: {integrity: sha512-8XDJgZfQAouIzPhzWl9Vm7U5KtJkMOsz1tjh4GZx1frQa92b1ilnX/Ezlwr9U9smDCHksjcTvK7Sr0Wnhnhw5Q==}
 
   '@cspell/dict-en_us@4.4.46':
     resolution: {integrity: sha512-oXrOpqA/ZOOFmYvziz1X7Rv2qLrHxkGly5gEd9IRcUX53hdfZiHyzoLtCTgQJLWR5X0rQma1r752XBiwLszXEA==}
@@ -1331,8 +1325,6 @@ snapshots:
   '@cspell/dict-en-common-misspellings@2.2.10': {}
 
   '@cspell/dict-en-gb-mit@3.1.35': {}
-
-  '@cspell/dict-en-gb@5.0.41': {}
 
   '@cspell/dict-en_us@4.4.46': {}
 

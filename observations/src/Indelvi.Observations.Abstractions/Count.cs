@@ -43,7 +43,7 @@ public readonly partial struct Count
     public static Count Zero { get; } = new(0);
 
     /// <inheritdoc/>
-    public MeasurementValueType ValueType => Observations.MeasurementValueType.Count;
+    public MeasurementValueType ValueType => MeasurementValueType.Count;
 
     /// <inheritdoc/>
     public MeasurementLevel StrongestLevel => MeasurementLevel.Absolute;

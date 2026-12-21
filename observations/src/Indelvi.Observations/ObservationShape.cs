@@ -5,7 +5,7 @@ namespace Indelvi.Observations;
 
 /// <summary>
 /// A shape of observation: the <see cref="Observations.MeasureType"/> that is its JSON discriminator, the
-/// type of value it carries and, for a parameterised shape, the type of its parameter.
+/// type of value it carries and, for a parameterized shape, the type of its parameter.
 /// </summary>
 /// <remarks>
 /// <see cref="ObservationShapeRegistry.Default"/> holds the shapes without a parameter. A library that

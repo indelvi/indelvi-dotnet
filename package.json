@@ -17,7 +17,6 @@
     "fix:yaml": "eslint . --fix --rule \"yml/no-trailing-zeros: off\""
   },
   "devDependencies": {
-    "@cspell/dict-en-gb": "5.0.41",
     "cspell": "10.7.0",
     "eslint": "10.17.0",
     "eslint-plugin-yml": "3.10.1",

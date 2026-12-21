@@ -1,4 +1,4 @@
-# Normalise line endings: Git stores text with LF and checks it out with the platform's line ending.
+# Normalize line endings: Git stores text with LF and checks it out with the platform's line ending.
 * text=auto
 
 *.cs text diff=csharp

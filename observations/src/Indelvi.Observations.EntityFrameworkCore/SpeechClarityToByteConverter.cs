@@ -26,12 +26,12 @@ public sealed class SpeechClarityToByteConverter : ValueConverter<SpeechClarity,
     /// Converts a <see cref="SpeechClarity"/> to a <see cref="byte"/> for storage.
     /// </summary>
     /// <remarks>Kept public for EF Core compiled models.</remarks>
-    /// <exception cref="InvalidOperationException">The value is uninitialised.</exception>
+    /// <exception cref="InvalidOperationException">The value is uninitialized.</exception>
     public static byte ConvertTo(SpeechClarity value)
     {
         if (value == default)
         {
-            throw new InvalidOperationException("Cannot store an uninitialised SpeechClarity.");
+            throw new InvalidOperationException("Cannot store an uninitialized SpeechClarity.");
         }
 
         return (byte)value;

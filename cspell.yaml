@@ -1,9 +1,7 @@
 $schema: https://raw.githubusercontent.com/streetsidesoftware/cspell/main/cspell.schema.json
 version: "0.2"
-import:
-  - "@cspell/dict-en-gb/cspell-ext.json"
-# Accept British and American spellings, as spelling_languages in .editorconfig does.
-language: en,en-GB
+# US English, as spelling_languages in .editorconfig sets.
+language: en-US
 useGitignore: true
 validateDirectives: true
 files:
@@ -13,6 +11,8 @@ ignorePaths:
   # A template full of character classes such as [Dd]ebug.
   - .gitignore
   - cspell.yaml
+  # Lists published names that a release has changed or removed.
+  - CompatibilitySuppressions.xml
   - pnpm-lock.yaml
   - spelling.dic
 dictionaryDefinitions:
@@ -25,9 +25,11 @@ dictionaries:
   - powershell
 # Keywords, tool names, settings and file types that Visual Studio does not check.
 words:
+  - accessibilities
   - allman
   - antiforgery
   - binlog
+  - browsable
   - buildtransitive
   - configfile
   - contentfiles
@@ -41,6 +43,7 @@ words:
   - nameof
   - nologo
   - optout
+  - parameterless
   - pscustomobject
   - pshome
   - resharper
@@ -50,13 +53,46 @@ words:
   - snupkg
   - stackalloc
   - subclassing
+  - uninstantiated
   - xunit
+# British spellings that the US English dictionary accepts.
+flagWords:
+  - amongst->among
+  - artefact->artifact
+  - cancelled->canceled
+  - cancelling->canceling
+  - catalogue->catalog
+  - catalogued->cataloged
+  - catalogues->catalogs
+  - centre->center
+  - favour->favor
+  - fulfil->fulfill
+  - grey->gray
+  - honour->honor
+  - labelled->labeled
+  - labelling->labeling
+  - learnt->learned
+  - litre->liter
+  - metre->meter
+  - metres->meters
+  - modelled->modeled
+  - modelling->modeling
+  - practising->practicing
+  - programme->program
+  - towards->toward
+  - whilst->while
 ignoreWords:
-  # A French category label in the catalogue tests.
+  # A French category label in the catalog tests.
   - progrès
 ignoreRegExpList:
   # A character escape and the rest of its word, such as \u006eominal.
   - /\\u[0-9a-f]{4}\w*/gi
+  # Axiotypic's public names.
+  - /\b(VariableCatalogue|UnitCatalogue|CatalogueJson|dataset\.Catalogue|FromMetres)\b/g
+  # A field of the format 1 binding manifest, which sources have already stored.
+  - /\bcatalogueRevision\b/g
+  # A GitHub Actions function.
+  - /\bcancelled\(\)/g
 languageSettings:
   - languageId: powershell
     ignoreRegExpList:

@@ -9,9 +9,9 @@ public static partial class ObservationExchange
 {
     /// <summary>Verifies a companion manifest and reads a bounded dataset before resolving any local answers.</summary>
     /// <remarks>Both streams remain open. The scope function receives zero-based batch and row indices.</remarks>
-    public static DatasetImport ImportDataset(BindingManifest manifest, Stream manifestSource, int maxManifestBytes,
-        int maxManifestDepth, Stream datasetSource, Shared.ObservationDatasetLimits limits,
-        Func<int, int, ExchangeScope?> scopeForRow)
+    public static Task<DatasetImport> ImportDatasetAsync(BindingManifest manifest, Stream manifestSource,
+        int maxManifestBytes, int maxManifestDepth, Stream datasetSource, Shared.ObservationDatasetLimits limits,
+        Func<int, int, ExchangeScope?> scopeForRow, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(manifest);
         ArgumentNullException.ThrowIfNull(manifestSource);
@@ -20,13 +20,20 @@ public static partial class ObservationExchange
         ArgumentNullException.ThrowIfNull(datasetSource);
         ArgumentNullException.ThrowIfNull(limits);
         ArgumentNullException.ThrowIfNull(scopeForRow);
-        manifest.Verify(manifestSource, maxManifestBytes, maxManifestDepth);
-        var dataset = Shared.ObservationJson.ReadDataset(datasetSource, limits);
-        return ImportDataset(manifest, dataset, scopeForRow);
+        return ImportAsync();
+
+        async Task<DatasetImport> ImportAsync()
+        {
+            await manifest.VerifyAsync(manifestSource, maxManifestBytes, maxManifestDepth, cancellationToken)
+                .ConfigureAwait(false);
+            var content = await ExchangeStream.ReadAsync(datasetSource, limits.MaxBytes, cancellationToken)
+                .ConfigureAwait(false);
+            return ImportDataset(manifest, Shared.ObservationJson.ReadDataset(content, limits), scopeForRow);
+        }
     }
 
-    /// <summary>Validates the entire source catalogue and routes each row using an application-selected manifest.</summary>
-    /// <remarks>Use the stream overload for files accompanied by an unverified manifest. An unknown or
+    /// <summary>Validates the entire source catalog and routes each row using an application-selected manifest.</summary>
+    /// <remarks>Use <see cref="ImportDatasetAsync"/> for files accompanied by an unverified manifest. An unknown or
     /// incompatible definition is a document error. An unresolved scope or route rejects only that row.
     /// A record conflict rejects all trusted copies across the dataset.</remarks>
     public static DatasetImport ImportDataset(BindingManifest manifest, Shared.ObservationDataset dataset,
@@ -39,10 +46,10 @@ public static partial class ObservationExchange
 
         var records = new ExchangeRecords();
         var pending = new List<(int Batch, int Row, Shared.ObservationContext Context, ExchangeScope? Scope)>();
-        for (int b = 0; b < dataset.Batches.Count; b++)
+        for (var b = 0; b < dataset.Batches.Count; b++)
         {
             var batch = dataset.Batches[b];
-            for (int i = 0; i < batch.Count; i++)
+            for (var i = 0; i < batch.Count; i++)
             {
                 var expected = scopeForRow(b, i);
                 var context = IndexRow(batch, i, expected?.SourceKey == manifest.SourceKey ? expected : null, records);
@@ -98,7 +105,11 @@ public static partial class ObservationExchange
 
         Shared.ObservationContext Add<T>(Shared.Observation<T> row) where T : notnull
         {
-            if (expected is not null && expected.Matches(row.Context)) records.TryAdd(row);
+            if (expected is not null && expected.Matches(row.Context))
+            {
+                _ = records.TryAdd(row);
+            }
+
             return row.Context;
         }
     }

@@ -17,8 +17,15 @@ public sealed class CohortTests
     private readonly record struct Word(ulong Id) : IObservationParameter
     {
         public MeasurementParameterType ParameterType => MeasurementParameterType.Integer;
-        public ulong GetIntegerId() => Id;
-        public ReadOnlySpan<char> GetTextId() => IObservationParameter.ThrowParameterMismatchException<char[]>();
+        public ulong GetIntegerId()
+        {
+            return Id;
+        }
+
+        public ReadOnlySpan<char> GetTextId()
+        {
+            return IObservationParameter.ThrowParameterMismatchException<char[]>();
+        }
     }
 
     private static RegisteredMeasure<SpeechClarity, Word, byte> Clarity(string scheme = "word")
@@ -29,11 +36,14 @@ public sealed class CohortTests
             [ObservationShape.Create<SpeechClarity, Word>(MeasureType.SpeechClarityWord)]);
         var binding = MeasureBinding.SpeechClarity(measure, new DefinitionId("clarity", 1), "speech",
             TargetCodec.Integer(scheme, id => new Word(id)));
-        return MeasureCatalogue.Create(shapes, binding).Resolve<SpeechClarity, Word, byte>(measure.Id);
+        return MeasureCatalog.Create(shapes, binding).Resolve<SpeechClarity, Word, byte>(measure.Id);
     }
 
     private static ObservationContext Context(string id, string? target = "word:1", string procedure = "speech",
-        string child = "child") => new(child, id, sourceKey: "clinic", procedureKey: procedure, targetKey: target);
+        string child = "child")
+    {
+        return new(child, id, sourceKey: "clinic", procedureKey: procedure, targetKey: target);
+    }
 
     [Fact]
     public void SelectionPrecedesMissingnessAndRetainsOrderedLevelsAndAttempts()
@@ -58,7 +68,7 @@ public sealed class CohortTests
         Assert.Equal(ExclusionReason.Missing, column.Exclusions[0].Reason);
         Assert.Equal(ExclusionReason.NotSelected, column.Exclusions[1].Reason);
         var rows = projected.Report.Rows;
-        Assert.Equal(new int?[] { 0, null, 1, null }, rows.Select(r => r.OutputIndex));
+        Assert.Equal([0, null, 1, null], rows.Select(r => r.OutputIndex));
         Assert.Equal(AssessmentExclusion.Missing, rows[1].Exclusion);
         Assert.Equal(MissingReason.Declined, rows[1].MissingReason);
         Assert.Equal(AssessmentExclusion.OtherTarget, rows[3].Exclusion);
@@ -75,11 +85,11 @@ public sealed class CohortTests
     {
         var handle = Clarity();
         var batch = ObservationBatch.Create(handle.Variable);
-        Assert.Throws<ArgumentException>(() => AssessmentCohort.Select(handle, batch, new("speech", [], _ => true)));
-        Assert.Throws<ArgumentException>(() => AssessmentCohort.Select(handle, batch, new("speech", [], _ => true, "word:01")));
-        Assert.Throws<ArgumentException>(() => AssessmentCohort.Select(handle, batch, new("other", [], _ => true, "word:1")));
+        _ = Assert.Throws<ArgumentException>(() => AssessmentCohort.Select(handle, batch, new("speech", [], _ => true)));
+        _ = Assert.Throws<ArgumentException>(() => AssessmentCohort.Select(handle, batch, new("speech", [], _ => true, "word:01")));
+        _ = Assert.Throws<ArgumentException>(() => AssessmentCohort.Select(handle, batch, new("other", [], _ => true, "word:1")));
         var other = Variable.Numeric(new DefinitionId("clarity", 2), MeasurementScale.Absolute, new NumericDomain<byte>(0, 99));
-        Assert.Throws<ArgumentException>(() => AssessmentCohort.Select(handle, ObservationBatch.Create(other),
+        _ = Assert.Throws<ArgumentException>(() => AssessmentCohort.Select(handle, ObservationBatch.Create(other),
             new("speech", [], _ => true, "word:1")));
     }
 
@@ -94,15 +104,18 @@ public sealed class CohortTests
             Shared.RecordStored(v, Context("c", "word:2"), (byte)90),
             Shared.RecordStored(v, Context("d", "word:3"), (byte)10),
             Shared.Missing(v, Context("e", "word:4"), MissingReason.Declined));
-        AssessmentCohort<byte> WordCohort(string word) =>
-            AssessmentCohort.Select(handle, batch, new("speech", ["child"], _ => true, word));
+        AssessmentCohort<byte> WordCohort(string word)
+        {
+            return AssessmentCohort.Select(handle, batch, new("speech", ["child"], _ => true, word));
+        }
+
         var first = WordCohort("word:1");
         var words = AssessmentSummary.DistinctTargets(
-            new[] { first, first, WordCohort("word:2"), WordCohort("word:3"), WordCohort("word:4") },
+            [first, first, WordCohort("word:2"), WordCohort("word:3"), WordCohort("word:4")],
             value => value == SpeechClarity.Clear.GetCategory());
         Assert.True(words.SetEquals(["word:1", "word:2"]));
         var other = AssessmentCohort.Select(Clarity("other"), batch, new("speech", ["child"], _ => true, "other:1"));
-        Assert.Throws<ArgumentException>(() => AssessmentSummary.DistinctTargets(new[] { first, other }, _ => true));
+        _ = Assert.Throws<ArgumentException>(() => AssessmentSummary.DistinctTargets([first, other], _ => true));
     }
 
     [Fact]
@@ -111,7 +124,7 @@ public sealed class CohortTests
         var measure = new Measure<BehaviorFrequency>(new Uri("https://example.org/frequency"), MeasurementLevel.Ordinal,
             "Frequency", "How often?");
         var binding = MeasureBinding.BehaviorFrequency(measure, new DefinitionId("frequency", 1), "parent");
-        var handle = MeasureCatalogue.Create(ObservationShapeRegistry.Default, binding).Resolve<BehaviorFrequency, byte>(measure.Id);
+        var handle = MeasureCatalog.Create(ObservationShapeRegistry.Default, binding).Resolve<BehaviorFrequency, byte>(measure.Id);
         var v = handle.Variable;
         var first = Shared.RecordStored(v, Context("a", null, "parent"), BehaviorFrequency.Never.GetCategory());
         var batch = ObservationBatch.Create(v, first,
@@ -137,8 +150,8 @@ public sealed class CohortTests
         Assert.Equal(AssessmentExclusion.Ineligible, cohort.ExclusionAt(4));
         Assert.Equal(AssessmentExclusion.Retransmission, cohort.ExclusionAt(5));
         var conflict = ObservationBatch.Create(v, first, Shared.Missing(v, first.Context, MissingReason.Declined));
-        Assert.Throws<ArgumentException>(() => AssessmentCohort.Select(handle, conflict, selection));
-        Assert.Throws<ArgumentException>(() => AssessmentCohort.Select(handle, batch, new("parent", cases, _ => true, "word:1")));
+        _ = Assert.Throws<ArgumentException>(() => AssessmentCohort.Select(handle, conflict, selection));
+        _ = Assert.Throws<ArgumentException>(() => AssessmentCohort.Select(handle, batch, new("parent", cases, _ => true, "word:1")));
     }
 
     [Fact]
@@ -177,12 +190,12 @@ public sealed class CohortTests
         var metadata = new VariableMetadata(PopulationKey: "school-age");
         var v = Variable.Quantity(id, MeasurementScale.Ratio, KnownUnits.Minute, new NumericDomain<decimal>(0, 60), metadata);
         var binding = MeasureBinding.Duration(measure, v, "timer");
-        var handle = MeasureCatalogue.Create(ObservationShapeRegistry.Default, binding).Resolve<Amount, decimal>(measure.Id);
+        var handle = MeasureCatalog.Create(ObservationShapeRegistry.Default, binding).Resolve<Amount, decimal>(measure.Id);
         var batch = ObservationBatch.Create(v);
         var selected = new AssessmentSelection("timer", ["child"], _ => true, populationKey: "school-age");
         Assert.Empty(AssessmentCohort.Select(handle, batch, selected).Project("empty", MissingPolicy.Omit).Report.Rows);
-        Assert.Throws<ArgumentException>(() => AssessmentCohort.Select(handle, batch, new("timer", ["child"], _ => true)));
+        _ = Assert.Throws<ArgumentException>(() => AssessmentCohort.Select(handle, batch, new("timer", ["child"], _ => true)));
         var changed = Variable.Quantity(id, MeasurementScale.Ratio, KnownUnits.Second, new NumericDomain<decimal>(0, 60), metadata);
-        Assert.Throws<ArgumentException>(() => AssessmentCohort.Select(handle, ObservationBatch.Create(changed), selected));
+        _ = Assert.Throws<ArgumentException>(() => AssessmentCohort.Select(handle, ObservationBatch.Create(changed), selected));
     }
 }

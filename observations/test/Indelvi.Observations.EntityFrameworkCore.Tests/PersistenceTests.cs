@@ -12,7 +12,7 @@ public sealed class PersistenceTests
     {
         using var context = new ObservationContext();
         context.Database.OpenConnection();
-        context.Database.EnsureCreated();
+        _ = context.Database.EnsureCreated();
 
         var original = new Reading
         {
@@ -22,8 +22,8 @@ public sealed class PersistenceTests
             Distance = new Amount(12.3456789012345678m)
         };
 
-        context.Add(original);
-        context.SaveChanges();
+        _ = context.Add(original);
+        _ = context.SaveChanges();
         context.ChangeTracker.Clear();
 
         var stored = context.Set<Reading>().Single(row => row.Id == original.Id);
@@ -42,8 +42,8 @@ public sealed class PersistenceTests
     {
         using var context = new ObservationContext();
         context.Database.OpenConnection();
-        context.Database.EnsureCreated();
-        context.Database.ExecuteSql(
+        _ = context.Database.EnsureCreated();
+        _ = context.Database.ExecuteSql(
             $"INSERT INTO Readings (Id, Measure, Samples, Distance) VALUES ({id}, {measure}, {samples}, {distance})");
 
         var error = Assert.Throws<InvalidOperationException>(() => context.Set<Reading>().Single());
@@ -55,7 +55,7 @@ public sealed class PersistenceTests
     {
         using var context = new ObservationContext();
         context.Database.OpenConnection();
-        context.Database.EnsureCreated();
+        _ = context.Database.EnsureCreated();
 
         var original = new Assessment
         {
@@ -66,8 +66,8 @@ public sealed class PersistenceTests
             Clarity = SpeechClarity.Unclear,
             Progress = Completeness.Complete
         };
-        context.Add(original);
-        context.SaveChanges();
+        _ = context.Add(original);
+        _ = context.SaveChanges();
         context.ChangeTracker.Clear();
 
         var stored = context.Set<Assessment>().Single(row =>
@@ -87,8 +87,8 @@ public sealed class PersistenceTests
     {
         using var context = new ObservationContext();
         context.Database.OpenConnection();
-        context.Database.EnsureCreated();
-        context.Database.ExecuteSql($"""
+        _ = context.Database.EnsureCreated();
+        _ = context.Database.ExecuteSql($"""
             INSERT INTO Assessments (Id, Flag, Answer, Frequency, Clarity, Progress)
             VALUES (1, 1, 0, {frequency}, {clarity}, {progress})
             """);
@@ -119,27 +119,27 @@ public sealed class PersistenceTests
     {
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         {
-            optionsBuilder.UseSqlite("Data Source=:memory:");
+            _ = optionsBuilder.UseSqlite("Data Source=:memory:");
         }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             var assessment = modelBuilder.Entity<Assessment>();
-            assessment.ToTable("Assessments");
-            assessment.Property(a => a.Flag).HasConversion(BinaryToBooleanConverter.Default);
-            assessment.Property(a => a.Answer).HasConversion(YesNoToBooleanConverter.Default).HasSentinel(YesNo.No);
-            assessment.Property(a => a.Frequency).HasConversion(BehaviorFrequencyToByteConverter.Default);
-            assessment.Property(a => a.Clarity).HasConversion(SpeechClarityToByteConverter.Default)
+            _ = assessment.ToTable("Assessments");
+            _ = assessment.Property(a => a.Flag).HasConversion(BinaryToBooleanConverter.Default);
+            _ = assessment.Property(a => a.Answer).HasConversion(YesNoToBooleanConverter.Default).HasSentinel(YesNo.No);
+            _ = assessment.Property(a => a.Frequency).HasConversion(BehaviorFrequencyToByteConverter.Default);
+            _ = assessment.Property(a => a.Clarity).HasConversion(SpeechClarityToByteConverter.Default)
                 .HasSentinel(SpeechClarity.Unclear);
-            assessment.Property(a => a.Progress).HasConversion(CompletenessToByteConverter.Default)
+            _ = assessment.Property(a => a.Progress).HasConversion(CompletenessToByteConverter.Default)
                 .HasSentinel(Completeness.Partial);
 
             var reading = modelBuilder.Entity<Reading>();
-            reading.ToTable("Readings");
-            reading.Property(r => r.Id).HasConversion(ObservationIdToInt64Converter.Default).ValueGeneratedNever();
-            reading.Property(r => r.Measure).HasConversion(MeasureIdToInt64Converter.Default);
-            reading.Property(r => r.Samples).HasConversion(CountToInt64Converter.Default);
-            reading.Property(r => r.Distance).HasConversion(AmountToDecimalConverter.Default);
+            _ = reading.ToTable("Readings");
+            _ = reading.Property(r => r.Id).HasConversion(ObservationIdToInt64Converter.Default).ValueGeneratedNever();
+            _ = reading.Property(r => r.Measure).HasConversion(MeasureIdToInt64Converter.Default);
+            _ = reading.Property(r => r.Samples).HasConversion(CountToInt64Converter.Default);
+            _ = reading.Property(r => r.Distance).HasConversion(AmountToDecimalConverter.Default);
         }
     }
 }

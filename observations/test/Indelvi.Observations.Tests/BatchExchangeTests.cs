@@ -11,34 +11,43 @@ namespace Indelvi.Observations;
 
 public sealed class BatchExchangeTests
 {
-    private static readonly ExchangeScope Expected = new("child", "clinic");
-    private static readonly DateTimeOffset Time = DateTimeOffset.FromUnixTimeMilliseconds(1733011200000);
-    private static readonly DefinitionId Rating = new("clarity", 1);
-    private static readonly Measure<SpeechClarity> Independent = Clarity("independent");
-    private static readonly Measure<SpeechClarity> Prompted = Clarity("prompted");
-    private static readonly Measure<SpeechClarity, TestParameter> Word = new(new Uri("https://example.org/word"),
+    private static CancellationToken Cancellation => TestContext.Current.CancellationToken;
+    private static readonly ExchangeScope s_expected = new("child", "clinic");
+    private static readonly DateTimeOffset s_time = DateTimeOffset.FromUnixTimeMilliseconds(1733011200000);
+    private static readonly DefinitionId s_rating = new("clarity", 1);
+    private static readonly Measure<SpeechClarity> s_independent = Clarity("independent");
+    private static readonly Measure<SpeechClarity> s_prompted = Clarity("prompted");
+    private static readonly Measure<SpeechClarity, TestParameter> s_word = new(new Uri("https://example.org/word"),
         MeasurementLevel.Ordinal, "Clarity", "Word clarity");
-    private static readonly ObservationShapeRegistry Shapes = ObservationShapeRegistry.Default.WithShapes(
+    private static readonly ObservationShapeRegistry s_shapes = ObservationShapeRegistry.Default.WithShapes(
         [ObservationShape.Create<SpeechClarity, TestParameter>(MeasureType.SpeechClarityWord)]);
 
-    private static Measure<SpeechClarity> Clarity(string suffix) => new(new Uri("https://example.org/" + suffix),
+    private static Measure<SpeechClarity> Clarity(string suffix)
+    {
+        return new(new Uri("https://example.org/" + suffix),
         MeasurementLevel.Ordinal, "Clarity", "Clear?");
+    }
 
-    private static MeasureCatalogue Catalogue() => MeasureCatalogue.Create(Shapes,
-        MeasureBinding.SpeechClarity(Independent, Rating, "independent"),
-        MeasureBinding.SpeechClarity(Prompted, Rating, "prompted"),
-        MeasureBinding.SpeechClarity(Word, Rating, "independent", TargetCodec.Integer("word-v1", id => new TestParameter(id))));
+    private static MeasureCatalog Catalog()
+    {
+        return MeasureCatalog.Create(s_shapes,
+        MeasureBinding.SpeechClarity(s_independent, s_rating, "independent"),
+        MeasureBinding.SpeechClarity(s_prompted, s_rating, "prompted"),
+        MeasureBinding.SpeechClarity(s_word, s_rating, "independent", TargetCodec.Integer("word-v1", id => new TestParameter(id))));
+    }
 
-    private static Shared.ObservationContext Context(string key, string procedure = "independent", string? target = null) =>
-        new(Expected.CaseKey, key, Shared.EffectiveTime.At(Time), Expected.SourceKey, target, procedure);
+    private static Shared.ObservationContext Context(string key, string procedure = "independent", string? target = null)
+    {
+        return new(s_expected.CaseKey, key, Shared.EffectiveTime.At(s_time), s_expected.SourceKey, target, procedure);
+    }
 
     [Fact]
     public void StandaloneBatchPreservesPositionsAndIndependentScopes()
     {
-        var catalogue = Catalogue();
-        var handle = catalogue.Resolve<SpeechClarity, byte>(Independent.Id);
-        var local = new Observation<SpeechClarity>(ObservationId.FromInt64(1), Time, null, Independent.Id, SpeechClarity.Clear);
-        var exported = ObservationExchange.ExportBatch(handle, [local, local], _ => Expected);
+        var catalog = Catalog();
+        var handle = catalog.Resolve<SpeechClarity, byte>(s_independent.Id);
+        var local = new Observation<SpeechClarity>(ObservationId.FromInt64(1), s_time, null, s_independent.Id, SpeechClarity.Clear);
+        var exported = ObservationExchange.ExportBatch(handle, [local, local], _ => s_expected);
         Assert.Equal(2, exported.Count);
         var variable = handle.Variable;
         var source = Shared.ObservationBatch.Create(variable,
@@ -49,9 +58,9 @@ public sealed class BatchExchangeTests
         using var stream = new MemoryStream();
         Shared.ObservationJson.WriteBatch(stream, source);
         stream.Position = 0;
-        var restored = Shared.ObservationJson.ReadBatch<byte>(stream, catalogue.Variables,
+        var restored = Shared.ObservationJson.ReadBatch<byte>(stream, catalog.Variables,
             new Shared.ObservationJsonLimits((int)stream.Length, 12, 5));
-        var report = ObservationExchange.ImportBatch(handle, restored, i => i == 2 ? null : Expected);
+        var report = ObservationExchange.ImportBatch(handle, restored, i => i == 2 ? null : s_expected);
         Assert.Same(restored, report.Source);
         Assert.Equal(2, report.ImportedCount);
         Assert.Equal(3, report.RejectedCount);
@@ -69,17 +78,17 @@ public sealed class BatchExchangeTests
     [Fact]
     public void ExportRejectsConflictsButKeepsRetransmissionsAndSeparateSourceNamespaces()
     {
-        var handle = Catalogue().Resolve<SpeechClarity, byte>(Independent.Id);
-        var first = new Observation<SpeechClarity>(ObservationId.FromInt64(1), Time, null, Independent.Id, SpeechClarity.Clear);
-        var later = new Observation<SpeechClarity>(first.Id, Time.AddSeconds(1), null, Independent.Id, first.Value);
-        var otherSource = new ExchangeScope(Expected.CaseKey, "other");
-        Assert.Throws<ArgumentException>(() => ObservationExchange.ExportBatch(handle, [first, later], _ => Expected));
-        Assert.Throws<ArgumentException>(() => ObservationExchange.ExportBatch(handle, [first, first],
-            i => i == 0 ? Expected : new ExchangeScope("another-child", Expected.SourceKey)));
+        var handle = Catalog().Resolve<SpeechClarity, byte>(s_independent.Id);
+        var first = new Observation<SpeechClarity>(ObservationId.FromInt64(1), s_time, null, s_independent.Id, SpeechClarity.Clear);
+        var later = new Observation<SpeechClarity>(first.Id, s_time.AddSeconds(1), null, s_independent.Id, first.Value);
+        var otherSource = new ExchangeScope(s_expected.CaseKey, "other");
+        _ = Assert.Throws<ArgumentException>(() => ObservationExchange.ExportBatch(handle, [first, later], _ => s_expected));
+        _ = Assert.Throws<ArgumentException>(() => ObservationExchange.ExportBatch(handle, [first, first],
+            i => i == 0 ? s_expected : new ExchangeScope("another-child", s_expected.SourceKey)));
 
-        var batch = ObservationExchange.ExportBatch(handle, [first, later, first], i => i == 1 ? otherSource : Expected);
+        var batch = ObservationExchange.ExportBatch(handle, [first, later, first], i => i == 1 ? otherSource : s_expected);
         Assert.All(batch, row => Assert.Equal("1", row.Context.RecordKey));
-        var report = ObservationExchange.ImportBatch(handle, batch, i => i == 1 ? otherSource : Expected);
+        var report = ObservationExchange.ImportBatch(handle, batch, i => i == 1 ? otherSource : s_expected);
         Assert.Equal(3, report.ImportedCount);
         Assert.Equal(later, report.Rows[1].Imported!.Local);
     }
@@ -87,21 +96,21 @@ public sealed class BatchExchangeTests
     [Fact]
     public void TargetedBatchRejectsEveryCopyWhenTheSameRecordNamesDifferentTargets()
     {
-        var handle = Catalogue().Resolve<SpeechClarity, TestParameter, byte>(Word.Id);
-        var first = new Observation<SpeechClarity, TestParameter>(ObservationId.FromInt64(42), Time, null,
-            Word.Id, new TestParameter(0), SpeechClarity.Unclear);
-        var other = new Observation<SpeechClarity, TestParameter>(first.Id, Time, null,
-            Word.Id, new TestParameter(1), first.Value);
-        Assert.Throws<ArgumentException>(() => ObservationExchange.ExportBatch(handle, [first, other], _ => Expected));
-        var a = ObservationExchange.Export(handle, first, Expected);
-        var b = ObservationExchange.Export(handle, other, Expected);
+        var handle = Catalog().Resolve<SpeechClarity, TestParameter, byte>(s_word.Id);
+        var first = new Observation<SpeechClarity, TestParameter>(ObservationId.FromInt64(42), s_time, null,
+            s_word.Id, new TestParameter(0), SpeechClarity.Unclear);
+        var other = new Observation<SpeechClarity, TestParameter>(first.Id, s_time, null,
+            s_word.Id, new TestParameter(1), first.Value);
+        _ = Assert.Throws<ArgumentException>(() => ObservationExchange.ExportBatch(handle, [first, other], _ => s_expected));
+        var a = ObservationExchange.Export(handle, first, s_expected);
+        var b = ObservationExchange.Export(handle, other, s_expected);
         var batch = Shared.ObservationBatch.Create(handle.Variable, a, a, b, a);
-        var report = ObservationExchange.ImportBatch(handle, batch, _ => Expected);
+        var report = ObservationExchange.ImportBatch(handle, batch, _ => s_expected);
 
         Assert.Equal(4, report.IssueCounts["RecordConflict"]);
         Assert.All(report.Rows, row => Assert.Null(row.Imported));
         Assert.Same(batch, report.Source);
-        var untrusted = ObservationExchange.ImportBatch(handle, batch, i => i == 2 ? null : Expected);
+        var untrusted = ObservationExchange.ImportBatch(handle, batch, i => i == 2 ? null : s_expected);
         Assert.Equal(3, untrusted.ImportedCount);
         Assert.Equal("UnknownScope", untrusted.Rows[2].Issue!.Code);
     }
@@ -109,10 +118,10 @@ public sealed class BatchExchangeTests
     [Fact]
     public void AChangedResultOrContextConflictsEvenWhenTheCompactValueWouldMatch()
     {
-        var handle = Catalogue().Resolve<SpeechClarity, byte>(Independent.Id);
+        var handle = Catalog().Resolve<SpeechClarity, byte>(s_independent.Id);
         var v = handle.Variable;
-        var later = new Shared.ObservationContext(Expected.CaseKey, "3", Shared.EffectiveTime.At(Time),
-            Expected.SourceKey, procedureKey: "independent", resultAt: Time.AddMinutes(1));
+        var later = new Shared.ObservationContext(s_expected.CaseKey, "3", Shared.EffectiveTime.At(s_time),
+            s_expected.SourceKey, procedureKey: "independent", resultAt: s_time.AddMinutes(1));
         var batch = Shared.ObservationBatch.Create(v,
             Shared.Observation.RecordStored(v, Context("1"), (byte)10),
             Shared.Observation.RecordStored(v, Context("2"), (byte)10),
@@ -121,7 +130,7 @@ public sealed class BatchExchangeTests
             Shared.Observation.RecordStored(v, Context("1"), (byte)90),
             Shared.Observation.Missing(v, Context("2"), Shared.MissingReason.Declined),
             Shared.Observation.RecordStored(v, later, (byte)10));
-        var report = ObservationExchange.ImportBatch(handle, batch, _ => Expected);
+        var report = ObservationExchange.ImportBatch(handle, batch, _ => s_expected);
         Assert.Equal(6, report.IssueCounts["RecordConflict"]);
         Assert.Equal(3, Assert.Single(report.Rows, r => r.Imported is not null).RowIndex);
     }
@@ -130,24 +139,24 @@ public sealed class BatchExchangeTests
     public void DatasetChecksRecordIdentityAcrossDefinitionsAndBatchesAfterScopeValidation()
     {
         var count = new Measure<Count>(new Uri("https://example.org/count"), MeasurementLevel.Absolute, "Count", "Count");
-        var catalogue = MeasureCatalogue.Create(Shapes,
-            MeasureBinding.SpeechClarity(Independent, Rating, "independent"),
+        var catalog = MeasureCatalog.Create(s_shapes,
+            MeasureBinding.SpeechClarity(s_independent, s_rating, "independent"),
             MeasureBinding.AbsoluteCount(count, new DefinitionId("count", 1), "count"));
-        var rating = catalogue.Variables.Resolve<byte>(Rating);
-        var counts = catalogue.Resolve<Count, ulong>(count.Id).Variable;
+        var rating = catalog.Variables.Resolve<byte>(s_rating);
+        var counts = catalog.Resolve<Count, ulong>(count.Id).Variable;
         var ratings = Shared.ObservationBatch.Create(rating,
             Shared.Observation.RecordStored(rating, Context("1"), (byte)10),
             Shared.Observation.RecordStored(rating, Context("2"), (byte)90));
         var totals = Shared.ObservationBatch.Create(counts,
             Shared.Observation.RecordStored(counts, Context("1", "count"), 1UL),
             Shared.Observation.RecordStored(counts, Context("2", "count"), 2UL));
-        var source = Shared.ObservationDataset.Create(catalogue.Variables, ratings, totals);
-        int calls = 0;
-        var report = ObservationExchange.ImportDataset(BindingManifest.Create(catalogue, Expected.SourceKey, 1),
+        var source = Shared.ObservationDataset.Create(catalog.Variables, ratings, totals);
+        var calls = 0;
+        var report = ObservationExchange.ImportDataset(BindingManifest.Create(catalog, s_expected.SourceKey, 1),
             source, (b, i) =>
             {
                 calls++;
-                return b == 1 && i == 1 ? new ExchangeScope("other", Expected.SourceKey) : Expected;
+                return b == 1 && i == 1 ? new ExchangeScope("other", s_expected.SourceKey) : s_expected;
             });
         Assert.Equal(4, calls);
         Assert.Equal(["RecordConflict", null, "RecordConflict", "ScopeMismatch"], report.Rows.Select(r => r.Issue?.Code));
@@ -160,18 +169,18 @@ public sealed class BatchExchangeTests
     [Fact]
     public void TargetedBatchesRetainAttemptsAndAllMissingRows()
     {
-        var handle = Catalogue().Resolve<SpeechClarity, TestParameter, byte>(Word.Id);
+        var handle = Catalog().Resolve<SpeechClarity, TestParameter, byte>(s_word.Id);
         var word = new TestParameter(17);
-        var first = Word.CreateObservation(word, SpeechClarity.Unclear);
-        var last = Word.CreateObservation(word, SpeechClarity.Clear);
-        var batch = ObservationExchange.ExportBatch(handle, [first, last], _ => Expected);
-        var report = ObservationExchange.ImportBatch(handle, batch, _ => Expected);
+        var first = s_word.CreateObservation(word, SpeechClarity.Unclear);
+        var last = s_word.CreateObservation(word, SpeechClarity.Clear);
+        var batch = ObservationExchange.ExportBatch(handle, [first, last], _ => s_expected);
+        var report = ObservationExchange.ImportBatch(handle, batch, _ => s_expected);
         Assert.Equal(first.Id, report.Rows[0].Imported!.Local.Id);
         Assert.Equal(last.Id, report.Rows[1].Imported!.Local.Id);
         Assert.Equal(word, report.Rows[1].Imported!.Local.Parameter);
         var declined = Shared.Observation.Missing(handle.Variable, batch[0].Context, Shared.MissingReason.Declined);
         var missing = Shared.ObservationBatch.Create(handle.Variable, declined, declined);
-        var skipped = ObservationExchange.ImportBatch(handle, missing, _ => Expected);
+        var skipped = ObservationExchange.ImportBatch(handle, missing, _ => s_expected);
         Assert.Equal(0, skipped.ImportedCount);
         Assert.Equal(2, skipped.RejectedCount);
         Assert.Same(missing, skipped.Source);
@@ -180,20 +189,20 @@ public sealed class BatchExchangeTests
     [Fact]
     public void EmptyBatchesStillRequireTheRightDefinition()
     {
-        var handle = Catalogue().Resolve<SpeechClarity, byte>(Independent.Id);
+        var handle = Catalog().Resolve<SpeechClarity, byte>(s_independent.Id);
         var empty = Shared.ObservationBatch.Create(handle.Variable);
-        Assert.Empty(ObservationExchange.ImportBatch(handle, empty, _ => Expected).Rows);
+        Assert.Empty(ObservationExchange.ImportBatch(handle, empty, _ => s_expected).Rows);
         var other = Variable.Numeric(new DefinitionId("other", 1), MeasurementScale.Absolute, new NumericDomain<byte>(0, 10));
-        Assert.Throws<ArgumentException>(() =>
-            ObservationExchange.ImportBatch(handle, Shared.ObservationBatch.Create(other), _ => Expected));
+        _ = Assert.Throws<ArgumentException>(() =>
+            ObservationExchange.ImportBatch(handle, Shared.ObservationBatch.Create(other), _ => s_expected));
     }
 
     [Fact]
     public void MixedProtocolsAndTargetSchemesRoutePerRowWithoutReordering()
     {
-        var catalogue = Catalogue();
-        var manifest = BindingManifest.Create(catalogue, "clinic", 7);
-        var variable = catalogue.Variables.Resolve<byte>(Rating);
+        var catalog = Catalog();
+        var manifest = BindingManifest.Create(catalog, "clinic", 7);
+        var variable = catalog.Variables.Resolve<byte>(s_rating);
         var batch = Shared.ObservationBatch.Create(variable,
             Shared.Observation.RecordStored(variable, Context("1"), (byte)10),
             Shared.Observation.RecordStored(variable, Context("2", "prompted"), (byte)50),
@@ -201,14 +210,14 @@ public sealed class BatchExchangeTests
             Shared.Observation.RecordStored(variable, Context("4", "unknown"), (byte)90),
             Shared.Observation.RecordStored(variable, Context("5", target: "wrong:17"), (byte)10),
             Shared.Observation.RecordStored(variable, Context("6", target: "word-v1:017"), (byte)10));
-        var source = Shared.ObservationDataset.Create(catalogue.Variables, Shared.ObservationBatch.Create(variable), batch);
-        var report = ObservationExchange.ImportDataset(manifest, source, (_, _) => Expected);
+        var source = Shared.ObservationDataset.Create(catalog.Variables, Shared.ObservationBatch.Create(variable), batch);
+        var report = ObservationExchange.ImportDataset(manifest, source, (_, _) => s_expected);
         Assert.Same(source, report.Source);
         Assert.Equal(3, report.ImportedCount);
         Assert.Equal(3, report.RejectedCount);
         Assert.All(report.Rows, row => Assert.Equal(1, row.BatchIndex));
-        Assert.Equal(Independent.Id, report.Rows[0].Local!.MeasureId);
-        Assert.Equal(Prompted.Id, report.Rows[1].Local!.MeasureId);
+        Assert.Equal(s_independent.Id, report.Rows[0].Local!.MeasureId);
+        Assert.Equal(s_prompted.Id, report.Rows[1].Local!.MeasureId);
         var local = Assert.IsType<Observation<SpeechClarity, TestParameter>>(report.Rows[2].Local);
         Assert.Equal(new TestParameter(17), local.Parameter);
         Assert.Equal("ProcedureMismatch", report.Rows[3].Issue!.Code);
@@ -217,19 +226,19 @@ public sealed class BatchExchangeTests
     }
 
     [Fact]
-    public void AnAmbiguousRouteNeedsANarrowerTrustedCatalogue()
+    public void AnAmbiguousRouteNeedsANarrowerTrustedCatalog()
     {
-        var catalogue = MeasureCatalogue.Create(Shapes,
-            MeasureBinding.SpeechClarity(Independent, Rating, "independent"),
-            MeasureBinding.SpeechClarity(Prompted, Rating, "independent"));
-        var variable = catalogue.Variables.Resolve<byte>(Rating);
+        var catalog = MeasureCatalog.Create(s_shapes,
+            MeasureBinding.SpeechClarity(s_independent, s_rating, "independent"),
+            MeasureBinding.SpeechClarity(s_prompted, s_rating, "independent"));
+        var variable = catalog.Variables.Resolve<byte>(s_rating);
         var batch = Shared.ObservationBatch.Create(variable, Shared.Observation.RecordStored(variable, Context("1"), (byte)90));
-        var source = Shared.ObservationDataset.Create(catalogue.Variables, batch);
-        var ambiguous = ObservationExchange.ImportDataset(BindingManifest.Create(catalogue, "clinic", 1), source, (_, _) => Expected);
+        var source = Shared.ObservationDataset.Create(catalog.Variables, batch);
+        var ambiguous = ObservationExchange.ImportDataset(BindingManifest.Create(catalog, "clinic", 1), source, (_, _) => s_expected);
         Assert.Null(ambiguous.Rows[0].Local);
         Assert.Equal("AmbiguousBinding", ambiguous.Rows[0].Issue!.Code);
-        var manifest = BindingManifest.Create(Catalogue(), "clinic", 2);
-        Assert.Equal(1, ObservationExchange.ImportDataset(manifest, source, (_, _) => Expected).ImportedCount);
+        var manifest = BindingManifest.Create(Catalog(), "clinic", 2);
+        Assert.Equal(1, ObservationExchange.ImportDataset(manifest, source, (_, _) => s_expected).ImportedCount);
         var wrong = ObservationExchange.ImportDataset(manifest, source, (_, _) => new ExchangeScope("other", "clinic"));
         Assert.Equal("ScopeMismatch", wrong.Rows[0].Issue!.Code);
         Assert.Equal("UnknownScope", ObservationExchange.ImportDataset(manifest, source, (_, _) => null).Rows[0].Issue!.Code);
@@ -238,39 +247,39 @@ public sealed class BatchExchangeTests
     [Fact]
     public void AConflictInAnUnusedDefinitionRejectsTheWholeFileBeforeCaseLookup()
     {
-        var catalogue = Catalogue();
-        var manifest = BindingManifest.Create(catalogue, "clinic", 7);
-        var variable = catalogue.Variables.Resolve<byte>(Rating);
+        var catalog = Catalog();
+        var manifest = BindingManifest.Create(catalog, "clinic", 7);
+        var variable = catalog.Variables.Resolve<byte>(s_rating);
         var other = Variable.Quantity(new DefinitionId("unknown", 1), MeasurementScale.Ratio,
             KnownUnits.Minute, new NumericDomain<decimal>(0, 10));
         var batch = Shared.ObservationBatch.Create(variable, Shared.Observation.RecordStored(variable, Context("1"), (byte)90));
-        var dataset = Shared.ObservationDataset.Create(catalogue.Variables.WithDefinitions(other), batch);
-        int calls = 0;
-        Assert.Throws<ArgumentException>(() => ObservationExchange.ImportDataset(manifest, dataset, (_, _) =>
+        var dataset = Shared.ObservationDataset.Create(catalog.Variables.WithDefinitions(other), batch);
+        var calls = 0;
+        _ = Assert.Throws<ArgumentException>(() => ObservationExchange.ImportDataset(manifest, dataset, (_, _) =>
         {
             calls++;
-            return Expected;
+            return s_expected;
         }));
         Assert.Equal(0, calls);
-        var wrongType = Variable.Numeric(Rating, MeasurementScale.Absolute, new NumericDomain<int>(0, 100));
+        var wrongType = Variable.Numeric(s_rating, MeasurementScale.Absolute, new NumericDomain<int>(0, 100));
         var incompatible = Shared.ObservationDataset.Create(VariableCatalogue.Create(wrongType));
-        Assert.Throws<ArgumentException>(() => ObservationExchange.ImportDataset(manifest, incompatible, (_, _) => Expected));
+        _ = Assert.Throws<ArgumentException>(() => ObservationExchange.ImportDataset(manifest, incompatible, (_, _) => s_expected));
     }
 
     // Sources store this text beside their data, so its bytes must not change within format 1.
     [Fact]
-    public void ManifestKeepsItsFormat1Text()
+    public async Task ManifestKeepsItsFormat1Text()
     {
         var duration = new Measure<Amount>(new Uri("https://example.org/practice"), MeasurementLevel.Ratio,
             "Practice", "How long?", unit: "min", isExtensive: true);
-        var catalogue = MeasureCatalogue.Create(Shapes,
-            MeasureBinding.SpeechClarity(Word, Rating, "single", TargetCodec.Integer("word-v1", id => new TestParameter(id))),
+        var catalog = MeasureCatalog.Create(s_shapes,
+            MeasureBinding.SpeechClarity(s_word, s_rating, "single", TargetCodec.Integer("word-v1", id => new TestParameter(id))),
             MeasureBinding.Duration(duration, new DefinitionId("practice", 2), "timer", 240m)
                 .WithAggregation(AggregationRule.DisjointDurations("session-v1")));
         using var stream = new MemoryStream();
-        BindingManifest.Create(catalogue, "clinic", 7).Write(stream);
+        await BindingManifest.Create(catalog, "clinic", 7).WriteAsync(stream, Cancellation);
 
-        const string expected = """
+        const string expected = /*lang=json,strict*/ """
             {"format":1,"sourceKey":"clinic","catalogueRevision":7,"bindings":[
             {"measureId":402182678015,"uri":"https://example.org/word","discriminator":3012,
             "definitionKey":"clarity","definitionRevision":1,"procedureKey":"single",
@@ -296,73 +305,76 @@ public sealed class BatchExchangeTests
     [InlineData("\"clinic\"", "\"\\uD800\"")]
     [InlineData("\"format\":1", "\"\\uD800\":1,\"format\":1")]
     [InlineData("\"procedureKey\":", "\"\\uD800\":")]
-    public void ManifestMismatchRejectsBeforeReadingDataset(string original, string replacement)
+    public async Task ManifestMismatchRejectsBeforeReadingDataset(string original, string replacement)
     {
-        var manifest = BindingManifest.Create(Catalogue(), "clinic", 7);
+        var manifest = BindingManifest.Create(Catalog(), "clinic", 7);
         using var stream = new MemoryStream();
-        manifest.Write(stream);
+        await manifest.WriteAsync(stream, Cancellation);
         var json = Encoding.UTF8.GetString(stream.ToArray());
         Assert.Contains(original, json, StringComparison.Ordinal);
         using var edited = new MemoryStream(Encoding.UTF8.GetBytes(json.Replace(original, replacement, StringComparison.Ordinal)));
         using var data = new MemoryStream("invalid"u8.ToArray());
-        Assert.ThrowsAny<JsonException>(() => ObservationExchange.ImportDataset(manifest, edited, 8192, 16,
-            data, new Shared.ObservationDatasetLimits(100, 8, 3, 9, 2, 2), (_, _) => Expected));
+        _ = await Assert.ThrowsAnyAsync<JsonException>(() => ObservationExchange.ImportDatasetAsync(manifest, edited, 8192, 16,
+            data, new Shared.ObservationDatasetLimits(100, 8, 3, 9, 2, 2), (_, _) => s_expected, Cancellation));
         Assert.Equal(0, data.Position);
     }
 
     [Fact]
-    public void DatasetImportNamesItsInvalidArguments()
+    public async Task DatasetImportNamesItsInvalidArguments()
     {
-        var manifest = BindingManifest.Create(Catalogue(), "clinic", 7);
+        var manifest = BindingManifest.Create(Catalog(), "clinic", 7);
         var limits = new Shared.ObservationDatasetLimits(100, 8, 3, 9, 2, 2);
-        void Import(Stream mapping, int bytes, int depth) =>
-            ObservationExchange.ImportDataset(manifest, mapping, bytes, depth, Stream.Null, limits, (_, _) => Expected);
+        Task Import(Stream mapping, int bytes, int depth)
+        {
+            return ObservationExchange.ImportDatasetAsync(
+            manifest, mapping, bytes, depth, Stream.Null, limits, (_, _) => s_expected, Cancellation);
+        }
 
-        Assert.Throws<ArgumentNullException>("manifestSource", () => Import(null!, 1, 1));
-        Assert.Throws<ArgumentOutOfRangeException>("maxManifestBytes", () => Import(Stream.Null, 0, 1));
-        Assert.Throws<ArgumentOutOfRangeException>("maxManifestDepth", () => Import(Stream.Null, 1, 0));
+        _ = await Assert.ThrowsAsync<ArgumentNullException>("manifestSource", () => Import(null!, 1, 1));
+        _ = await Assert.ThrowsAsync<ArgumentOutOfRangeException>("maxManifestBytes", () => Import(Stream.Null, 0, 1));
+        _ = await Assert.ThrowsAsync<ArgumentOutOfRangeException>("maxManifestDepth", () => Import(Stream.Null, 1, 0));
 
         var other = Variable.Numeric(new DefinitionId("unknown", 1), MeasurementScale.Absolute, new NumericDomain<int>(0, 100));
         var dataset = Shared.ObservationDataset.Create(VariableCatalogue.Create(other));
-        Assert.Throws<ArgumentException>("dataset", () => ObservationExchange.ImportDataset(manifest, dataset, (_, _) => Expected));
+        _ = Assert.Throws<ArgumentException>("dataset", () => ObservationExchange.ImportDataset(manifest, dataset, (_, _) => s_expected));
     }
 
     [Fact]
-    public void ManifestAndDatasetBudgetsAreIndependentAndCumulative()
+    public async Task ManifestAndDatasetBudgetsAreIndependentAndCumulative()
     {
-        var catalogue = Catalogue();
-        var manifest = BindingManifest.Create(catalogue, "clinic", 7);
+        var catalog = Catalog();
+        var manifest = BindingManifest.Create(catalog, "clinic", 7);
         using var mapping = new MemoryStream();
-        manifest.Write(mapping);
-        int bytes = (int)mapping.Length;
+        await manifest.WriteAsync(mapping, Cancellation);
+        var bytes = (int)mapping.Length;
         mapping.Position = 0;
-        manifest.Verify(mapping, bytes, 3);
+        await manifest.VerifyAsync(mapping, bytes, 3, Cancellation);
         mapping.Position = 0;
-        Assert.ThrowsAny<JsonException>(() => manifest.Verify(mapping, bytes - 1, 3));
+        _ = await Assert.ThrowsAnyAsync<JsonException>(() => manifest.VerifyAsync(mapping, bytes - 1, 3, Cancellation));
         mapping.Position = 0;
-        Assert.ThrowsAny<JsonException>(() => manifest.Verify(mapping, bytes, 2));
+        _ = await Assert.ThrowsAnyAsync<JsonException>(() => manifest.VerifyAsync(mapping, bytes, 2, Cancellation));
 
-        var variable = catalogue.Variables.Resolve<byte>(Rating);
+        var variable = catalog.Variables.Resolve<byte>(s_rating);
         var batch = Shared.ObservationBatch.Create(variable, Shared.Observation.RecordStored(variable, Context("1"), (byte)90));
-        var source = Shared.ObservationDataset.Create(catalogue.Variables, batch, batch);
+        var source = Shared.ObservationDataset.Create(catalog.Variables, batch, batch);
         using var data = new MemoryStream();
         Shared.ObservationJson.WriteDataset(data, source);
-        int calls = 0;
-        DatasetImport Read(int maxRows, int maxBatches = 2)
+        var calls = 0;
+        async Task<DatasetImport> Read(int maxRows, int maxBatches = 2)
         {
             data.Position = mapping.Position = 0;
-            return ObservationExchange.ImportDataset(manifest, mapping, bytes, 3, data,
+            return await ObservationExchange.ImportDatasetAsync(manifest, mapping, bytes, 3, data,
                 new Shared.ObservationDatasetLimits((int)data.Length, 16, 1, 3, maxBatches, maxRows), (_, _) =>
                 {
                     calls++;
-                    return Expected;
-                });
+                    return s_expected;
+                }, Cancellation).ConfigureAwait(true);
         }
 
-        Assert.ThrowsAny<JsonException>(() => Read(1));
-        Assert.ThrowsAny<JsonException>(() => Read(2, 1));
+        _ = await Assert.ThrowsAnyAsync<JsonException>(() => Read(1));
+        _ = await Assert.ThrowsAnyAsync<JsonException>(() => Read(2, 1));
         Assert.Equal(0, calls);
-        Assert.Equal(2, Read(2).ImportedCount);
+        Assert.Equal(2, (await Read(2)).ImportedCount);
         Assert.Equal(2, calls);
     }
 
@@ -372,14 +384,14 @@ public sealed class BatchExchangeTests
     [InlineData("\"format\":1", "\"format\":2")]
     public void StandaloneBatchRequiresItsOwnVersion(string before, string after)
     {
-        var catalogue = Catalogue();
-        var variable = catalogue.Variables.Resolve<byte>(Rating);
+        var catalog = Catalog();
+        var variable = catalog.Variables.Resolve<byte>(s_rating);
         using var stream = new MemoryStream();
         Shared.ObservationJson.WriteBatch(stream, Shared.ObservationBatch.Create(variable));
         var json = Encoding.UTF8.GetString(stream.ToArray());
         Assert.Contains(before, json, StringComparison.Ordinal);
         using var changed = new MemoryStream(Encoding.UTF8.GetBytes(json.Replace(before, after, StringComparison.Ordinal)));
-        Assert.ThrowsAny<JsonException>(() => Shared.ObservationJson.ReadBatch<byte>(changed, catalogue.Variables,
+        _ = Assert.ThrowsAny<JsonException>(() => Shared.ObservationJson.ReadBatch<byte>(changed, catalog.Variables,
             new Shared.ObservationJsonLimits(1024, 12, 0)));
     }
 
@@ -390,61 +402,65 @@ public sealed class BatchExchangeTests
     [InlineData("\"value\":1.5", "\"value\":\"1.5\"")]
     [InlineData("\"value\":1.5", "\"value\":1.50000000000000000000000000001")]
     [InlineData("\"rows\":[", "\"format\":1,\"rows\":[")]
-    public void MalformedDatasetFailsBeforeAnyScopeLookup(string before, string after)
+    public async Task MalformedDatasetFailsBeforeAnyScopeLookup(string before, string after)
     {
         var minutes = new Measure<Amount>(new Uri("https://example.org/minutes"),
             MeasurementLevel.Ratio, "Practice", "Duration", unit: "min", isExtensive: true);
-        var catalogue = MeasureCatalogue.Create(Shapes,
+        var catalog = MeasureCatalog.Create(s_shapes,
             MeasureBinding.Duration(minutes, new DefinitionId("duration", 1), "timer", 240m));
-        var manifest = BindingManifest.Create(catalogue, Expected.SourceKey, 1);
-        var handle = catalogue.Resolve<Amount, decimal>(minutes.Id);
-        var batch = ObservationExchange.ExportBatch(handle, [minutes.CreateObservation(new Amount(1.5m))], _ => Expected);
+        var manifest = BindingManifest.Create(catalog, s_expected.SourceKey, 1);
+        var handle = catalog.Resolve<Amount, decimal>(minutes.Id);
+        var batch = ObservationExchange.ExportBatch(handle, [minutes.CreateObservation(new Amount(1.5m))], _ => s_expected);
         using var stream = new MemoryStream();
-        Shared.ObservationJson.WriteDataset(stream, Shared.ObservationDataset.Create(catalogue.Variables, batch));
+        Shared.ObservationJson.WriteDataset(stream, Shared.ObservationDataset.Create(catalog.Variables, batch));
         var json = Encoding.UTF8.GetString(stream.ToArray());
         Assert.Contains(before, json, StringComparison.Ordinal);
         using var changed = new MemoryStream(Encoding.UTF8.GetBytes(json.Replace(before, after, StringComparison.Ordinal)));
         using var metadata = new MemoryStream();
-        manifest.Write(metadata);
+        await manifest.WriteAsync(metadata, Cancellation);
         metadata.Position = 0;
-        int calls = 0;
-        var error = Assert.ThrowsAny<JsonException>(() => ObservationExchange.ImportDataset(manifest, metadata, 8192, 8,
+        var calls = 0;
+        var error = await Assert.ThrowsAnyAsync<JsonException>(() => ObservationExchange.ImportDatasetAsync(manifest, metadata, 8192, 8,
             changed, new Shared.ObservationDatasetLimits(8192, 16, 1, 0, 1, 1), (_, _) =>
             {
                 calls++;
-                return Expected;
-            }));
+                return s_expected;
+            }, Cancellation));
         Assert.Equal(0, calls);
-        if (before == "\"value\":1.5") Assert.Equal("$.batches[0].rows[0].value", error.Path);
+        if (before == "\"value\":1.5")
+        {
+            Assert.Equal("$.batches[0].rows[0].value", error.Path);
+        }
     }
 
     [Fact]
-    public void DatasetBudgetsCountUnusedDefinitionsAndAllTheirCategories()
+    public async Task DatasetBudgetsCountUnusedDefinitionsAndAllTheirCategories()
     {
         var second = new DefinitionId("clarity", 2);
-        var catalogue = MeasureCatalogue.Create(Shapes,
-            MeasureBinding.SpeechClarity(Independent, Rating, "independent"),
-            MeasureBinding.SpeechClarity(Prompted, second, "prompted"));
-        var manifest = BindingManifest.Create(catalogue, Expected.SourceKey, 1);
-        var dataset = Shared.ObservationDataset.Create(catalogue.Variables);
+        var catalog = MeasureCatalog.Create(s_shapes,
+            MeasureBinding.SpeechClarity(s_independent, s_rating, "independent"),
+            MeasureBinding.SpeechClarity(s_prompted, second, "prompted"));
+        var manifest = BindingManifest.Create(catalog, s_expected.SourceKey, 1);
+        var dataset = Shared.ObservationDataset.Create(catalog.Variables);
         using var data = new MemoryStream();
         using var metadata = new MemoryStream();
-        manifest.Write(metadata);
+        await manifest.WriteAsync(metadata, Cancellation);
         Shared.ObservationJson.WriteDataset(data, dataset);
         var bytes = checked((int)data.Length);
-        DatasetImport Read(int maxBytes, int depth, int definitions, int categories)
+        async Task<DatasetImport> Read(int maxBytes, int depth, int definitions, int categories)
         {
             data.Position = metadata.Position = 0;
-            return ObservationExchange.ImportDataset(manifest, metadata, 8192, 8, data,
-                new Shared.ObservationDatasetLimits(maxBytes, depth, definitions, categories, 0, 0), (_, _) => Expected);
+            return await ObservationExchange.ImportDatasetAsync(manifest, metadata, 8192, 8, data,
+                new Shared.ObservationDatasetLimits(maxBytes, depth, definitions, categories, 0, 0), (_, _) => s_expected,
+                Cancellation).ConfigureAwait(true);
         }
 
-        Assert.Empty(Read(bytes, 6, 2, 6).Rows);
-        Assert.ThrowsAny<JsonException>(() => Read(bytes - 1, 6, 2, 6));
-        Assert.ThrowsAny<JsonException>(() => Read(bytes, 5, 2, 6));
-        Assert.ThrowsAny<JsonException>(() => Read(bytes, 6, 1, 6));
-        Assert.ThrowsAny<JsonException>(() => Read(bytes, 6, 2, 5));
-        var outdated = BindingManifest.Create(Catalogue(), Expected.SourceKey, 1);
-        Assert.Throws<ArgumentException>(() => ObservationExchange.ImportDataset(outdated, dataset, (_, _) => Expected));
+        Assert.Empty((await Read(bytes, 6, 2, 6)).Rows);
+        _ = await Assert.ThrowsAnyAsync<JsonException>(() => Read(bytes - 1, 6, 2, 6));
+        _ = await Assert.ThrowsAnyAsync<JsonException>(() => Read(bytes, 5, 2, 6));
+        _ = await Assert.ThrowsAnyAsync<JsonException>(() => Read(bytes, 6, 1, 6));
+        _ = await Assert.ThrowsAnyAsync<JsonException>(() => Read(bytes, 6, 2, 5));
+        var outdated = BindingManifest.Create(Catalog(), s_expected.SourceKey, 1);
+        _ = Assert.Throws<ArgumentException>(() => ObservationExchange.ImportDataset(outdated, dataset, (_, _) => s_expected));
     }
 }

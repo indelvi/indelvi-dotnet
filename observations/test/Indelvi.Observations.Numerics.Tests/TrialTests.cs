@@ -12,7 +12,7 @@ public sealed class TrialTests
 {
     private const string Hits = "successes";
     private const string Trials = "trials";
-    private static readonly AttemptMap Mapping = new(Hits, Trials, (_, id) => id[1..], (_, id) => id[1..]);
+    private static readonly AttemptMap s_mapping = new(Hits, Trials, (_, id) => id[1..], (_, id) => id[1..]);
 
     private static AssessmentCohort<ulong> Counts(string procedure, string[] cases,
         params (string Case, string Group, ulong? Count)[] rows)
@@ -21,7 +21,7 @@ public sealed class TrialTests
             procedure, "How many?", isExtensive: true);
         var binding = MeasureBinding.AbsoluteCount(measure, new DefinitionId(procedure, 1), procedure)
             .WithAggregation(AggregationRule.DisjointTrials("trials-v1"));
-        var handle = MeasureCatalogue.Create(ObservationShapeRegistry.Default, binding).Resolve<Count, ulong>(measure.Id);
+        var handle = MeasureCatalog.Create(ObservationShapeRegistry.Default, binding).Resolve<Count, ulong>(measure.Id);
         var v = handle.Variable;
         var batch = ObservationBatch.Create(v, rows.Select(row =>
         {
@@ -33,7 +33,10 @@ public sealed class TrialTests
         return AssessmentCohort.Select(handle, batch, new(procedure, cases, _ => true));
     }
 
-    private static TrialCoverage Coverage(params AttemptKey[] keys) => new("trials-v1", Mapping, keys);
+    private static TrialCoverage Coverage(params AttemptKey[] keys)
+    {
+        return new("trials-v1", s_mapping, keys);
+    }
 
     [Fact]
     public void ReversedCaseOrderIsJoinedByKeyBeforeBuildingAFrameOrPooling()
@@ -41,13 +44,13 @@ public sealed class TrialTests
         string[] cases = ["one", "two"];
         var successes = Counts(Hits, cases, ("one", "a", 1), ("two", "a", 9));
         var opportunities = Counts(Trials, cases, ("two", "a", 10), ("one", "a", 2));
-        var alignment = AssessmentAlignment.Create(successes, opportunities, Mapping);
-        Assert.Equal(new int?[] { 1, 0 }, alignment.Rows.Select(pair => pair.RightIndex));
+        var alignment = AssessmentAlignment.Create(successes, opportunities, s_mapping);
+        Assert.Equal([1, 0], alignment.Rows.Select(pair => pair.RightIndex));
         var frame = alignment.Project("hits", "trials", MissingPolicy.Reject);
         Assert.Equal([0, 1], frame.Columns[0].SourceIndices);
         var values = Assert.IsType<ColumnProjection<ulong>>(frame.Columns[1]).Values;
         Assert.Equal(new ulong[] { 2, 10 }, values);
-        Assert.Throws<ArgumentException>(() => alignment.Project("hits", "hits.present", MissingPolicy.Preserve));
+        _ = Assert.Throws<ArgumentException>(() => alignment.Project("hits", "hits.present", MissingPolicy.Preserve));
 
         var result = AssessmentSummary.PoolTrials(successes, opportunities,
             Coverage(new("one", null, "a"), new("two", null, "a")));
@@ -102,9 +105,9 @@ public sealed class TrialTests
         Assert.Null(empty.PooledFraction);
         Assert.Null(empty.MeanSessionFraction);
         var invalid = Counts(Hits, cases, ("one", "a", 1));
-        Assert.Throws<ArgumentException>(() => AssessmentSummary.PoolTrials(invalid, zero, roster));
-        Assert.Throws<ArgumentException>(() => AssessmentSummary.PoolTrials(none, zero, Coverage(new AttemptKey("one", null, "b"))));
-        Assert.Throws<ArgumentException>(() => AssessmentSummary.PoolTrials(none, none, roster));
+        _ = Assert.Throws<ArgumentException>(() => AssessmentSummary.PoolTrials(invalid, zero, roster));
+        _ = Assert.Throws<ArgumentException>(() => AssessmentSummary.PoolTrials(none, zero, Coverage(new AttemptKey("one", null, "b"))));
+        _ = Assert.Throws<ArgumentException>(() => AssessmentSummary.PoolTrials(none, none, roster));
     }
 
     [Fact]
@@ -113,13 +116,13 @@ public sealed class TrialTests
         string[] cases = ["one"];
         var successes = Counts(Hits, cases, ("one", "a", 1), ("one", "b", 2));
         var opportunities = Counts(Trials, cases, ("one", "c", 3), ("one", "d", 2));
-        var aligned = AssessmentAlignment.Create(successes, opportunities, Mapping);
+        var aligned = AssessmentAlignment.Create(successes, opportunities, s_mapping);
         Assert.Equal(4, aligned.Rows.Count);
         Assert.All(aligned.Rows, pair => Assert.False(pair.Matched));
         Assert.Empty(aligned.Project("s", "t", MissingPolicy.Reject).Columns[0].SourceIndices);
         var ambiguous = new AttemptMap(Hits, Trials, (_, _) => "one", (_, id) => id);
-        Assert.Throws<ArgumentException>(() => AssessmentAlignment.Create(successes, opportunities, ambiguous));
-        Assert.Throws<ArgumentException>(() => AssessmentAlignment.Create(opportunities, successes, Mapping));
+        _ = Assert.Throws<ArgumentException>(() => AssessmentAlignment.Create(successes, opportunities, ambiguous));
+        _ = Assert.Throws<ArgumentException>(() => AssessmentAlignment.Create(opportunities, successes, s_mapping));
     }
 
     [Fact]
@@ -127,9 +130,9 @@ public sealed class TrialTests
     {
         var keys = Enumerable.Range(0, checked((int)(ulong.MaxValue / Count.MaxValue) + 1))
             .Select(i => i.ToString(CultureInfo.InvariantCulture)).ToArray();
-        var successes = Counts(Hits, ["one"], keys.Select(k => ("one", k, (ulong?)0UL)).ToArray());
-        var trials = Counts(Trials, ["one"], keys.Select(k => ("one", k, (ulong?)Count.MaxValue)).ToArray());
-        var coverage = Coverage(keys.Select(k => new AttemptKey("one", null, k)).ToArray());
-        Assert.Throws<OverflowException>(() => AssessmentSummary.PoolTrials(successes, trials, coverage));
+        var successes = Counts(Hits, ["one"], [.. keys.Select(k => ("one", k, (ulong?)0UL))]);
+        var trials = Counts(Trials, ["one"], [.. keys.Select(k => ("one", k, (ulong?)Count.MaxValue))]);
+        var coverage = Coverage([.. keys.Select(k => new AttemptKey("one", null, k))]);
+        _ = Assert.Throws<OverflowException>(() => AssessmentSummary.PoolTrials(successes, trials, coverage));
     }
 }

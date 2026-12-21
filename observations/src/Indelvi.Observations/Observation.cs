@@ -18,7 +18,7 @@ namespace Indelvi.Observations;
 /// <c>d</c>. The shapes without a parameter are declared here. A shape with a parameter reads and writes
 /// once its library's <see cref="ObservationShapeRegistry"/> modifies the JSON type info.
 /// Use <see cref="ObservationShapeRegistry.CreateJsonOptions"/> to reject duplicate properties.
-/// Every answer must include <c>v</c> and a parameterised answer must also include <c>p</c>,
+/// Every answer must include <c>v</c> and a parameterized answer must also include <c>p</c>,
 /// even when the value or parameter is zero.
 /// </remarks>
 [JsonPolymorphic(TypeDiscriminatorPropertyName = "d")]
@@ -98,7 +98,7 @@ public abstract class Observation : IObservation, IEquatable<Observation>, IRepe
 
         if (recorded.HasValue)
         {
-            ValidateTime(time.TruncateToMillisecond(), recorded.Value.TruncateToMillisecond());
+            ValidateTime(TruncateToMillisecond(time), TruncateToMillisecond(recorded.Value));
         }
 
         Id = id;
@@ -153,6 +153,12 @@ public abstract class Observation : IObservation, IEquatable<Observation>, IRepe
         return time - recorded > TimeSpan.FromSeconds(TimeToleranceSeconds);
     }
 
+    // JSON carries times in whole milliseconds.
+    private static DateTimeOffset TruncateToMillisecond(DateTimeOffset value)
+    {
+        return value.AddTicks(-value.Ticks % TimeSpan.TicksPerMillisecond);
+    }
+
     private static void ValidateTime(DateTimeOffset time, DateTimeOffset recorded)
     {
         Guard.IsGreaterThanOrEqualTo(time, MinimumObservationTime);
@@ -174,7 +180,7 @@ public abstract class Observation : IObservation, IEquatable<Observation>, IRepe
                 throw new JsonException($"An observation requires a valid {typeof(TValue).Name} value ('v').");
             }
 
-            throw new ArgumentException($"An uninitialised {typeof(TValue).Name} cannot be recorded.", nameof(value));
+            throw new ArgumentException($"An uninitialized {typeof(TValue).Name} cannot be recorded.", nameof(value));
         }
 
         return value;
@@ -196,7 +202,7 @@ public abstract class Observation : IObservation, IEquatable<Observation>, IRepe
     [JsonConverter(typeof(UnixTimeMillisecondsJsonConverter))]
     public DateTimeOffset Time
     {
-        get; private set => field = value.ToUniversalTime().TruncateToMillisecond();
+        get; private set => field = TruncateToMillisecond(value.ToUniversalTime());
     }
 
     /// <summary>
@@ -208,7 +214,10 @@ public abstract class Observation : IObservation, IEquatable<Observation>, IRepe
     [JsonPropertyOrder(-89000)]
     [JsonConverter(typeof(UnixTimeMillisecondsJsonConverter))]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
-    public DateTimeOffset? Recorded { get; private set => field = value?.ToUniversalTime().TruncateToMillisecond(); }
+    public DateTimeOffset? Recorded
+    {
+        get; private set => field = value is { } recorded ? TruncateToMillisecond(recorded.ToUniversalTime()) : null;
+    }
 
     /// <summary>
     /// The identifier for the measure.
@@ -614,13 +623,13 @@ public sealed class Observation<TValue>
     /// <inheritdoc/>
     public override double ConvertValueToDouble()
     {
-        return ObservationValueExtensions.ToDouble(Value);
+        return ObservationValueNumber.ToDouble(Value);
     }
 
     /// <inheritdoc/>
     public override decimal ConvertValueToDecimal()
     {
-        return ObservationValueExtensions.ToDecimal(Value);
+        return ObservationValueNumber.ToDecimal(Value);
     }
 }
 
@@ -830,12 +839,12 @@ public sealed class Observation<TValue, TParam>
     /// <inheritdoc/>
     public override double ConvertValueToDouble()
     {
-        return ObservationValueExtensions.ToDouble(Value);
+        return ObservationValueNumber.ToDouble(Value);
     }
 
     /// <inheritdoc/>
     public override decimal ConvertValueToDecimal()
     {
-        return ObservationValueExtensions.ToDecimal(Value);
+        return ObservationValueNumber.ToDecimal(Value);
     }
 }

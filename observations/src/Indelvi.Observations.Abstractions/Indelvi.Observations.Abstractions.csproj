@@ -5,7 +5,7 @@
     <!-- The generated Count operators use the project's overflow context. Without it, a product wraps to a valid count. -->
     <CheckForOverflowUnderflow>true</CheckForOverflowUnderflow>
     <Description>Measurement levels, observation values, identifiers and contracts for measures and observations.</Description>
-    <PackageReleaseNotes>Count arithmetic throws on overflow, where a product could wrap to a valid count. A result below zero throws OverflowException instead of ArgumentOutOfRangeException. The IObservationValue getters throw by default, so a value type implements only its own.</PackageReleaseNotes>
+    <PackageReleaseNotes>Count arithmetic throws on overflow, where a product could wrap to a valid count. A result below zero throws OverflowException instead of ArgumentOutOfRangeException. The IObservationValue getters throw by default, so a value type implements only its own. An uninitialized YesNo throws InvalidOperationException when converted to a Boolean or number, where it read as No. MeasureId.FromUri and PredecessorId.FromUri give the text of an absolute URI the same identifier as the Uri. This changes identifiers derived from text with an upper-case host, a default port, escaped characters or no path. Identifiers derived from a Uri do not change. ObservationId.ToInt64 is an instance method, as on the other identifiers. The static method is obsolete.</PackageReleaseNotes>
   </PropertyGroup>
 
   <ItemGroup>
@@ -14,6 +14,6 @@
     <PackageReference Include="CommunityToolkit.Diagnostics" />
     <PackageReference Include="System.IO.Hashing" />
     <Using Include="CommunityToolkit.Diagnostics" />
-    <InternalsVisibleTo Include="Indelvi.Observations" />
+    <Compile Include="../Shared/ObservationValueNumber.cs" LinkBase="Shared" />
   </ItemGroup>
 </Project>

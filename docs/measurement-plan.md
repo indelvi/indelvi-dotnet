@@ -39,7 +39,7 @@ the [central versions](../Directory.Packages.props) used to build the source tre
 | Step | What to verify | Executable examples |
 | --- | --- | --- |
 | 1. Preserve the local model | Existing IDs, times, numeric discriminators, closed shapes and JSON round trips | [Observations](../observations/test/Indelvi.Observations.Tests/ObservationTests.cs), [shapes](../observations/test/Indelvi.Observations.Tests/ObservationShapeRegistryTests.cs) |
-| 2. Register trusted measures | URI, variable revision, procedure, codebook, target scheme and unit agree | [Catalogue](../observations/test/Indelvi.Observations.Tests/MeasureCatalogueTests.cs) |
+| 2. Register trusted measures | URI, variable revision, procedure, codebook, target scheme and unit agree | [Catalog](../observations/test/Indelvi.Observations.Tests/MeasureCatalogTests.cs) |
 | 3. Exercise recording and individual exchange | Conversions are exact, scope is independent and unrepresentable results remain available | [Exchange](../observations/test/Indelvi.Observations.Tests/ObservationExchangeTests.cs), [F# bindings](../observations/test/Indelvi.Observations.FSharp.Tests/BindingTests.fs) |
 | 4. Upgrade readers before writers | Reject incompatible mappings, retain failed positions and rehearse archive conversion | [Batches and datasets](../observations/test/Indelvi.Observations.Tests/BatchExchangeTests.cs), [migration](../observations/test/Indelvi.Observations.Tests/ObservationMigrationTests.cs) |
 | 5. Enable analysis per protocol | Verify exclusions, pairing, expected coverage and denominators | [Cohorts](../observations/test/Indelvi.Observations.Numerics.Tests/CohortTests.cs), [durations](../observations/test/Indelvi.Observations.Numerics.Tests/DurationTests.cs), [trials](../observations/test/Indelvi.Observations.Numerics.Tests/TrialTests.cs) |
@@ -58,7 +58,7 @@ models with the chosen sentinels and database constraints. See the
 The shared dataset carries definitions and observations. A separate
 [`BindingManifest`](../observations/src/Indelvi.Observations/BindingManifest.cs)
 records how to interpret them locally. Build it from trusted registrations with
-`BindingManifest.Create(catalogue, sourceKey, catalogueRevision)`. Use one immutable
+`BindingManifest.Create(catalog, sourceKey, catalogRevision)`. Use one immutable
 positive revision per mapping snapshot within the source.
 
 | Format 1 fields | Purpose |
@@ -69,22 +69,23 @@ positive revision per mapping snapshot within the source.
 | `extensive`, `aggregation`, optional `aggregationProtocol` | Record extensivity and the descriptive or protocol-specific rule |
 | `targetScheme`, `targetType`, `codecRevision` | For targeted bindings only, identify the vocabulary, `integer` or `text` and codec revision 1 |
 
-`Write` produces the mapping. `Verify` checks byte and depth limits, rejects duplicate
+`WriteAsync` produces the mapping. `VerifyAsync` checks byte and depth limits, rejects duplicate
 properties and compares the parsed document against the expected snapshot, including
 binding order. It does not authenticate the sender. Keep the local names, statements,
-sequence, decoder implementation and protocol documents with the trusted catalogue.
-The file cannot install a codec or decide whether an attempt qualifies.
+sequence, decoder implementation and protocol documents with the trusted catalog.
+The file cannot install a codec or decide whether an attempt qualifies. Format 1 keeps the
+spelling `catalogueRevision`, although the property is `CatalogRevision`.
 
 Default `descriptive` bindings retain their existing format 1 representation. For
 `disjointDurations` or `disjointTrials`, supply the protocol key and issue a new
-catalogue revision. Upgrade readers before sending that mapping. A reader expecting
+catalog revision. Upgrade readers before sending that mapping. A reader expecting
 a descriptive snapshot will reject it. Also revise the mapping when a procedure,
-target scheme, codec or shared definition changes. A catalogue revision and an
+target scheme, codec or shared definition changes. A catalog revision and an
 individual variable's definition revision serve different purposes.
 
 ## Inventory the archive
 
-Work on one source and historical catalogue revision at a time. Preserve a read-only
+Work on one source and historical catalog revision at a time. Preserve a read-only
 copy of the declarations, records, scope assignments and protocol evidence. Give
 [`ObservationMigration.Inspect`](../observations/src/Indelvi.Observations/ObservationMigration.cs)
 all declarations, including duplicates. The first declaration appears in `Inventory`
@@ -107,7 +108,7 @@ the storage unit in place would silently reinterpret every existing answer.
 This complete C# example uses `Indelvi.Observations`. Source revision 1 stored seconds.
 Destination revision 2 uses a new URI for minutes. The example deliberately exports a
 **partial** dataset to show how to retain the rejected position. In a full migration,
-resolve every rejection and call `preview.Write(data, metadata)` with the default policy.
+resolve every rejection and call `preview.WriteAsync(data, metadata)` with the default policy.
 
 ```csharp
 using System;
@@ -119,16 +120,16 @@ using Indelvi.Observations;
 
 static Measure<Amount> Practice(string unit) => new(
     new Uri("https://example.org/measures/practice-" + unit),
-    MeasurementLevel.Ratio, "Practice", "Time spent practising independently.",
+    MeasurementLevel.Ratio, "Practice", "Time spent practicing independently.",
     unit: unit, isExtensive: true);
 
 var seconds = Practice("s");
 var minutes = Practice("min");
 var binding = MeasureBinding.Duration(minutes, new DefinitionId("practice.duration", 2),
     procedureKey: "independent-v1", maximum: 240m);
-var catalogue = MeasureCatalogue.Create(ObservationShapeRegistry.Default, binding);
+var catalog = MeasureCatalog.Create(ObservationShapeRegistry.Default, binding);
 var scope = new ExchangeScope("child-7", "timer-1");
-var manifest = BindingManifest.Create(catalogue, scope.SourceKey, catalogueRevision: 2);
+var manifest = BindingManifest.Create(catalog, scope.SourceKey, catalogRevision: 2);
 var mapping = new Dictionary<MeasureId, MeasureId> { [seconds.Id] = minutes.Id };
 var plan = ObservationMigration.Inspect(manifest, 1, [seconds], mapping);
 
@@ -142,13 +143,13 @@ if (plan.Inventory[0].Status != MigrationStatus.Convertible ||
 
 using var data = new MemoryStream();
 using var metadata = new MemoryStream();
-preview.Write(data, metadata, allowPartial: true);
+await preview.WriteAsync(data, metadata, allowPartial: true);
 data.Position = metadata.Position = 0;
 
 var limits = new Axiotypic.Observations.ObservationDatasetLimits(
     maxBytes: 65536, maxDepth: 16, maxDefinitions: 1,
     maxCategories: 0, maxBatches: 1, maxRows: 1);
-var restored = ObservationExchange.ImportDataset(
+var restored = await ObservationExchange.ImportDatasetAsync(
     manifest, metadata, 8192, 8, data, limits, (batch, row) => scope);
 if (restored.ImportedCount != 1 || restored.Rows[0].Local is not Observation<Amount> copy ||
     copy.Id != first.Id || copy.Time != first.Time || copy.Recorded != first.Recorded ||
@@ -173,7 +174,7 @@ retain their individual archive positions.
    null when unknown. The constant scope above works only for a single known case and
    source. The plan neither assigns IDs nor consults a clock.
 2. Reconcile `AcceptedCount + RejectedCount` with the archive size and review `IssueCounts`.
-   Keep `SourceCatalogueRevision`, the crosswalk, the manifest and every preview row.
+   Keep `SourceCatalogRevision`, the crosswalk, the manifest and every preview row.
    Each `SourceIndex` links an `Original` to its `Candidate` and output `BatchIndex` and
    `RowIndex`, or to an `Issue`. Accepted rows retain their order. A change of registration
    starts a new batch. A rejection consumes no output position.
@@ -181,10 +182,10 @@ retain their individual archive positions.
    `FileMode.CreateNew` alongside the archive. The caller owns both streams. The two
    writes are independent. If either fails, discard the incomplete pair and retry with
    new destinations. The default writer refuses any rejected rows.
-4. Reopen both files with the intended reader and trusted catalogue. Set limits for the
+4. Reopen both files with the intended reader and trusted catalog. Set limits for the
    manifest and dataset separately. Dataset row and category limits apply across the
    whole document. Compare every restored ID, time, target, case, source and value with
-   the approved preview. Account for any authorised exclusions separately.
+   the approved preview. Account for any authorized exclusions separately.
 5. Switch readers only after both files and the position report agree. Retain the
    original archive and its reader so that reverting the switch restores the previous
    interpretation. The library provides in-process APIs. The application owns file
@@ -217,7 +218,10 @@ git fetch origin --tags
 
 The first script tests the release rules. The [validator](../observations/eng/Validate-Packages.ps1)
 rebuilds the baseline packages from their release sources in a separate directory.
-.NET package validation compares each current public API with its own baseline.
+.NET package validation compares each current public API with its own baseline. It fails on a
+breaking change unless the project's `CompatibilitySuppressions.xml` accepts it. Review each new
+entry, add the change to the release notes, and regenerate the file by packing with
+`-p:ApiCompatGenerateSuppressionFile=true` and the validator's baseline options.
 
 | Package | Baseline | Source |
 | --- | --- | --- |
@@ -228,7 +232,7 @@ rebuilds the baseline packages from their release sources in a separate director
 
 The EF Core release has no family tag. Its [version pin](../observations/test/PackageConsumers/Directory.Packages.props)
 records the full source commit. The validator also checks each current package's
-dependencies, target framework, assembly, XML documentation, licence, README,
+dependencies, target framework, assembly, XML documentation, license, README,
 symbols and repository commit.
 
 The [consumer projects](../observations/test/PackageConsumers) first run against the
@@ -316,7 +320,8 @@ If the contents differ, stop and investigate. Allocate a new version for a chang
 package. Never move a release tag or replace a published package.
 
 After successful publication, remove the released packages' `ReleaseCandidate`
-attributes and update their baselines to the published versions. Remove any previous
+attributes and update their baselines to the published versions. Delete their
+`CompatibilitySuppressions.xml`, because the new baseline includes those changes. Remove any previous
 `BaselineCommit` override when a new family tag supplies the baseline. Update the
 published versions in this guide and in the [package README](../observations/README.md#published-packages).
 

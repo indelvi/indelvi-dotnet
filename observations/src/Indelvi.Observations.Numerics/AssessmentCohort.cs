@@ -38,7 +38,7 @@ public static class AssessmentCohort
             throw new ArgumentException("A targeted measure requires one target.", nameof(selection));
         }
 
-        handle.Target.Decode(target);
+        _ = handle.Target.Decode(target);
         return new(handle.Measure, handle.Aggregation, handle.Variable, handle.ProcedureKey, batch, selection, handle.Target.Scheme);
     }
 
@@ -82,7 +82,7 @@ public sealed class AssessmentCohort<T> where T : notnull, IEquatable<T>
         Eligibility = new bool[batch.Count];
         _exclusions = new AssessmentExclusion?[batch.Count];
         var records = new Dictionary<(string Source, string Record), int>();
-        for (int i = 0; i < batch.Count; i++)
+        for (var i = 0; i < batch.Count; i++)
         {
             var row = batch[i];
             var context = row.Context;
@@ -125,17 +125,20 @@ public sealed class AssessmentCohort<T> where T : notnull, IEquatable<T>
     internal bool[] Eligibility { get; }
 
     /// <summary>The protocol exclusion at an original index, or null if eligible.</summary>
-    public AssessmentExclusion? ExclusionAt(int sourceIndex) => _exclusions[sourceIndex];
+    public AssessmentExclusion? ExclusionAt(int sourceIndex)
+    {
+        return _exclusions[sourceIndex];
+    }
 
     /// <summary>Projects the original batch using one eligibility bit per source position.</summary>
     public AssessmentProjection<T> Project(string name, MissingPolicy missingPolicy)
     {
         var column = MeasuredColumn.Project(Source, name, missingPolicy, Eligibility);
         var rows = new AssessmentRow[Source.Count];
-        int next = 0;
-        for (int i = 0; i < Source.Count; i++)
+        var next = 0;
+        for (var i = 0; i < Source.Count; i++)
         {
-            bool retained = next < column.SourceIndices.Count && column.SourceIndices[next] == i;
+            var retained = next < column.SourceIndices.Count && column.SourceIndices[next] == i;
             rows[i] = new(i, Source[i].Context, Source[i].Reason, retained ? next++ : null,
                 retained ? null : _exclusions[i] ?? AssessmentExclusion.Missing);
         }

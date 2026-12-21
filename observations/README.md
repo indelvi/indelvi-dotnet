@@ -13,7 +13,7 @@ and its abstractions use the `Indelvi.Observations` namespace.
 | --- | --- | --- |
 | `Indelvi.Observations.Abstractions` | `0.1.0` | Define a value or parameter, or work with the `IMeasure` and `IObservation` interfaces. |
 | `Indelvi.Observations` | `0.2.0-preview.1` | Create measures, record observations and exchange or migrate batches. Depends on the abstractions. |
-| `Indelvi.Observations.Numerics` | `0.2.0-preview.1` | Select cohorts, align attempts, project values and check coverage before summarising results. Depends on the recording package. |
+| `Indelvi.Observations.Numerics` | `0.2.0-preview.1` | Select cohorts, align attempts, project values and check coverage before summarizing results. Depends on the recording package. |
 | `Indelvi.Observations.EntityFrameworkCore` | `0.2.0` | Map identifiers, counts, amounts, binary choices and ratings to database columns. Uses the stable abstractions and EF Core. |
 
 Choose the EF Core adapter alone for persistence without the recording and analysis previews.
@@ -46,12 +46,12 @@ if (restored is Observation<Count> count)
 }
 ```
 
-Serialising through the base type includes the numeric discriminator. Its JSON property is
+Serializing through the base type includes the numeric discriminator. Its JSON property is
 `d` for an observation and `type` for a measure. Observations store times in UTC and write
 them as Unix milliseconds. Both `Observation` and `IObservation` include the recording time
 (`r`) for historical observations.
 
-Every compact answer requires `v`. A parameterised answer also requires `p`. An explicit
+Every compact answer requires `v`. A parameterized answer also requires `p`. An explicit
 zero, false or Never remains a present answer. Reuse the options from `CreateJsonOptions`
 when reading archives. They reject duplicate properties and allow omitted recording times
 and default measure sequence numbers. With your own options, set `AllowDuplicateProperties`
@@ -71,7 +71,7 @@ To distinguish individual items within a measure, implement `IObservationParamet
 `ObservationShape.Create<TValue, TParam>` with a distinct measure type. Add the shape with
 `WithShapes`. Call `CreateJsonOptions` on the resulting registry with your resolver.
 If you generate JSON metadata at build time, include both derived types in the context,
-pass that context to `CreateJsonOptions` and serialise through the returned options.
+pass that context to `CreateJsonOptions` and serialize through the returned options.
 
 `ObservationComparer.Measurement` orders parameters of the same type by their integer or
 ordinal text identifiers. If distinct parameters can share an identifier, supply your own
@@ -79,7 +79,7 @@ comparer for sorted collections.
 
 ## Bind a measure and exchange an answer
 
-Use a catalogue to associate a local URI with an exact definition revision, a procedure and
+Use a catalog to associate a local URI with an exact definition revision, a procedure and
 a registered JSON shape. The stored unit comes from the measure. Pass a quantity in its
 original unit and the recording API converts it exactly before checking the bounds.
 
@@ -90,12 +90,12 @@ using Axiotypic.Values.Units;
 using Indelvi.Observations;
 
 var practice = new Measure<Amount>(new Uri("https://example.org/measures/practice-v1"),
-    MeasurementLevel.Ratio, "Practice", "Time spent practising.",
+    MeasurementLevel.Ratio, "Practice", "Time spent practicing.",
     unit: "min", isExtensive: true);
 var binding = MeasureBinding.Duration(practice, new DefinitionId("practice.duration", 1),
     procedureKey: "independent-v1", maximum: 240m);
-var catalogue = MeasureCatalogue.Create(ObservationShapeRegistry.Default, binding);
-var handle = catalogue.Resolve<Amount, decimal>(practice.Id);
+var catalog = MeasureCatalog.Create(ObservationShapeRegistry.Default, binding);
+var handle = catalog.Resolve<Amount, decimal>(practice.Id);
 var input = new DecimalQuantity(90m, KnownUnits.Second);
 var local = AssessmentRecording.RecordQuantity(handle, input, TimeProvider.System);
 
@@ -110,7 +110,7 @@ minutes is inexact. Use a finer storage unit or record a separately documented r
 decision. An unbound measure still works with the original local factories and JSON.
 
 For ratings use `MeasureBinding.SpeechClarity`, `Completeness`, `BehaviorFrequency` or
-`Binary`. Use `AbsoluteCount` for counts with implicit unit one. A parameterised rating
+`Binary`. Use `AbsoluteCount` for counts with implicit unit one. A parameterized rating
 requires its closed shape and a reversible `TargetCodec.Integer` or `TargetCodec.Text`.
 For example, `word-v1:17` identifies a word in a vocabulary. The case identifies the child.
 
@@ -122,7 +122,7 @@ to retain the original offsets and result availability.
 
 ## Measured input in F#
 
-Reference `Axiotypic.Values.FSharp` in the F# caller. The same .NET catalogue and recording
+Reference `Axiotypic.Values.FSharp` in the F# caller. The same .NET catalog and recording
 methods accept quantities from its unit bindings. The following function requires seconds.
 
 ```fsharp
@@ -139,7 +139,7 @@ let recordTimer (handle: RegisteredMeasure<Amount, decimal>) (elapsed: decimal<s
 Use `recordTimer handle 90M<s>` for the duration above. F# checks the source unit at compile
 time. The registration connects that quantity to the unit used by the local `Amount`.
 The [F# examples](https://github.com/indelvi/indelvi-dotnet/blob/main/docs/measurement-fsharp.md)
-also exchange a batch, compute a measured mean and summarise ordered ratings.
+also exchange a batch, compute a measured mean and summarize ordered ratings.
 
 ## Exchange a batch or dataset
 
@@ -152,7 +152,7 @@ using var wire = new System.IO.MemoryStream();
 Axiotypic.Observations.ObservationJson.WriteBatch(wire, batch);
 wire.Position = 0;
 var copy = Axiotypic.Observations.ObservationJson.ReadBatch<decimal>(
-    wire, catalogue.Variables, new Axiotypic.Observations.ObservationJsonLimits(65536, 16, 1));
+    wire, catalog.Variables, new Axiotypic.Observations.ObservationJsonLimits(65536, 16, 1));
 var report = ObservationExchange.ImportBatch(handle, copy, _ => scope);
 foreach (var row in report.Rows)
 {
@@ -174,22 +174,22 @@ The manifest tells the reader which local measure, JSON shape, procedure and tar
 each shared definition stands for.
 
 ```csharp
-var manifest = BindingManifest.Create(catalogue, scope.SourceKey, catalogueRevision: 2);
-var dataset = Axiotypic.Observations.ObservationDataset.Create(catalogue.Variables, batch);
+var manifest = BindingManifest.Create(catalog, scope.SourceKey, catalogRevision: 2);
+var dataset = Axiotypic.Observations.ObservationDataset.Create(catalog.Variables, batch);
 using var metadata = new System.IO.MemoryStream();
 using var data = new System.IO.MemoryStream();
-manifest.Write(metadata);
+await manifest.WriteAsync(metadata);
 Axiotypic.Observations.ObservationJson.WriteDataset(data, dataset);
 metadata.Position = data.Position = 0;
 var limits = new Axiotypic.Observations.ObservationDatasetLimits(
     maxBytes: 65536, maxDepth: 16, maxDefinitions: 1, maxCategories: 0, maxBatches: 1, maxRows: 1);
-var results = ObservationExchange.ImportDataset(
+var results = await ObservationExchange.ImportDatasetAsync(
     manifest, metadata, 8192, 8, data, limits, (batchIndex, rowIndex) => scope);
 ```
 
-Use the stream overload for incoming files. It verifies the manifest, bounds the dataset and
+Use `ImportDatasetAsync` for incoming files. It verifies the manifest, bounds the dataset and
 checks every supplied definition before it calls the scope callback. A malformed file raises
-a JSON exception, and an incompatible catalogue fails the import. Neither file can load a
+a JSON exception, and an incompatible catalog fails the import. Neither file can load a
 codec. Keep `results.Source`, because it holds the original rows for every reported issue.
 
 The API guide explains [conflicts and row diagnostics](https://github.com/indelvi/indelvi-dotnet/blob/main/docs/observations.md#batch-and-dataset-exchange).
@@ -206,7 +206,7 @@ minutes, while one second is rejected.
 The [migration guide](https://github.com/indelvi/indelvi-dotnet/blob/main/docs/measurement-plan.md#inventory-the-archive)
 has a complete example and the checks to make before switching readers.
 
-## Analyse an assessment cohort
+## Analyze an assessment cohort
 
 Reference `Indelvi.Observations.Numerics` in the analysis project. The recording packages
 remain independent of Numerics and F#. Using the duration handle and batch above, select
@@ -236,13 +236,13 @@ The API guide covers [missing answers, category counts and approximate columns](
 ### Total a duration
 
 Bindings default to descriptive summaries. To permit totals, apply a rule **before**
-building the catalogue. For example, the following protocol covers one 90-second
+building the catalog. For example, the following protocol covers one 90-second
 session. In an application, look up the session window independently for each source
 and record. The expected window applies to each selected case.
 
 ```csharp
 var sessions = binding.WithAggregation(AggregationRule.DisjointDurations("session-v1"));
-var registered = MeasureCatalogue.Create(ObservationShapeRegistry.Default, sessions)
+var registered = MeasureCatalog.Create(ObservationShapeRegistry.Default, sessions)
     .Resolve<Amount, decimal>(practice.Id);
 var timed = Indelvi.Observations.Numerics.AssessmentCohort.Select(registered, batch, selection);
 var window = Axiotypic.Observations.EffectiveTime.During(local.Time, local.Time.AddSeconds(90));
@@ -274,13 +274,20 @@ reading.Property(r => r.Distance).HasConversion(AmountToDecimalConverter.Default
 ```
 
 The first three converters store signed 64-bit integers. The amount converter passes the
-`decimal` value to the database provider without rounding it. Choose a column that can
-store both the whole and fractional digits your measurements need.
+`decimal` value to the database provider without rounding it. It asks for a precision of
+28 and a scale of 16, which is `decimal(28,16)` on SQL Server. That column holds the 12
+whole digits of the largest `Amount` and 16 fractional digits.
 
-A `decimal(28, 16)` column allows 12 whole digits and 16 fractional digits. A valid
-`Amount` such as `0.00000000000000001` needs 17 fractional digits and can round to zero
-in that column. For finer measurements, choose a higher scale and enough precision for
-the whole digits, or use another storage format that preserves the value.
+A valid `Amount` such as `0.00000000000000001` needs 17 fractional digits and can round
+to zero in that column. For finer measurements, or to keep an existing column, set both the
+precision and the scale with `HasPrecision`, or set the type with `HasColumnType`. Allow
+enough precision for the whole digits.
+
+Version 0.2.0 of the package left the choice to the provider. SQL Server then used
+`decimal(18,2)`, which rounds to two decimal places. When you upgrade, the next migration
+changes each amount column that has no precision or type of its own. It also changes one that
+sets a precision without a scale, which now takes the scale of 16. Values that were already
+rounded stay rounded.
 
 The default converters throw `InvalidOperationException` when a stored value falls outside
 the model type's range. Counts and amounts can be zero. An observation identifier is from 1
@@ -297,7 +304,7 @@ to 9007199254740991 and a measure identifier is from 100000000001 to 99999999999
 | `CompletenessToByteConverter` | 10 Partial, 50 Developing, 90 Complete |
 
 Use each converter's `Default` instance with `HasConversion`. The rating converters reject
-unknown codes. Zero means Never only for frequency. An uninitialised `YesNo` has no answer,
+unknown codes. Zero means Never only for frequency. An uninitialized `YesNo` has no answer,
 so the converter rejects it. Use `YesNo.No` to store No. For missing observations, use a nullable
 property and column. EF Core passes nulls through without calling the converter.
 
@@ -307,7 +314,7 @@ EF Core 11 writes the default identifier as zero when it generates a compiled mo
 It converts that zero back to the default identifier when it loads the model.
 For compiled models, use `ObservationIdToInt64Converter.WithZeroSentinel` and
 `MeasureIdToInt64Converter.WithZeroSentinel` in place of the two `Default` instances above.
-These converters also read zero from a row as an uninitialised identifier, so use them
+These converters also read zero from a row as an uninitialized identifier, so use them
 only when the database enforces the valid identifier ranges. All other values pass
 through the same validation as the default converters.
 

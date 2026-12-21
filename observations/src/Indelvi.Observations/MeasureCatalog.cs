@@ -33,20 +33,26 @@ internal sealed class Binding(
     internal Type ObservationType => observationType;
     internal object? TargetIdentity => targetIdentity;
     public AggregationRule Aggregation { get; } = aggregation ?? AggregationRule.Descriptive;
-    internal IExchangeRegistration Register(ObservationShape shape) => register(shape, Aggregation);
-    internal Binding WithAggregation(AggregationRule rule) =>
-        new(Measure, Variable, ProcedureKey, ObservationType, TargetIdentity, register, rule);
+    internal IExchangeRegistration Register(ObservationShape shape)
+    {
+        return register(shape, Aggregation);
+    }
+
+    internal Binding WithAggregation(AggregationRule rule)
+    {
+        return new(Measure, Variable, ProcedureKey, ObservationType, TargetIdentity, register, rule);
+    }
 }
 
 /// <summary>Checks local shapes, identifiers and protocols before issuing typed registrations.</summary>
-/// <remarks>Build a new immutable catalogue for each configuration revision.</remarks>
-public sealed class MeasureCatalogue
+/// <remarks>Build a new immutable catalog for each configuration revision.</remarks>
+public sealed class MeasureCatalog
 {
     private readonly Dictionary<MeasureId, IExchangeRegistration> _handles = [];
 
     internal IEnumerable<IExchangeRegistration> Registrations => _handles.Values;
 
-    private MeasureCatalogue(ObservationShapeRegistry shapes, IMeasureBinding[] bindings)
+    private MeasureCatalog(ObservationShapeRegistry shapes, IMeasureBinding[] bindings)
     {
         var entries = new Dictionary<MeasureId, Binding>();
         foreach (var candidate in bindings)
@@ -80,66 +86,71 @@ public sealed class MeasureCatalogue
             }
 
             var shape = shapes.Shapes.FirstOrDefault(s => s.MeasureDerivedType == measure.GetType()
-                && s.ObservationDerivedType == binding.ObservationType);
-            if (shape is null)
-            {
-                throw new ArgumentException("The registry lacks the closed measure and observation shape.", nameof(shapes));
-            }
-
+                && s.ObservationDerivedType == binding.ObservationType) ?? throw new ArgumentException("The registry lacks the closed measure and observation shape.", nameof(shapes));
             entries.Add(measure.Id, binding);
             _handles.Add(measure.Id, binding.Register(shape));
         }
 
-        Variables = VariableCatalogue.Create(entries.Values.Select(b => b.Variable).ToArray());
+        Variables = VariableCatalogue.Create([.. entries.Values.Select(b => b.Variable)]);
     }
 
     /// <summary>The shared definitions, indexed by exact key and revision.</summary>
     public VariableCatalogue Variables { get; }
 
     /// <summary>Validates the entire configuration. Repeating an equivalent binding is harmless.</summary>
-    public static MeasureCatalogue Create(ObservationShapeRegistry shapes, params IMeasureBinding[] bindings)
+    public static MeasureCatalog Create(ObservationShapeRegistry shapes, params IMeasureBinding[] bindings)
     {
         ArgumentNullException.ThrowIfNull(shapes);
         ArgumentNullException.ThrowIfNull(bindings);
-        return new MeasureCatalogue(shapes, bindings);
+        return new MeasureCatalog(shapes, bindings);
     }
 
     /// <summary>Gets a registered plain measure with the requested wrapper and stored type.</summary>
     public RegisteredMeasure<TValue, TStored> Resolve<TValue, TStored>(MeasureId id)
         where TValue : struct, IEquatable<TValue>, IObservationValue
-        where TStored : notnull =>
-        TryResolve<TValue, TStored>(id, out var handle, out var issue) ? handle : throw issue.ToException();
+        where TStored : notnull
+    {
+        return TryResolve<TValue, TStored>(id, out var handle, out var issue) ? handle : throw issue.ToException();
+    }
 
     /// <summary>Gets a registered measure with the requested wrapper, parameter and stored type.</summary>
     public RegisteredMeasure<TValue, TParam, TStored> Resolve<TValue, TParam, TStored>(MeasureId id)
         where TValue : struct, IEquatable<TValue>, IObservationValue
         where TParam : struct, IEquatable<TParam>, IObservationParameter
-        where TStored : notnull =>
-        TryResolve<TValue, TParam, TStored>(id, out var handle, out var issue) ? handle : throw issue.ToException();
+        where TStored : notnull
+    {
+        return TryResolve<TValue, TParam, TStored>(id, out var handle, out var issue) ? handle : throw issue.ToException();
+    }
 
     /// <summary>Tries to resolve a plain measure by identifier and closed types.</summary>
     public bool TryResolve<TValue, TStored>(MeasureId id,
         [NotNullWhen(true)] out RegisteredMeasure<TValue, TStored>? handle,
         [NotNullWhen(false)] out AssessmentIssue? issue)
         where TValue : struct, IEquatable<TValue>, IObservationValue
-        where TStored : notnull => TryGet(id, out handle, out issue);
+        where TStored : notnull
+    {
+        return TryGet(id, out handle, out issue);
+    }
 
-    /// <summary>Tries to resolve a parameterised measure by identifier and closed types.</summary>
+    /// <summary>Tries to resolve a parameterized measure by identifier and closed types.</summary>
     public bool TryResolve<TValue, TParam, TStored>(MeasureId id,
         [NotNullWhen(true)] out RegisteredMeasure<TValue, TParam, TStored>? handle,
         [NotNullWhen(false)] out AssessmentIssue? issue)
         where TValue : struct, IEquatable<TValue>, IObservationValue
         where TParam : struct, IEquatable<TParam>, IObservationParameter
-        where TStored : notnull => TryGet(id, out handle, out issue);
+        where TStored : notnull
+    {
+        return TryGet(id, out handle, out issue);
+    }
 
     private bool TryGet<T>(MeasureId id, [NotNullWhen(true)] out T? handle,
         [NotNullWhen(false)] out AssessmentIssue? issue) where T : class
     {
-        bool found = _handles.TryGetValue(id, out var entry);
+        var found = _handles.TryGetValue(id, out var entry);
         handle = entry as T;
         issue = handle is not null ? null : found
             ? new AssessmentIssue("ShapeMismatch", "measure", "The requested types do not match the binding.")
-            : new AssessmentIssue("UnknownMeasure", "measure", "This measure is absent from the catalogue.");
+            : new AssessmentIssue("UnknownMeasure", "measure", "This measure is absent from the catalog.");
         return handle is not null;
     }
 }

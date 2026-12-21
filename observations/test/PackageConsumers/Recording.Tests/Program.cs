@@ -27,7 +27,7 @@ if (JsonSerializer.Deserialize(archive, type) is not Observation<Amount> origina
 var practice = new Measure<Amount>(new Uri("https://example.org/practice-v1"),
     MeasurementLevel.Ratio, "Practice", "Duration", unit: "min", isExtensive: true);
 var binding = MeasureBinding.Duration(practice, new DefinitionId("duration", 1), "timer", 240m);
-var handle = MeasureCatalogue.Create(ObservationShapeRegistry.Default, binding)
+var handle = MeasureCatalog.Create(ObservationShapeRegistry.Default, binding)
     .Resolve<Amount, decimal>(practice.Id);
 var scope = new ExchangeScope("child", "device");
 var local = AssessmentRecording.RecordQuantity(handle,

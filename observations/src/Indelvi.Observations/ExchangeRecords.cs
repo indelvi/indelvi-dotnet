@@ -12,17 +12,27 @@ internal sealed class ExchangeRecords
     // A null entry marks an ambiguous key permanently, including copies seen before the conflict.
     private readonly Dictionary<(string Source, string Record), object?> _first = [];
 
-    public static AssessmentIssue Conflict() => new("RecordConflict", "context.recordKey",
+    public static AssessmentIssue Conflict()
+    {
+        return new("RecordConflict", "context.recordKey",
         "The same source and record key identify different answers.");
+    }
 
     public bool TryAdd<T>(Shared.Observation<T> row) where T : notnull
     {
         var context = row.Context;
         // The normal per-row validation reports an absent key. It cannot identify another record.
-        if (context.SourceKey is not { } source || context.RecordKey is not { } record) return true;
+        if (context.SourceKey is not { } source || context.RecordKey is not { } record)
+        {
+            return true;
+        }
 
         var key = (source, record);
-        if (_first.TryAdd(key, row)) return true;
+        if (_first.TryAdd(key, row))
+        {
+            return true;
+        }
+
         if (_first[key] is Shared.Observation<T> original && original.Definition.Id == row.Definition.Id &&
             original.Context == context && original.Reason == row.Reason &&
             (!row.HasValue || row.Value.Equals(original.Value)))
@@ -34,7 +44,9 @@ internal sealed class ExchangeRecords
         return false;
     }
 
-    public bool IsConflict(Shared.ObservationContext context) =>
-        context.SourceKey is { } source && context.RecordKey is { } record &&
+    public bool IsConflict(Shared.ObservationContext context)
+    {
+        return context.SourceKey is { } source && context.RecordKey is { } record &&
         _first.TryGetValue((source, record), out var first) && first is null;
+    }
 }

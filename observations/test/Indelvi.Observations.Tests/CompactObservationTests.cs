@@ -9,7 +9,7 @@ namespace Indelvi.Observations;
 
 public sealed class CompactObservationTests
 {
-    private static readonly JsonSerializerOptions IgnoreDefaults = new()
+    private static readonly JsonSerializerOptions s_ignoreDefaults = new()
     {
         DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingDefault,
     };
@@ -34,23 +34,23 @@ public sealed class CompactObservationTests
         Assert.Null(reflected.Recorded);
         Assert.Equal(json, JsonSerializer.Serialize(reflected));
         Assert.Equal(json, JsonSerializer.Serialize(generated!, JsonContext.Default.Observation));
-        Assert.Throws<JsonException>(() => JsonSerializer.Deserialize<Observation>(incomplete));
-        Assert.Throws<JsonException>(() => JsonSerializer.Deserialize(incomplete, JsonContext.Default.Observation));
+        _ = Assert.Throws<JsonException>(() => JsonSerializer.Deserialize<Observation>(incomplete));
+        _ = Assert.Throws<JsonException>(() => JsonSerializer.Deserialize(incomplete, JsonContext.Default.Observation));
     }
 
     [Theory]
-    [InlineData("""{"i":1,"t":946684800000,"m":203189995833,"v":"0"}""")]
-    [InlineData("""{"i":1,"t":946684800000,"m":203189995833,"p":{"Value":0}}""")]
+    [InlineData(/*lang=json,strict*/ """{"i":1,"t":946684800000,"m":203189995833,"v":"0"}""")]
+    [InlineData(/*lang=json,strict*/ """{"i":1,"t":946684800000,"m":203189995833,"p":{"Value":0}}""")]
     public void TargetedAnswersRequireBothParameterAndValue(string json)
     {
-        Assert.Throws<JsonException>(() => JsonSerializer.Deserialize<Observation<Binary, TestParameter>>(json));
-        Assert.Throws<JsonException>(() => JsonSerializer.Deserialize(json, JsonContext.Default.ObservationBinaryTestParameter));
+        _ = Assert.Throws<JsonException>(() => JsonSerializer.Deserialize<Observation<Binary, TestParameter>>(json));
+        _ = Assert.Throws<JsonException>(() => JsonSerializer.Deserialize(json, JsonContext.Default.ObservationBinaryTestParameter));
     }
 
     [Fact]
-    public void InitialisingAValueCannotBypassRatingValidation()
+    public void InitializingAValueCannotBypassRatingValidation()
     {
-        Assert.Throws<ArgumentException>(() =>
+        _ = Assert.Throws<ArgumentException>(() =>
             new Observation<SpeechClarity>(TestMeasures.SpeechClarityMeasure, SpeechClarity.Clear, TimeProvider.System)
             {
                 Value = default,
@@ -69,13 +69,13 @@ public sealed class CompactObservationTests
         const string json = """{"d":9101,"i":1,"t":946684800000,"m":203189995833,"p":{"Value":0},"v":"0"}""";
         var answer = JsonSerializer.Deserialize<Observation>(json, options);
         Assert.Equal(json, JsonSerializer.Serialize(answer, options));
-        Assert.Throws<JsonException>(() => JsonSerializer.Deserialize<Observation>(
+        _ = Assert.Throws<JsonException>(() => JsonSerializer.Deserialize<Observation>(
             """{"d":9101,"i":1,"t":946684800000,"m":203189995833,"v":"0"}""", options));
-        Assert.Throws<JsonException>(() => JsonSerializer.Deserialize<Observation>(
+        _ = Assert.Throws<JsonException>(() => JsonSerializer.Deserialize<Observation>(
             """{"d":9101,"i":1,"t":946684800000,"m":203189995833,"p":{"Value":0},"p":{"Value":1},"v":"0"}""", options));
-        Assert.Throws<JsonException>(() => JsonSerializer.Deserialize<Observation>(
+        _ = Assert.Throws<JsonException>(() => JsonSerializer.Deserialize<Observation>(
             """{"d":2010,"i":1,"t":946684800000,"m":203189995833,"v":90,"v":0}""", options));
-        Assert.Throws<JsonException>(() => JsonSerializer.Deserialize<Observation>(
+        _ = Assert.Throws<JsonException>(() => JsonSerializer.Deserialize<Observation>(
             """{"d":2010,"i":1,"t":946684800000,"m":203189995833,"v":90,"\u0076":90}""", options));
     }
 
@@ -88,7 +88,7 @@ public sealed class CompactObservationTests
         Assert.Equal(Binary.False, row.Value);
         Assert.Equal(new TestParameter(0), row.Parameter);
         Assert.Equal(json, JsonSerializer.Serialize(row));
-        var copy = JsonSerializer.Deserialize<Observation<Binary, TestParameter>>(JsonSerializer.Serialize(row, IgnoreDefaults));
+        var copy = JsonSerializer.Deserialize<Observation<Binary, TestParameter>>(JsonSerializer.Serialize(row, s_ignoreDefaults));
         Assert.Equal(row, copy);
     }
 }

@@ -62,8 +62,15 @@ public readonly partial struct YesNo
     /// Returns the <see cref="bool"/> equivalent of this value, where <see cref="Yes"/> is
     /// <see langword="true"/> and <see cref="No"/> is <see langword="false"/>.
     /// </summary>
+    /// <exception cref="InvalidOperationException">The value is uninitialized, so it is neither
+    /// <see cref="Yes"/> nor <see cref="No"/>.</exception>
     public bool ToBoolean()
     {
+        if (this == default)
+        {
+            throw new InvalidOperationException("An uninitialized YesNo is neither Yes nor No.");
+        }
+
         return this == Yes;
     }
 
@@ -82,6 +89,7 @@ public readonly partial struct YesNo
     }
 
     /// <inheritdoc/>
+    /// <exception cref="InvalidOperationException">The value is uninitialized.</exception>
     public bool GetBinary()
     {
         return ToBoolean();
@@ -90,6 +98,7 @@ public readonly partial struct YesNo
     /// <summary>
     /// Converts a <see cref="YesNo"/> to a <see cref="bool"/>.
     /// </summary>
+    /// <exception cref="InvalidOperationException">The value is uninitialized.</exception>
     public static implicit operator bool(YesNo value)
     {
         return value.ToBoolean();

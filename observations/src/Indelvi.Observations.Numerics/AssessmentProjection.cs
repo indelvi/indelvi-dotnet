@@ -13,7 +13,10 @@ public sealed record AssessmentRow(int SourceIndex, ObservationContext Context, 
 /// <summary>The outcome for every original row, including rows outside the selection.</summary>
 public sealed class AssessmentReport
 {
-    internal AssessmentReport(AssessmentRow[] rows) => Rows = Array.AsReadOnly(rows);
+    internal AssessmentReport(AssessmentRow[] rows)
+    {
+        Rows = Array.AsReadOnly(rows);
+    }
 
     /// <summary>Outcomes in original order.</summary>
     public IReadOnlyList<AssessmentRow> Rows { get; }

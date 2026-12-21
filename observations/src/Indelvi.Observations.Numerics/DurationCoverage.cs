@@ -24,7 +24,11 @@ public sealed class DurationCoverage
         ArgumentException.ThrowIfNullOrWhiteSpace(protocolKey);
         ArgumentNullException.ThrowIfNull(window);
         ArgumentNullException.ThrowIfNull(intervalFor);
-        if (window.IsInstant) throw new ArgumentException("Coverage requires an interval.", nameof(window));
+        if (window.IsInstant)
+        {
+            throw new ArgumentException("Coverage requires an interval.", nameof(window));
+        }
+
         ProtocolKey = protocolKey;
         Window = window;
         IntervalFor = intervalFor;

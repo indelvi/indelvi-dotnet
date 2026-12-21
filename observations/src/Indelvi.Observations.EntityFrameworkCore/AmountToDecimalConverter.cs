@@ -8,6 +8,10 @@ namespace Indelvi.Observations.EntityFrameworkCore;
 /// <summary>
 /// Converts <see cref="Amount"/> values to and from <see cref="decimal"/> for storage.
 /// </summary>
+/// <remarks>
+/// A column has a precision of 28 and a scale of 16 unless the property sets its own precision or column type.
+/// That holds the whole part of every amount and 16 fractional digits.
+/// </remarks>
 public sealed class AmountToDecimalConverter : ValueConverter<Amount, decimal>
 {
     /// <summary>
@@ -18,7 +22,12 @@ public sealed class AmountToDecimalConverter : ValueConverter<Amount, decimal>
     /// <summary>
     /// Initializes a new instance of the <see cref="AmountToDecimalConverter"/> class.
     /// </summary>
-    public AmountToDecimalConverter() : base(c => ConvertTo(c), s => ConvertFrom(s))
+    /// <remarks>
+    /// Without these hints SQL Server uses <c>decimal(18,2)</c>, which rounds the stored value. EF Core warns about
+    /// that default for a <see cref="decimal"/> property, but not for a converted one.
+    /// </remarks>
+    public AmountToDecimalConverter()
+        : base(c => ConvertTo(c), s => ConvertFrom(s), new ConverterMappingHints(precision: 28, scale: 16))
     {
     }
 

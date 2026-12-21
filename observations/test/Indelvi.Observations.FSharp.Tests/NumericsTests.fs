@@ -23,8 +23,8 @@ let private handle =
     let binding =
         MeasureBinding.Duration(practice, DefinitionId("practice", 1), "timer", 240M)
             .WithAggregation(AggregationRule.DisjointDurations("session-v1"))
-    let catalogue = MeasureCatalogue.Create(ObservationShapeRegistry.Default, binding)
-    catalogue.Resolve<Amount, decimal>(practice.Id)
+    let catalog = MeasureCatalog.Create(ObservationShapeRegistry.Default, binding)
+    catalog.Resolve<Amount, decimal>(practice.Id)
 
 let private context child record =
     ObservationContext(child, record, sourceKey = "device", procedureKey = "timer")
@@ -81,8 +81,8 @@ let ``ordinal answers retain unused levels and the lower median`` () =
         Measure<SpeechClarity>(Uri "https://example.org/clarity", MeasurementLevel.Ordinal,
                                "Clarity", "How clear was the word?")
     let binding = MeasureBinding.SpeechClarity(clarity, DefinitionId("clarity", 1), "speech")
-    let catalogue = MeasureCatalogue.Create(ObservationShapeRegistry.Default, binding)
-    let registered = catalogue.Resolve<SpeechClarity, byte>(clarity.Id)
+    let catalog = MeasureCatalog.Create(ObservationShapeRegistry.Default, binding)
+    let registered = catalog.Resolve<SpeechClarity, byte>(clarity.Id)
     let variable = registered.Variable
     let attempt key = ObservationContext("a", key, sourceKey = "clinic", procedureKey = "speech")
     let batch =
@@ -110,8 +110,8 @@ let ``preserved Never has a valid zero code and a declined answer has no value``
         Measure<BehaviorFrequency>(Uri "https://example.org/frequency", MeasurementLevel.Ordinal,
                                    "Frequency", "How often?")
     let binding = MeasureBinding.BehaviorFrequency(measure, DefinitionId("frequency", 1), "parent")
-    let catalogue = MeasureCatalogue.Create(ObservationShapeRegistry.Default, binding)
-    let registered = catalogue.Resolve<BehaviorFrequency, byte>(measure.Id)
+    let catalog = MeasureCatalog.Create(ObservationShapeRegistry.Default, binding)
+    let registered = catalog.Resolve<BehaviorFrequency, byte>(measure.Id)
     let variable = registered.Variable
     let batch =
         ObservationBatch.Create(variable,

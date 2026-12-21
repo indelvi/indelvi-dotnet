@@ -169,7 +169,7 @@ public class MeasurementLevelTests
         Assert.NotNull(read);
         Assert.Equal(1, read[MeasurementLevel.Ordinal]);
         Assert.Equal(2, read[MeasurementLevel.Ratio]);
-        Assert.Equal("""{"ordinal":1,"ratio":2}""", JsonSerializer.Serialize(read));
+        Assert.Equal(/*lang=json,strict*/ """{"ordinal":1,"ratio":2}""", JsonSerializer.Serialize(read));
     }
 
     [Fact]
@@ -182,7 +182,7 @@ public class MeasurementLevelTests
         Assert.NotNull(read);
         Assert.Equal(1, read[MeasurementLevel.Ordinal]);
         Assert.Equal(2, read[MeasurementLevel.Ratio]);
-        Assert.Equal("""{"ordinal":1,"ratio":2}""", JsonSerializer.Serialize(read, s_legacy));
+        Assert.Equal(/*lang=json,strict*/ """{"ordinal":1,"ratio":2}""", JsonSerializer.Serialize(read, s_legacy));
     }
 
     [Theory]
@@ -262,7 +262,7 @@ public class MeasurementLevelTests
     }
 
     [Fact]
-    public void An_uninitialised_level_sorts_below_nominal_and_has_no_strength_to_compare()
+    public void An_uninitialized_level_sorts_below_nominal_and_has_no_strength_to_compare()
     {
         var level = default(MeasurementLevel);
 
@@ -367,7 +367,7 @@ public class MeasurementLevelTests
     }
 
     [Fact]
-    public void An_uninitialised_level_supports_nothing_and_is_valid_for_no_type()
+    public void An_uninitialized_level_supports_nothing_and_is_valid_for_no_type()
     {
         var level = default(MeasurementLevel);
 
