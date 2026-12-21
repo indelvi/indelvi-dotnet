@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <Compile Include="Program.fs" />
+    <PackageReference Include="Indelvi.Observations.Numerics" />
+    <PackageReference Include="Axiotypic.Values.FSharp" />
+    <PackageReference Include="Axiotypic.Numerics.FSharp" />
+    <PackageReference Include="FSharp.Core" />
+  </ItemGroup>
+</Project>

@@ -59,6 +59,15 @@ dotnet build Indelvi.slnx
 dotnet test --solution Indelvi.slnx
 ```
 
+CI also [validates the Observations packages](docs/measurement-plan.md#release-checks)
+against the tagged API and runs standalone consumers, including a trimmed application.
+To run the same checks locally, fetch the release tags and use PowerShell 7.2 or later.
+
+```powershell
+./observations/eng/Test-PackageChecks.ps1
+./observations/eng/Validate-Packages.ps1
+```
+
 ## Rules
 
 - **Public inputs only,** apart from the interim feed above while the repository is internal. Packages come
