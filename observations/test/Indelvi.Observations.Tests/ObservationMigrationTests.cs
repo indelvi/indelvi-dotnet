@@ -1,6 +1,7 @@
 // Licensed to Indelvi under one or more agreements.
 // Indelvi licenses this file to you under the MIT license.
 
+using System.Text.Json;
 using Axiotypic.Measurements;
 using Axiotypic.Values.Units;
 using Shared = Axiotypic.Observations;
@@ -30,6 +31,29 @@ public sealed class ObservationMigrationTests
 
     private static Observation<Amount> Row(long id, decimal seconds) => new(ObservationId.FromInt64(id),
         Time, Time.AddMinutes(1), Seconds.Id, new Amount(seconds));
+
+    [Fact]
+    public void CompactArchiveRequiresAnExplicitValueAndPreservesLegacyZero()
+    {
+        var options = ObservationShapeRegistry.Default.CreateJsonOptions(JsonContext.Default);
+        var definition = JsonSerializer.Serialize<Measure>(Seconds, options);
+        Assert.DoesNotContain("sequence", definition, StringComparison.Ordinal);
+        var archived = Assert.IsType<Measure<Amount>>(JsonSerializer.Deserialize<Measure>(definition, options));
+        var plan = ObservationMigration.Inspect(Manifest(), 1, [archived], Mappings());
+        var prefix = $$"""{"d":2010,"i":1,"t":946684800000,"m":{{archived.Id}}""";
+
+        MigrationPreview Preview(string json) => plan.DryRun([JsonSerializer.Deserialize<Observation>(json, options)!], _ => Scope);
+
+        Assert.Throws<JsonException>(() => Preview(prefix + "}"));
+        Assert.Throws<JsonException>(() => Preview(prefix + ",\"v\":90,\"v\":0}"));
+        var row = Assert.Single(Preview(prefix + ",\"v\":0}").Rows);
+        var converted = Assert.IsType<Observation<Amount>>(row.Candidate);
+        Assert.Equal(Amount.Zero, converted.Value);
+        Assert.Null(converted.Recorded);
+        Assert.Equal(Observation.MinimumObservationTime, converted.Time);
+        Assert.Equal(Minutes.Id, converted.MeasureId);
+        Assert.Equal(ObservationId.FromInt64(1), converted.Id);
+    }
 
     [Fact]
     public void PreviewKeepsSourceCoordinatesAndOnlyWritesAnExplicitlyAcceptedSubset()
@@ -82,6 +106,52 @@ public sealed class ObservationMigrationTests
         Assert.Equal(word, report.Rows[3].Local);
         Assert.Equal(preview.Rows.Where(r => r.Candidate is not null).Select(r => r.Candidate),
             report.Rows.Select(r => r.Local));
+    }
+
+    [Fact]
+    public void ConflictsRejectAllCopiesBeforeAssigningPositionsEvenForAPartialWrite()
+    {
+        var plan = ObservationMigration.Inspect(Manifest(), 1, [Seconds, Word], Mappings());
+        var first = Row(1, 90);
+        var later = new Observation<Amount>(first.Id, Time.AddSeconds(1), first.Recorded, Seconds.Id, first.Value);
+        var word = new Observation<SpeechClarity, TestParameter>(first.Id, Time, null,
+            Word.Id, new TestParameter(17), SpeechClarity.Clear);
+        int calls = 0;
+        var preview = plan.DryRun([first, Row(2, 30), Row(1, 90), word, later, Row(3, 60)], i =>
+        {
+            Assert.Equal(calls++, i);
+            return Scope;
+        });
+
+        Assert.Equal(6, calls);
+        Assert.Equal(4, preview.IssueCounts["RecordConflict"]);
+        Assert.Equal(2, preview.AcceptedCount);
+        Assert.Equal(new int?[] { null, 0, null, null, null, 0 }, preview.Rows.Select(r => r.BatchIndex));
+        Assert.Equal(new int?[] { null, 0, null, null, null, 1 }, preview.Rows.Select(r => r.RowIndex));
+        Assert.Same(first, preview.Rows[0].Original);
+        Assert.All(preview.Rows.Where(r => r.Issue is not null), row => Assert.Null(row.Candidate));
+        using var data = new MemoryStream();
+        using var metadata = new MemoryStream();
+        Assert.Throws<InvalidOperationException>(() => preview.Write(data, metadata));
+        preview.Write(data, metadata, allowPartial: true);
+        metadata.Position = data.Position = 0;
+        var report = ObservationExchange.ImportDataset(Manifest(), metadata, 8192, 8, data,
+            new Shared.ObservationDatasetLimits(65536, 16, 2, 3, 1, 2), (_, _) => Scope);
+        Assert.Equal([ObservationId.FromInt64(2), ObservationId.FromInt64(3)], report.Rows.Select(r => r.Local!.Id));
+    }
+
+    [Fact]
+    public void AConflictingTimeOrCaseBlocksTheIdentifierButAnUntrustedCopyDoesNot()
+    {
+        var plan = ObservationMigration.Inspect(Manifest(), 1, [Seconds], Mappings());
+        var first = Row(1, 90);
+        var later = new Observation<Amount>(first.Id, Time.AddSeconds(1), first.Recorded, Seconds.Id, first.Value);
+        var otherCase = new ExchangeScope("other", Scope.SourceKey);
+        var preview = plan.DryRun([first, later, Row(2, 30), Row(2, 30), Row(3, 60), Row(3, 90)],
+            i => i switch { 3 => otherCase, 5 => null, _ => Scope });
+        Assert.Equal(4, preview.IssueCounts["RecordConflict"]);
+        Assert.Equal("UnknownScope", preview.Rows[5].Issue!.Code);
+        Assert.Equal(4, Assert.Single(preview.Rows, row => row.Candidate is not null).SourceIndex);
     }
 
     [Fact]

@@ -179,9 +179,9 @@ identifiers occupy 1 to 16 UTF-16 code units.
 
 The application supplies a deterministic decoder. Reject invalid identifiers with an
 argument or format exception. Encoding checks that decoding recovers the parameter.
-Decoding checks the canonical spelling. To support polymorphic local JSON, also apply
-`shapes.ModifyJsonTypeInfo` to the resolver and include the closed measure and observation
-types in any generated context. See [Add a parameter](../observations/README.md#add-a-parameter).
+Decoding checks the canonical spelling. For polymorphic local JSON, pass a resolver
+or generated context to `shapes.CreateJsonOptions`. Include the closed measure and
+observation types in any generated context. See [Add a parameter](../observations/README.md#add-a-parameter).
 
 ## Exchange and loss prevention
 
@@ -197,6 +197,10 @@ an observation. The following fields belong to the answer.
 | `t` | Effective instant | On or after 1 January 2000 UTC, whole milliseconds |
 | `r`, when present | `RecordedAt` | Whole milliseconds, at most 60 seconds earlier than the effective instant |
 | `v` | Present stored value | Valid for the variable and representable by the local type |
+
+Every compact answer requires an explicit `v`, and targeted answers require an explicit
+`p`. Zero can be a valid value or identifier. Use the registry's `CreateJsonOptions`
+with reflection or generated metadata to reject duplicate properties as well.
 
 A compact answer carries neither the case and source nor the unit. Supply `ExchangeScope`
 on export. On import obtain the expected scope independently, for example from the
@@ -217,6 +221,17 @@ before retrying. Invalid registrations, such as a duration without a known durat
 unit, fail during setup.
 
 ### Batch and dataset exchange
+
+Within a source, one record key identifies one attempt across cases, procedures,
+definitions and batches. The key remains the decimal observation ID. A different
+time, target or result under the same key is a conflict. Identical retransmissions
+retain their positions in exchange and count once in cohort analysis.
+
+Batch export rejects conflicting input. Imports check all rows with independently
+verified scopes before returning compact answers. Every copy of a conflicting record
+receives `RecordConflict`. An unknown or mismatched scope keeps its own diagnostic
+and cannot invalidate another row. Each call checks its own input. Applications
+combining separate imports must enforce the same rule across stored records.
 
 * For one variable, `ExportBatch` retains input order and repeated attempts. Write with
   `ObservationJson.WriteBatch`. Read with `ObservationJson.ReadBatch<T>`, the trusted

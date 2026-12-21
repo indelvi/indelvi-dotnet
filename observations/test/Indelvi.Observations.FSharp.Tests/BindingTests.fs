@@ -45,6 +45,17 @@ let ``measured seconds round trip through compact minutes and a shared batch`` (
     Assert.Same(copy[0], ObservationExchange.Export(handle, restored))
 
 [<Fact>]
+let ``a changed answer cannot replace another record with the same source and key`` () =
+    let local = AssessmentRecording.RecordQuantity(handle, timer 90M<s>, TimeProvider.System)
+    let shared = ObservationExchange.Export(handle, local, scope)
+    let changed = Observation.RecordStored(handle.Variable, shared.Context, 0M)
+    let batch = ObservationBatch.Create(handle.Variable, [| shared; changed; shared |])
+    let report = ObservationExchange.ImportBatch(handle, batch, fun _ -> scope)
+    Assert.Equal(0, report.ImportedCount)
+    Assert.Equal(3, report.IssueCounts["RecordConflict"])
+    Assert.Same(batch, report.Source)
+
+[<Fact>]
 let ``conversion failures preserve their cause and return no local row`` () =
     let ok, row, error = AssessmentRecording.TryRecordQuantity(handle, timer 1M<s>, TimeProvider.System)
     Assert.False(ok)

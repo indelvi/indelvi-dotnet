@@ -33,6 +33,25 @@ public sealed class ObservationExchangeTests
     }
 
     [Fact]
+    public void LiveRecordingReportsAnInvalidClockWithoutCreatingAnAnswer()
+    {
+        var quantity = new DecimalQuantity(90m, KnownUnits.Second);
+        var clock = new FakeTimeProvider(Observation.MinimumObservationTime.AddMilliseconds(-1));
+        Assert.False(AssessmentRecording.TryRecordQuantity(Duration, quantity, clock, out var row, out var issue));
+        Assert.Null(row);
+        Assert.Equal("UnrepresentableTime", issue.Code);
+        Assert.Equal("observedAt", issue.Path);
+        Assert.Throws<ArgumentNullException>(() =>
+            AssessmentRecording.TryRecordQuantity(Duration, quantity, null!, out _, out _));
+
+        clock.Advance(TimeSpan.FromMilliseconds(1));
+        Assert.True(AssessmentRecording.TryRecordQuantity(Duration, quantity, clock, out row, out issue));
+        Assert.Null(issue);
+        Assert.Equal(Observation.MinimumObservationTime, row.Time);
+        Assert.Null(row.Recorded);
+    }
+
+    [Fact]
     public void HistoricalRecordingRejectsTimesOutsideTheLiveWindow()
     {
         var input = new DecimalQuantity(90m, KnownUnits.Second);

@@ -4,6 +4,7 @@
 using System.Collections.Frozen;
 using System.Collections.Immutable;
 using System.Diagnostics.CodeAnalysis;
+using System.Text.Json;
 using System.Text.Json.Serialization.Metadata;
 
 namespace Indelvi.Observations;
@@ -19,8 +20,8 @@ namespace Indelvi.Observations;
 /// registry. A library that defines a parameter type adds its shapes with <see cref="WithShapes"/>.
 /// </para>
 /// <para>
-/// To read and write an added shape as a <see cref="Measure"/> or an <see cref="Observation"/>, add
-/// <see cref="ModifyJsonTypeInfo"/> to the JSON type-info resolver as a modifier. A source-generated
+/// To read and write an added shape as a <see cref="Measure"/> or an <see cref="Observation"/>, use
+/// <see cref="CreateJsonOptions"/> or add <see cref="ModifyJsonTypeInfo"/> to a custom resolver. A source-generated
 /// resolver must also supply metadata for the added shapes' derived types. Take the type info from the
 /// options that use the modified resolver: a source-generated context's own properties resolve through
 /// that context alone, without the modifier.
@@ -155,6 +156,23 @@ public sealed class ObservationShapeRegistry
         return _byParameterType.TryGetValue(parameterType, out var measureTypes)
             ? measureTypes
             : [];
+    }
+
+    /// <summary>
+    /// Creates reusable options for reading and writing compact measures and observations.
+    /// Rejects duplicate properties and permits the omission of optional fields in older records.
+    /// </summary>
+    /// <param name="resolver">A generated context or resolver with metadata for the registered types.</param>
+    public JsonSerializerOptions CreateJsonOptions(IJsonTypeInfoResolver resolver)
+    {
+        ArgumentNullException.ThrowIfNull(resolver);
+        return new JsonSerializerOptions
+        {
+            TypeInfoResolver = resolver.WithAddedModifier(ModifyJsonTypeInfo),
+            AllowDuplicateProperties = false,
+            // The compact format omits default recording times and measure sequence numbers.
+            RespectRequiredConstructorParameters = false,
+        };
     }
 
     /// <summary>
