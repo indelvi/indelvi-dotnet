@@ -159,6 +159,12 @@ also admit them.
 
 ### Cutover and rollback
 
+The dry run compares the original records before any unit conversion or batching.
+If two trusted rows reuse an ID for different answers or cases, all their copies
+receive `RecordConflict`. A partial export omits the entire conflicting group.
+Resolve it against the original source and rerun the preview. Identical copies
+retain their individual archive positions.
+
 1. Supply the independent scope for each original zero-based index to `DryRun`. Return
    null when unknown. The constant scope above works only for a single known case and
    source. The plan neither assigns IDs nor consults a clock.

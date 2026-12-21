@@ -9,6 +9,7 @@ namespace Indelvi.Observations;
 public static partial class ObservationExchange
 {
     /// <summary>Exports a sequence of plain answers in order. The scope function receives the original index.</summary>
+    /// <exception cref="ArgumentException">An answer cannot be exported or a source reuses a record key for different answers.</exception>
     public static Shared.ObservationBatch<TStored> ExportBatch<TValue, TStored>(
         RegisteredMeasure<TValue, TStored> handle, IEnumerable<Observation<TValue>> rows,
         Func<int, ExchangeScope> scopeForRow)
@@ -17,10 +18,11 @@ public static partial class ObservationExchange
         ArgumentNullException.ThrowIfNull(handle);
         ArgumentNullException.ThrowIfNull(rows);
         ArgumentNullException.ThrowIfNull(scopeForRow);
-        return Shared.ObservationBatch.Create(handle.Variable, rows.Select((row, i) => Export(handle, row, scopeForRow(i))));
+        return ExportRows(handle.Variable, rows.Select((row, i) => Export(handle, row, scopeForRow(i))));
     }
 
     /// <summary>Exports targeted answers without merging repeated attempts or changing their order.</summary>
+    /// <exception cref="ArgumentException">An answer cannot be exported or a source reuses a record key for different answers.</exception>
     public static Shared.ObservationBatch<TStored> ExportBatch<TValue, TParam, TStored>(
         RegisteredMeasure<TValue, TParam, TStored> handle, IEnumerable<Observation<TValue, TParam>> rows,
         Func<int, ExchangeScope> scopeForRow)
@@ -30,11 +32,28 @@ public static partial class ObservationExchange
         ArgumentNullException.ThrowIfNull(handle);
         ArgumentNullException.ThrowIfNull(rows);
         ArgumentNullException.ThrowIfNull(scopeForRow);
-        return Shared.ObservationBatch.Create(handle.Variable, rows.Select((row, i) => Export(handle, row, scopeForRow(i))));
+        return ExportRows(handle.Variable, rows.Select((row, i) => Export(handle, row, scopeForRow(i))));
+    }
+
+    private static Shared.ObservationBatch<T> ExportRows<T>(VariableDefinition<T> variable,
+        IEnumerable<Shared.Observation<T>> rows) where T : notnull
+    {
+        var batch = Shared.ObservationBatch.Create(variable, rows);
+        var records = new ExchangeRecords();
+        for (int i = 0; i < batch.Count; i++)
+        {
+            if (!records.TryAdd(batch[i]))
+            {
+                throw new ArgumentException($"Conflicting retransmission at row {i}.", nameof(rows));
+            }
+        }
+
+        return batch;
     }
 
     /// <summary>Checks a plain batch against an independent list of expected cases and sources.</summary>
-    /// <remarks>A null scope rejects just that row. An incompatible batch definition rejects the batch.</remarks>
+    /// <remarks>A null scope rejects just that row. A record conflict rejects every trusted copy.
+    /// An incompatible batch definition rejects the batch.</remarks>
     public static BatchImport<Observation<TValue>, TStored> ImportBatch<TValue, TStored>(
         RegisteredMeasure<TValue, TStored> handle, Shared.ObservationBatch<TStored> batch,
         Func<int, ExchangeScope?> scopeForRow)
@@ -49,7 +68,8 @@ public static partial class ObservationExchange
     }
 
     /// <summary>Checks a targeted batch against independent scopes and the registered target codec.</summary>
-    /// <remarks>A null scope rejects just that row. An incompatible batch definition rejects the batch.</remarks>
+    /// <remarks>A null scope rejects just that row. A record conflict rejects every trusted copy.
+    /// An incompatible batch definition rejects the batch.</remarks>
     public static BatchImport<Observation<TValue, TParam>, TStored> ImportBatch<TValue, TParam, TStored>(
         RegisteredMeasure<TValue, TParam, TStored> handle, Shared.ObservationBatch<TStored> batch,
         Func<int, ExchangeScope?> scopeForRow)
@@ -77,10 +97,33 @@ public static partial class ObservationExchange
             throw new ArgumentException("The batch definition differs from the registered variable.", nameof(batch));
         }
 
+        var records = new ExchangeRecords();
+        var scopes = new ExchangeScope?[batch.Count];
+        for (int i = 0; i < batch.Count; i++)
+        {
+            scopes[i] = scopeForRow(i);
+            if (scopes[i] is { } scope && ExchangeRecords.Matches(batch[i].Context, scope))
+            {
+                records.TryAdd(batch[i]);
+            }
+        }
+
         var rows = new BatchImportRow<TLocal, TStored>[batch.Count];
         for (int i = 0; i < rows.Length; i++)
         {
-            rows[i] = scopeForRow(i) is { } scope ? read(i, scope) : new(i, null, UnknownScope());
+            var context = batch[i].Context;
+            if (scopes[i] is not { } scope)
+            {
+                rows[i] = new(i, null, UnknownScope());
+            }
+            else if (ExchangeRecords.Matches(context, scope) && records.IsConflict(context))
+            {
+                rows[i] = new(i, null, ExchangeRecords.Conflict());
+            }
+            else
+            {
+                rows[i] = read(i, scope);
+            }
         }
 
         return new(batch, rows);

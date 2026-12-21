@@ -17,6 +17,9 @@ namespace Indelvi.Observations;
 /// An observation reads and writes as JSON with its <see cref="MeasureType"/> as the discriminator,
 /// <c>d</c>. The shapes without a parameter are declared here. A shape with a parameter reads and writes
 /// once its library's <see cref="ObservationShapeRegistry"/> modifies the JSON type info.
+/// Use <see cref="ObservationShapeRegistry.CreateJsonOptions"/> to reject duplicate properties.
+/// Every answer must include <c>v</c> and a parameterised answer must also include <c>p</c>,
+/// even when the value or parameter is zero.
 /// </remarks>
 [JsonPolymorphic(TypeDiscriminatorPropertyName = "d")]
 [JsonDerivedType(typeof(Observation<Binary>), (int)MeasureType.Binary)]
@@ -164,8 +167,8 @@ public abstract class Observation : IObservation, IEquatable<Observation>, IRepe
     }
 
     /// <summary>
-    /// The observation identifier, paired with <see cref="Time"/> when identifying an observation.
-    /// New observations use a randomly generated identifier.
+    /// The record identifier within its source. New observations use a randomly generated identifier.
+    /// Reuse it only for retransmissions of the same answer, including the original times.
     /// </summary>
     [JsonPropertyName("i")]
     [JsonPropertyOrder(-91000)]
@@ -477,7 +480,7 @@ public sealed class Observation<TValue>
     public Observation(IMeasure<TValue> measure, TValue value, TimeProvider timeProvider)
         : base(measure, timeProvider)
     {
-        Value = ValidateValue(value);
+        Value = value;
     }
 
     /// <summary>
@@ -492,7 +495,7 @@ public sealed class Observation<TValue>
     public Observation(IMeasure<TValue> measure, TValue value, DateTimeOffset time, TimeProvider timeProvider)
         : base(measure, time, timeProvider)
     {
-        Value = ValidateValue(value);
+        Value = value;
     }
 
     /// <summary>
@@ -531,13 +534,17 @@ public sealed class Observation<TValue>
         TimeProvider timeProvider)
         : base(id, time, recorded, measureId, timeProvider)
     {
-        Value = ValidateValue(value);
+        Value = value;
     }
 
+    // System.Text.Json needs a writable accessor for required properties, even when constructor-bound.
+    // An init accessor keeps the answer immutable after construction.
     /// <inheritdoc/>
     [JsonPropertyName("v")]
     [JsonPropertyOrder(-1)]
-    public TValue Value { get; }
+    [JsonRequired]
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
+    public TValue Value { get; init => field = ValidateValue(value); }
 
     /// <inheritdoc/>
     public override bool Equals([NotNullWhen(true)] object? obj)
@@ -648,7 +655,7 @@ public sealed class Observation<TValue, TParam>
         : base(measure, timeProvider)
     {
         Parameter = parameter;
-        Value = ValidateValue(value);
+        Value = value;
     }
 
     /// <summary>
@@ -670,7 +677,7 @@ public sealed class Observation<TValue, TParam>
         : base(measure, time, timeProvider)
     {
         Parameter = parameter;
-        Value = ValidateValue(value);
+        Value = value;
     }
 
     /// <summary>
@@ -737,18 +744,22 @@ public sealed class Observation<TValue, TParam>
         : base(id, time, recorded, measureId, timeProvider)
     {
         Parameter = parameter;
-        Value = ValidateValue(value);
+        Value = value;
     }
 
     /// <inheritdoc/>
     [JsonPropertyName("p")]
     [JsonPropertyOrder(-100)]
-    public TParam Parameter { get; }
+    [JsonRequired]
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
+    public TParam Parameter { get; init; }
 
     /// <inheritdoc/>
     [JsonPropertyName("v")]
     [JsonPropertyOrder(-1)]
-    public TValue Value { get; }
+    [JsonRequired]
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
+    public TValue Value { get; init => field = ValidateValue(value); }
 
     /// <inheritdoc/>
     public override bool Equals([NotNullWhen(true)] object? obj)

@@ -190,7 +190,7 @@ public static partial class ObservationExchange
         }
 
         var context = shared.Context;
-        if (context.CaseKey != expected.CaseKey || context.SourceKey != expected.SourceKey)
+        if (!ExchangeRecords.Matches(context, expected))
         {
             return new("ScopeMismatch", "context", "The case or source differs from the expected scope.");
         }

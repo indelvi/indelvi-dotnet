@@ -35,21 +35,44 @@ public sealed class MigrationPlan
 
     /// <summary>Checks each row without persisting answers, assigning identifiers or consulting a clock.</summary>
     /// <remarks>The scope callback uses the original zero-based archive index. Accepted rows remain in
-    /// archive order, with a new output batch whenever the registered measure changes.</remarks>
+    /// archive order, with a new output batch whenever the registered measure changes. Conflicting
+    /// uses of an identifier within this source reject every trusted copy before conversion.</remarks>
     public MigrationPreview DryRun(IEnumerable<Observation> rows, Func<int, ExchangeScope?> scopeForRow)
     {
         ArgumentNullException.ThrowIfNull(rows);
         ArgumentNullException.ThrowIfNull(scopeForRow);
-        var results = new List<MigrationRow>();
-        var batches = new List<Shared.IObservationBatch>();
-        IExchangeRegistration? previous = null;
-        IExportBuffer? buffer = null;
+
+        // Check original identities before conversion, which can map different measures to the same value.
+        // Resolve the scope just once and exclude untrusted rows from the comparison.
+        var archive = new List<(Observation Row, ExchangeScope? Scope)>();
+        var records = new Dictionary<ObservationId, (string Case, Observation Row)?>();
         foreach (var row in rows)
         {
             ArgumentNullException.ThrowIfNull(row);
+            var scope = scopeForRow(archive.Count);
+            archive.Add((row, scope));
+            if (scope is null || scope.SourceKey != Manifest.SourceKey) continue;
+            if (!records.TryAdd(row.Id, (scope.CaseKey, row)) && records[row.Id] is { } first &&
+                (first.Case != scope.CaseKey || !first.Row.Equals(row)))
+            {
+                records[row.Id] = null;
+            }
+        }
+
+        var results = new List<MigrationRow>(archive.Count);
+        var batches = new List<Shared.IObservationBatch>();
+        IExchangeRegistration? previous = null;
+        IExportBuffer? buffer = null;
+        foreach (var (row, scope) in archive)
+        {
             int index = results.Count;
+            if (scope?.SourceKey == Manifest.SourceKey && records[row.Id] is null)
+            {
+                results.Add(new(index, row, null, null, null, ExchangeRecords.Conflict()));
+                continue;
+            }
+
             var entry = _entries.GetValueOrDefault(row.MeasureId);
-            var scope = scopeForRow(index);
             var issue = Check(row, entry, scope, out var candidate);
             if (issue is not null)
             {

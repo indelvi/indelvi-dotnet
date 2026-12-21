@@ -67,6 +67,97 @@ public sealed class BatchExchangeTests
     }
 
     [Fact]
+    public void ExportRejectsConflictsButKeepsRetransmissionsAndSeparateSourceNamespaces()
+    {
+        var handle = Catalogue().Resolve<SpeechClarity, byte>(Independent.Id);
+        var first = new Observation<SpeechClarity>(ObservationId.FromInt64(1), Time, null, Independent.Id, SpeechClarity.Clear);
+        var later = new Observation<SpeechClarity>(first.Id, Time.AddSeconds(1), null, Independent.Id, first.Value);
+        var otherSource = new ExchangeScope(Expected.CaseKey, "other");
+        Assert.Throws<ArgumentException>(() => ObservationExchange.ExportBatch(handle, [first, later], _ => Expected));
+        Assert.Throws<ArgumentException>(() => ObservationExchange.ExportBatch(handle, [first, first],
+            i => i == 0 ? Expected : new ExchangeScope("another-child", Expected.SourceKey)));
+
+        var batch = ObservationExchange.ExportBatch(handle, [first, later, first], i => i == 1 ? otherSource : Expected);
+        Assert.All(batch, row => Assert.Equal("1", row.Context.RecordKey));
+        var report = ObservationExchange.ImportBatch(handle, batch, i => i == 1 ? otherSource : Expected);
+        Assert.Equal(3, report.ImportedCount);
+        Assert.Equal(later, report.Rows[1].Imported!.Local);
+    }
+
+    [Fact]
+    public void TargetedBatchRejectsEveryCopyWhenTheSameRecordNamesDifferentTargets()
+    {
+        var handle = Catalogue().Resolve<SpeechClarity, TestParameter, byte>(Word.Id);
+        var first = new Observation<SpeechClarity, TestParameter>(ObservationId.FromInt64(42), Time, null,
+            Word.Id, new TestParameter(0), SpeechClarity.Unclear);
+        var other = new Observation<SpeechClarity, TestParameter>(first.Id, Time, null,
+            Word.Id, new TestParameter(1), first.Value);
+        Assert.Throws<ArgumentException>(() => ObservationExchange.ExportBatch(handle, [first, other], _ => Expected));
+        var a = ObservationExchange.Export(handle, first, Expected);
+        var b = ObservationExchange.Export(handle, other, Expected);
+        var batch = Shared.ObservationBatch.Create(handle.Variable, a, a, b, a);
+        var report = ObservationExchange.ImportBatch(handle, batch, _ => Expected);
+
+        Assert.Equal(4, report.IssueCounts["RecordConflict"]);
+        Assert.All(report.Rows, row => Assert.Null(row.Imported));
+        Assert.Same(batch, report.Source);
+        var untrusted = ObservationExchange.ImportBatch(handle, batch, i => i == 2 ? null : Expected);
+        Assert.Equal(3, untrusted.ImportedCount);
+        Assert.Equal("UnknownScope", untrusted.Rows[2].Issue!.Code);
+    }
+
+    [Fact]
+    public void AChangedResultOrContextConflictsEvenWhenTheCompactValueWouldMatch()
+    {
+        var handle = Catalogue().Resolve<SpeechClarity, byte>(Independent.Id);
+        var v = handle.Variable;
+        var later = new Shared.ObservationContext(Expected.CaseKey, "3", Shared.EffectiveTime.At(Time),
+            Expected.SourceKey, procedureKey: "independent", resultAt: Time.AddMinutes(1));
+        var batch = Shared.ObservationBatch.Create(v,
+            Shared.Observation.RecordStored(v, Context("1"), (byte)10),
+            Shared.Observation.RecordStored(v, Context("2"), (byte)10),
+            Shared.Observation.RecordStored(v, Context("3"), (byte)10),
+            Shared.Observation.RecordStored(v, Context("4"), (byte)10),
+            Shared.Observation.RecordStored(v, Context("1"), (byte)90),
+            Shared.Observation.Missing(v, Context("2"), Shared.MissingReason.Declined),
+            Shared.Observation.RecordStored(v, later, (byte)10));
+        var report = ObservationExchange.ImportBatch(handle, batch, _ => Expected);
+        Assert.Equal(6, report.IssueCounts["RecordConflict"]);
+        Assert.Equal(3, Assert.Single(report.Rows, r => r.Imported is not null).RowIndex);
+    }
+
+    [Fact]
+    public void DatasetChecksRecordIdentityAcrossDefinitionsAndBatchesAfterScopeValidation()
+    {
+        var count = new Measure<Count>(new Uri("https://example.org/count"), MeasurementLevel.Absolute, "Count", "Count");
+        var catalogue = MeasureCatalogue.Create(Shapes,
+            MeasureBinding.SpeechClarity(Independent, Rating, "independent"),
+            MeasureBinding.AbsoluteCount(count, new DefinitionId("count", 1), "count"));
+        var rating = catalogue.Variables.Resolve<byte>(Rating);
+        var counts = catalogue.Resolve<Count, ulong>(count.Id).Variable;
+        var ratings = Shared.ObservationBatch.Create(rating,
+            Shared.Observation.RecordStored(rating, Context("1"), (byte)10),
+            Shared.Observation.RecordStored(rating, Context("2"), (byte)90));
+        var totals = Shared.ObservationBatch.Create(counts,
+            Shared.Observation.RecordStored(counts, Context("1", "count"), 1UL),
+            Shared.Observation.RecordStored(counts, Context("2", "count"), 2UL));
+        var source = Shared.ObservationDataset.Create(catalogue.Variables, ratings, totals);
+        int calls = 0;
+        var report = ObservationExchange.ImportDataset(BindingManifest.Create(catalogue, Expected.SourceKey, 1),
+            source, (b, i) =>
+            {
+                calls++;
+                return b == 1 && i == 1 ? new ExchangeScope("other", Expected.SourceKey) : Expected;
+            });
+        Assert.Equal(4, calls);
+        Assert.Equal(["RecordConflict", null, "RecordConflict", "ScopeMismatch"], report.Rows.Select(r => r.Issue?.Code));
+        Assert.Equal(1, report.ImportedCount);
+        Assert.Equal(2, report.IssueCounts["RecordConflict"]);
+        Assert.Equal((1, 0), (report.Rows[2].BatchIndex, report.Rows[2].RowIndex));
+        Assert.Same(source, report.Source);
+    }
+
+    [Fact]
     public void TargetedBatchesRetainAttemptsAndAllMissingRows()
     {
         var handle = Catalogue().Resolve<SpeechClarity, TestParameter, byte>(Word.Id);

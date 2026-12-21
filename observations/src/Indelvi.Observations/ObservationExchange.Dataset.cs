@@ -24,7 +24,8 @@ public static partial class ObservationExchange
 
     /// <summary>Validates the entire source catalogue and routes each row using an application-selected manifest.</summary>
     /// <remarks>Use the stream overload for files accompanied by an unverified manifest. An unknown or
-    /// incompatible definition is a document error. An unresolved scope or route rejects only that row.</remarks>
+    /// incompatible definition is a document error. An unresolved scope or route rejects only that row.
+    /// A record conflict rejects all trusted copies across the dataset.</remarks>
     public static DatasetImport ImportDataset(BindingManifest manifest, Shared.ObservationDataset dataset,
         Func<int, int, ExchangeScope?> scopeForRow)
     {
@@ -33,46 +34,69 @@ public static partial class ObservationExchange
         ArgumentNullException.ThrowIfNull(scopeForRow);
         manifest.Validate(dataset.Catalogue);
 
-        var rows = new List<DatasetImportRow>();
+        var records = new ExchangeRecords();
+        var pending = new List<(int Batch, int Row, Shared.ObservationContext Context, ExchangeScope? Scope)>();
         for (int b = 0; b < dataset.Batches.Count; b++)
         {
             var batch = dataset.Batches[b];
             for (int i = 0; i < batch.Count; i++)
             {
                 var expected = scopeForRow(b, i);
-                if (expected is null)
-                {
-                    rows.Add(new(b, i, null, UnknownScope()));
-                    continue;
-                }
-
-                var context = ContextAt(batch, i);
-                if (expected.SourceKey != manifest.SourceKey || context.CaseKey != expected.CaseKey ||
-                    context.SourceKey != expected.SourceKey)
-                {
-                    rows.Add(new(b, i, null, new AssessmentIssue("ScopeMismatch", "context",
-                        "The case or source differs from the trusted mapping.")));
-                    continue;
-                }
-
-                var handle = manifest.Resolve(batch.Definition.Id, context, out var issue);
-                var local = handle?.Import(batch, i, expected, out issue);
-                rows.Add(new(b, i, local, issue));
+                var context = IndexRow(batch, i, expected?.SourceKey == manifest.SourceKey ? expected : null, records);
+                pending.Add((b, i, context, expected));
             }
+        }
+
+        var rows = new List<DatasetImportRow>(pending.Count);
+        foreach (var (b, i, context, expected) in pending)
+        {
+            if (expected is null)
+            {
+                rows.Add(new(b, i, null, UnknownScope()));
+                continue;
+            }
+
+            if (expected.SourceKey != manifest.SourceKey || !ExchangeRecords.Matches(context, expected))
+            {
+                rows.Add(new(b, i, null, new AssessmentIssue("ScopeMismatch", "context",
+                    "The case or source differs from the trusted mapping.")));
+                continue;
+            }
+
+            if (records.IsConflict(context))
+            {
+                rows.Add(new(b, i, null, ExchangeRecords.Conflict()));
+                continue;
+            }
+
+            var batch = dataset.Batches[b];
+            var handle = manifest.Resolve(batch.Definition.Id, context, out var issue);
+            var local = handle?.Import(batch, i, expected, out issue);
+            rows.Add(new(b, i, local, issue));
         }
 
         return new DatasetImport(dataset, rows);
     }
 
     // Dispatch only on the closed, portable representations accepted by ObservationDataset.
-    private static Shared.ObservationContext ContextAt(Shared.IObservationBatch batch, int index) => batch switch
+    private static Shared.ObservationContext IndexRow(Shared.IObservationBatch batch, int index,
+        ExchangeScope? expected, ExchangeRecords records)
     {
-        Shared.ObservationBatch<bool> rows => rows[index].Context,
-        Shared.ObservationBatch<byte> rows => rows[index].Context,
-        Shared.ObservationBatch<int> rows => rows[index].Context,
-        Shared.ObservationBatch<ulong> rows => rows[index].Context,
-        Shared.ObservationBatch<decimal> rows => rows[index].Context,
-        Shared.ObservationBatch<string> rows => rows[index].Context,
-        _ => throw new NotSupportedException("Unsupported batch representation."),
-    };
+        return batch switch
+        {
+            Shared.ObservationBatch<bool> rows => Add(rows[index]),
+            Shared.ObservationBatch<byte> rows => Add(rows[index]),
+            Shared.ObservationBatch<int> rows => Add(rows[index]),
+            Shared.ObservationBatch<ulong> rows => Add(rows[index]),
+            Shared.ObservationBatch<decimal> rows => Add(rows[index]),
+            Shared.ObservationBatch<string> rows => Add(rows[index]),
+            _ => throw new NotSupportedException("Unsupported batch representation."),
+        };
+
+        Shared.ObservationContext Add<T>(Shared.Observation<T> row) where T : notnull
+        {
+            if (expected is not null && ExchangeRecords.Matches(row.Context, expected)) records.TryAdd(row);
+            return row.Context;
+        }
+    }
 }

@@ -20,6 +20,7 @@ An absolute count uses whole numbers and needs no separate unit.
 ```csharp
 using System;
 using System.Text.Json;
+using System.Text.Json.Serialization.Metadata;
 using Indelvi.Observations;
 
 var laps = new Measure<Count>(
@@ -29,8 +30,9 @@ var laps = new Measure<Count>(
     "The participant completed this many laps.");
 
 Observation observation = Observation.Create(laps, new Count(3u));
-var json = JsonSerializer.Serialize(observation);
-var restored = JsonSerializer.Deserialize<Observation>(json);
+var options = ObservationShapeRegistry.Default.CreateJsonOptions(new DefaultJsonTypeInfoResolver());
+var json = JsonSerializer.Serialize(observation, options);
+var restored = JsonSerializer.Deserialize<Observation>(json, options);
 
 if (restored is Observation<Count> count)
 {
@@ -42,6 +44,12 @@ Serialising through the base type includes the numeric discriminator. Its JSON p
 `d` for an observation and `type` for a measure. Observations store times in UTC and write
 them as Unix milliseconds. Both `Observation` and `IObservation` include the recording time
 (`r`) for historical observations.
+
+Every compact answer requires `v`. A parameterised answer also requires `p`. An explicit
+zero, false or Never remains a present answer. Reuse the options from `CreateJsonOptions`
+when reading archives. They reject duplicate properties and allow omitted recording times
+and default measure sequence numbers. With your own options, set `AllowDuplicateProperties`
+to `false` to prevent a later value from overwriting an earlier one.
 
 An observation needs a valid measure identifier and a time on or after 1 January 2000 UTC.
 Use a named rating for `Completeness` and `SpeechClarity`. Their default value is invalid.
@@ -55,9 +63,9 @@ If you define a value type whose default cannot be recorded, implement
 
 To distinguish individual items within a measure, implement `IObservationParameter` and use
 `ObservationShape.Create<TValue, TParam>` with a distinct measure type. Add the shape with
-`WithShapes` and apply the resulting registry's `ModifyJsonTypeInfo` to the JSON resolver.
-If you generate JSON metadata at build time, include both derived types in the context and
-serialise through the options that use the modified resolver.
+`WithShapes`. Call `CreateJsonOptions` on the resulting registry with your resolver.
+If you generate JSON metadata at build time, include both derived types in the context,
+pass that context to `CreateJsonOptions` and serialise through the returned options.
 
 `ObservationComparer.Measurement` orders parameters of the same type by their integer or
 ordinal text identifiers. If distinct parameters can share an identifier, supply your own
@@ -148,6 +156,12 @@ foreach (var row in report.Rows)
 Each position has an imported pair or an issue. Return `null` from the callback for an
 unknown scope. The report keeps the original batch in `Source`, including repeated targets
 and missing responses. Use `IssueCounts` to report exclusions without logging identifiers.
+
+Give each attempt a unique observation ID within its source. Identical retransmissions
+keep their original positions. If the same source and record key identify different
+answers, `ExportBatch` throws. Batch and dataset imports report `RecordConflict` for
+every conflicting copy with a verified scope, including copies in different batches
+of the dataset. Keep the source records for investigation.
 
 For multiple definitions, use `Axiotypic.Observations.ObservationDataset.Create` with
 `catalogue.Variables` and the batches, then `ObservationJson.WriteDataset`. Write a separate
