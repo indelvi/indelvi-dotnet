@@ -1,0 +1,14 @@
+<Project>
+  <Import Project="$(MSBuildThisFileDirectory)../../../Directory.Packages.props" />
+  <PropertyGroup>
+    <!-- Let the packed dependency graph determine transitive versions in a clean consumer. -->
+    <CentralPackageTransitivePinningEnabled>false</CentralPackageTransitivePinningEnabled>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Pin the consumer contract independently of the versions being built. Staging is opt-in. -->
+    <PackageVersion Include="Indelvi.Observations.Abstractions" Version="0.1.0" BaselineVersion="0.1.0" />
+    <PackageVersion Include="Indelvi.Observations" Version="0.2.0-preview.1" BaselineVersion="0.1.0" ReleaseCandidate="true" />
+    <PackageVersion Include="Indelvi.Observations.Numerics" Version="0.2.0-preview.1" ReleaseCandidate="true" />
+    <PackageVersion Include="Indelvi.Observations.EntityFrameworkCore" Version="0.2.0" />
+  </ItemGroup>
+</Project>

@@ -199,12 +199,64 @@ dotnet build observations/observations.slnf -c Release
 dotnet test --solution observations/observations.slnf -c Release --no-build
 ```
 
-Pack the recording and analysis projects in Release. Restore clean C# and F# consumers
-from those packages and the compatible abstractions package. Run the examples in all
-three guides, including the [F# unit mismatch check](measurement-fsharp.md#check-the-unit-boundary).
-Confirm the recording consumer works without Numerics and the C# consumer without
-FSharp.Core. Compare archived compact JSON and descriptive manifests with their fixtures
-before changing a package version or enabling a protocol.
+### Validate the packages
+
+Fetch the family tags and use PowerShell 7.2 or later. The scripts use the SDK selected
+by the repository. The package job in CI runs both commands on Linux with read-only
+permissions.
+
+```powershell
+git fetch origin --tags
+./observations/eng/Test-PackageChecks.ps1
+./observations/eng/Validate-Packages.ps1
+```
+
+The first command after the fetch exercises the rejection rules with synthetic inputs.
+The [validator](../observations/eng/Validate-Packages.ps1) builds the tagged baselines
+in a separate directory and runs .NET package validation on all four current packages.
+It compares the public APIs of Observations and Abstractions with `observations/v0.1.0`.
+It also checks the exact dependencies, target framework, assembly, XML documentation,
+licence, README, symbols and repository commit.
+
+The [consumer projects](../observations/test/PackageConsumers) run outside the solution.
+They restore from packages into a fresh cache. Only the local validation feed can supply
+`Indelvi.*`. The validator compares the restored package files with the selected builds.
+For the unchanged Abstractions version it uses the package built from the release tag,
+which has the original dependency declarations.
+
+| Consumer | What it exercises |
+| --- | --- |
+| Recording | Fully trimmed C# executable with reflection-based JSON disabled, a legacy zero, exact conversion and exchange without Numerics, F# or EF Core |
+| Analysis | F# measured input and mean, cohort selection and retransmission handling through the Numerics package |
+| Persistence | EF Core converters with in-memory SQLite, without the recording or Numerics packages |
+
+For a disconnected rehearsal, run `./observations/eng/Validate-Packages.ps1 -Offline`.
+The local NuGet cache must already contain the third-party dependencies of both the tag
+and current build, including the runtime and trimming tools. This mode still uses a fresh
+consumer cache. Use the normal authenticated run to verify feed access.
+
+### Select release candidates
+
+Review the [consumer version pins](../observations/test/PackageConsumers/Directory.Packages.props)
+alongside the family version changes. Set `BaselineVersion` to the most recent released
+version of each existing package. Set `ReleaseCandidate="true"` only for an intended new
+release. The current selection includes Observations and Numerics. Abstractions and
+EF Core are validated but excluded from staging.
+
+The validator rejects versions at or below their baseline and versions with an existing
+family tag. For untagged releases, pass known registry identities as a PowerShell array
+to `-Published`, with each entry in `PackageId/Version` form. The validator does not
+query the registry inventory or publish packages. Recheck the destination registry
+immediately before publishing.
+
+Each run prints its directory under `artifacts/observations`. Only a successful run
+creates a `candidates` directory with the selected packages and symbols. Use that
+directory from the successful run. The other directories contain validation inputs,
+including rebuilt packages with previously released versions.
+
+Before a release, also run the guide examples and the
+[F# unit mismatch check](measurement-fsharp.md#check-the-unit-boundary). Compare archived
+compact JSON and descriptive manifests with their fixtures before enabling a protocol.
 
 FHIR and xAPI mappings, archive-specific scope resolution and any policy for rounding
 inexact quantities remain outside the implemented exchange profile.

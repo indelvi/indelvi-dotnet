@@ -22,3 +22,30 @@ jobs:
     uses: ./.github/workflows/build.yml
     with:
       solution: Indelvi.slnx
+
+  packages:
+    name: Validate Observations packages
+    runs-on: ubuntu-latest
+    env:
+      DOTNET_NOLOGO: true
+      DOTNET_CLI_TELEMETRY_OPTOUT: true
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # Compatibility baselines come from the family release tags.
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+
+      - name: Check release rules
+        shell: pwsh
+        run: ./observations/eng/Test-PackageChecks.ps1
+
+      - name: Pack, validate and run isolated consumers
+        shell: pwsh
+        env:
+          NuGetPackageSourceCredentials_axiotypic: Username=${{ github.actor }};Password=${{ github.token }}
+        run: ./observations/eng/Validate-Packages.ps1
