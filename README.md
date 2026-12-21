@@ -65,8 +65,11 @@ To run the same checks locally, fetch the release tags and use PowerShell 7.2 or
 
 ```powershell
 ./observations/eng/Test-PackageChecks.ps1
-./observations/eng/Validate-Packages.ps1
+./observations/eng/Validate-Packages.ps1 -CheckOnly
 ```
+
+For an internal release, follow the [Observations publishing guide](docs/measurement-plan.md#publish-to-github-packages).
+The manual workflow defaults to a dry run. Pushing a tag alone never publishes a package.
 
 ## Rules
 

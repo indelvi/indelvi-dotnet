@@ -1,7 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <TargetFrameworks>$(LibraryTargetFrameworks)</TargetFrameworks>
-    <Description>Typed measures and observations with extensible parameters and JSON serialization.</Description>
+    <Description>Record typed developmental observations, bind measures to Axiotypic definitions and exchange or migrate batches of assessments.</Description>
+    <PackageTags>observations;measurements;assessment;development;exchange</PackageTags>
+    <PackageReleaseNotes>Adds typed bindings, exact quantity recording, batch exchange and archive migration. Compact answers must be present, including zero and false. Conflicting records with the same source identity are rejected.</PackageReleaseNotes>
   </PropertyGroup>
 
   <ItemGroup>

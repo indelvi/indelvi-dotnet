@@ -48,4 +48,4 @@ jobs:
         shell: pwsh
         env:
           NuGetPackageSourceCredentials_axiotypic: Username=${{ github.actor }};Password=${{ github.token }}
-        run: ./observations/eng/Validate-Packages.ps1
+        run: ./observations/eng/Validate-Packages.ps1 -CheckOnly
