@@ -3,14 +3,20 @@
 A measure defines what to record. An observation pairs the measure's identifier with a value and
 the time it was observed. The time it was recorded can be later.
 
-All packages target .NET 11. The model and its abstractions use the `Indelvi.Observations` namespace.
+## Published packages
 
-| Package | When to use it |
-| --- | --- |
-| `Indelvi.Observations.Abstractions` | Define a value or parameter, or work with the `IMeasure` and `IObservation` interfaces. |
-| `Indelvi.Observations` | Create measures, record observations and read or write them as JSON. This package includes a dependency on the abstractions. |
-| `Indelvi.Observations.Numerics` | Select cohorts, align attempts, project values and check coverage before summarising results. |
-| `Indelvi.Observations.EntityFrameworkCore` | Map identifiers, counts, amounts, binary choices and ratings to database columns. Depends on the abstractions and EF Core. |
+All four packages target .NET 11 and are available from GitHub Packages. Restoring them
+requires read access to the Indelvi packages and their Axiotypic dependencies. The model
+and its abstractions use the `Indelvi.Observations` namespace.
+
+| Package | Published version | When to use it |
+| --- | --- | --- |
+| `Indelvi.Observations.Abstractions` | `0.1.0` | Define a value or parameter, or work with the `IMeasure` and `IObservation` interfaces. |
+| `Indelvi.Observations` | `0.2.0-preview.1` | Create measures, record observations and exchange or migrate batches. Depends on the abstractions. |
+| `Indelvi.Observations.Numerics` | `0.2.0-preview.1` | Select cohorts, align attempts, project values and check coverage before summarising results. Depends on the recording package. |
+| `Indelvi.Observations.EntityFrameworkCore` | `0.2.0` | Map identifiers, counts, amounts, binary choices and ratings to database columns. Uses the stable abstractions and EF Core. |
+
+Choose the EF Core adapter alone for persistence without the recording and analysis previews.
 
 ## Record a count
 

@@ -7,8 +7,8 @@ On the way back, `UnitBindings.inExact` checks the conversion before returning a
 measured decimal.
 
 Each example is a complete `Program.fs` for a .NET 11 console project. Use
-[these package versions](measurement-plan.md#package-decisions) and run `dotnet run`
-in the project directory. The examples fail if the observed results change.
+[the published versions and F# dependencies](measurement-plan.md#package-decisions)
+and run `dotnet run` in the project directory. The examples fail if the observed results change.
 
 ## Record seconds and exchange minutes
 

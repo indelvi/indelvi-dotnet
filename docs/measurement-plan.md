@@ -7,20 +7,24 @@ for measured inputs and reductions.
 
 ## Package decisions
 
-All projects target .NET 11. The versions below describe this source tree. Check
-[family versions](../observations/Directory.Build.props), [central package versions](../Directory.Packages.props)
-and [restore instructions](../README.md#dependencies) when upgrading. A version in the
-build configuration does not guarantee availability on a public feed.
+These .NET 11 packages are published on GitHub Packages. Applications need read
+access to the Indelvi and Axiotypic packages. Configure the two owners' NuGet
+sources for `Indelvi.*` and `Axiotypic.*` respectively. For a source build, follow
+the [repository restore instructions](../README.md#dependencies).
 
-| Indelvi package | Build version | Use it for |
+| Indelvi package | Published version | Use it for |
 | --- | --- | --- |
 | `Indelvi.Observations.Abstractions` | `0.1.0` | Interfaces, local values and identifiers |
 | `Indelvi.Observations` | `0.2.0-preview.1` | Measures, compact JSON, bindings, recording, exchange and migration |
 | `Indelvi.Observations.Numerics` | `0.2.0-preview.1` | Optional selection, projections, alignment and protocol summaries |
 | `Indelvi.Observations.EntityFrameworkCore` | `0.2.0` | Optional persistence converters over the abstractions and EF Core 11.0.1 |
 
-* `Axiotypic.Values`, its primitives and generators use `0.3.0`. Values owns units,
-  decimal quantities and exact conversion.
+The stable Abstractions and EF Core packages declare `Axiotypic.Values` and
+`Axiotypic.Values.Primitives` `0.2.0`. Neither requires the previews. The recording
+and analysis previews declare `0.3.0` for both. These versions can differ from
+the [central versions](../Directory.Packages.props) used to build the source tree.
+
+* `Axiotypic.Values` owns units, decimal quantities and exact conversion.
 * `Axiotypic.Measurements` and `Axiotypic.Observations` use `0.3.0-preview.1`.
   They own variable definitions, domains, categories, context, missing responses,
   batches, datasets and portable JSON.
@@ -201,9 +205,9 @@ dotnet test --solution observations/observations.slnf -c Release --no-build
 
 ### Validate the packages
 
-Fetch the family tags and use PowerShell 7.2 or later. The scripts use the SDK selected
-by the repository. The package job in CI runs both commands on Linux with read-only
-permissions.
+Use a checkout with full history, fetch the family tags and use PowerShell 7.2 or later.
+The scripts use the SDK selected by the repository. The package job in CI runs both
+scripts on Linux with read-only permissions.
 
 ```powershell
 git fetch origin --tags
@@ -211,18 +215,28 @@ git fetch origin --tags
 ./observations/eng/Validate-Packages.ps1 -CheckOnly
 ```
 
-The first command after the fetch exercises the rejection rules with synthetic inputs.
-The [validator](../observations/eng/Validate-Packages.ps1) builds the tagged baselines
-in a separate directory and runs .NET package validation on all four current packages.
-It compares the public APIs of Observations and Abstractions with `observations/v0.1.0`.
-It also checks the exact dependencies, target framework, assembly, XML documentation,
-licence, README, symbols and repository commit.
+The first script tests the release rules. The [validator](../observations/eng/Validate-Packages.ps1)
+rebuilds the baseline packages from their release sources in a separate directory.
+.NET package validation compares each current public API with its own baseline.
 
-The [consumer projects](../observations/test/PackageConsumers) run outside the solution.
-They restore from packages into a fresh cache. Only the local validation feed can supply
-`Indelvi.*`. The validator compares the restored package files with the selected builds.
-For the unchanged Abstractions version it uses the package built from the release tag,
-which has the original dependency declarations.
+| Package | Baseline | Source |
+| --- | --- | --- |
+| Abstractions | `0.1.0` | `observations/v0.1.0` |
+| Observations | `0.2.0-preview.1` | `observations/v0.2.0-preview.1` |
+| Numerics | `0.2.0-preview.1` | `observations/v0.2.0-preview.1` |
+| EntityFrameworkCore | `0.2.0` | Commit `9d0d88c` from the published package manifest |
+
+The EF Core release has no family tag. Its [version pin](../observations/test/PackageConsumers/Directory.Packages.props)
+records the full source commit. The validator also checks each current package's
+dependencies, target framework, assembly, XML documentation, licence, README,
+symbols and repository commit.
+
+The [consumer projects](../observations/test/PackageConsumers) first run against the
+current packages. When any version still matches its baseline, they run again with
+the rebuilt release packages for those unchanged versions. This tests the original
+dependency declarations alongside any new packages. Each run has its own feed and
+fresh cache. Only that feed can supply `Indelvi.*`. The validator compares the restored
+package files with the selected builds before running the consumers.
 
 | Consumer | What it exercises |
 | --- | --- |
@@ -231,31 +245,28 @@ which has the original dependency declarations.
 | Persistence | EF Core converters with in-memory SQLite, without the recording or Numerics packages |
 
 For a disconnected rehearsal, run `./observations/eng/Validate-Packages.ps1 -Offline`.
-The local NuGet cache must already contain the third-party dependencies of both the tag
-and current build, including the runtime and trimming tools. This mode still uses a fresh
-consumer cache. Use the normal authenticated run to verify feed access.
+The local NuGet cache must already contain the third-party dependencies of every
+baseline and the current build, including the runtime and trimming tools. Use the
+normal authenticated run to verify feed access.
 
 ### Select release candidates
 
-Review the [consumer version pins](../observations/test/PackageConsumers/Directory.Packages.props)
-alongside the family version changes. Set `BaselineVersion` to the most recent released
-version of each existing package. Set `ReleaseCandidate="true"` only for an intended new
-release. The current selection includes Observations and Numerics. Abstractions and
-EF Core are validated but excluded from staging.
+No release candidates are currently selected. Validation still checks all four
+packages and runs the consumers. It creates no staging directory in this state.
+
+For the next release, update the [family versions](../observations/Directory.Build.props)
+and [consumer pins](../observations/test/PackageConsumers/Directory.Packages.props)
+together. Keep `BaselineVersion` at each package's most recent published version.
+For an untagged release, set `BaselineCommit` to the full commit recorded in its
+published manifest. Set `ReleaseCandidate="true"` only on the packages to publish.
 
 List dependencies before their consumers in the pins. Supply `PackageReleaseNotes`
 in each selected project and keep its description and search tags current. The validator
 checks the dependency order in the packed manifests and groups candidates by version.
-For example, selecting the EF Core adapter would require its own `0.2.0` release
-and notes. Confirm its registry status first.
 
-CI uses `-CheckOnly` to exercise packaging without staging a release. It skips
-already tagged candidates while continuing to validate all four libraries. To rehearse
-the current preview locally, run the following command.
-
-```powershell
-./observations/eng/Validate-Packages.ps1 -ReleaseVersion 0.2.0-preview.1
-```
+CI uses `-CheckOnly` to validate packages without staging a release. To rehearse a
+selected release locally, pass its exact new version to `-ReleaseVersion` instead.
+The validator rejects a version with no selected packages.
 
 Candidates must advance past their baseline. By default an existing family tag blocks
 staging. An explicit `-ReleaseVersion` accepts the matching tag only when it points to
@@ -263,7 +274,7 @@ the checked-out commit. Supply known additional identities as `PackageId/Version
 to `-Published` to reject those versions locally. The validator never contacts a publishing
 endpoint.
 
-The successful run prints a `candidates` directory under `artifacts/observations`
+A successful staging run prints a `candidates` directory under `artifacts/observations`
 with the selected packages, symbols, release notes and SHA-256 checksums. When staging
 multiple versions locally, each directory has a version suffix. Other directories contain
 validation inputs, including rebuilt packages with previously released versions.
@@ -278,31 +289,31 @@ Run [Publish Observations](../.github/workflows/publish-observations.yml) manual
 from `main` in the source repository. The workflow uses the repository owner's GitHub
 Packages registry. Only the publication job can write packages. It uses the job token.
 
-1. Merge and review the intended release commit. In Actions, enter the exact version
-   (currently `0.2.0-preview.1`) and leave **Publish** off. Check the Linux solution
-   and Windows family tests, the release notes in the job summary and the downloadable
-   artifact. The dry run checks registry access and existing versions. For this preview,
-   `Indelvi.Observations.Abstractions` version `0.1.0` must already be available.
-2. Create and push the family tag `observations/v0.2.0-preview.1` on that reviewed
+1. Review and merge the release changes. In Actions, enter the exact new version
+   and leave **Publish** off. Check the Linux solution and Windows family tests,
+   the release notes in the job summary and the downloadable
+   artifact. The dry run checks registry access, existing versions and required
+   Indelvi dependencies outside the selection.
+2. Create and push the family tag `observations/v<version>` on that reviewed
    commit. Confirm that `main` still points to it. Dispatch the workflow again with
    the same version and **Publish** enabled. A tag push alone does nothing. The workflow
    checks the tag and source commit before publishing.
 3. The publishing run repeats validation and saves its own artifact. The writer
    downloads that artifact by ID, checks its files against the validation job's
    checksum digest and rechecks all registry prerequisites before the first upload.
-   It pushes Observations before Numerics. Symbols stay in the workflow artifact.
+   It pushes dependencies first. Symbols stay in the workflow artifact.
 4. Confirm that the read-only verification job passes. It restores the selected
    packages from GitHub Packages into a fresh cache, checks their bytes against the
-   artifact and runs the relevant consumers. The current preview runs trimmed C# and
-   F# analysis. An EF Core release runs the SQLite consumer.
+   artifact and runs the relevant consumers listed above.
 
 If a push or verification fails, rerun the failed jobs to reuse the validated artifact.
 An existing version is skipped only when the downloaded package matches byte for byte.
 If the contents differ, stop and investigate. Allocate a new version for a changed
 package. Never move a release tag or replace a published package.
 
-After successful publication, clear the released candidates' selection flags and set
-their baselines to the published versions when preparing the next change.
+After successful publication, remove the released packages' `ReleaseCandidate`
+attributes and update their baselines to the published versions. Remove any previous
+`BaselineCommit` override when a new family tag supplies the baseline.
 
 FHIR and xAPI mappings, archive-specific scope resolution and any policy for rounding
 inexact quantities remain outside the implemented exchange profile.

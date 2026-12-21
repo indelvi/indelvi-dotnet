@@ -11,10 +11,11 @@ Indelvi licenses the code under the [MIT licence](LICENSE).
 | --- | --- |
 | [Observations](observations/README.md) | Measures, observation values, identifiers, JSON support, Axiotypic exchange and optional Numerics and EF Core adapters |
 
-The [Observations API guide](docs/observations.md) covers developmental measures,
-exchange and cohort analysis. See the [F# examples](docs/measurement-fsharp.md) for
-measured quantities and the [migration and release guide](docs/measurement-plan.md)
-for adopting the packages and converting existing records.
+See the [published Observations packages](docs/measurement-plan.md#package-decisions)
+for versions and dependencies on GitHub Packages. The [API guide](docs/observations.md)
+covers developmental measures, exchange and cohort analysis. The [F# examples](docs/measurement-fsharp.md)
+show measured quantities, and the [migration and release guide](docs/measurement-plan.md)
+explains how to adopt the packages and convert existing records.
 
 FHIR and xAPI mappings remain future work.
 
@@ -60,10 +61,11 @@ dotnet test --solution Indelvi.slnx
 ```
 
 CI also [validates the Observations packages](docs/measurement-plan.md#release-checks)
-against the tagged API and runs standalone consumers, including a trimmed application.
-To run the same checks locally, fetch the release tags and use PowerShell 7.2 or later.
+against each package's published API and runs standalone consumers, including a trimmed application.
+Use a checkout with full history, the release tags and PowerShell 7.2 or later.
 
 ```powershell
+git fetch origin --tags
 ./observations/eng/Test-PackageChecks.ps1
 ./observations/eng/Validate-Packages.ps1 -CheckOnly
 ```
