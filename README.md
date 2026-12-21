@@ -76,7 +76,7 @@ The manual workflow defaults to a dry run. Pushing a tag alone never publishes a
 
 ## Spelling and lint
 
-CI also checks spelling, Markdown and PowerShell. You need Node.js 22.18 or later, [pnpm](https://pnpm.io)
+CI also checks spelling, Markdown, YAML and PowerShell. You need Node.js 22.18 or later, [pnpm](https://pnpm.io)
 and PowerShell 7.4 or later.
 
 ```shell
@@ -88,9 +88,11 @@ pnpm lint
 | --- | --- | --- |
 | `pnpm lint:spelling` | Every text file, with [CSpell](https://cspell.org) | `cspell.yaml`, `spelling.dic` |
 | `pnpm lint:markdown` | Markdown, with [markdownlint](https://github.com/DavidAnson/markdownlint-cli2) | `.markdownlint-cli2.yaml` |
+| `pnpm lint:yaml` | Workflows and settings, with [eslint-plugin-yml](https://ota-meshi.github.io/eslint-plugin-yml/) | `eslint.config.mjs` |
 | `pnpm lint:powershell` | Scripts, with [PSScriptAnalyzer](https://github.com/PowerShell/PSScriptAnalyzer) | `PSScriptAnalyzerSettings.psd1` |
 
-`pnpm fix:markdown` corrects what it can. The first PowerShell run downloads the pinned analyzer to `artifacts/tools`.
+`pnpm fix:markdown` and `pnpm fix:yaml` correct what they can. The first PowerShell run downloads the pinned
+analyzer to `artifacts/tools`.
 
 British and American spellings both pass. Add a correctly spelled name or domain term to `spelling.dic`, which
 Visual Studio reads too. Add a keyword, tool name or file type to `cspell.yaml`.

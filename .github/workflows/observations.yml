@@ -4,16 +4,16 @@ name: Observations
 on:
   pull_request:
     paths:
-      - 'observations/**'
-      - '.github/workflows/build.yml'
-      - '.github/workflows/observations.yml'
-      - '.editorconfig'
-      - 'Directory.Build.*'
-      - 'Directory.Packages.props'
-      - 'Indelvi.slnx'
-      - 'NuGet.config'
-      - 'eng/analyzers.globalconfig'
-      - 'global.json'
+      - "observations/**"
+      - .github/workflows/build.yml
+      - .github/workflows/observations.yml
+      - .editorconfig
+      - "Directory.Build.*"
+      - Directory.Packages.props
+      - Indelvi.slnx
+      - NuGet.config
+      - eng/analyzers.globalconfig
+      - global.json
   workflow_dispatch:
 
 permissions:

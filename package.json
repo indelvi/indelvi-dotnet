@@ -8,15 +8,19 @@
     "node": ">=22.18.0"
   },
   "scripts": {
-    "lint": "pnpm lint:spelling && pnpm lint:markdown && pnpm lint:powershell",
+    "lint": "pnpm lint:spelling && pnpm lint:markdown && pnpm lint:yaml && pnpm lint:powershell",
     "lint:spelling": "cspell lint --dot --no-progress --show-suggestions",
     "lint:markdown": "markdownlint-cli2",
+    "lint:yaml": "eslint .",
     "lint:powershell": "pwsh -NoProfile -File eng/Test-PowerShell.ps1",
-    "fix:markdown": "markdownlint-cli2 --fix"
+    "fix:markdown": "markdownlint-cli2 --fix",
+    "fix:yaml": "eslint . --fix --rule \"yml/no-trailing-zeros: off\""
   },
   "devDependencies": {
     "@cspell/dict-en-gb": "5.0.41",
     "cspell": "10.7.0",
+    "eslint": "10.17.0",
+    "eslint-plugin-yml": "3.10.1",
     "markdownlint-cli2": "0.25.0"
   }
 }
