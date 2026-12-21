@@ -64,6 +64,13 @@ function Assert-PackageManifest {
   }
 }
 
+function Read-PackageManifest {
+  param([System.IO.Compression.ZipArchive] $Package, [string] $Id)
+  $reader = [System.IO.StreamReader]::new($Package.GetEntry("$Id.nuspec").Open())
+  try { $spec = [xml]$reader.ReadToEnd() } finally { $reader.Dispose() }
+  return $spec.package.metadata
+}
+
 function Assert-Package {
   param([string] $Directory, [string] $Id, [hashtable] $Versions, [string[]] $Dependencies, [string] $Commit)
   $path = Join-Path $Directory "$Id.$($Versions[$Id])"
@@ -74,9 +81,8 @@ function Assert-Package {
     }
     $dlls = @($package.Entries | Where-Object Name -Like '*.dll')
     if ($dlls.Count -ne 1) { throw "Unexpected assemblies in $Id." }
-    $reader = [System.IO.StreamReader]::new($package.GetEntry("$Id.nuspec").Open())
-    try { $spec = [xml]$reader.ReadToEnd() } finally { $reader.Dispose() }
-    Assert-PackageManifest -Metadata $spec.package.metadata -Id $Id -Versions $Versions -Dependencies $Dependencies -Commit $Commit
+    $metadata = Read-PackageManifest $package $Id
+    Assert-PackageManifest -Metadata $metadata -Id $Id -Versions $Versions -Dependencies $Dependencies -Commit $Commit
   } finally {
     $package.Dispose()
   }

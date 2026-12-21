@@ -2,6 +2,8 @@
 # Exercise failure paths without changing a package, Git tag or registry.
 $ErrorActionPreference = 'Stop'
 . "$PSScriptRoot/PackageChecks.ps1"
+. "$PSScriptRoot/PackageRelease.ps1"
+. "$PSScriptRoot/PackageRegistry.ps1"
 
 function Assert-Rejection {
   param([scriptblock] $Check, [string] $Message)
@@ -75,4 +77,49 @@ $fixture.metadata.dependencies.group.dependency.id = 'FSharp.Core'
 Assert-Rejection $manifest '*Unexpected dependencies*'
 $fixture.metadata.license.InnerText = 'unknown'
 Assert-Rejection $manifest '*Incomplete package metadata*'
+
+Assert-ReleaseVersion $next
+foreach ($invalid in @('', 'observations/v1.0.0', '1.0', '1.0.0+build', '1.0.0-', "1.0.0`nother")) {
+  Assert-Rejection { Assert-ReleaseVersion $invalid } '*canonical package version*'
+}
+Assert-Rejection { Assert-ReleaseTag '0.1.0' 'not-a-commit' } '*must point to*'
+$baselineCommit = git rev-parse --verify 'refs/tags/observations/v0.1.0^{commit}'
+if ($LASTEXITCODE) { throw 'Fetch the family release tags before testing the release rules.' }
+Assert-ReleaseTag '0.1.0' $baselineCommit
+Assert-Rejection {
+  Get-ReleasePackage -Directory $PSScriptRoot -Version '0.0.0-unused' -Commit 'fixture'
+} '*No packages selected*'
+
+# Exercise the real inventory and retry logic against in-memory NuGet responses.
+function Get-RegistryResponse {
+  param([string] $Resource, [hashtable] $Registry)
+  if (!$Registry.ContainsKey($Resource)) { return @{ StatusCode = 404 } }
+  return $Registry[$Resource]
+}
+
+$packages = @(
+  [pscustomobject]@{ Id = $id; Path = $PSCommandPath; Required = @{ "$id.Abstractions" = $prior } }
+  [pscustomobject]@{ Id = "$id.Numerics"; Path = $PSCommandPath; Required = @{} }
+)
+$feed = @{}
+$plan = { Get-UploadPlan -Packages $packages -Version $next -Registry $feed }
+Assert-Rejection $plan '*Missing prerequisite*'
+$feed['indelvi.observations.abstractions/index.json'] = @{ StatusCode = 200; Content = '{"versions":["1.0.0"]}' }
+if ((@(& $plan).Id -join ',') -cne "$id,$id.Numerics") { throw 'Incorrect upload order.' }
+if ((@(Get-ReleaseConsumer $packages.Id) -join ',') -ne 'Recording.Tests,Analysis.Tests') {
+  throw 'Expected recording and analysis consumers for the preview.'
+}
+$index = 'indelvi.observations/index.json'
+$feed[$index] = @{ StatusCode = 401 }
+Assert-Rejection $plan '*HTTP 401*'
+$feed[$index] = @{ StatusCode = 200; Content = '{"versions":[]}' }
+Assert-Rejection $plan '*Invalid version list*'
+$feed[$index] = @{ StatusCode = 200; Content = '{"versions":["1.1.0-preview.1"]}' }
+$file = "indelvi.observations/$next/indelvi.observations.$next.nupkg"
+Assert-Rejection $plan '*Cannot verify*HTTP 404*'
+$feed[$file] = @{ StatusCode = 200; RawContentStream = [IO.MemoryStream]::new() }
+Assert-Rejection $plan '*already exists with different contents*'
+$feed[$file].RawContentStream = [IO.MemoryStream]::new([IO.File]::ReadAllBytes($PSCommandPath))
+$remaining = @(& $plan)
+if ($remaining.Count -ne 1 -or $remaining[0].Id -cne "$id.Numerics") { throw 'Retry must skip only identical bytes.' }
 Write-Output 'Release rule checks passed.'

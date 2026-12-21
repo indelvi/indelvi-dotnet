@@ -208,7 +208,7 @@ permissions.
 ```powershell
 git fetch origin --tags
 ./observations/eng/Test-PackageChecks.ps1
-./observations/eng/Validate-Packages.ps1
+./observations/eng/Validate-Packages.ps1 -CheckOnly
 ```
 
 The first command after the fetch exercises the rejection rules with synthetic inputs.
@@ -243,20 +243,66 @@ version of each existing package. Set `ReleaseCandidate="true"` only for an inte
 release. The current selection includes Observations and Numerics. Abstractions and
 EF Core are validated but excluded from staging.
 
-The validator rejects versions at or below their baseline and versions with an existing
-family tag. For untagged releases, pass known registry identities as a PowerShell array
-to `-Published`, with each entry in `PackageId/Version` form. The validator does not
-query the registry inventory or publish packages. Recheck the destination registry
-immediately before publishing.
+List dependencies before their consumers in the pins. Supply `PackageReleaseNotes`
+in each selected project and keep its description and search tags current. The validator
+checks the dependency order in the packed manifests and groups candidates by version.
+For example, selecting the EF Core adapter would require its own `0.2.0` release
+and notes. Confirm its registry status first.
 
-Each run prints its directory under `artifacts/observations`. Only a successful run
-creates a `candidates` directory with the selected packages and symbols. Use that
-directory from the successful run. The other directories contain validation inputs,
-including rebuilt packages with previously released versions.
+CI uses `-CheckOnly` to exercise packaging without staging a release. It skips
+already tagged candidates while continuing to validate all four libraries. To rehearse
+the current preview locally, run the following command.
+
+```powershell
+./observations/eng/Validate-Packages.ps1 -ReleaseVersion 0.2.0-preview.1
+```
+
+Candidates must advance past their baseline. By default an existing family tag blocks
+staging. An explicit `-ReleaseVersion` accepts the matching tag only when it points to
+the checked-out commit. Supply known additional identities as `PackageId/Version` strings
+to `-Published` to reject those versions locally. The validator never contacts a publishing
+endpoint.
+
+The successful run prints a `candidates` directory under `artifacts/observations`
+with the selected packages, symbols, release notes and SHA-256 checksums. When staging
+multiple versions locally, each directory has a version suffix. Other directories contain
+validation inputs, including rebuilt packages with previously released versions.
 
 Before a release, also run the guide examples and the
 [F# unit mismatch check](measurement-fsharp.md#check-the-unit-boundary). Compare archived
 compact JSON and descriptive manifests with their fixtures before enabling a protocol.
+
+### Publish to GitHub Packages
+
+Run [Publish Observations](../.github/workflows/publish-observations.yml) manually
+from `main` in the source repository. The workflow uses the repository owner's GitHub
+Packages registry. Only the publication job can write packages. It uses the job token.
+
+1. Merge and review the intended release commit. In Actions, enter the exact version
+   (currently `0.2.0-preview.1`) and leave **Publish** off. Check the Linux solution
+   and Windows family tests, the release notes in the job summary and the downloadable
+   artifact. The dry run checks registry access and existing versions. For this preview,
+   `Indelvi.Observations.Abstractions` version `0.1.0` must already be available.
+2. Create and push the family tag `observations/v0.2.0-preview.1` on that reviewed
+   commit. Confirm that `main` still points to it. Dispatch the workflow again with
+   the same version and **Publish** enabled. A tag push alone does nothing. The workflow
+   checks the tag and source commit before publishing.
+3. The publishing run repeats validation and saves its own artifact. The writer
+   downloads that artifact by ID, checks its files against the validation job's
+   checksum digest and rechecks all registry prerequisites before the first upload.
+   It pushes Observations before Numerics. Symbols stay in the workflow artifact.
+4. Confirm that the read-only verification job passes. It restores the selected
+   packages from GitHub Packages into a fresh cache, checks their bytes against the
+   artifact and runs the relevant consumers. The current preview runs trimmed C# and
+   F# analysis. An EF Core release runs the SQLite consumer.
+
+If a push or verification fails, rerun the failed jobs to reuse the validated artifact.
+An existing version is skipped only when the downloaded package matches byte for byte.
+If the contents differ, stop and investigate. Allocate a new version for a changed
+package. Never move a release tag or replace a published package.
+
+After successful publication, clear the released candidates' selection flags and set
+their baselines to the published versions when preparing the next change.
 
 FHIR and xAPI mappings, archive-specific scope resolution and any policy for rounding
 inexact quantities remain outside the implemented exchange profile.
