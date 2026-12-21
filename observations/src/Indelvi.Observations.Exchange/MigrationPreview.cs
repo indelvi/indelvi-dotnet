@@ -1,7 +1,6 @@
 // Licensed to Indelvi under one or more agreements.
 // Indelvi licenses this file to you under the MIT license.
 
-using System.Collections.ObjectModel;
 using Shared = Axiotypic.Observations;
 
 namespace Indelvi.Observations;
@@ -55,7 +54,7 @@ public sealed class MigrationPreview
     public MigrationPlan Plan { get; }
 
     /// <summary>One decision for each original archive position.</summary>
-    public ReadOnlyCollection<MigrationRow> Rows { get; }
+    public IReadOnlyList<MigrationRow> Rows { get; }
 
     /// <summary>The accepted portable results. The originals remain available in <see cref="Rows"/>.</summary>
     public Shared.ObservationDataset Dataset { get; }

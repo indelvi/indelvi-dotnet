@@ -6,8 +6,9 @@
   </PropertyGroup>
   <ItemGroup>
     <!-- Pin the consumer contract independently of the versions being built. Staging is opt-in. -->
-    <PackageVersion Include="Indelvi.Observations.Abstractions" Version="0.1.1" BaselineVersion="0.1.0" />
+    <PackageVersion Include="Indelvi.Observations.Abstractions" Version="0.2.0" BaselineVersion="0.1.0" />
     <PackageVersion Include="Indelvi.Observations" Version="0.2.0-preview.2" BaselineVersion="0.2.0-preview.1" />
+    <PackageVersion Include="Indelvi.Observations.Exchange" Version="0.2.0-preview.2" />
     <PackageVersion Include="Indelvi.Observations.Numerics" Version="0.2.0-preview.2" BaselineVersion="0.2.0-preview.1" />
     <!-- The untagged EF Core release records this source commit in its published manifest. -->
     <PackageVersion Include="Indelvi.Observations.EntityFrameworkCore" Version="0.3.0" BaselineVersion="0.2.0"

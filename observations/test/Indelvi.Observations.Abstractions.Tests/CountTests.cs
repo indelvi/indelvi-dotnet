@@ -43,7 +43,7 @@ public sealed class CountTests
     [Fact]
     public void MaxSerializedCharLength_IsAtLeastAsLongAsMaxValue()
     {
-        var maxValueLength = Count.MaxValue.ToString(CultureInfo.InvariantCulture).Length;
+        var maxValueLength = Count.MaxCountValue.ToString(CultureInfo.InvariantCulture).Length;
         Assert.True(
             Count.MaxSerializedCharLength >= maxValueLength,
             $"MaxSerializedCharLength ({Count.MaxSerializedCharLength}) must be >= "
@@ -53,7 +53,7 @@ public sealed class CountTests
     [Fact]
     public void MaxSerializedByteLength_IsAtLeastAsLongAsMaxValue()
     {
-        var maxValueLength = Count.MaxValue.ToString(CultureInfo.InvariantCulture).Length;
+        var maxValueLength = Count.MaxCountValue.ToString(CultureInfo.InvariantCulture).Length;
         Assert.True(
             Count.MaxSerializedByteLength >= maxValueLength,
             $"MaxSerializedByteLength ({Count.MaxSerializedByteLength}) must be >= "
@@ -62,7 +62,7 @@ public sealed class CountTests
 
     [Theory]
     [InlineData(-1L)]
-    [InlineData((long)Count.MaxValue + 1)]
+    [InlineData((long)Count.MaxCountValue + 1)]
     public void OutOfRangeLong_IsRejected(long value)
     {
         Assert.False(Count.TryFromValue(value, out _));
@@ -81,11 +81,19 @@ public sealed class CountTests
     [Fact]
     public void MaxValue_IsAcceptedAndDoesNotFitAnInt()
     {
-        var count = new Count(Count.MaxValue);
+        var count = new Count(Count.MaxCountValue);
 
-        Assert.Equal((long)Count.MaxValue, (long)count);
-        _ = Assert.Throws<ArgumentOutOfRangeException>(() => new Count(Count.MaxValue + 1));
+        Assert.Equal((long)Count.MaxCountValue, (long)count);
+        _ = Assert.Throws<ArgumentOutOfRangeException>(() => new Count(Count.MaxCountValue + 1));
         _ = Assert.Throws<OverflowException>(() => (int)count);
+    }
+
+    [Fact]
+    public void MaxValueAndZero_AreCounts()
+    {
+        Assert.Equal(new Count(Count.MaxCountValue), Count.MaxValue);
+        Assert.Equal(new Count(0u), Count.Zero);
+        Assert.Equal(9_007_199_254_740_991ul, Count.MaxCountValue);
     }
 
     [Fact]
@@ -96,7 +104,7 @@ public sealed class CountTests
 
         _ = Assert.Throws<OverflowException>(() => large * large);
         _ = Assert.Throws<OverflowException>(() => new Count(1) - new Count(2));
-        _ = Assert.Throws<ArgumentOutOfRangeException>(() => new Count(Count.MaxValue) + new Count(1));
+        _ = Assert.Throws<ArgumentOutOfRangeException>(() => new Count(Count.MaxCountValue) + new Count(1));
         Assert.Equal(new Count(1UL << 40), large * new Count(1UL << 8));
     }
 

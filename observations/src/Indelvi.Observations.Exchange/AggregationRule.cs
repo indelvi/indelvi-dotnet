@@ -50,11 +50,11 @@ public sealed record AggregationRule
         return new(AggregationKind.DisjointTrials, protocolKey);
     }
 
-    internal void Validate(Binding binding)
+    internal bool Permits(MeasureBinding binding)
     {
         if (Kind == AggregationKind.Descriptive)
         {
-            return;
+            return true;
         }
 
         var variable = binding.Variable;
@@ -67,9 +67,6 @@ public sealed record AggregationRule
             AggregationKind.Descriptive => false,
             _ => false,
         };
-        if (!binding.Measure.IsExtensive || !suitable)
-        {
-            throw new ArgumentException("The rule requires an extensive measure of the corresponding kind and scale.", nameof(binding));
-        }
+        return binding.Measure.IsExtensive && suitable;
     }
 }

@@ -5,18 +5,21 @@ the time it was observed. The time it was recorded can be later.
 
 ## Published packages
 
-All four packages target .NET 11 and are available from GitHub Packages. Restoring them
+All five packages target .NET 11. All but the exchange package are available from GitHub Packages. Restoring them
 requires read access to the Indelvi packages and their Axiotypic dependencies. The model
 and its abstractions use the `Indelvi.Observations` namespace.
 
 | Package | Published version | When to use it |
 | --- | --- | --- |
 | `Indelvi.Observations.Abstractions` | `0.1.0` | Define a value or parameter, or work with the `IMeasure` and `IObservation` interfaces. |
-| `Indelvi.Observations` | `0.2.0-preview.1` | Create measures, record observations and exchange or migrate batches. Depends on the abstractions. |
-| `Indelvi.Observations.Numerics` | `0.2.0-preview.1` | Select cohorts, align attempts, project values and check coverage before summarizing results. Depends on the recording package. |
+| `Indelvi.Observations` | `0.2.0-preview.1` | Create measures, record observations and read or write them as compact JSON. Depends on the abstractions. |
+| `Indelvi.Observations.Exchange` | Not yet published | Bind measures to Axiotypic definitions, record measured quantities, and exchange or migrate batches. Depends on the recording package and on `Axiotypic.Measurements` and `Axiotypic.Observations`. |
+| `Indelvi.Observations.Numerics` | `0.2.0-preview.1` | Select cohorts, align attempts, project values and check coverage before summarizing results. Depends on the exchange package from the next release. The published `0.2.0-preview.1` depends on the recording package, which then held the exchange types. |
 | `Indelvi.Observations.EntityFrameworkCore` | `0.2.0` | Map identifiers, counts, amounts, binary choices and ratings to database columns. Uses the stable abstractions and EF Core. |
 
 Choose the EF Core adapter alone for persistence without the recording and analysis previews.
+In `0.2.0-preview.1`, the recording package also holds the exchange and migration types.
+They keep their namespace when they move to the exchange package.
 
 ## Record a count
 
@@ -66,12 +69,18 @@ If you define a value type whose default cannot be recorded, implement
 
 `ObservationShapeRegistry.Default` provides six value types without parameters. These are
 `Binary`, `BehaviorFrequency`, `Count`, `Amount`, `SpeechClarity` and `Completeness`.
+They are the only value types that a measure or observation can carry. Creating one with
+another value type, such as `YesNo` or `Proportion`, throws `NotSupportedException`.
 
 To distinguish individual items within a measure, implement `IObservationParameter` and use
-`ObservationShape.Create<TValue, TParam>` with a distinct measure type. Add the shape with
-`WithShapes`. Call `CreateJsonOptions` on the resulting registry with your resolver.
-If you generate JSON metadata at build time, include both derived types in the context,
-pass that context to `CreateJsonOptions` and serialize through the returned options.
+`ObservationShape.Create<TValue, TParam>` with the measure type that names the value and the
+kind of item, such as `MeasureType.SpeechClarityWord`. Ratings and binary answers each have
+one for a speech sound, a word, a sentence and a checklist item. `MeasureType` is a closed
+set, because stored JSON holds its number. `Create` rejects a number without a name, and a
+measure type for another value or for no parameter. Add the shape with `WithShapes`.
+Call `CreateJsonOptions` on the resulting registry with your resolver. If you generate
+JSON metadata at build time, include both derived types in the context, pass that context
+to `CreateJsonOptions` and serialize through the returned options.
 
 `ObservationComparer.Measurement` orders parameters of the same type by their integer or
 ordinal text identifiers. If distinct parameters can share an identifier, supply your own
@@ -79,6 +88,7 @@ comparer for sorted collections.
 
 ## Bind a measure and exchange an answer
 
+Reference `Indelvi.Observations.Exchange` for this section and the three that follow.
 Use a catalog to associate a local URI with an exact definition revision, a procedure and
 a registered JSON shape. The stored unit comes from the measure. Pass a quantity in its
 original unit and the recording API converts it exactly before checking the bounds.

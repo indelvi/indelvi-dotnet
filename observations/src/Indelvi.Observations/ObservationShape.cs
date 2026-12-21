@@ -10,7 +10,9 @@ namespace Indelvi.Observations;
 /// <remarks>
 /// <see cref="ObservationShapeRegistry.Default"/> holds the shapes without a parameter. A library that
 /// defines a parameter type creates its shapes with <see cref="Create{TValue, TParam}(MeasureType)"/> and
-/// adds them with <see cref="ObservationShapeRegistry.WithShapes"/>.
+/// adds them with <see cref="ObservationShapeRegistry.WithShapes"/>. Each shape uses one of the named
+/// <see cref="Observations.MeasureType"/> values, which describes its value type and whether it takes a
+/// parameter. A number without a name is rejected.
 /// </remarks>
 public sealed class ObservationShape
 {
@@ -62,12 +64,12 @@ public sealed class ObservationShape
     /// <typeparam name="TValue">The type of value that observations of the shape carry.</typeparam>
     /// <param name="measureType">The measure type that is the shape's JSON discriminator.</param>
     /// <exception cref="ArgumentException"><paramref name="measureType"/> is
-    /// <see cref="MeasureType.Unknown"/>, or it is a declared measure type whose observations carry
-    /// another kind of value.</exception>
+    /// <see cref="MeasureType.Unknown"/> or has no name, or its observations carry another type of value
+    /// or a parameter.</exception>
     public static ObservationShape Create<TValue>(MeasureType measureType)
         where TValue : struct, IEquatable<TValue>, IObservationValue
     {
-        CheckMeasureType<TValue>(measureType);
+        CheckMeasureType<TValue>(measureType, hasParameter: false);
 
         return new ObservationShape(
             measureType,
@@ -85,13 +87,13 @@ public sealed class ObservationShape
     /// <see cref="IObservationParameter"/>, so that a store can identify any registered parameter.</typeparam>
     /// <param name="measureType">The measure type that is the shape's JSON discriminator.</param>
     /// <exception cref="ArgumentException"><paramref name="measureType"/> is
-    /// <see cref="MeasureType.Unknown"/>, or it is a declared measure type whose observations carry
-    /// another kind of value.</exception>
+    /// <see cref="MeasureType.Unknown"/> or has no name, or its observations carry another type of value
+    /// or no parameter.</exception>
     public static ObservationShape Create<TValue, TParam>(MeasureType measureType)
         where TValue : struct, IEquatable<TValue>, IObservationValue
         where TParam : struct, IEquatable<TParam>, IObservationParameter
     {
-        CheckMeasureType<TValue>(measureType);
+        CheckMeasureType<TValue>(measureType, hasParameter: true);
 
         return new ObservationShape(
             measureType,
@@ -109,22 +111,23 @@ public sealed class ObservationShape
             : $"{MeasureType} ({(int)MeasureType}): {ValueType.Name}, {ParameterType.Name}";
     }
 
-    private static void CheckMeasureType<TValue>(MeasureType measureType)
+    private static void CheckMeasureType<TValue>(MeasureType measureType, bool hasParameter)
         where TValue : struct, IObservationValue
     {
-        if (measureType == MeasureType.Unknown)
+        if (!MeasureTypeShapes.TryGet(measureType, out var valueType, out var parameterized))
         {
             ThrowHelper.ThrowArgumentException(
                 nameof(measureType),
-                $"{nameof(MeasureType.Unknown)} is not a measure type of any shape.");
+                $"{measureType} is not a measure type of any shape. Use one of the named values.");
         }
 
-        if (measureType.TryGetValueType(out var declared) && declared != default(TValue).ValueType)
+        if (valueType != typeof(TValue) || parameterized != hasParameter)
         {
             ThrowHelper.ThrowArgumentException(
                 nameof(measureType),
-                $"Observations of {measureType} carry {declared} values, and {typeof(TValue).Name} is a "
-                + $"{default(TValue).ValueType} value.");
+                $"Observations of {measureType} carry {valueType.Name} values "
+                + $"{(parameterized ? "with" : "without")} a parameter, not {typeof(TValue).Name} values "
+                + $"{(hasParameter ? "with" : "without")} one.");
         }
     }
 }

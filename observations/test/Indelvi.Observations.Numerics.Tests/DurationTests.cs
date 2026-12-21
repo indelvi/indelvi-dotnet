@@ -14,7 +14,7 @@ public sealed class DurationTests
     private static readonly DateTimeOffset s_start = DateTimeOffset.FromUnixTimeSeconds(1800000000);
     private static readonly AggregationRule s_sessions = AggregationRule.DisjointDurations("session-v1");
 
-    private static IMeasureBinding Binding(bool extensive = true)
+    private static MeasureBinding Binding(bool extensive = true)
     {
         var measure = new Measure<Amount>(new Uri("https://example.org/practice"),
             MeasurementLevel.Ratio, "Practice", "How long?", unit: "min", isExtensive: extensive);
@@ -54,8 +54,8 @@ public sealed class DurationTests
         var plainCatalog = MeasureCatalog.Create(shapes, plain);
         var extended = MeasureCatalog.Create(shapes, declared, plain.WithAggregation(s_sessions));
         _ = Assert.Throws<ArgumentException>(() => MeasureCatalog.Create(shapes, plain, declared));
-        _ = Assert.Throws<ArgumentException>(() => Binding(false).WithAggregation(s_sessions));
-        _ = Assert.Throws<ArgumentException>(() => plain.WithAggregation(AggregationRule.DisjointTrials("trial")));
+        _ = Assert.Throws<ArgumentException>("rule", () => Binding(false).WithAggregation(s_sessions));
+        _ = Assert.Throws<ArgumentException>("rule", () => plain.WithAggregation(AggregationRule.DisjointTrials("trial")));
         var handle = plainCatalog.Resolve<Amount, decimal>(plain.Measure.Id);
         var cohort = AssessmentCohort.Select(handle, ObservationBatch.Create(handle.Variable), new("timer", ["child"], _ => true));
         _ = Assert.Throws<ArgumentException>(() => AssessmentSummary.TotalDuration(cohort,

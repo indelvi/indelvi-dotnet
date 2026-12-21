@@ -7,7 +7,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="../Indelvi.Observations/Indelvi.Observations.csproj" />
+    <ProjectReference Include="../Indelvi.Observations.Exchange/Indelvi.Observations.Exchange.csproj" />
     <PackageReference Include="Axiotypic.Measurements" />
     <PackageReference Include="Axiotypic.Measurements.Numerics" />
     <PackageReference Include="Axiotypic.Numerics" />

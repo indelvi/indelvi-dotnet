@@ -182,7 +182,7 @@ public sealed class BindingManifest
     {
         if (context.ProcedureKey is not { } procedure || !_procedures.Contains((definition, procedure)))
         {
-            issue = new("ProcedureMismatch", "context.procedureKey", "No registered procedure matches this definition.");
+            issue = new(AssessmentIssueCodes.ProcedureMismatch, "context.procedureKey", "No registered procedure matches this definition.");
             return null;
         }
 
@@ -195,12 +195,12 @@ public sealed class BindingManifest
 
         if (!_routes.TryGetValue((definition, procedure, scheme), out var registration))
         {
-            issue = new("InvalidTarget", "context.targetKey", "The target scheme does not match the procedure.");
+            issue = new(AssessmentIssueCodes.InvalidTarget, "context.targetKey", "The target scheme does not match the procedure.");
             return null;
         }
 
         issue = registration is null
-            ? new("AmbiguousBinding", "definition", "More than one local binding matches this row.")
+            ? new(AssessmentIssueCodes.AmbiguousBinding, "definition", "More than one local binding matches this row.")
             : null;
         return registration;
     }

@@ -58,7 +58,7 @@ public sealed class ObservationValueTests
     [Fact]
     public void TheLargestCountConvertsExactly()
     {
-        IObservationValue value = new Count(Count.MaxValue);
+        IObservationValue value = Count.MaxValue;
 
         Assert.Equal(9007199254740991d, value.ConvertToDouble());
         Assert.Equal(9007199254740991m, value.ConvertToDecimal());

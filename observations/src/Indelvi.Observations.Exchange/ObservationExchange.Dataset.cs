@@ -68,7 +68,7 @@ public static partial class ObservationExchange
 
             if (expected.SourceKey != manifest.SourceKey || !expected.Matches(context))
             {
-                rows.Add(new(b, i, null, new AssessmentIssue("ScopeMismatch", "context",
+                rows.Add(new(b, i, null, new AssessmentIssue(AssessmentIssueCodes.ScopeMismatch, "context",
                     "The case or source differs from the trusted mapping.")));
                 continue;
             }

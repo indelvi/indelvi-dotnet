@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFrameworks>$(LibraryTargetFrameworks)</TargetFrameworks>
+    <RootNamespace>Indelvi.Observations</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../src/Indelvi.Observations.Exchange/Indelvi.Observations.Exchange.csproj" />
+    <PackageReference Include="Microsoft.Extensions.TimeProvider.Testing" />
+  </ItemGroup>
+
+  <!-- Test types that the recording tests also use. -->
+  <ItemGroup>
+    <Compile Include="../Indelvi.Observations.Tests/AssertJson.cs" LinkBase="Shared" />
+    <Compile Include="../Indelvi.Observations.Tests/JsonContext.cs" LinkBase="Shared" />
+    <Compile Include="../Indelvi.Observations.Tests/TestParameter.cs" LinkBase="Shared" />
+  </ItemGroup>
+</Project>

@@ -55,6 +55,27 @@ public sealed class MeasureTypeCoverageTests
     }
 
     [Fact]
+    public void Every_named_measure_type_carries_a_value_of_its_kind()
+    {
+        foreach (var measureType in s_declared)
+        {
+            Assert.True(MeasureTypeShapes.TryGet(measureType, out var valueType, out _), $"{measureType} has no shape.");
+            Assert.True(measureType.TryGetValueType(out var kind));
+            Assert.Equal(kind, ((IObservationValue)Activator.CreateInstance(valueType)!).ValueType);
+        }
+
+        Assert.False(MeasureTypeShapes.TryGet(MeasureType.Unknown, out _, out _));
+    }
+
+    [Fact]
+    public void The_default_registry_holds_every_named_shape_without_a_parameter()
+    {
+        var plain = s_declared.Where(static t => MeasureTypeShapes.TryGet(t, out _, out var parameterized) && !parameterized);
+
+        Assert.Equal(plain.Order(), ObservationShapeRegistry.Default.Shapes.Select(static s => s.MeasureType).Order());
+    }
+
+    [Fact]
     public void Every_default_shape_is_serializable_by_the_test_context()
     {
         foreach (var shape in ObservationShapeRegistry.Default.Shapes)

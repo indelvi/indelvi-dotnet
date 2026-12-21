@@ -12,6 +12,7 @@ namespace Indelvi.Observations;
 public static partial class ObservationExchange
 {
     /// <summary>Exports a previously recorded answer in its declared storage unit.</summary>
+    /// <exception cref="AssessmentIssueException">The answer cannot be exported. <c>TryExport</c> reports the same issue.</exception>
     public static Shared.Observation<TStored> Export<TValue, TStored>(RegisteredMeasure<TValue, TStored> handle,
         Observation<TValue> local, ExchangeScope scope)
         where TValue : struct, IEquatable<TValue>, IObservationValue where TStored : notnull
@@ -20,6 +21,7 @@ public static partial class ObservationExchange
     }
 
     /// <summary>Exports a previously recorded answer with its qualified target key.</summary>
+    /// <exception cref="AssessmentIssueException">The answer cannot be exported. <c>TryExport</c> reports the same issue.</exception>
     public static Shared.Observation<TStored> Export<TValue, TParam, TStored>(
         RegisteredMeasure<TValue, TParam, TStored> handle, Observation<TValue, TParam> local, ExchangeScope scope)
         where TValue : struct, IEquatable<TValue>, IObservationValue
@@ -63,6 +65,7 @@ public static partial class ObservationExchange
     }
 
     /// <summary>Restores a plain observation without assigning a new identifier or consulting a clock.</summary>
+    /// <exception cref="AssessmentIssueException">The shared answer cannot be imported. <c>TryImport</c> reports the same issue.</exception>
     public static ImportedObservation<Observation<TValue>, TStored> Import<TValue, TStored>(
         RegisteredMeasure<TValue, TStored> handle, Shared.Observation<TStored> shared, ExchangeScope expected)
         where TValue : struct, IEquatable<TValue>, IObservationValue where TStored : notnull
@@ -71,6 +74,7 @@ public static partial class ObservationExchange
     }
 
     /// <summary>Restores a parameterized observation with a reversible, qualified target key.</summary>
+    /// <exception cref="AssessmentIssueException">The shared answer cannot be imported. <c>TryImport</c> reports the same issue.</exception>
     public static ImportedObservation<Observation<TValue, TParam>, TStored> Import<TValue, TParam, TStored>(
         RegisteredMeasure<TValue, TParam, TStored> handle, Shared.Observation<TStored> shared, ExchangeScope expected)
         where TValue : struct, IEquatable<TValue>, IObservationValue
@@ -172,7 +176,7 @@ public static partial class ObservationExchange
         if (local.MeasureId != measureId)
         {
             result = null;
-            issue = new AssessmentIssue("MeasureMismatch", "measure", "The answer belongs to another measure.");
+            issue = new AssessmentIssue(AssessmentIssueCodes.MeasureMismatch, "measure", "The answer belongs to another measure.");
             return false;
         }
 
@@ -197,41 +201,42 @@ public static partial class ObservationExchange
         var match = DefinitionCompatibility.Compare(variable, shared.Definition);
         if (!match.HasSameId || !match.HasSameRepresentation)
         {
-            return new("DefinitionConflict", "definition", "The definition or its revision differs from the binding.");
+            return new(AssessmentIssueCodes.DefinitionConflict, "definition", "The definition or its revision differs from the binding.");
         }
 
         var context = shared.Context;
         if (!expected.Matches(context))
         {
-            return new("ScopeMismatch", "context", "The case or source differs from the expected scope.");
+            return new(AssessmentIssueCodes.ScopeMismatch, "context", "The case or source differs from the expected scope.");
         }
 
         if (context.ProcedureKey != procedureKey)
         {
-            return new("ProcedureMismatch", "context.procedureKey", "The procedure differs from the registered protocol.");
+            return new(AssessmentIssueCodes.ProcedureMismatch, "context.procedureKey", "The procedure differs from the registered protocol.");
         }
 
         if (!shared.HasValue)
         {
-            return new("MissingResult", "value", "A missing result has no compact observation.");
+            return new(AssessmentIssueCodes.MissingResult, "value", "A missing result has no compact observation.");
         }
 
         if (!long.TryParse(context.RecordKey, NumberStyles.None, CultureInfo.InvariantCulture, out var key)
             || !ObservationId.TryFromInt64(key, out id) || RecordKey(id) != context.RecordKey)
         {
-            return new("InvalidRecordKey", "context.recordKey", "Expected a canonical observation identifier.");
+            return new(AssessmentIssueCodes.InvalidRecordKey, "context.recordKey", "Expected a canonical observation identifier.");
         }
 
         if (context.Effective is not { IsInstant: true } time || time.Start < Observation.MinimumObservationTime
             || time.Start.Ticks % TimeSpan.TicksPerMillisecond != 0)
         {
-            return new("UnrepresentableTime", "context.effective", "A supported observation instant in milliseconds is required.");
+            return new(AssessmentIssueCodes.UnrepresentableTime, "context.effective", "A supported observation instant in milliseconds is required.");
         }
 
+        // Subtract rather than add, which overflows near the latest representable time.
         if (context.RecordedAt is { } recorded && (recorded.Ticks % TimeSpan.TicksPerMillisecond != 0
-            || Observation.ExceedsTolerance(time.Start, recorded)))
+            || time.Start - recorded > Observation.RecordedTimeTolerance))
         {
-            return new("UnrepresentableTime", "context.recordedAt", "The recording time cannot be represented.");
+            return new(AssessmentIssueCodes.UnrepresentableTime, "context.recordedAt", "The recording time cannot be represented.");
         }
 
         return null;
@@ -239,7 +244,7 @@ public static partial class ObservationExchange
 
     private static AssessmentIssue InvalidTarget()
     {
-        return new("InvalidTarget", "context.targetKey", "The target is absent, unexpected or cannot be represented.");
+        return new(AssessmentIssueCodes.InvalidTarget, "context.targetKey", "The target is absent, unexpected or cannot be represented.");
     }
 
     private static string RecordKey(ObservationId id)

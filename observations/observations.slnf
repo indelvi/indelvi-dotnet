@@ -4,10 +4,12 @@
     "projects": [
       "observations/src/Indelvi.Observations.Abstractions/Indelvi.Observations.Abstractions.csproj",
       "observations/src/Indelvi.Observations.EntityFrameworkCore/Indelvi.Observations.EntityFrameworkCore.csproj",
+      "observations/src/Indelvi.Observations.Exchange/Indelvi.Observations.Exchange.csproj",
       "observations/src/Indelvi.Observations.Numerics/Indelvi.Observations.Numerics.csproj",
       "observations/src/Indelvi.Observations/Indelvi.Observations.csproj",
       "observations/test/Indelvi.Observations.Abstractions.Tests/Indelvi.Observations.Abstractions.Tests.csproj",
       "observations/test/Indelvi.Observations.EntityFrameworkCore.Tests/Indelvi.Observations.EntityFrameworkCore.Tests.csproj",
+      "observations/test/Indelvi.Observations.Exchange.Tests/Indelvi.Observations.Exchange.Tests.csproj",
       "observations/test/Indelvi.Observations.FSharp.Tests/Indelvi.Observations.FSharp.Tests.fsproj",
       "observations/test/Indelvi.Observations.Numerics.Tests/Indelvi.Observations.Numerics.Tests.csproj",
       "observations/test/Indelvi.Observations.Tests/Indelvi.Observations.Tests.csproj"

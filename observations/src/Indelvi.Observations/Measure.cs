@@ -328,6 +328,8 @@ public sealed class Measure<TValue> : Measure, IMeasure<TValue>
     /// when <paramref name="measurementLevel"/> is interval or ratio and not permitted otherwise.</param>
     /// <param name="isExtensive">Whether values add across disjoint parts, as words said do. It is
     /// permitted only when <paramref name="measurementLevel"/> is ratio or absolute.</param>
+    /// <exception cref="NotSupportedException">No named <see cref="MeasureType"/> carries
+    /// <typeparamref name="TValue"/> values.</exception>
     /// <exception cref="ArgumentException"><paramref name="measurementLevel"/> is uninitialized or is
     /// stronger than <typeparamref name="TValue"/> supports, or <paramref name="unit"/> or
     /// <paramref name="isExtensive"/> is not valid at that level.</exception>
@@ -339,7 +341,7 @@ public sealed class Measure<TValue> : Measure, IMeasure<TValue>
         uint sequence = default,
         string? unit = null,
         bool isExtensive = false)
-        : base(uri, measurementLevel, default(TValue).StrongestLevel, name, statement, sequence, unit, isExtensive)
+        : base(uri, measurementLevel, SupportedStrongestLevel(), name, statement, sequence, unit, isExtensive)
     {
     }
 
@@ -358,6 +360,8 @@ public sealed class Measure<TValue> : Measure, IMeasure<TValue>
     /// there so that an older definition still reads.</param>
     /// <param name="isExtensive">Whether values add across disjoint parts. It is permitted only
     /// when <paramref name="measurementLevel"/> is ratio or absolute.</param>
+    /// <exception cref="NotSupportedException">No named <see cref="MeasureType"/> carries
+    /// <typeparamref name="TValue"/> values.</exception>
     /// <exception cref="ArgumentException"><paramref name="id"/> is invalid,
     /// <paramref name="measurementLevel"/> is uninitialized or is
     /// stronger than <typeparamref name="TValue"/> supports, or <paramref name="unit"/> or
@@ -376,7 +380,7 @@ public sealed class Measure<TValue> : Measure, IMeasure<TValue>
             id,
             uri,
             measurementLevel,
-            default(TValue).StrongestLevel,
+            SupportedStrongestLevel(),
             name,
             statement,
             sequence,
@@ -409,7 +413,7 @@ public sealed class Measure<TValue> : Measure, IMeasure<TValue>
             id,
             uri,
             measurementLevel,
-            default(TValue).StrongestLevel,
+            SupportedStrongestLevel(),
             name,
             statement,
             sequence,
@@ -437,6 +441,13 @@ public sealed class Measure<TValue> : Measure, IMeasure<TValue>
     {
         return CreateObservation(value, timeProvider);
     }
+
+    // Runs before the base constructor, so that an unsupported value type fails when the measure is created.
+    private static MeasurementLevel SupportedStrongestLevel()
+    {
+        MeasureTypeShapes.EnsureSupported<TValue>(hasParameter: false);
+        return default(TValue).StrongestLevel;
+    }
 }
 
 /// <summary>
@@ -461,6 +472,8 @@ public sealed class Measure<TValue, TParam> : Measure, IMeasure<TValue, TParam>
     /// when <paramref name="measurementLevel"/> is interval or ratio and not permitted otherwise.</param>
     /// <param name="isExtensive">Whether values add across disjoint parts, as words said do. It is
     /// permitted only when <paramref name="measurementLevel"/> is ratio or absolute.</param>
+    /// <exception cref="NotSupportedException">No named <see cref="MeasureType"/> carries
+    /// <typeparamref name="TValue"/> values.</exception>
     /// <exception cref="ArgumentException"><paramref name="measurementLevel"/> is uninitialized or is
     /// stronger than <typeparamref name="TValue"/> supports, or <paramref name="unit"/> or
     /// <paramref name="isExtensive"/> is not valid at that level.</exception>
@@ -472,7 +485,7 @@ public sealed class Measure<TValue, TParam> : Measure, IMeasure<TValue, TParam>
         uint sequence = default,
         string? unit = null,
         bool isExtensive = false)
-        : base(uri, measurementLevel, default(TValue).StrongestLevel, name, statement, sequence, unit, isExtensive)
+        : base(uri, measurementLevel, SupportedStrongestLevel(), name, statement, sequence, unit, isExtensive)
     {
     }
 
@@ -491,6 +504,8 @@ public sealed class Measure<TValue, TParam> : Measure, IMeasure<TValue, TParam>
     /// there so that an older definition still reads.</param>
     /// <param name="isExtensive">Whether values add across disjoint parts. It is permitted only
     /// when <paramref name="measurementLevel"/> is ratio or absolute.</param>
+    /// <exception cref="NotSupportedException">No named <see cref="MeasureType"/> carries
+    /// <typeparamref name="TValue"/> values.</exception>
     /// <exception cref="ArgumentException"><paramref name="id"/> is invalid,
     /// <paramref name="measurementLevel"/> is uninitialized or is
     /// stronger than <typeparamref name="TValue"/> supports, or <paramref name="unit"/> or
@@ -509,7 +524,7 @@ public sealed class Measure<TValue, TParam> : Measure, IMeasure<TValue, TParam>
             id,
             uri,
             measurementLevel,
-            default(TValue).StrongestLevel,
+            SupportedStrongestLevel(),
             name,
             statement,
             sequence,
@@ -542,7 +557,7 @@ public sealed class Measure<TValue, TParam> : Measure, IMeasure<TValue, TParam>
             id,
             uri,
             measurementLevel,
-            default(TValue).StrongestLevel,
+            SupportedStrongestLevel(),
             name,
             statement,
             sequence,
@@ -576,5 +591,12 @@ public sealed class Measure<TValue, TParam> : Measure, IMeasure<TValue, TParam>
         TimeProvider timeProvider)
     {
         return CreateObservation(parameter, value, timeProvider);
+    }
+
+    // Runs before the base constructor, so that an unsupported value type fails when the measure is created.
+    private static MeasurementLevel SupportedStrongestLevel()
+    {
+        MeasureTypeShapes.EnsureSupported<TValue>(hasParameter: true);
+        return default(TValue).StrongestLevel;
     }
 }

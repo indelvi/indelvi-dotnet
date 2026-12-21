@@ -1,7 +1,6 @@
 // Licensed to Indelvi under one or more agreements.
 // Indelvi licenses this file to you under the MIT license.
 
-using System.Collections.ObjectModel;
 using Shared = Axiotypic.Observations;
 
 namespace Indelvi.Observations;
@@ -45,7 +44,7 @@ public sealed class DatasetImport
     public Shared.ObservationDataset Source { get; }
 
     /// <summary>One result per source observation, in batch and row order.</summary>
-    public ReadOnlyCollection<DatasetImportRow> Rows { get; }
+    public IReadOnlyList<DatasetImportRow> Rows { get; }
 
     /// <summary>Number of compact observations that could be restored.</summary>
     public int ImportedCount { get; }

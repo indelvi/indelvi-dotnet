@@ -62,10 +62,10 @@ function Invoke-ConsumerTest {
     $publish = @('publish', $project, '-c', 'Release', '--no-restore', '--artifacts-path', $build,
                  '-o', $output, '--verbosity', 'quiet')
     Invoke-DotNet @publish
-    if ($app -eq 'Recording.Tests') {
+    if ($app -in @('Recording.Tests', 'Exchange.Tests')) {
       $executable = if ($IsWindows) { "$output/$app.exe" } else { "$output/$app" }
       & $executable
-      if ($LASTEXITCODE) { throw 'Trimmed recording consumer failed.' }
+      if ($LASTEXITCODE) { throw "Trimmed consumer $app failed." }
     } else {
       Invoke-DotNet "$output/$app.dll"
     }

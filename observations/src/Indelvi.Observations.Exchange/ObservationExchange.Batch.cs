@@ -9,7 +9,8 @@ namespace Indelvi.Observations;
 public static partial class ObservationExchange
 {
     /// <summary>Exports a sequence of plain answers in order. The scope function receives the original index.</summary>
-    /// <exception cref="ArgumentException">An answer cannot be exported or a source reuses a record key for different answers.</exception>
+    /// <exception cref="AssessmentIssueException">An answer cannot be exported, or a source reuses a record key for
+    /// different answers (<see cref="AssessmentIssueCodes.RecordConflict"/>).</exception>
     public static Shared.ObservationBatch<TStored> ExportBatch<TValue, TStored>(
         RegisteredMeasure<TValue, TStored> handle, IEnumerable<Observation<TValue>> rows,
         Func<int, ExchangeScope> scopeForRow)
@@ -22,7 +23,8 @@ public static partial class ObservationExchange
     }
 
     /// <summary>Exports targeted answers without merging repeated attempts or changing their order.</summary>
-    /// <exception cref="ArgumentException">An answer cannot be exported or a source reuses a record key for different answers.</exception>
+    /// <exception cref="AssessmentIssueException">An answer cannot be exported, or a source reuses a record key for
+    /// different answers (<see cref="AssessmentIssueCodes.RecordConflict"/>).</exception>
     public static Shared.ObservationBatch<TStored> ExportBatch<TValue, TParam, TStored>(
         RegisteredMeasure<TValue, TParam, TStored> handle, IEnumerable<Observation<TValue, TParam>> rows,
         Func<int, ExchangeScope> scopeForRow)
@@ -44,7 +46,8 @@ public static partial class ObservationExchange
         {
             if (!records.TryAdd(batch[i]))
             {
-                throw new ArgumentException($"Conflicting retransmission at row {i}.", nameof(rows));
+                var conflict = ExchangeRecords.Conflict();
+                throw new AssessmentIssueException(conflict with { Message = $"{conflict.Message} The conflict is at row {i}." });
             }
         }
 
@@ -131,6 +134,6 @@ public static partial class ObservationExchange
 
     internal static AssessmentIssue UnknownScope()
     {
-        return new("UnknownScope", "context", "No trusted case and source mapping is available for this row.");
+        return new(AssessmentIssueCodes.UnknownScope, "context", "No trusted case and source mapping is available for this row.");
     }
 }

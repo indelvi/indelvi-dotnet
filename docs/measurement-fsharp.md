@@ -6,13 +6,17 @@ the unit into a `DecimalQuantity`. A registered measure supplies the storage uni
 On the way back, `UnitBindings.inExact` checks the conversion before returning a
 measured decimal.
 
-Each example is a complete `Program.fs` for a .NET 11 console project. Use
-[the published versions and F# dependencies](measurement-plan.md#package-decisions)
-and run `dotnet run` in the project directory. The examples fail if the observed results change.
+Each example is a complete `Program.fs` for a .NET 11 console project. The examples fail if the
+observed results change. They follow the source tree: `Indelvi.Observations.Exchange` is not yet
+published, and the published `Indelvi.Observations.Numerics` `0.2.0-preview.1` predates it. Until
+the next release, reference the Exchange and Numerics projects from a clone of this repository,
+restored as its [dependencies](../README.md#dependencies) describe. Take the F# dependencies from
+[the package decisions](measurement-plan.md#package-decisions) and run `dotnet run` in the project
+directory.
 
 ## Record seconds and exchange minutes
 
-Reference `Indelvi.Observations` and `Axiotypic.Values.FSharp`. The timer function
+Reference `Indelvi.Observations.Exchange` and `Axiotypic.Values.FSharp`. The timer function
 accepts seconds. The registered assessment stores up to 240 minutes. The same
 `AssessmentRecording` and `ObservationExchange` methods serve C# and F# callers.
 

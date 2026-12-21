@@ -40,14 +40,37 @@ public sealed class ObservationShapeRegistryTests
     public void Create_WithADeclaredMeasureTypeOfAnotherValue_Throws()
     {
         _ = Assert.Throws<ArgumentException>(() => ObservationShape.Create<Count>(MeasureType.Binary));
-        _ = Assert.Throws<ArgumentException>(() => ObservationShape.Create<Count, TestParameter>(MeasureType.Binary));
+        _ = Assert.Throws<ArgumentException>(() => ObservationShape.Create<Count, TestParameter>(MeasureType.BinaryWord));
+
+        // Three ratings share a kind of value, but each measure type names one of them.
+        _ = Assert.Throws<ArgumentException>(() => ObservationShape.Create<Completeness>(MeasureType.SpeechClarity));
+        _ = Assert.Throws<ArgumentException>(() =>
+            ObservationShape.Create<BehaviorFrequency, TestParameter>(MeasureType.SpeechClarityWord));
+    }
+
+    [Fact]
+    public void Create_WithoutTheParameterThatTheMeasureTypeNames_Throws()
+    {
+        _ = Assert.Throws<ArgumentException>(() => ObservationShape.Create<Binary, TestParameter>(MeasureType.Binary));
+        _ = Assert.Throws<ArgumentException>(() => ObservationShape.Create<Binary>(MeasureType.BinaryWord));
+    }
+
+    [Theory]
+    [InlineData(-1)]
+    [InlineData(115)]
+    [InlineData(9101)]
+    public void Create_WithANumberThatHasNoName_Throws(int number)
+    {
+        _ = Assert.Throws<ArgumentException>("measureType", () => ObservationShape.Create<Binary>((MeasureType)number));
+        _ = Assert.Throws<ArgumentException>("measureType", () =>
+            ObservationShape.Create<Binary, TestParameter>((MeasureType)number));
     }
 
     [Fact]
     public void WithShapes_WithAMeasureTypeAlreadyRegistered_Throws()
     {
-        var shape = ObservationShape.Create<Binary, TestParameter>(MeasureType.Binary);
-        _ = Assert.Throws<ArgumentException>(() => ObservationShapeRegistry.Default.WithShapes([shape]));
+        var shape = ObservationShape.Create<Binary, TestParameter>(MeasureType.BinaryWord);
+        _ = Assert.Throws<ArgumentException>(() => ObservationShapeRegistry.Default.WithShapes([shape, shape]));
     }
 
     [Fact]
@@ -57,7 +80,7 @@ public sealed class ObservationShapeRegistryTests
             () => ObservationShapeRegistry.Default.WithShapes(
             [
                 ObservationShape.Create<Binary, TestParameter>(TestParameter.BinaryMeasureType),
-                ObservationShape.Create<Binary, TestParameter>((MeasureType)9102),
+                ObservationShape.Create<Binary, TestParameter>(MeasureType.BinarySentence),
             ]));
     }
 
@@ -112,7 +135,7 @@ public sealed class ObservationShapeRegistryTests
         var measure = TestMeasures.BinaryWithParameter;
         var definition = JsonSerializer.Serialize<Measure>(measure, options);
 
-        Assert.StartsWith("""{"type":9101,""", definition, StringComparison.Ordinal);
+        Assert.StartsWith("""{"type":112,""", definition, StringComparison.Ordinal);
         var restored = Assert.IsType<Measure<Binary, TestParameter>>(JsonSerializer.Deserialize<Measure>(definition, options));
         Assert.Equal(measure.Id, restored.Id);
         Assert.Equivalent(measure, restored, strict: true);
@@ -127,7 +150,7 @@ public sealed class ObservationShapeRegistryTests
 
         var json = JsonSerializer.Serialize(observation, options);
 
-        Assert.StartsWith("""{"d":9101,""", json, StringComparison.Ordinal);
+        Assert.StartsWith("""{"d":112,""", json, StringComparison.Ordinal);
         Assert.Equal(observation, JsonSerializer.Deserialize<Observation>(json, options));
         Assert.Equal([TestParameter.BinaryMeasureType], registry.ForParameter<TestParameter>());
     }

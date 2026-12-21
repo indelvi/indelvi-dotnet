@@ -56,10 +56,10 @@ public sealed class ObservationComparerTests
     }
 
     [Fact]
-    public void Measurement_SecondParameter_OrdersTextIdsOrdinally()
+    public void Measurement_TextIds_OrderOrdinally()
     {
-        var first = new TestObservation(TestMeasures.BinaryMeasure.Id, 1, new Parameter(0, "Z"));
-        var second = first with { Parameter2 = new Parameter(0, "a") };
+        var first = new TestObservation(TestMeasures.BinaryMeasure.Id, new Parameter(0, "Z"));
+        var second = first with { Parameter = new Parameter(0, "a") };
 
         Assert.True(ObservationComparer.Measurement.Compare(first, second) < 0);
         Assert.True(ObservationComparer.Measurement.Compare(second, first) > 0);

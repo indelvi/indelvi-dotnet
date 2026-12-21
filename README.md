@@ -113,6 +113,11 @@ Studio reads too. Add a keyword, tool name or file type to `cspell.yaml`.
   violations as well as the layout. Run it again if the build still reports some, because one fix can block
   another. CI fails if it would change anything.
 - **Package versions are central,** in `Directory.Packages.props`.
+- **Collections are read-only interfaces.** A public member returns a list as `IReadOnlyList<T>`, a set as
+  `IReadOnlySet<T>` and a map as `IReadOnlyDictionary<TKey, TValue>`, over an object that callers cannot
+  modify. The interface hides the implementation, and unlike `ImmutableArray<T>` it has no default value
+  that throws. The exception is the `All` property of an enumerated value, which keeps
+  `IReadOnlyCollection<T>` because Axiotypic's `IEnumeratedValue<T>` declares it.
 
 ## Before going public
 

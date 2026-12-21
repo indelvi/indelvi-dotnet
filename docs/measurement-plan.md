@@ -15,19 +15,21 @@ the [repository restore instructions](../README.md#dependencies).
 | Indelvi package | Published version | Use it for |
 | --- | --- | --- |
 | `Indelvi.Observations.Abstractions` | `0.1.0` | Interfaces, local values and identifiers |
-| `Indelvi.Observations` | `0.2.0-preview.1` | Measures, compact JSON, bindings, recording, exchange and migration |
+| `Indelvi.Observations` | `0.2.0-preview.1` | Measures, recording and compact JSON |
+| `Indelvi.Observations.Exchange` | Not yet published | Bindings, recording of measured quantities, exchange and migration |
 | `Indelvi.Observations.Numerics` | `0.2.0-preview.1` | Optional selection, projections, alignment and protocol summaries |
 | `Indelvi.Observations.EntityFrameworkCore` | `0.2.0` | Optional persistence converters over the abstractions and EF Core 11.0.1 |
 
 The stable Abstractions and EF Core packages declare `Axiotypic.Values` and
-`Axiotypic.Values.Primitives` `0.2.0`. Neither requires the previews. The recording
-and analysis previews declare `0.3.0` for both. These versions can differ from
+`Axiotypic.Values.Primitives` `0.2.0`. Neither requires the previews. The recording,
+exchange and analysis previews declare `0.3.0` for both. These versions can differ from
 the [central versions](../Directory.Packages.props) used to build the source tree.
 
 * `Axiotypic.Values` owns units, decimal quantities and exact conversion.
 * `Axiotypic.Measurements` and `Axiotypic.Observations` use `0.3.0-preview.1`.
   They own variable definitions, domains, categories, context, missing responses,
-  batches, datasets and portable JSON.
+  batches, datasets and portable JSON. Only the exchange and analysis packages depend on them.
+  In `0.2.0-preview.1`, the recording package holds the exchange and migration types.
 * The analysis adapter uses `Axiotypic.Measurements.Numerics` `0.3.0-preview.1` and
   `Axiotypic.Numerics` `0.11.0`. Recording and migration do not require the adapter.
 * F# callers can add `Axiotypic.Values.FSharp` `0.3.0` and, for measured reductions,
@@ -39,9 +41,9 @@ the [central versions](../Directory.Packages.props) used to build the source tre
 | Step | What to verify | Executable examples |
 | --- | --- | --- |
 | 1. Preserve the local model | Existing IDs, times, numeric discriminators, closed shapes and JSON round trips | [Observations](../observations/test/Indelvi.Observations.Tests/ObservationTests.cs), [shapes](../observations/test/Indelvi.Observations.Tests/ObservationShapeRegistryTests.cs) |
-| 2. Register trusted measures | URI, variable revision, procedure, codebook, target scheme and unit agree | [Catalog](../observations/test/Indelvi.Observations.Tests/MeasureCatalogTests.cs) |
-| 3. Exercise recording and individual exchange | Conversions are exact, scope is independent and unrepresentable results remain available | [Exchange](../observations/test/Indelvi.Observations.Tests/ObservationExchangeTests.cs), [F# bindings](../observations/test/Indelvi.Observations.FSharp.Tests/BindingTests.fs) |
-| 4. Upgrade readers before writers | Reject incompatible mappings, retain failed positions and rehearse archive conversion | [Batches and datasets](../observations/test/Indelvi.Observations.Tests/BatchExchangeTests.cs), [migration](../observations/test/Indelvi.Observations.Tests/ObservationMigrationTests.cs) |
+| 2. Register trusted measures | URI, variable revision, procedure, codebook, target scheme and unit agree | [Catalog](../observations/test/Indelvi.Observations.Exchange.Tests/MeasureCatalogTests.cs) |
+| 3. Exercise recording and individual exchange | Conversions are exact, scope is independent and unrepresentable results remain available | [Exchange](../observations/test/Indelvi.Observations.Exchange.Tests/ObservationExchangeTests.cs), [F# bindings](../observations/test/Indelvi.Observations.FSharp.Tests/BindingTests.fs) |
+| 4. Upgrade readers before writers | Reject incompatible mappings, retain failed positions and rehearse archive conversion | [Batches and datasets](../observations/test/Indelvi.Observations.Exchange.Tests/BatchExchangeTests.cs), [migration](../observations/test/Indelvi.Observations.Exchange.Tests/ObservationMigrationTests.cs) |
 | 5. Enable analysis per protocol | Verify exclusions, pairing, expected coverage and denominators | [Cohorts](../observations/test/Indelvi.Observations.Numerics.Tests/CohortTests.cs), [durations](../observations/test/Indelvi.Observations.Numerics.Tests/DurationTests.cs), [trials](../observations/test/Indelvi.Observations.Numerics.Tests/TrialTests.cs) |
 
 Keep existing local readers and writers in place until the replacement passes these
@@ -56,7 +58,7 @@ models with the chosen sentinels and database constraints. See the
 ## Binding manifest
 
 The shared dataset carries definitions and observations. A separate
-[`BindingManifest`](../observations/src/Indelvi.Observations/BindingManifest.cs)
+[`BindingManifest`](../observations/src/Indelvi.Observations.Exchange/BindingManifest.cs)
 records how to interpret them locally. Build it from trusted registrations with
 `BindingManifest.Create(catalog, sourceKey, catalogRevision)`. Use one immutable
 positive revision per mapping snapshot within the source.
@@ -87,7 +89,7 @@ individual variable's definition revision serve different purposes.
 
 Work on one source and historical catalog revision at a time. Preserve a read-only
 copy of the declarations, records, scope assignments and protocol evidence. Give
-[`ObservationMigration.Inspect`](../observations/src/Indelvi.Observations/ObservationMigration.cs)
+[`ObservationMigration.Inspect`](../observations/src/Indelvi.Observations.Exchange/ObservationMigration.cs)
 all declarations, including duplicates. The first declaration appears in `Inventory`
 as `Original` alongside the `Status` and any known `Destination`. `StatusCounts` counts
 distinct measure IDs. It does not count observations.
@@ -105,7 +107,7 @@ the storage unit in place would silently reinterpret every existing answer.
 
 ## Preview, write and read back
 
-This complete C# example uses `Indelvi.Observations`. Source revision 1 stored seconds.
+This complete C# example uses `Indelvi.Observations.Exchange`. Source revision 1 stored seconds.
 Destination revision 2 uses a new URI for minutes. The example deliberately exports a
 **partial** dataset to show how to retain the rejected position. In a full migration,
 resolve every rejection and call `preview.WriteAsync(data, metadata)` with the default policy.
@@ -227,6 +229,7 @@ entry, add the change to the release notes, and regenerate the file by packing w
 | --- | --- | --- |
 | Abstractions | `0.1.0` | `observations/v0.1.0` |
 | Observations | `0.2.0-preview.1` | `observations/v0.2.0-preview.1` |
+| Exchange | None | First release |
 | Numerics | `0.2.0-preview.1` | `observations/v0.2.0-preview.1` |
 | EntityFrameworkCore | `0.2.0` | Commit `9d0d88c` from the published package manifest |
 
@@ -244,7 +247,8 @@ package files with the selected builds before running the consumers.
 
 | Consumer | What it exercises |
 | --- | --- |
-| Recording | Fully trimmed C# executable with reflection-based JSON disabled, a legacy zero, exact conversion and exchange without Numerics, F# or EF Core |
+| Recording | Fully trimmed C# executable with reflection-based JSON disabled, a legacy zero and a recorded answer, without the Axiotypic measurement and observation packages, Numerics, F# or EF Core |
+| Exchange | Fully trimmed C# executable with reflection-based JSON disabled, exact conversion and exchange of a legacy zero, without Numerics, F# or EF Core |
 | Analysis | F# measured input and mean, cohort selection and retransmission handling through the Numerics package |
 | Persistence | EF Core converters with in-memory SQLite, without the recording or Numerics packages |
 
@@ -255,7 +259,7 @@ normal authenticated run to verify feed access.
 
 ### Select release candidates
 
-No release candidates are currently selected. Validation still checks all four
+No release candidates are currently selected. Validation still checks all five
 packages and runs the consumers. It creates no staging directory in this state.
 
 For the next release, update the [family versions](../observations/Directory.Build.props)

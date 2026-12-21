@@ -66,13 +66,13 @@ public sealed class CompactObservationTests
             [ObservationShape.Create<Binary, TestParameter>(TestParameter.BinaryMeasureType)]);
         IJsonTypeInfoResolver resolver = generated ? JsonContext.Default : new DefaultJsonTypeInfoResolver();
         var options = shapes.CreateJsonOptions(resolver);
-        const string json = """{"d":9101,"i":1,"t":946684800000,"m":203189995833,"p":{"Value":0},"v":"0"}""";
+        const string json = """{"d":112,"i":1,"t":946684800000,"m":203189995833,"p":{"Value":0},"v":"0"}""";
         var answer = JsonSerializer.Deserialize<Observation>(json, options);
         Assert.Equal(json, JsonSerializer.Serialize(answer, options));
         _ = Assert.Throws<JsonException>(() => JsonSerializer.Deserialize<Observation>(
-            """{"d":9101,"i":1,"t":946684800000,"m":203189995833,"v":"0"}""", options));
+            """{"d":112,"i":1,"t":946684800000,"m":203189995833,"v":"0"}""", options));
         _ = Assert.Throws<JsonException>(() => JsonSerializer.Deserialize<Observation>(
-            """{"d":9101,"i":1,"t":946684800000,"m":203189995833,"p":{"Value":0},"p":{"Value":1},"v":"0"}""", options));
+            """{"d":112,"i":1,"t":946684800000,"m":203189995833,"p":{"Value":0},"p":{"Value":1},"v":"0"}""", options));
         _ = Assert.Throws<JsonException>(() => JsonSerializer.Deserialize<Observation>(
             """{"d":2010,"i":1,"t":946684800000,"m":203189995833,"v":90,"v":0}""", options));
         _ = Assert.Throws<JsonException>(() => JsonSerializer.Deserialize<Observation>(

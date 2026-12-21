@@ -6,44 +6,6 @@ using Axiotypic.Measurements;
 
 namespace Indelvi.Observations;
 
-/// <summary>An association between a local measure, a shared variable and a procedure.</summary>
-public interface IMeasureBinding
-{
-    /// <summary>The local measure, including its compact identifier.</summary>
-    Measure Measure { get; }
-
-    /// <summary>The exact shared definition, including its revision.</summary>
-    IVariableDefinition Variable { get; }
-
-    /// <summary>The protocol and version under which answers are collected.</summary>
-    string ProcedureKey { get; }
-
-    /// <summary>The applicable aggregation rule. Existing declarations default to descriptive summaries.</summary>
-    AggregationRule Aggregation => AggregationRule.Descriptive;
-}
-
-internal sealed class Binding(
-    Measure measure, IVariableDefinition variable, string procedureKey,
-    Type observationType, object? targetIdentity, Func<ObservationShape, AggregationRule, IExchangeRegistration> register,
-    AggregationRule? aggregation = null) : IMeasureBinding
-{
-    public Measure Measure => measure;
-    public IVariableDefinition Variable => variable;
-    public string ProcedureKey => procedureKey;
-    internal Type ObservationType => observationType;
-    internal object? TargetIdentity => targetIdentity;
-    public AggregationRule Aggregation { get; } = aggregation ?? AggregationRule.Descriptive;
-    internal IExchangeRegistration Register(ObservationShape shape)
-    {
-        return register(shape, Aggregation);
-    }
-
-    internal Binding WithAggregation(AggregationRule rule)
-    {
-        return new(Measure, Variable, ProcedureKey, ObservationType, TargetIdentity, register, rule);
-    }
-}
-
 /// <summary>Checks local shapes, identifiers and protocols before issuing typed registrations.</summary>
 /// <remarks>Build a new immutable catalog for each configuration revision.</remarks>
 public sealed class MeasureCatalog
@@ -52,14 +14,14 @@ public sealed class MeasureCatalog
 
     internal IEnumerable<IExchangeRegistration> Registrations => _handles.Values;
 
-    private MeasureCatalog(ObservationShapeRegistry shapes, IMeasureBinding[] bindings)
+    private MeasureCatalog(ObservationShapeRegistry shapes, MeasureBinding[] bindings)
     {
-        var entries = new Dictionary<MeasureId, Binding>();
-        foreach (var candidate in bindings)
+        var entries = new Dictionary<MeasureId, MeasureBinding>();
+        foreach (var binding in bindings)
         {
-            if (candidate is not Binding binding)
+            if (binding is null)
             {
-                throw new ArgumentException("Use a non-null binding from MeasureBinding.", nameof(bindings));
+                throw new ArgumentException("A binding is null.", nameof(bindings));
             }
 
             var measure = binding.Measure;
@@ -98,7 +60,7 @@ public sealed class MeasureCatalog
     public VariableCatalogue Variables { get; }
 
     /// <summary>Validates the entire configuration. Repeating an equivalent binding is harmless.</summary>
-    public static MeasureCatalog Create(ObservationShapeRegistry shapes, params IMeasureBinding[] bindings)
+    public static MeasureCatalog Create(ObservationShapeRegistry shapes, params MeasureBinding[] bindings)
     {
         ArgumentNullException.ThrowIfNull(shapes);
         ArgumentNullException.ThrowIfNull(bindings);
@@ -106,6 +68,7 @@ public sealed class MeasureCatalog
     }
 
     /// <summary>Gets a registered plain measure with the requested wrapper and stored type.</summary>
+    /// <exception cref="AssessmentIssueException">The measure is unknown or has other types. <c>TryResolve</c> reports the same issue.</exception>
     public RegisteredMeasure<TValue, TStored> Resolve<TValue, TStored>(MeasureId id)
         where TValue : struct, IEquatable<TValue>, IObservationValue
         where TStored : notnull
@@ -114,6 +77,7 @@ public sealed class MeasureCatalog
     }
 
     /// <summary>Gets a registered measure with the requested wrapper, parameter and stored type.</summary>
+    /// <exception cref="AssessmentIssueException">The measure is unknown or has other types. <c>TryResolve</c> reports the same issue.</exception>
     public RegisteredMeasure<TValue, TParam, TStored> Resolve<TValue, TParam, TStored>(MeasureId id)
         where TValue : struct, IEquatable<TValue>, IObservationValue
         where TParam : struct, IEquatable<TParam>, IObservationParameter
@@ -149,8 +113,8 @@ public sealed class MeasureCatalog
         var found = _handles.TryGetValue(id, out var entry);
         handle = entry as T;
         issue = handle is not null ? null : found
-            ? new AssessmentIssue("ShapeMismatch", "measure", "The requested types do not match the binding.")
-            : new AssessmentIssue("UnknownMeasure", "measure", "This measure is absent from the catalog.");
+            ? new AssessmentIssue(AssessmentIssueCodes.ShapeMismatch, "measure", "The requested types do not match the binding.")
+            : new AssessmentIssue(AssessmentIssueCodes.UnknownMeasure, "measure", "This measure is absent from the catalog.");
         return handle is not null;
     }
 }

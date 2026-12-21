@@ -5,8 +5,6 @@ using System;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Text.Json.Serialization.Metadata;
-using Axiotypic.Measurements;
-using Axiotypic.Values.Units;
 using Indelvi.Observations;
 
 if (JsonSerializer.IsReflectionEnabledByDefault)
@@ -26,17 +24,13 @@ if (JsonSerializer.Deserialize(archive, type) is not Observation<Amount> origina
 
 var practice = new Measure<Amount>(new Uri("https://example.org/practice-v1"),
     MeasurementLevel.Ratio, "Practice", "Duration", unit: "min", isExtensive: true);
-var binding = MeasureBinding.Duration(practice, new DefinitionId("duration", 1), "timer", 240m);
-var handle = MeasureCatalog.Create(ObservationShapeRegistry.Default, binding)
-    .Resolve<Amount, decimal>(practice.Id);
-var scope = new ExchangeScope("child", "device");
-var local = AssessmentRecording.RecordQuantity(handle,
-    new DecimalQuantity(90m, KnownUnits.Second), TimeProvider.System);
-var shared = ObservationExchange.Export(handle, local, scope);
-if (shared.Value != 1.5m || !ObservationExchange.Import(handle, shared, scope).Local.Equals(local) ||
-    ObservationExchange.Export(handle, original, scope).Value != 0m)
+var session = new DateTimeOffset(2024, 12, 1, 9, 30, 0, TimeSpan.Zero);
+var recorded = Observation.CreateHistorical(practice, new Amount(1.5m), session);
+var json = JsonSerializer.Serialize(recorded, type);
+if (JsonSerializer.Deserialize(json, type) is not Observation<Amount> copy ||
+    copy.Time != session || copy.Value.GetAmount() != 1.5m || JsonSerializer.Serialize(copy, type) != json)
 {
-    throw new InvalidOperationException("The measured answer did not survive exchange.");
+    throw new InvalidOperationException("The recorded answer did not round-trip.");
 }
 
 [JsonSerializable(typeof(Observation))]

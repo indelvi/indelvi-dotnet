@@ -8,7 +8,7 @@ namespace Indelvi.Observations;
 
 internal readonly record struct TestParameter : IObservationParameter, IRepeatableHash64
 {
-    public const MeasureType BinaryMeasureType = (MeasureType)9101;
+    public const MeasureType BinaryMeasureType = MeasureType.BinaryWord;
 
     [JsonConstructor]
     public TestParameter(ulong value)

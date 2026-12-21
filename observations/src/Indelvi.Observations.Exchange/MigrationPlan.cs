@@ -1,7 +1,6 @@
 // Licensed to Indelvi under one or more agreements.
 // Indelvi licenses this file to you under the MIT license.
 
-using System.Collections.ObjectModel;
 using Axiotypic.Values.Units;
 using Shared = Axiotypic.Observations;
 
@@ -28,7 +27,7 @@ public sealed class MigrationPlan
     public int SourceCatalogRevision { get; }
 
     /// <summary>One decision per historical identifier, in first occurrence order.</summary>
-    public ReadOnlyCollection<MigrationEntry> Inventory { get; }
+    public IReadOnlyList<MigrationEntry> Inventory { get; }
 
     /// <summary>Number of distinct historical identifiers with each observed disposition.</summary>
     public IReadOnlyDictionary<MigrationStatus, int> StatusCounts { get; }
@@ -123,12 +122,12 @@ public sealed class MigrationPlan
         candidate = null;
         if (entry is null || entry.Status == MigrationStatus.Unresolved)
         {
-            return new("UnresolvedMeasure", "measure", "The historic definition or its unit is unresolved.");
+            return new(AssessmentIssueCodes.UnresolvedMeasure, "measure", "The historic definition or its unit is unresolved.");
         }
 
         if (entry.Status == MigrationStatus.Conflicting)
         {
-            return new("DefinitionConflict", "measure", "The historic definition has conflicting interpretations.");
+            return new(AssessmentIssueCodes.DefinitionConflict, "measure", "The historic definition has conflicting interpretations.");
         }
 
         if (scope is null)
@@ -138,13 +137,13 @@ public sealed class MigrationPlan
 
         if (scope.SourceKey != Manifest.SourceKey)
         {
-            return new("ScopeMismatch", "context.sourceKey", "The scope belongs to another source.");
+            return new(AssessmentIssueCodes.ScopeMismatch, "context.sourceKey", "The scope belongs to another source.");
         }
 
         var destination = entry.Registration!;
         if (original.GetType() != destination.Shape.ObservationDerivedType)
         {
-            return new("ShapeMismatch", "measure", "The compact shape differs from the registered shape.");
+            return new(AssessmentIssueCodes.ShapeMismatch, "measure", "The compact shape differs from the registered shape.");
         }
 
         if (entry.Status == MigrationStatus.Compatible)

@@ -10,7 +10,7 @@ public abstract class ObservationComparer : Comparer<IObservation>
 {
     /// <summary>
     /// A comparer that orders observations by measurement: first by <see cref="IObservation.MeasureId"/>,
-    /// then by <see cref="IObservation.Parameter"/>, then by <see cref="IObservation.Parameter2"/>.
+    /// then by <see cref="IObservation.Parameter"/>.
     /// </summary>
     /// <remarks>
     /// Parameters of the same type are ordered by integer or ordinal text identifier for
@@ -40,13 +40,7 @@ public abstract class ObservationComparer : Comparer<IObservation>
                 return c;
             }
 
-            c = CompareParameter(x.Parameter, y.Parameter);
-            if (c != 0)
-            {
-                return c;
-            }
-
-            return CompareParameter(x.Parameter2, y.Parameter2);
+            return CompareParameter(x.Parameter, y.Parameter);
         }
 
         private static int CompareParameter(object? x, object? y)

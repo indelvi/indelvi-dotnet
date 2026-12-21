@@ -43,9 +43,10 @@ try {
   $exchange = @('Axiotypic.Measurements', 'Axiotypic.Observations')
   $dependencies = @{
     "$core.Abstractions" = $values
-    $core = $values + $exchange + "$core.Abstractions"
+    $core = $values + "$core.Abstractions"
+    "$core.Exchange" = $values + $exchange + $core
     "$core.EntityFrameworkCore" = $values + "$core.Abstractions" + 'Microsoft.EntityFrameworkCore'
-    "$core.Numerics" = $values + $exchange + $core + 'Axiotypic.Measurements.Numerics' +
+    "$core.Numerics" = $values + $exchange + "$core.Exchange" + 'Axiotypic.Measurements.Numerics' +
                         'Axiotypic.Numerics' + 'System.Numerics.Tensors'
   }
   $projects = @(Get-ChildItem observations/src/*/*.csproj | Select-Object -ExpandProperty BaseName)
@@ -141,7 +142,7 @@ try {
   # feed preserves the original dependencies of packages whose version has not advanced.
   $sets = [ordered]@{ current = $builtFiles }
   if ($hasUnchangedVersions) { $sets['release'] = $releaseFiles }
-  $apps = @('Recording.Tests', 'Analysis.Tests', 'Persistence.Tests')
+  $apps = @('Recording.Tests', 'Exchange.Tests', 'Analysis.Tests', 'Persistence.Tests')
   foreach ($set in $sets.GetEnumerator()) {
     Write-Output "Testing $($set.Key) packages"
     $run = Join-Path $work "test-$($set.Key)"

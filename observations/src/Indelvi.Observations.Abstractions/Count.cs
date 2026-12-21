@@ -15,7 +15,7 @@ namespace Indelvi.Observations;
 /// </summary>
 /// <remarks>
 /// Arithmetic throws an <see cref="OverflowException"/> or <see cref="ArgumentOutOfRangeException"/> when the
-/// result is below zero or above <see cref="MaxValue"/>.
+/// result is below zero or above <see cref="MaxCountValue"/>.
 /// </remarks>
 [DivisibleValue]
 [JsonConverter(typeof(JsonUInt64ValueConverter<Count>))]
@@ -27,9 +27,10 @@ public readonly partial struct Count
       IObservationValue
 {
     /// <summary>
-    /// The maximum value permitted for a <see cref="Count"/>.
+    /// The largest number that a <see cref="Count"/> can hold, the largest integer that a JSON number
+    /// represents exactly.
     /// </summary>
-    public const ulong MaxValue = ObservationsNumberHelper.MaxJsonSafeInteger;
+    public const ulong MaxCountValue = ObservationsNumberHelper.MaxJsonSafeInteger;
 
     /// <inheritdoc/>
     public static int MaxSerializedCharLength => 16;
@@ -42,6 +43,11 @@ public readonly partial struct Count
     /// </summary>
     public static Count Zero { get; } = new(0);
 
+    /// <summary>
+    /// The largest <see cref="Count"/>, which holds <see cref="MaxCountValue"/>.
+    /// </summary>
+    public static Count MaxValue { get; } = new(MaxCountValue);
+
     /// <inheritdoc/>
     public MeasurementValueType ValueType => MeasurementValueType.Count;
 
@@ -52,7 +58,7 @@ public readonly partial struct Count
     /// Initializes a new <see cref="Count"/> with the specified value.
     /// </summary>
     /// <param name="value">The count value.</param>
-    /// <exception cref="ArgumentOutOfRangeException"><paramref name="value"/> is greater than <see cref="MaxValue"/>.</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="value"/> is greater than <see cref="MaxCountValue"/>.</exception>
     public Count(ulong value) : this(value, false) { }
 
     /// <summary>
@@ -79,18 +85,18 @@ public readonly partial struct Count
 
     /// <summary>
     /// Returns <see langword="true"/> if <paramref name="value"/> is a valid <see cref="Count"/> value
-    /// (in the inclusive range zero to <see cref="MaxValue"/>).
+    /// (in the inclusive range zero to <see cref="MaxCountValue"/>).
     /// </summary>
     /// <param name="value">The value to check.</param>
     public static bool IsValidValue(long value)
     {
-        return value >= (long)Zero._value && value <= (long)MaxValue;
+        return value is >= 0 and <= (long)MaxCountValue;
     }
 
     /// <inheritdoc/>
     public static bool IsValidValue(ulong value)
     {
-        return value >= Zero._value && value <= MaxValue;
+        return value <= MaxCountValue;
     }
 
     private static void EnsureIsValidValue(long value)

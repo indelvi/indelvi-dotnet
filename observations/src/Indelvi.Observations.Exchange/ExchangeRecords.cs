@@ -14,7 +14,7 @@ internal sealed class ExchangeRecords
 
     public static AssessmentIssue Conflict()
     {
-        return new("RecordConflict", "context.recordKey",
+        return new(AssessmentIssueCodes.RecordConflict, "context.recordKey",
         "The same source and record key identify different answers.");
     }
 

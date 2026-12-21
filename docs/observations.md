@@ -42,7 +42,7 @@ a protocol and supply evidence about the intervals or attempts being combined.
 
 ## Bindings and catalogs
 
-Use `Indelvi.Observations` on .NET 11 for the first two C# examples. Each code block
+Use `Indelvi.Observations.Exchange` on .NET 11 for the first two C# examples. Each code block
 is a complete program. Unbound measures continue to work with the local factories and
 serializers. A binding adds a checked route to a shared variable.
 
@@ -51,8 +51,9 @@ serializers. A binding adds a checked route to a shared variable.
 2. Choose the shared `DefinitionId` (key and revision) and a non-blank procedure key.
    Version the procedure when the administration rules change. Several procedures can
    use the same variable.
-3. Create a `MeasureBinding` and register it with `MeasureCatalog.Create`. The catalog
-   checks the URI-derived ID, the closed JSON shape and the consistency of repeated
+3. Create a `MeasureBinding` with one of its static methods and register it with
+   `MeasureCatalog.Create`. `MeasureBinding` is a sealed class, so the compiler rejects
+   any other kind of binding. The catalog checks the URI-derived ID, the closed JSON shape and the consistency of repeated
    declarations. Reuse the same target codec for duplicate registrations. Two decoder
    delegates can behave alike without comparing equal.
 4. Resolve the typed handle once. It exposes `Measure`, `Variable`, `ProcedureKey`, `Shape`
@@ -68,7 +69,7 @@ and applicable property and population. Keep the revision explicit when reading 
 | `MeasureBinding` factory | Local value | Shared storage and interpretation | Typed target available |
 | --- | --- | --- | --- |
 | `Duration` | `Amount` | `decimal` in a known duration unit | No |
-| `AbsoluteCount` | `Count` | `ulong` from 0 through `Count.MaxValue` with implicit unit one | Yes |
+| `AbsoluteCount` | `Count` | `ulong` from 0 through `Count.MaxCountValue` with implicit unit one | No |
 | `Binary` | `Binary` | `bool`, false then true when ordered | Yes |
 | `SpeechClarity` | `SpeechClarity` | `byte`, Unclear 10, Developing 50, Clear 90 | Yes |
 | `Completeness` | `Completeness` | `byte`, Partial 10, Developing 50, Complete 90 | Yes |
@@ -159,7 +160,7 @@ var report = ObservationExchange.ImportBatch(handle, batch, i => i == 0 ? scope 
 
 if (shared.Value != 90 || shared.Context.TargetKey != "word-v1:17" ||
     report.Rows[0].Imported?.Local.Equals(first) != true ||
-    report.Rows[1].Issue?.Code != "UnknownScope")
+    report.Rows[1].Issue?.Code != AssessmentIssueCodes.UnknownScope)
     throw new InvalidOperationException("Unexpected rating or scope.");
 
 public readonly record struct WordId(ulong Value) : IObservationParameter
@@ -216,10 +217,15 @@ new shared row from the smaller set of local fields.
 
 Use `TryRecordQuantity`, `TryExport` and `TryImport` to handle data errors. Inspect
 `AssessmentIssue.Code` and `Path` for routing, `Message` for explanation and
-`ConversionError` or `Validation` for underlying details. For example, keep an interval
-(`UnrepresentableTime`) or a missing response (`MissingResult`) in its original form.
-Investigate `ScopeMismatch`, `DefinitionConflict`, `ProcedureMismatch` or `InvalidTarget`
-before retrying. Invalid registrations, such as a duration without a known duration
+`ConversionError` or `Validation` for underlying details. Compare `Code` with the constants
+in `AssessmentIssueCodes`, which lists every code that Indelvi raises. A code can also come
+from Axiotypic's validation of an answer against its definition. That issue keeps the
+original in `Validation`. For example, keep an interval (`UnrepresentableTime`) or a missing
+response (`MissingResult`) in its original form. Investigate `ScopeMismatch`,
+`DefinitionConflict`, `ProcedureMismatch` or `InvalidTarget` before retrying.
+`Resolve`, `RecordQuantity`, `Export`, `Import` and `ExportBatch` throw
+`AssessmentIssueException` instead, an `ArgumentException` whose `Issue` is the issue
+that the `Try` method would report. Invalid registrations, such as a duration without a known duration
 unit, fail during setup.
 
 ### Batch and dataset exchange

@@ -95,6 +95,6 @@ public sealed class ObservationEqualityComparerTests
         Assert.Equal(comparer.GetHashCode(original), comparer.GetHashCode(other));
         var set = new HashSet<IObservation>(comparer) { original };
         Assert.False(set.Add(other));
-        Assert.True(set.Add(other with { Parameter2 = 2 }));
+        Assert.True(set.Add(other with { Parameter = new TestParameter(2) }));
     }
 }

@@ -39,7 +39,7 @@ public sealed class ObservationExchangeTests
         var clock = new FakeTimeProvider(Observation.MinimumObservationTime.AddMilliseconds(-1));
         Assert.False(AssessmentRecording.TryRecordQuantity(s_duration, quantity, clock, out var row, out var issue));
         Assert.Null(row);
-        Assert.Equal("UnrepresentableTime", issue.Code);
+        Assert.Equal(AssessmentIssueCodes.UnrepresentableTime, issue.Code);
         Assert.Equal("observedAt", issue.Path);
         _ = Assert.Throws<ArgumentNullException>(() =>
             AssessmentRecording.TryRecordQuantity(s_duration, quantity, null!, out _, out _));
@@ -61,7 +61,7 @@ public sealed class ObservationExchangeTests
         {
             Assert.False(AssessmentRecording.TryRecordQuantity(s_duration, input, time, clock, out var result, out var issue));
             Assert.Null(result);
-            Assert.Equal("UnrepresentableTime", issue.Code);
+            Assert.Equal(AssessmentIssueCodes.UnrepresentableTime, issue.Code);
         }
     }
 
@@ -114,6 +114,33 @@ public sealed class ObservationExchangeTests
     }
 
     [Fact]
+    public void ThrowingMethodsCarryTheIssueThatTryReports()
+    {
+        var clock = new FakeTimeProvider(s_now);
+        var inexact = Assert.Throws<AssessmentIssueException>(() =>
+            AssessmentRecording.RecordQuantity(s_duration, new DecimalQuantity(1m, KnownUnits.Second), clock));
+        Assert.Equal(AssessmentIssueCodes.ConversionFailed, inexact.Issue.Code);
+        Assert.Equal("value", inexact.Issue.Path);
+        Assert.Equal(ConversionError.Inexact, inexact.Issue.ConversionError);
+        Assert.Equal(inexact.Issue.Message, inexact.Message);
+        Assert.Null(inexact.ParamName);
+        _ = Assert.IsAssignableFrom<ArgumentException>(inexact);
+
+        var late = Assert.Throws<AssessmentIssueException>(() => AssessmentRecording.RecordQuantity(s_duration,
+            new DecimalQuantity(90m, KnownUnits.Second), s_now.AddMinutes(2), clock));
+        Assert.Equal(AssessmentIssueCodes.UnrepresentableTime, late.Issue.Code);
+        Assert.Equal("observedAt", late.Issue.Path);
+
+        // A code from Axiotypic's validation keeps the original issue.
+        var unbound = s_practice.CreateObservation(new Amount(241m), clock);
+        var outOfDomain = Assert.Throws<AssessmentIssueException>(() => ObservationExchange.Export(s_duration, unbound, s_scope));
+        Assert.Equal("OutOfDomain", outOfDomain.Issue.Code);
+        Assert.Equal(s_duration.Variable.Id, outOfDomain.Issue.Validation!.DefinitionId);
+
+        _ = Assert.Throws<ArgumentNullException>("issue", () => new AssessmentIssueException(null!));
+    }
+
+    [Fact]
     public void ALocalAnswerCannotBeExportedWithAnotherMeasuresRegistration()
     {
         var other = new Measure<Amount>(new Uri("https://example.org/homework-v1"), MeasurementLevel.Ratio,
@@ -121,7 +148,7 @@ public sealed class ObservationExchangeTests
         var local = other.CreateObservation(new Amount(1.5m), new FakeTimeProvider(s_now));
         Assert.False(ObservationExchange.TryExport(s_duration, local, s_scope, out var result, out var issue));
         Assert.Null(result);
-        Assert.Equal("MeasureMismatch", issue.Code);
+        Assert.Equal(AssessmentIssueCodes.MeasureMismatch, issue.Code);
     }
 
     [Fact]
@@ -148,23 +175,23 @@ public sealed class ObservationExchangeTests
     }
 
     [Theory]
-    [InlineData("case", "ScopeMismatch")]
-    [InlineData("source", "ScopeMismatch")]
-    [InlineData("procedure", "ProcedureMismatch")]
-    [InlineData("target", "InvalidTarget")]
-    [InlineData("revision", "DefinitionConflict")]
-    [InlineData("unit", "DefinitionConflict")]
-    [InlineData("missing", "MissingResult")]
-    [InlineData("null", "InvalidRecordKey")]
-    [InlineData("padding", "InvalidRecordKey")]
-    [InlineData("zero", "InvalidRecordKey")]
-    [InlineData("large", "InvalidRecordKey")]
-    [InlineData("interval", "UnrepresentableTime")]
-    [InlineData("unknown", "UnrepresentableTime")]
-    [InlineData("early", "UnrepresentableTime")]
-    [InlineData("future", "UnrepresentableTime")]
-    [InlineData("observedTicks", "UnrepresentableTime")]
-    [InlineData("recordedTicks", "UnrepresentableTime")]
+    [InlineData("case", AssessmentIssueCodes.ScopeMismatch)]
+    [InlineData("source", AssessmentIssueCodes.ScopeMismatch)]
+    [InlineData("procedure", AssessmentIssueCodes.ProcedureMismatch)]
+    [InlineData("target", AssessmentIssueCodes.InvalidTarget)]
+    [InlineData("revision", AssessmentIssueCodes.DefinitionConflict)]
+    [InlineData("unit", AssessmentIssueCodes.DefinitionConflict)]
+    [InlineData("missing", AssessmentIssueCodes.MissingResult)]
+    [InlineData("null", AssessmentIssueCodes.InvalidRecordKey)]
+    [InlineData("padding", AssessmentIssueCodes.InvalidRecordKey)]
+    [InlineData("zero", AssessmentIssueCodes.InvalidRecordKey)]
+    [InlineData("large", AssessmentIssueCodes.InvalidRecordKey)]
+    [InlineData("interval", AssessmentIssueCodes.UnrepresentableTime)]
+    [InlineData("unknown", AssessmentIssueCodes.UnrepresentableTime)]
+    [InlineData("early", AssessmentIssueCodes.UnrepresentableTime)]
+    [InlineData("future", AssessmentIssueCodes.UnrepresentableTime)]
+    [InlineData("observedTicks", AssessmentIssueCodes.UnrepresentableTime)]
+    [InlineData("recordedTicks", AssessmentIssueCodes.UnrepresentableTime)]
     public void FailedImportDoesNotCreateAnObservation(string change, string expected)
     {
         var definition = change switch
@@ -203,7 +230,10 @@ public sealed class ObservationExchangeTests
         Assert.Null(result);
         Assert.Equal(expected, issue.Code);
         Assert.DoesNotContain(s_scope.CaseKey, issue.Message, StringComparison.Ordinal);
-        _ = Assert.Throws<ArgumentException>(() => ObservationExchange.Import(s_duration, shared, s_scope));
+        var thrown = Assert.Throws<AssessmentIssueException>(() => ObservationExchange.Import(s_duration, shared, s_scope));
+        Assert.Equal(issue.Code, thrown.Issue.Code);
+        Assert.Equal(issue.Path, thrown.Issue.Path);
+        Assert.Null(thrown.ParamName);
     }
 
     [Fact]
@@ -213,10 +243,10 @@ public sealed class ObservationExchangeTests
         Verify(MeasurementLevel.Ordinal, Completeness.Partial, (byte)10, MeasureBinding.Completeness);
         Verify(MeasurementLevel.Ordinal, BehaviorFrequency.Never, (byte)0, MeasureBinding.BehaviorFrequency);
         Verify(MeasurementLevel.Nominal, Binary.False, false, MeasureBinding.Binary);
-        Verify(MeasurementLevel.Absolute, new Count(Count.MaxValue), Count.MaxValue, MeasureBinding.AbsoluteCount);
+        Verify(MeasurementLevel.Absolute, Count.MaxValue, Count.MaxCountValue, MeasureBinding.AbsoluteCount);
 
         static void Verify<TValue, TStored>(MeasurementLevel level, TValue value, TStored stored,
-            Func<Measure<TValue>, DefinitionId, string, IMeasureBinding> bind)
+            Func<Measure<TValue>, DefinitionId, string, MeasureBinding> bind)
             where TValue : struct, IEquatable<TValue>, IObservationValue where TStored : notnull
         {
             var measure = new Measure<TValue>(new Uri("https://example.org/answer"), level, "Answer", "Question");
@@ -251,7 +281,7 @@ public sealed class ObservationExchangeTests
                 s_scope.CaseKey, "42", Shared.EffectiveTime.At(s_now), s_scope.SourceKey, "word-v1:17", "single"), (byte)90);
 
             Assert.False(ObservationExchange.TryImport(handle, shared, s_scope, out _, out var issue));
-            Assert.Equal("InvalidTarget", issue.Code);
+            Assert.Equal(AssessmentIssueCodes.InvalidTarget, issue.Code);
         }
     }
 
@@ -282,6 +312,6 @@ public sealed class ObservationExchangeTests
         var bad = Shared.Observation.RecordStored(handle.Variable, new Shared.ObservationContext(
             s_scope.CaseKey, "42", Shared.EffectiveTime.At(s_now), s_scope.SourceKey, "item:17", "single"), (byte)90);
         Assert.False(ObservationExchange.TryImport(handle, bad, s_scope, out _, out var issue));
-        Assert.Equal("InvalidTarget", issue.Code);
+        Assert.Equal(AssessmentIssueCodes.InvalidTarget, issue.Code);
     }
 }

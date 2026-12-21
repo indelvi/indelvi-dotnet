@@ -130,10 +130,14 @@ function Assert-ConsumerGraph {
   switch ($Consumer) {
     'Recording.Tests' {
       $expected += 'Indelvi.Observations'
+      $forbidden = '^(FSharp\.Core|Microsoft\.EntityFrameworkCore|Axiotypic\.(Observations|Measurements|Numerics))'
+    }
+    'Exchange.Tests' {
+      $expected += 'Indelvi.Observations', 'Indelvi.Observations.Exchange'
       $forbidden = '^(FSharp\.Core|Microsoft\.EntityFrameworkCore|Axiotypic\.(Measurements\.)?Numerics)'
     }
     'Analysis.Tests' {
-      $expected += 'Indelvi.Observations', 'Indelvi.Observations.Numerics'
+      $expected += 'Indelvi.Observations', 'Indelvi.Observations.Exchange', 'Indelvi.Observations.Numerics'
       $forbidden = '^Microsoft\.EntityFrameworkCore'
     }
     'Persistence.Tests' {

@@ -61,6 +61,7 @@ function Wait-RegistryVersion {
 function Get-ReleaseConsumer {
   param([string[]] $Ids)
   if ('Indelvi.Observations' -in $Ids) { 'Recording.Tests' }
+  if ('Indelvi.Observations.Exchange' -in $Ids) { 'Exchange.Tests' }
   if ('Indelvi.Observations.Numerics' -in $Ids) { 'Analysis.Tests' }
   # The persistence consumer also checks an abstractions release against the published adapter.
   if ('Indelvi.Observations.EntityFrameworkCore' -in $Ids -or

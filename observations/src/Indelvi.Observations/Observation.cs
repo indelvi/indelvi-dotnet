@@ -46,6 +46,12 @@ public abstract class Observation : IObservation, IEquatable<Observation>, IRepe
     internal const int TimeToleranceSeconds = 60;
 
     /// <summary>
+    /// The most by which <see cref="Time"/> can follow <see cref="Recorded"/>, which allows for a difference
+    /// between the clocks that supplied them.
+    /// </summary>
+    public static TimeSpan RecordedTimeTolerance { get; } = TimeSpan.FromSeconds(TimeToleranceSeconds);
+
+    /// <summary>
     /// Initializes a new observation instance.
     /// </summary>
     protected Observation(IMeasure measure, TimeProvider timeProvider)
@@ -150,7 +156,7 @@ public abstract class Observation : IObservation, IEquatable<Observation>, IRepe
     // Subtract rather than add, which overflows near the latest representable time.
     internal static bool ExceedsTolerance(DateTimeOffset time, DateTimeOffset recorded)
     {
-        return time - recorded > TimeSpan.FromSeconds(TimeToleranceSeconds);
+        return time - recorded > RecordedTimeTolerance;
     }
 
     // JSON carries times in whole milliseconds.
@@ -170,9 +176,10 @@ public abstract class Observation : IObservation, IEquatable<Observation>, IRepe
         }
     }
 
-    private protected static TValue ValidateValue<TValue>(TValue value, bool fromJson = false)
+    private protected static TValue ValidateValue<TValue>(TValue value, bool hasParameter, bool fromJson = false)
         where TValue : struct, IEquatable<TValue>, IObservationValue
     {
+        MeasureTypeShapes.EnsureSupported<TValue>(hasParameter);
         if (!TValue.IsDefaultValid && value.Equals(default))
         {
             if (fromJson)
@@ -246,8 +253,6 @@ public abstract class Observation : IObservation, IEquatable<Observation>, IRepe
 
     object? IObservation.Parameter => GetParameterCore();
 
-    object? IObservation.Parameter2 => GetParameter2Core();
-
 #pragma warning restore CA1033 // Interface methods should be callable by child types
 
     /// <summary>
@@ -261,12 +266,6 @@ public abstract class Observation : IObservation, IEquatable<Observation>, IRepe
     /// <see cref="IObservation.Parameter"/>, or <see langword="null"/> if the observation has no parameter.
     /// </summary>
     protected abstract object? GetParameterCore();
-
-    /// <summary>
-    /// When overridden in a derived class, returns the boxed second parameter used to implement
-    /// <see cref="IObservation.Parameter2"/>, or <see langword="null"/> if the observation has no second parameter.
-    /// </summary>
-    protected abstract object? GetParameter2Core();
 
     /// <inheritdoc/>
     public abstract double ConvertValueToDouble();
@@ -550,7 +549,7 @@ public sealed class Observation<TValue>
         TValue value)
         : base(id, time, recorded, measureId)
     {
-        Value = ValidateValue(value, fromJson: true);
+        Value = ValidateValue(value, hasParameter: false, fromJson: true);
     }
 
     // System.Text.Json needs a writable accessor for required properties, even when constructor-bound.
@@ -560,7 +559,7 @@ public sealed class Observation<TValue>
     [JsonPropertyOrder(-1)]
     [JsonRequired]
     [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
-    public TValue Value { get; init => field = ValidateValue(value); }
+    public TValue Value { get; init => field = ValidateValue(value, hasParameter: false); }
 
     /// <inheritdoc/>
     public override bool Equals([NotNullWhen(true)] object? obj)
@@ -610,12 +609,6 @@ public sealed class Observation<TValue>
 
     /// <inheritdoc/>
     protected override object? GetParameterCore()
-    {
-        return null;
-    }
-
-    /// <inheritdoc/>
-    protected override object? GetParameter2Core()
     {
         return null;
     }
@@ -705,7 +698,7 @@ public sealed class Observation<TValue, TParam>
         : base(id, time, recorded, measureId)
     {
         Parameter = parameter;
-        Value = ValidateValue(value, fromJson: true);
+        Value = ValidateValue(value, hasParameter: true, fromJson: true);
     }
 
     /// <summary>
@@ -768,7 +761,7 @@ public sealed class Observation<TValue, TParam>
     [JsonPropertyOrder(-1)]
     [JsonRequired]
     [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
-    public TValue Value { get; init => field = ValidateValue(value); }
+    public TValue Value { get; init => field = ValidateValue(value, hasParameter: true); }
 
     /// <inheritdoc/>
     public override bool Equals([NotNullWhen(true)] object? obj)
@@ -828,12 +821,6 @@ public sealed class Observation<TValue, TParam>
     protected override object? GetParameterCore()
     {
         return Parameter;
-    }
-
-    /// <inheritdoc/>
-    protected override object? GetParameter2Core()
-    {
-        return null;
     }
 
     /// <inheritdoc/>

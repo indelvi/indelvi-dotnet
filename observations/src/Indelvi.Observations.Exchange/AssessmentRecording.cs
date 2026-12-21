@@ -10,6 +10,7 @@ namespace Indelvi.Observations;
 public static class AssessmentRecording
 {
     /// <summary>Converts the input to the registered storage unit and records a present answer.</summary>
+    /// <exception cref="AssessmentIssueException">The quantity cannot be converted exactly, is outside the domain or has no valid time.</exception>
     public static Observation<Amount> RecordQuantity(RegisteredMeasure<Amount, decimal> handle,
         DecimalQuantity input, TimeProvider clock)
     {
@@ -25,6 +26,7 @@ public static class AssessmentRecording
     }
 
     /// <summary>Records an earlier observation, with the recording time supplied by the clock.</summary>
+    /// <exception cref="AssessmentIssueException">The quantity cannot be converted exactly, is outside the domain or has no valid time.</exception>
     public static Observation<Amount> RecordQuantity(RegisteredMeasure<Amount, decimal> handle,
         DecimalQuantity input, DateTimeOffset observedAt, TimeProvider clock)
     {
@@ -60,7 +62,7 @@ public static class AssessmentRecording
         }
         catch (ArgumentOutOfRangeException)
         {
-            issue = new AssessmentIssue("UnrepresentableTime", "observedAt", "The observation time is outside the recording window.");
+            issue = new AssessmentIssue(AssessmentIssueCodes.UnrepresentableTime, "observedAt", "The observation time is outside the recording window.");
             return false;
         }
     }
@@ -72,7 +74,7 @@ public static class AssessmentRecording
         amount = default;
         if (!UnitConverter.TryConvertExact(input, handle.Variable.StorageUnit!, out var converted, out var error))
         {
-            issue = new AssessmentIssue("ConversionFailed", "value", "Exact conversion to the storage unit failed.")
+            issue = new AssessmentIssue(AssessmentIssueCodes.ConversionFailed, "value", "Exact conversion to the storage unit failed.")
             {
                 ConversionError = error,
             };

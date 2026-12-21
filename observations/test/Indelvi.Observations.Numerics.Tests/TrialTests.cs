@@ -128,10 +128,10 @@ public sealed class TrialTests
     [Fact]
     public void CheckedPoolingRefusesToWrapTheDenominator()
     {
-        var keys = Enumerable.Range(0, checked((int)(ulong.MaxValue / Count.MaxValue) + 1))
+        var keys = Enumerable.Range(0, checked((int)(ulong.MaxValue / Count.MaxCountValue) + 1))
             .Select(i => i.ToString(CultureInfo.InvariantCulture)).ToArray();
         var successes = Counts(Hits, ["one"], [.. keys.Select(k => ("one", k, (ulong?)0UL))]);
-        var trials = Counts(Trials, ["one"], [.. keys.Select(k => ("one", k, (ulong?)Count.MaxValue))]);
+        var trials = Counts(Trials, ["one"], [.. keys.Select(k => ("one", k, (ulong?)Count.MaxCountValue))]);
         var coverage = Coverage([.. keys.Select(k => new AttemptKey("one", null, k))]);
         _ = Assert.Throws<OverflowException>(() => AssessmentSummary.PoolTrials(successes, trials, coverage));
     }

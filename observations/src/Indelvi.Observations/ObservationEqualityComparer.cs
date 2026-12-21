@@ -33,14 +33,13 @@ public abstract class ObservationEqualityComparer<T> : EqualityComparer<T>
             }
 
             return x.MeasureId == y.MeasureId
-                && Equals(x.Parameter, y.Parameter)
-                && Equals(x.Parameter2, y.Parameter2);
+                && Equals(x.Parameter, y.Parameter);
         }
 
         public override int GetHashCode(T obj)
         {
             ArgumentNullException.ThrowIfNull(obj);
-            return HashCode.Combine(obj.MeasureId, obj.Parameter, obj.Parameter2);
+            return HashCode.Combine(obj.MeasureId, obj.Parameter);
         }
     }
 }
@@ -52,7 +51,7 @@ public static class ObservationEqualityComparer
 {
     /// <summary>
     /// An equality comparer that treats two <see cref="IObservation"/> instances as equal when they
-    /// describe the same measurement (same <see cref="IObservation.MeasureId"/> and parameters).
+    /// describe the same measurement (same <see cref="IObservation.MeasureId"/> and parameter).
     /// </summary>
     public static IEqualityComparer<IObservation> Measurement => ObservationEqualityComparer<IObservation>.Measurement;
 }

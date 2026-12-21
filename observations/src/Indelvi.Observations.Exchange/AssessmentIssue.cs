@@ -26,8 +26,8 @@ public sealed record AssessmentIssue(string Code, string Path, string Message)
             .ToDictionary(StringComparer.Ordinal).AsReadOnly();
     }
 
-    internal ArgumentException ToException()
+    internal AssessmentIssueException ToException()
     {
-        return new(Message, Path);
+        return new(this);
     }
 }

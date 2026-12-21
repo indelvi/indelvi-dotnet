@@ -1,7 +1,6 @@
 // Licensed to Indelvi under one or more agreements.
 // Indelvi licenses this file to you under the MIT license.
 
-using System.Collections.ObjectModel;
 using Shared = Axiotypic.Observations;
 
 namespace Indelvi.Observations;
@@ -41,7 +40,7 @@ public sealed class BatchImport<TLocal, TStored> where TLocal : Observation wher
     public Shared.ObservationBatch<TStored> Source { get; }
 
     /// <summary>One outcome per source index in source order.</summary>
-    public ReadOnlyCollection<BatchImportRow<TLocal, TStored>> Rows { get; }
+    public IReadOnlyList<BatchImportRow<TLocal, TStored>> Rows { get; }
 
     /// <summary>Number of accepted rows.</summary>
     public int ImportedCount { get; }

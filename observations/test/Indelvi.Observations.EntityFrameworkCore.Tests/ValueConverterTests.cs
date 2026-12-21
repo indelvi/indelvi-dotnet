@@ -93,7 +93,7 @@ public sealed class ValueConverterTests
 
     [Theory]
     [InlineData(0L)]
-    [InlineData((long)Count.MaxValue)]
+    [InlineData((long)Count.MaxCountValue)]
     public void CountsRoundTripAtBothLimits(long value)
     {
         var count = Count.FromValue(value);
@@ -165,7 +165,7 @@ public sealed class ValueConverterTests
 
     [Theory]
     [InlineData(-1L)]
-    [InlineData((long)Count.MaxValue + 1)]
+    [InlineData((long)Count.MaxCountValue + 1)]
     public void RejectsInvalidCounts(long value)
     {
         _ = Assert.Throws<InvalidOperationException>(() => CountToInt64Converter.ConvertFrom(value));

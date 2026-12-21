@@ -97,7 +97,7 @@ public sealed class ObservationMigrationTests
         Assert.Equal(90m, original.Value.GetAmount());
         Assert.Equal(s_seconds.Id, original.MeasureId);
         Assert.Equal(ConversionError.Inexact, preview.Rows[1].Issue!.ConversionError);
-        Assert.Equal(1, preview.IssueCounts["ConversionFailed"]);
+        Assert.Equal(1, preview.IssueCounts[AssessmentIssueCodes.ConversionFailed]);
         Assert.Equal(1, preview.IssueCounts["OutOfDomain"]);
         Assert.Null(preview.Rows[2].Candidate);
 
@@ -140,7 +140,7 @@ public sealed class ObservationMigrationTests
         });
 
         Assert.Equal(6, calls);
-        Assert.Equal(4, preview.IssueCounts["RecordConflict"]);
+        Assert.Equal(4, preview.IssueCounts[AssessmentIssueCodes.RecordConflict]);
         Assert.Equal(2, preview.AcceptedCount);
         Assert.Equal([null, 0, null, null, null, 0], preview.Rows.Select(r => r.BatchIndex));
         Assert.Equal([null, 0, null, null, null, 1], preview.Rows.Select(r => r.RowIndex));
@@ -165,8 +165,8 @@ public sealed class ObservationMigrationTests
         var otherCase = new ExchangeScope("other", s_scope.SourceKey);
         var preview = plan.DryRun([first, later, Row(2, 30), Row(2, 30), Row(3, 60), Row(3, 90)],
             i => i switch { 3 => otherCase, 5 => null, _ => s_scope });
-        Assert.Equal(4, preview.IssueCounts["RecordConflict"]);
-        Assert.Equal("UnknownScope", preview.Rows[5].Issue!.Code);
+        Assert.Equal(4, preview.IssueCounts[AssessmentIssueCodes.RecordConflict]);
+        Assert.Equal(AssessmentIssueCodes.UnknownScope, preview.Rows[5].Issue!.Code);
         Assert.Equal(4, Assert.Single(preview.Rows, row => row.Candidate is not null).SourceIndex);
     }
 
@@ -178,7 +178,7 @@ public sealed class ObservationMigrationTests
         var plan = ObservationMigration.Inspect(Manifest(), 1, [s_seconds, reused, s_seconds], Mappings());
         Assert.Equal(MigrationStatus.Conflicting, Assert.Single(plan.Inventory).Status);
         var preview = plan.DryRun([Row(1, 1), Row(2, 60)], _ => s_scope);
-        Assert.Equal(2, preview.IssueCounts["DefinitionConflict"]);
+        Assert.Equal(2, preview.IssueCounts[AssessmentIssueCodes.DefinitionConflict]);
         Assert.Empty(preview.Dataset.Batches);
         Assert.All(preview.Rows, r => Assert.Null(r.Candidate));
     }
@@ -192,7 +192,7 @@ public sealed class ObservationMigrationTests
             "Practice", "Duration", 0, unit, isExtensive: true);
         var plan = ObservationMigration.Inspect(Manifest(), 1, [original], Mappings());
         Assert.Equal(MigrationStatus.Unresolved, Assert.Single(plan.Inventory).Status);
-        Assert.Equal("UnresolvedMeasure", plan.DryRun([Row(1, 90)], _ => s_scope).Rows[0].Issue!.Code);
+        Assert.Equal(AssessmentIssueCodes.UnresolvedMeasure, plan.DryRun([Row(1, 90)], _ => s_scope).Rows[0].Issue!.Code);
     }
 
     [Fact]
@@ -215,7 +215,7 @@ public sealed class ObservationMigrationTests
         var wrong = new Observation<SpeechClarity>(ObservationId.FromInt64(3), s_time, null, s_seconds.Id, SpeechClarity.Clear);
         var preview = plan.DryRun([Row(1, 30), Row(2, 30), wrong, s_minutes.CreateObservation(new Amount(10m))],
             i => i switch { 0 => null, 1 => new ExchangeScope(s_scope.CaseKey, "other"), _ => s_scope });
-        Assert.Equal(["UnknownScope", "ScopeMismatch", "ShapeMismatch", "UnresolvedMeasure"],
+        Assert.Equal([AssessmentIssueCodes.UnknownScope, AssessmentIssueCodes.ScopeMismatch, AssessmentIssueCodes.ShapeMismatch, AssessmentIssueCodes.UnresolvedMeasure],
             preview.Rows.Select(r => r.Issue!.Code));
         Assert.Equal(0, preview.AcceptedCount);
     }

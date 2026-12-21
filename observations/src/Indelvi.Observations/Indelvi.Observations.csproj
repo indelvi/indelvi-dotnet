@@ -1,16 +1,13 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <TargetFrameworks>$(LibraryTargetFrameworks)</TargetFrameworks>
-    <Description>Record typed developmental observations, bind measures to Axiotypic definitions and exchange or migrate batches of assessments.</Description>
-    <PackageTags>observations;measurements;assessment;development;exchange</PackageTags>
-    <PackageReleaseNotes>Fixes the hash code of an observation shared between threads, equality with custom observation types, the boundary of the 60-second clock tolerance and the error for invalid text in a binding manifest. Converts values without boxing. An invalid measure in JSON throws JsonException instead of ArgumentException. WriteAsync, VerifyAsync and ImportDatasetAsync replace the methods that read or wrote a stream synchronously, and accept a cancellation token. Public names use US English: MeasureCatalog, CatalogRevision and SourceCatalogRevision replace the earlier spellings. The binding manifest format does not change.</PackageReleaseNotes>
+    <Description>Record typed developmental observations against measures and read and write them as compact JSON.</Description>
+    <PackageTags>observations;measurements;assessment;development</PackageTags>
+    <PackageReleaseNotes>Bindings, catalogs, recording of measured quantities, exchange and migration move to the new Indelvi.Observations.Exchange package, in the same namespace. Add a reference to it where code uses them. This package no longer depends on Axiotypic.Measurements or Axiotypic.Observations. Use Indelvi.Observations.Numerics 0.2.0-preview.2 or later with it, because 0.2.0-preview.1 looks for the exchange types here. Fixes the hash code of an observation shared between threads, equality with custom observation types and the boundary of the 60-second clock tolerance, which Observation.RecordedTimeTolerance exposes. Converts values without boxing. An invalid measure in JSON throws JsonException instead of ArgumentException. Observation no longer declares GetParameter2Core, so a derived class drops its override, and the measurement comparers compare the measure and its one parameter. ObservationShapeRegistry.Shapes and ForParameter return IReadOnlyList, where they returned ImmutableArray. Recompile callers, and use Count where code used Length. MeasureType is a closed set. ObservationShape.Create rejects a number without a name, and a measure type that names another value type, such as SpeechClarity for Completeness, or that differs in taking a parameter. Use a named type such as MeasureType.SpeechClarityWord in place of a number of your own. Measure and Observation throw NotSupportedException when created with a value type that no measure type carries, such as YesNo or Proportion, where they failed only when serialized.</PackageReleaseNotes>
   </PropertyGroup>
 
   <ItemGroup>
     <ProjectReference Include="../Indelvi.Observations.Abstractions/Indelvi.Observations.Abstractions.csproj" />
-    <PackageReference Include="Axiotypic.Measurements" />
-    <PackageReference Include="Axiotypic.Observations" />
-    <PackageReference Include="Axiotypic.Values" />
     <PackageReference Include="Axiotypic.Values.Primitives" />
     <PackageReference Include="CommunityToolkit.Diagnostics" />
     <Using Include="CommunityToolkit.Diagnostics" />

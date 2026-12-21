@@ -52,7 +52,7 @@ let ``a changed answer cannot replace another record with the same source and ke
     let batch = ObservationBatch.Create(handle.Variable, [| shared; changed; shared |])
     let report = ObservationExchange.ImportBatch(handle, batch, fun _ -> scope)
     Assert.Equal(0, report.ImportedCount)
-    Assert.Equal(3, report.IssueCounts["RecordConflict"])
+    Assert.Equal(3, report.IssueCounts[AssessmentIssueCodes.RecordConflict])
     Assert.Same(batch, report.Source)
 
 [<Fact>]
@@ -97,7 +97,7 @@ let ``a word target is independent of case and clarity code`` () =
     Assert.Equal(1, report.RejectedCount)
     Assert.Same(batch[0], (nonNull report.Rows[0].Imported).Source)
     Assert.Equal(17UL, (nonNull report.Rows[0].Imported).Local.Parameter.Id)
-    Assert.Equal("UnknownScope", (nonNull report.Rows[1].Issue).Code)
+    Assert.Equal(AssessmentIssueCodes.UnknownScope, (nonNull report.Rows[1].Issue).Code)
 
 [<Fact>]
 let ``a duration archive migrates exactly and is verified against the trusted manifest`` () =

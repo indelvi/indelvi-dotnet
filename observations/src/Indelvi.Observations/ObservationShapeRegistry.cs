@@ -2,7 +2,6 @@
 // Indelvi licenses this file to you under the MIT license.
 
 using System.Collections.Frozen;
-using System.Collections.Immutable;
 using System.Diagnostics.CodeAnalysis;
 using System.Text.Json;
 using System.Text.Json.Serialization.Metadata;
@@ -38,9 +37,9 @@ public sealed class ObservationShapeRegistry
     private const string MeasureDiscriminatorPropertyName = "type";
 
     private readonly FrozenDictionary<MeasureType, ObservationShape> _byMeasureType;
-    private readonly FrozenDictionary<Type, ImmutableArray<MeasureType>> _byParameterType;
+    private readonly FrozenDictionary<Type, IReadOnlyList<MeasureType>> _byParameterType;
 
-    private ObservationShapeRegistry(ImmutableArray<ObservationShape> shapes)
+    private ObservationShapeRegistry(ObservationShape[] shapes)
     {
         var byMeasureType = new Dictionary<MeasureType, ObservationShape>();
         var byDerivedType = new Dictionary<Type, ObservationShape>();
@@ -80,11 +79,11 @@ public sealed class ObservationShapeRegistry
             }
         }
 
-        Shapes = shapes;
+        Shapes = shapes.AsReadOnly();
         _byMeasureType = byMeasureType.ToFrozenDictionary();
         _byParameterType = byParameterType.ToFrozenDictionary(
             static entry => entry.Key,
-            static entry => entry.Value.ToImmutableArray());
+            static IReadOnlyList<MeasureType> (entry) => entry.Value.ToArray().AsReadOnly());
     }
 
     /// <summary>
@@ -104,7 +103,7 @@ public sealed class ObservationShapeRegistry
     /// <summary>
     /// Gets the registered shapes, in the order they were added.
     /// </summary>
-    public ImmutableArray<ObservationShape> Shapes { get; }
+    public IReadOnlyList<ObservationShape> Shapes { get; }
 
     /// <summary>
     /// Returns a registry of these shapes and <paramref name="shapes"/>.
@@ -134,10 +133,10 @@ public sealed class ObservationShapeRegistry
 
     /// <summary>
     /// Returns the measure types whose observations carry a <typeparamref name="TParam"/> parameter, or an
-    /// empty array when no registered shape takes one.
+    /// empty list when no registered shape takes one.
     /// </summary>
     /// <typeparam name="TParam">The observation parameter type.</typeparam>
-    public ImmutableArray<MeasureType> ForParameter<TParam>()
+    public IReadOnlyList<MeasureType> ForParameter<TParam>()
         where TParam : struct, IEquatable<TParam>
     {
         return ForParameter(typeof(TParam));
@@ -145,11 +144,11 @@ public sealed class ObservationShapeRegistry
 
     /// <summary>
     /// Returns the measure types whose observations carry a <paramref name="parameterType"/> parameter, or an
-    /// empty array when no registered shape takes one.
+    /// empty list when no registered shape takes one.
     /// </summary>
     /// <param name="parameterType">The observation parameter type.</param>
     /// <exception cref="ArgumentNullException"><paramref name="parameterType"/> is <see langword="null"/>.</exception>
-    public ImmutableArray<MeasureType> ForParameter(Type parameterType)
+    public IReadOnlyList<MeasureType> ForParameter(Type parameterType)
     {
         ArgumentNullException.ThrowIfNull(parameterType);
 

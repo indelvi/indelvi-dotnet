@@ -1,0 +1,41 @@
+// Licensed to Indelvi under one or more agreements.
+// Indelvi licenses this file to you under the MIT license.
+
+namespace Indelvi.Observations;
+
+/// <summary>
+/// The exception that a method throws for the <see cref="AssessmentIssue"/> that its <c>Try</c> counterpart
+/// would report.
+/// </summary>
+/// <remarks>
+/// <para>
+/// Route on <see cref="Issue"/>, as with the <c>Try</c> method, rather than on the message. The issue keeps
+/// its <see cref="AssessmentIssue.ConversionError"/> and <see cref="AssessmentIssue.Validation"/>.
+/// </para>
+/// <para>
+/// The exception derives from <see cref="ArgumentException"/>, because the rejected value is always an
+/// argument of the method that threw. <see cref="ArgumentException.ParamName"/> is <see langword="null"/>:
+/// <see cref="AssessmentIssue.Path"/> locates the fault within the data, which a parameter name cannot.
+/// Call the <c>Try</c> method instead for data from a source that you do not control.
+/// </para>
+/// </remarks>
+public sealed class AssessmentIssueException : ArgumentException
+{
+    /// <summary>Initializes a new exception for an issue, with the issue's message.</summary>
+    /// <param name="issue">The issue that the operation reported.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="issue"/> is <see langword="null"/>.</exception>
+    public AssessmentIssueException(AssessmentIssue issue)
+        : base(GetMessage(issue))
+    {
+        Issue = issue;
+    }
+
+    /// <summary>The issue that the operation reported.</summary>
+    public AssessmentIssue Issue { get; }
+
+    private static string GetMessage(AssessmentIssue issue)
+    {
+        ArgumentNullException.ThrowIfNull(issue);
+        return issue.Message;
+    }
+}

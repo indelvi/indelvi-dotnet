@@ -40,6 +40,6 @@ public sealed class ObservationIdTests
     public void MaxIdValue_IsTheLargestJsonSafeInteger()
     {
         Assert.Equal(9_007_199_254_740_991ul, ObservationId.MaxIdValue);
-        Assert.Equal(ObservationId.MaxIdValue, Count.MaxValue);
+        Assert.Equal(ObservationId.MaxIdValue, Count.MaxCountValue);
     }
 }

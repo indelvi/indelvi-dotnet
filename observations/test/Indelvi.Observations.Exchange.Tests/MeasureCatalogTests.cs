@@ -29,10 +29,14 @@ public sealed class MeasureCatalogTests
         Assert.Equal(MeasureType.SpeechClarity, handle.Shape.MeasureType);
         Assert.False(catalog.TryResolve<Completeness, byte>(s_rating.Id, out var other, out var issue));
         Assert.Null(other);
-        Assert.Equal("ShapeMismatch", issue.Code);
+        Assert.Equal(AssessmentIssueCodes.ShapeMismatch, issue.Code);
         Assert.False(catalog.TryResolve<SpeechClarity, byte>(default, out _, out issue));
-        Assert.Equal("UnknownMeasure", issue.Code);
-        _ = Assert.Throws<ArgumentException>(() => catalog.Resolve<SpeechClarity, int>(s_rating.Id));
+        Assert.Equal(AssessmentIssueCodes.UnknownMeasure, issue.Code);
+        var thrown = Assert.Throws<AssessmentIssueException>(() => catalog.Resolve<SpeechClarity, int>(s_rating.Id));
+        Assert.Equal(AssessmentIssueCodes.ShapeMismatch, thrown.Issue.Code);
+        Assert.Equal("measure", thrown.Issue.Path);
+        thrown = Assert.Throws<AssessmentIssueException>(() => catalog.Resolve<SpeechClarity, byte>(default));
+        Assert.Equal(AssessmentIssueCodes.UnknownMeasure, thrown.Issue.Code);
 
         var reversed = Variable.Categorical<byte>(s_clarityId, MeasurementScale.Ordinal,
             new("clear", 90, "Clear"), new("developing", 50, "Developing"), new("unclear", 10, "Unclear"));
@@ -127,8 +131,9 @@ public sealed class MeasureCatalogTests
         _ = Assert.Throws<ArgumentOutOfRangeException>("parameter", () => integer.Encode(new TestParameter(ulong.MaxValue)));
         _ = Assert.Throws<ArgumentException>("parameter", () =>
             TargetCodec.Integer("word", _ => new TestParameter(2)).Encode(new TestParameter(1)));
-        _ = Assert.Throws<ArgumentNullException>("binding", () =>
-            ((IMeasureBinding)null!).WithAggregation(AggregationRule.Descriptive));
+        _ = Assert.Throws<ArgumentNullException>("rule", () =>
+            MeasureBinding.SpeechClarity(s_rating, s_clarityId, "independent").WithAggregation(null!));
+        _ = Assert.Throws<ArgumentException>("bindings", () => MeasureCatalog.Create(s_shapes, [null!]));
     }
 
     [Fact]

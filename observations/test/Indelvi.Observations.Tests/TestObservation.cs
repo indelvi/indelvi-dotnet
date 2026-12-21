@@ -3,7 +3,7 @@
 
 namespace Indelvi.Observations;
 
-internal sealed record TestObservation(MeasureId MeasureId, object? Parameter, object? Parameter2 = null, int Hash = 0)
+internal sealed record TestObservation(MeasureId MeasureId, object? Parameter, int Hash = 0)
     : IObservation
 {
     public ObservationId Id => new(1);

@@ -8,6 +8,18 @@ namespace Indelvi.Observations;
 /// <summary>
 /// Identifies types of observations.
 /// </summary>
+/// <remarks>
+/// <para>
+/// The named values are the full set. Each names the type of value that its observations carry and, for a
+/// parameterized type, the kind of item that the parameter identifies. Stored JSON holds the number, so a
+/// value keeps its number in every release. Indelvi names a new value in a minor release.
+/// </para>
+/// <para>
+/// A number without a name is not a measure type. <c>ObservationShape.Create</c> in the
+/// <c>Indelvi.Observations</c> package rejects one, and a measure or observation of a value type that no
+/// named value carries fails when it is created.
+/// </para>
+/// </remarks>
 [JsonConverter(typeof(JsonStringEnumConverter<MeasureType>))]
 public enum MeasureType
 {

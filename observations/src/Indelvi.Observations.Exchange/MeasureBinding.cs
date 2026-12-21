@@ -6,13 +6,18 @@ using Axiotypic.Measurements;
 using Axiotypic.Values.Units;
 using Clarity = Indelvi.Observations.SpeechClarity;
 using Completion = Indelvi.Observations.Completeness;
+using Definition = Axiotypic.Measurements.Variable;
 using Frequency = Indelvi.Observations.BehaviorFrequency;
 using Truth = Indelvi.Observations.Binary;
 
 namespace Indelvi.Observations;
 
-/// <summary>Creates typed associations for validation by <see cref="MeasureCatalog"/>.</summary>
-public static class MeasureBinding
+/// <summary>An association between a local measure, a shared variable and a procedure.</summary>
+/// <remarks>
+/// Create a binding with one of the static methods, which check the measure against the stored
+/// representation, and pass it to <see cref="MeasureCatalog.Create"/>. A binding is immutable.
+/// </remarks>
+public sealed class MeasureBinding
 {
     private static readonly ValueCodec<Clarity, byte> s_clarityCodec = new(v => v.GetCategory(), Clarity.FromValue);
     private static readonly ValueCodec<Completion, byte> s_completionCodec = new(v => v.GetCategory(), Completion.FromValue);
@@ -21,22 +26,59 @@ public static class MeasureBinding
     private static readonly ValueCodec<Amount, decimal> s_amountCodec = new(v => v.GetAmount(), v => new Amount(v));
     private static readonly ValueCodec<Count, ulong> s_countCodec = new(v => v.GetCount(), v => new Count(v));
 
-    /// <summary>Creates a new binding after checking the rule against the measure and stored representation.</summary>
-    public static IMeasureBinding WithAggregation(this IMeasureBinding binding, AggregationRule rule)
+    private readonly Func<ObservationShape, AggregationRule, IExchangeRegistration> _register;
+
+    private MeasureBinding(Measure measure, IVariableDefinition variable, string procedureKey, Type observationType,
+        object? targetIdentity, Func<ObservationShape, AggregationRule, IExchangeRegistration> register,
+        AggregationRule aggregation)
     {
-        ArgumentNullException.ThrowIfNull(binding);
+        Measure = measure;
+        Variable = variable;
+        ProcedureKey = procedureKey;
+        ObservationType = observationType;
+        TargetIdentity = targetIdentity;
+        _register = register;
+        Aggregation = aggregation;
+    }
+
+    /// <summary>The local measure, including its compact identifier.</summary>
+    public Measure Measure { get; }
+
+    /// <summary>The exact shared definition, including its revision.</summary>
+    public IVariableDefinition Variable { get; }
+
+    /// <summary>The protocol and version under which answers are collected.</summary>
+    public string ProcedureKey { get; }
+
+    /// <summary>The applicable aggregation rule. A new binding permits descriptive summaries only.</summary>
+    public AggregationRule Aggregation { get; }
+
+    internal Type ObservationType { get; }
+
+    internal object? TargetIdentity { get; }
+
+    /// <summary>Creates a new binding after checking the rule against the measure and stored representation.</summary>
+    /// <param name="rule">The aggregation rule that the protocol permits.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="rule"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException">The rule requires an extensive measure of another kind or scale.</exception>
+    public MeasureBinding WithAggregation(AggregationRule rule)
+    {
         ArgumentNullException.ThrowIfNull(rule);
-        if (binding is not Binding declaration)
+        if (!rule.Permits(this))
         {
-            throw new ArgumentException("Use a binding created by MeasureBinding.", nameof(binding));
+            throw new ArgumentException("The rule requires an extensive measure of the corresponding kind and scale.", nameof(rule));
         }
 
-        rule.Validate(declaration);
-        return declaration.WithAggregation(rule);
+        return new(Measure, Variable, ProcedureKey, ObservationType, TargetIdentity, _register, rule);
+    }
+
+    internal IExchangeRegistration Register(ObservationShape shape)
+    {
+        return _register(shape, Aggregation);
     }
 
     /// <summary>Binds a duration with inclusive bounds from zero through the maximum in the declared unit.</summary>
-    public static IMeasureBinding Duration(Measure<Amount> measure, DefinitionId id, string procedureKey, decimal maximum)
+    public static MeasureBinding Duration(Measure<Amount> measure, DefinitionId id, string procedureKey, decimal maximum)
     {
         var unit = DurationUnit(measure);
         if (!Amount.IsValidValue(maximum))
@@ -44,12 +86,12 @@ public static class MeasureBinding
             throw new ArgumentException("The maximum must fit the local amount range.", nameof(maximum));
         }
 
-        var variable = Variable.Quantity(id, Scale(measure), unit, new NumericDomain<decimal>(0m, maximum));
+        var variable = Definition.Quantity(id, Scale(measure), unit, new NumericDomain<decimal>(0m, maximum));
         return Plain(measure, variable, procedureKey, s_amountCodec);
     }
 
     /// <summary>Binds a duration to an existing definition with the same unit, scale and representable bounds.</summary>
-    public static IMeasureBinding Duration(Measure<Amount> measure, VariableDefinition<decimal> variable, string procedureKey)
+    public static MeasureBinding Duration(Measure<Amount> measure, VariableDefinition<decimal> variable, string procedureKey)
     {
         ArgumentNullException.ThrowIfNull(variable);
         var unit = DurationUnit(measure);
@@ -64,93 +106,87 @@ public static class MeasureBinding
     }
 
     /// <summary>Binds a speech clarity rating with stable category keys.</summary>
-    public static IMeasureBinding SpeechClarity(Measure<Clarity> measure, DefinitionId id, string procedureKey)
+    public static MeasureBinding SpeechClarity(Measure<Clarity> measure, DefinitionId id, string procedureKey)
     {
         return Plain(measure, ClarityVariable(measure, id), procedureKey, s_clarityCodec);
     }
 
     /// <summary>Binds a clarity rating to an existing, compatible codebook.</summary>
-    public static IMeasureBinding SpeechClarity(Measure<Clarity> measure, VariableDefinition<byte> variable, string procedureKey)
+    public static MeasureBinding SpeechClarity(Measure<Clarity> measure, VariableDefinition<byte> variable, string procedureKey)
     {
         return Plain(measure, CheckClarity(measure, variable), procedureKey, s_clarityCodec);
     }
 
     /// <summary>Binds speech clarity for a typed target such as a word.</summary>
-    public static IMeasureBinding SpeechClarity<TParam>(Measure<Clarity, TParam> measure, DefinitionId id,
+    public static MeasureBinding SpeechClarity<TParam>(Measure<Clarity, TParam> measure, DefinitionId id,
         string procedureKey, TargetCodec<TParam> target) where TParam : struct, IEquatable<TParam>, IObservationParameter
     {
         return Targeted(measure, ClarityVariable(measure, id), procedureKey, target, s_clarityCodec);
     }
 
     /// <summary>Binds targeted speech clarity to an existing, compatible codebook.</summary>
-    public static IMeasureBinding SpeechClarity<TParam>(Measure<Clarity, TParam> measure, VariableDefinition<byte> variable,
+    public static MeasureBinding SpeechClarity<TParam>(Measure<Clarity, TParam> measure, VariableDefinition<byte> variable,
         string procedureKey, TargetCodec<TParam> target) where TParam : struct, IEquatable<TParam>, IObservationParameter
     {
         return Targeted(measure, CheckClarity(measure, variable), procedureKey, target, s_clarityCodec);
     }
 
     /// <summary>Binds a completeness rating.</summary>
-    public static IMeasureBinding Completeness(Measure<Completion> measure, DefinitionId id, string procedureKey)
+    public static MeasureBinding Completeness(Measure<Completion> measure, DefinitionId id, string procedureKey)
     {
         return Plain(measure, CompletionVariable(measure, id), procedureKey, s_completionCodec);
     }
 
     /// <summary>Binds a completeness rating for a typed target.</summary>
-    public static IMeasureBinding Completeness<TParam>(Measure<Completion, TParam> measure, DefinitionId id,
+    public static MeasureBinding Completeness<TParam>(Measure<Completion, TParam> measure, DefinitionId id,
         string procedureKey, TargetCodec<TParam> target) where TParam : struct, IEquatable<TParam>, IObservationParameter
     {
         return Targeted(measure, CompletionVariable(measure, id), procedureKey, target, s_completionCodec);
     }
 
     /// <summary>Binds a frequency rating, including the valid zero response Never.</summary>
-    public static IMeasureBinding BehaviorFrequency(Measure<Frequency> measure, DefinitionId id, string procedureKey)
+    public static MeasureBinding BehaviorFrequency(Measure<Frequency> measure, DefinitionId id, string procedureKey)
     {
         return Plain(measure, FrequencyVariable(measure, id), procedureKey, s_frequencyCodec);
     }
 
     /// <summary>Binds a frequency rating for a typed target.</summary>
-    public static IMeasureBinding BehaviorFrequency<TParam>(Measure<Frequency, TParam> measure, DefinitionId id,
+    public static MeasureBinding BehaviorFrequency<TParam>(Measure<Frequency, TParam> measure, DefinitionId id,
         string procedureKey, TargetCodec<TParam> target) where TParam : struct, IEquatable<TParam>, IObservationParameter
     {
         return Targeted(measure, FrequencyVariable(measure, id), procedureKey, target, s_frequencyCodec);
     }
 
     /// <summary>Binds the false and true answers, in that order for an ordinal measure.</summary>
-    public static IMeasureBinding Binary(Measure<Truth> measure, DefinitionId id, string procedureKey)
+    public static MeasureBinding Binary(Measure<Truth> measure, DefinitionId id, string procedureKey)
     {
         return Plain(measure, BinaryVariable(measure, id), procedureKey, s_binaryCodec);
     }
 
     /// <summary>Binds the false and true answers for a typed target.</summary>
-    public static IMeasureBinding Binary<TParam>(Measure<Truth, TParam> measure, DefinitionId id,
+    public static MeasureBinding Binary<TParam>(Measure<Truth, TParam> measure, DefinitionId id,
         string procedureKey, TargetCodec<TParam> target) where TParam : struct, IEquatable<TParam>, IObservationParameter
     {
         return Targeted(measure, BinaryVariable(measure, id), procedureKey, target, s_binaryCodec);
     }
 
     /// <summary>Binds an absolute count within the compact representation's integer range.</summary>
-    public static IMeasureBinding AbsoluteCount(Measure<Count> measure, DefinitionId id, string procedureKey)
+    public static MeasureBinding AbsoluteCount(Measure<Count> measure, DefinitionId id, string procedureKey)
     {
         return Plain(measure, CountVariable(measure, id), procedureKey, s_countCodec);
     }
 
-    /// <summary>Binds an absolute count for a typed target.</summary>
-    public static IMeasureBinding AbsoluteCount<TParam>(Measure<Count, TParam> measure, DefinitionId id,
-        string procedureKey, TargetCodec<TParam> target) where TParam : struct, IEquatable<TParam>, IObservationParameter
-    {
-        return Targeted(measure, CountVariable(measure, id), procedureKey, target, s_countCodec);
-    }
-
-    private static Binding Plain<TValue, TStored>(Measure<TValue> measure, VariableDefinition<TStored> variable,
+    private static MeasureBinding Plain<TValue, TStored>(Measure<TValue> measure, VariableDefinition<TStored> variable,
         string procedureKey, ValueCodec<TValue, TStored> codec)
         where TValue : struct, IEquatable<TValue>, IObservationValue where TStored : notnull
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(procedureKey);
-        return new Binding(measure, variable, procedureKey, typeof(Observation<TValue>), null,
-            (shape, rule) => new RegisteredMeasure<TValue, TStored>(measure, variable, procedureKey, shape, codec, rule));
+        return new MeasureBinding(measure, variable, procedureKey, typeof(Observation<TValue>), null,
+            (shape, rule) => new RegisteredMeasure<TValue, TStored>(measure, variable, procedureKey, shape, codec, rule),
+            AggregationRule.Descriptive);
     }
 
-    private static Binding Targeted<TValue, TParam, TStored>(Measure<TValue, TParam> measure,
+    private static MeasureBinding Targeted<TValue, TParam, TStored>(Measure<TValue, TParam> measure,
         VariableDefinition<TStored> variable, string procedureKey, TargetCodec<TParam> target,
         ValueCodec<TValue, TStored> codec)
         where TValue : struct, IEquatable<TValue>, IObservationValue
@@ -158,8 +194,9 @@ public static class MeasureBinding
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(procedureKey);
         ArgumentNullException.ThrowIfNull(target);
-        return new Binding(measure, variable, procedureKey, typeof(Observation<TValue, TParam>), target.Identity,
-            (shape, rule) => new RegisteredMeasure<TValue, TParam, TStored>(measure, variable, procedureKey, shape, target, codec, rule));
+        return new MeasureBinding(measure, variable, procedureKey, typeof(Observation<TValue, TParam>), target.Identity,
+            (shape, rule) => new RegisteredMeasure<TValue, TParam, TStored>(measure, variable, procedureKey, shape, target, codec, rule),
+            AggregationRule.Descriptive);
     }
 
     private static MeasurementScale Scale(Measure measure)
@@ -223,7 +260,7 @@ public static class MeasureBinding
 
     private static VariableDefinition<byte> ClarityVariable(Measure measure, DefinitionId id, VariableMetadata? metadata = null)
     {
-        return Variable.Categorical<byte>(id, Scale(measure),
+        return Definition.Categorical<byte>(id, Scale(measure),
         [
             new("unclear", Clarity.Unclear.GetCategory(), "Unclear"),
             new("developing", Clarity.Developing.GetCategory(), "Developing"),
@@ -233,7 +270,7 @@ public static class MeasureBinding
 
     private static VariableDefinition<byte> CompletionVariable(Measure measure, DefinitionId id)
     {
-        return Variable.Categorical<byte>(id, Scale(measure),
+        return Definition.Categorical<byte>(id, Scale(measure),
             new("partial", Completion.Partial.GetCategory(), "Partial"),
             new("developing", Completion.Developing.GetCategory(), "Developing"),
             new("complete", Completion.Complete.GetCategory(), "Complete"));
@@ -241,7 +278,7 @@ public static class MeasureBinding
 
     private static VariableDefinition<byte> FrequencyVariable(Measure measure, DefinitionId id)
     {
-        return Variable.Categorical<byte>(id, Scale(measure),
+        return Definition.Categorical<byte>(id, Scale(measure),
             new("never", Frequency.Never.GetCategory(), "Never"),
             new("emerging", Frequency.Emerging.GetCategory(), "Emerging"),
             new("developing", Frequency.Developing.GetCategory(), "Developing"),
@@ -250,7 +287,7 @@ public static class MeasureBinding
 
     private static VariableDefinition<bool> BinaryVariable(Measure measure, DefinitionId id)
     {
-        return Variable.Categorical<bool>(id, Scale(measure), [new("false", false, "False"), new("true", true, "True")]);
+        return Definition.Categorical<bool>(id, Scale(measure), [new("false", false, "False"), new("true", true, "True")]);
     }
 
     private static VariableDefinition<ulong> CountVariable(Measure measure, DefinitionId id)
@@ -260,6 +297,6 @@ public static class MeasureBinding
             throw new ArgumentException("An absolute count requires the absolute level.", nameof(measure));
         }
 
-        return Variable.Numeric(id, MeasurementScale.Absolute, new NumericDomain<ulong>(0, Count.MaxValue));
+        return Definition.Numeric(id, MeasurementScale.Absolute, new NumericDomain<ulong>(0, Count.MaxCountValue));
     }
 }

@@ -60,13 +60,6 @@ public interface IObservation
     object? Parameter { get; }
 
     /// <summary>
-    /// Gets the second parameter associated with the observation, if any.
-    /// </summary>
-    [JsonPropertyName("p2")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    object? Parameter2 { get; }
-
-    /// <summary>
     /// Converts the observed value to a <see cref="double"/>.
     /// </summary>
     double ConvertValueToDouble();

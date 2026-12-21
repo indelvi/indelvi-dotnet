@@ -66,7 +66,7 @@ $versions = @{ $id = $next; "$id.Abstractions" = $prior }
 $libraries = @{ "$id/$next" = @{ type = 'package' }; "$id.Abstractions/$prior" = @{ type = 'package' } }
 $recording = { Assert-ConsumerGraph -Libraries $libraries -Consumer 'Recording.Tests' -Versions $versions }
 & $recording
-foreach ($extra in @('FSharp.Core', 'Axiotypic.Numerics', 'Microsoft.EntityFrameworkCore')) {
+foreach ($extra in @('FSharp.Core', 'Axiotypic.Numerics', 'Microsoft.EntityFrameworkCore', 'Axiotypic.Measurements')) {
   $libraries["$extra/$prior"] = @{ type = 'package' }
   Assert-Rejection $recording '*Unexpected dependency graph*'
   $libraries.Remove("$extra/$prior")
@@ -150,6 +150,9 @@ $feed['indelvi.observations.abstractions/index.json'] = @{ StatusCode = 200; Con
 if ((@(& $plan).Id -join ',') -cne "$id,$id.Numerics") { throw 'Incorrect upload order.' }
 if ((@(Get-ReleaseConsumer $packages.Id) -join ',') -ne 'Recording.Tests,Analysis.Tests') {
   throw 'Expected recording and analysis consumers for the preview.'
+}
+if ((@(Get-ReleaseConsumer $id, "$id.Exchange") -join ',') -ne 'Recording.Tests,Exchange.Tests') {
+  throw 'Expected the exchange consumer for an exchange release.'
 }
 if ((@(Get-ReleaseConsumer "$id.Abstractions") -join ',') -ne 'Persistence.Tests') {
   throw 'Expected the persistence consumer for an abstractions release.'

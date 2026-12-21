@@ -56,9 +56,22 @@ public sealed class ObservationTests
             Observation.Create(TestMeasures.CompletenessMeasure, default));
         _ = Assert.Throws<ArgumentException>("value", () =>
             Observation.CreateHistorical(measure, new TestParameter(1), default, Observation.MinimumObservationTime));
-        var yesNo = new Measure<YesNo>(
-            new Uri("https://example.test/present"), MeasurementLevel.Nominal, "Present", "Is present");
-        _ = Assert.Throws<ArgumentException>("value", () => yesNo.CreateObservation(default));
+    }
+
+    [Fact]
+    public void ValueTypesThatNoMeasureTypeCarries_FailWhenCreated()
+    {
+        var uri = new Uri("https://example.test/present");
+        _ = Assert.Throws<NotSupportedException>(() =>
+            new Measure<YesNo>(uri, MeasurementLevel.Nominal, "Present", "Is present"));
+        _ = Assert.Throws<NotSupportedException>(() =>
+            new Measure<Proportion>(MeasureId.FromUri(uri), uri, MeasurementLevel.Ratio, "Share", "Share", 0, "1"));
+        _ = Assert.Throws<NotSupportedException>(() =>
+            new Measure<Count, TestParameter>(uri, MeasurementLevel.Absolute, "Count", "Counted"));
+        _ = Assert.Throws<NotSupportedException>(() => new Observation<YesNo>(
+            ObservationId.FromInt64(1), s_time, null, MeasureId.FromUri(uri), YesNo.Yes));
+        _ = Assert.Throws<NotSupportedException>(() => new Observation<Count, TestParameter>(
+            ObservationId.FromInt64(1), s_time, null, MeasureId.FromUri(uri), new TestParameter(1), new Count(1u)));
     }
 
     [Fact]
@@ -346,11 +359,6 @@ public sealed class ObservationTests
         }
 
         protected override object? GetParameterCore()
-        {
-            return null;
-        }
-
-        protected override object? GetParameter2Core()
         {
             return null;
         }
