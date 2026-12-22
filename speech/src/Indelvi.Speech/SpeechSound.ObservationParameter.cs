@@ -17,6 +17,13 @@ public readonly partial struct SpeechSound : IObservationParameter
 
     ReadOnlySpan<char> IObservationParameter.GetTextId()
     {
+        // An identifier must not be empty. This is the exception that callers handle when a parameter has no
+        // identifier of the type they ask for.
+        if (IsEmpty)
+        {
+            throw new ParameterTypeMismatchException("An empty speech sound has no text identifier.");
+        }
+
         return AsCharSpan();
     }
 }

@@ -452,4 +452,50 @@ public sealed class SpeechSymbolSequenceTests
     }
 
     public static TheoryData<string> WordTranscriptions => TranscriptionData.Words;
+
+    [Fact]
+    public void ConsonantsAndVowels_AnAlternateSymbol_MatchesOnlyItself()
+    {
+        const SpeechSymbolSequenceComparison comparison = SpeechSymbolSequenceComparison.ConsonantsAndVowels;
+        var word = SpeechSymbolSequence.ParseInvariant("ˈkæt");
+        SpeechSymbolSequence alternate = [SpeechSymbol.VoicedVelarPlosiveAlt];
+        SpeechSymbolSequence wordWithAlternate = [SpeechSymbol.PrimaryStress, .. alternate, .. word[1..]];
+        var rest = word[2..];
+
+        AssertSearch(word, alternate, -1, false);
+        AssertSearch(wordWithAlternate, alternate, 1, true);
+        AssertSearch(wordWithAlternate, rest, 3, false);
+
+        static void AssertSearch(SpeechSymbolSequence sequence, SpeechSymbolSequence value, int index, bool starts)
+        {
+            Assert.Equal(index, sequence.IndexOf(value, comparison));
+            Assert.Equal(index, sequence.IndexOf(value.AsCharSpan(), comparison));
+            Assert.Equal(index >= 0, sequence.Contains(value, comparison));
+            Assert.Equal(index >= 0, sequence.Contains(value.AsCharSpan(), comparison));
+            Assert.Equal(starts, sequence.StartsWith(value, comparison));
+            Assert.Equal(starts, sequence.StartsWith(value.AsCharSpan(), comparison));
+        }
+    }
+
+    [Theory]
+    [InlineData(0, 0)]
+    [InlineData(0, 1)]
+    [InlineData(0, 2)]
+    [InlineData(0, 6)]
+    [InlineData(1, 0)]
+    [InlineData(2, 0)]
+    public void CopyConsonantsAndVowels_WithOverlappingBuffers_CopiesTheOriginalSymbols(int from, int to)
+    {
+        const string text = "ˈkæˌtɪ";
+        var chars = new char[12];
+        text.CopyTo(0, chars, from, text.Length);
+        var symbols = new SpeechSymbol[12];
+        SpeechSymbolSequence.ParseInvariant(text).AsSpan().CopyTo(symbols.AsSpan(from));
+
+        SpeechSymbolSequence.CopyConsonantsAndVowels(chars.AsSpan(from, text.Length), chars.AsSpan(to), out var charCount);
+        SpeechSymbolSequence.CopyConsonantsAndVowels(symbols.AsSpan(from, text.Length), symbols.AsSpan(to), out var symbolCount);
+
+        Assert.Equal("kætɪ", new string(chars, to, charCount));
+        Assert.Equal("kætɪ", new SpeechSymbolSequence(symbols.AsSpan(to, symbolCount)).ToString());
+    }
 }

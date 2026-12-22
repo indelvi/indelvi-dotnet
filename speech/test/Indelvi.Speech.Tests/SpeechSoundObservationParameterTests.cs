@@ -20,6 +20,15 @@ public sealed class SpeechSoundObservationParameterTests
     }
 
     [Fact]
+    public void GetTextId_OfAnEmptySound_IsRejected()
+    {
+        IObservationParameter parameter = SpeechSymbolSequence.ParseInvariant("ˈ").GetInitialSound();
+
+        Assert.Equal(SpeechSound.Empty, parameter);
+        _ = Assert.Throws<ParameterTypeMismatchException>(() => { _ = parameter.GetTextId().Length; });
+    }
+
+    [Fact]
     public void GetIntegerId_IsRejected()
     {
         IObservationParameter parameter = SpeechSound.VoicedBilabialPlosive;

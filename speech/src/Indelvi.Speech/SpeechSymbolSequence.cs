@@ -438,28 +438,7 @@ public readonly struct SpeechSymbolSequence
         SpeechSymbolSequence chars,
         SpeechSymbolSequenceComparison comparison = SpeechSymbolSequenceComparison.Exact)
     {
-        var i = IndexOf(chars, comparison);
-
-        if (i == 0)
-        {
-            return true;
-        }
-
-        if (i < 0)
-        {
-            return false;
-        }
-
-        switch (comparison)
-        {
-            case SpeechSymbolSequenceComparison.Exact:
-                return false;
-            case SpeechSymbolSequenceComparison.ConsonantsAndVowels:
-                return SpeechSymbol.NoneConsonantOrVowel(_value.Span[..i]);
-            default:
-                ThrowHelper.ThrowArgumentOutOfRangeException(nameof(comparison));
-                return false; // unreachable
-        }
+        return StartsWith(chars.AsCharSpan(), comparison);
     }
 
     /// <summary>
@@ -502,97 +481,7 @@ public readonly struct SpeechSymbolSequence
         SpeechSymbolSequence symbols,
         SpeechSymbolSequenceComparison comparison = SpeechSymbolSequenceComparison.Exact)
     {
-        var buffer = _value.Span;
-        var chars = symbols._value.Span;
-
-        if (comparison == SpeechSymbolSequenceComparison.Exact)
-        {
-            return buffer.IndexOf(chars);
-        }
-
-        if (comparison == SpeechSymbolSequenceComparison.ConsonantsAndVowels)
-        {
-            return IndexOfConsonantsAndVowels(buffer, chars);
-        }
-
-        ThrowHelper.ThrowArgumentOutOfRangeException(nameof(comparison));
-        return -1; // unreachable
-
-        static int IndexOfConsonantsAndVowels(
-            ReadOnlySpan<SpeechSymbol> buffer,
-            ReadOnlySpan<SpeechSymbol> chars)
-        {
-            if (SpeechSymbol.NoneConsonantOrVowel(chars))
-            {
-                return 0;
-            }
-
-            var bi = 0; // current buffer index
-            var ci = 0; // current chars index
-            var i = -1; // index of first match
-
-            while (bi < buffer.Length)
-            {
-                if (ci >= chars.Length)
-                {
-                    // we have checked all of the symbols in the
-                    // sequence we are looking for
-                    return i;
-                }
-
-                var b = buffer[bi];
-                var c = chars[ci];
-
-                // if either symbol is not a consonant or vowel
-                // ignore and move on
-
-                if (!SpeechSymbol.IsConsonantOrVowel(b))
-                {
-                    bi++;
-                    continue;
-                }
-
-                if (!SpeechSymbol.IsConsonantOrVowel(c))
-                {
-                    ci++;
-                    continue;
-                }
-
-                if (b == c)
-                {
-                    // we have a match
-                    if (i == -1)
-                    {
-                        // this is the first match
-                        i = bi;
-                    }
-
-                    // move on to the next symbol in the sequence
-                    // we are searching for
-                    ci++;
-                }
-                else
-                {
-                    // no match, reset
-                    if (i != -1)
-                    {
-                        bi = i;
-                    }
-
-                    i = -1;
-                    ci = 0;
-                }
-
-                bi++;
-            }
-
-            while (ci < chars.Length && !SpeechSymbol.IsConsonantOrVowel(chars[ci]))
-            {
-                ci++;
-            }
-
-            return ci >= chars.Length ? i : -1;
-        }
+        return IndexOf(symbols.AsCharSpan(), comparison);
     }
 
     /// <summary>
@@ -1117,7 +1006,8 @@ public readonly struct SpeechSymbolSequence
     /// to <paramref name="destination"/>. The number of symbols written is returned.
     /// </summary>
     /// <param name="source">The speech symbols or transcription characters to filter.</param>
-    /// <param name="destination">The buffer for the copied consonants and vowels.</param>
+    /// <param name="destination">The buffer for the copied consonants and vowels. It may overlap
+    /// <paramref name="source"/>.</param>
     /// <param name="charsWritten">The count of symbols written into <paramref name="destination"/>.</param>
     /// <exception cref="ArgumentException"><paramref name="destination"/> is not long enough to
     /// copy all of the consonant or vowel symbols.</exception>
@@ -1126,6 +1016,8 @@ public readonly struct SpeechSymbolSequence
         Span<SpeechSymbol> destination,
         out int charsWritten)
     {
+        source = CopyIfOverwritten(source, destination);
+
         var i = 0;
         var j = 0;
 
@@ -1158,7 +1050,8 @@ public readonly struct SpeechSymbolSequence
     /// (see <see cref="SpeechSymbol.IsConsonantOrVowel(SpeechSymbol)"/> ) are copied.
     /// </summary>
     /// <param name="source">The speech symbols or transcription characters to filter.</param>
-    /// <param name="destination">The buffer for the copied consonants and vowels.</param>
+    /// <param name="destination">The buffer for the copied consonants and vowels. It may overlap
+    /// <paramref name="source"/>.</param>
     /// <param name="charsWritten">The count of characters written into <paramref name="destination"/>.</param>
     /// <exception cref="ArgumentException"><paramref name="destination"/> is not long enough to
     /// copy all of the consonant or vowel symbols.</exception>
@@ -1167,6 +1060,8 @@ public readonly struct SpeechSymbolSequence
         Span<char> destination,
         out int charsWritten)
     {
+        source = CopyIfOverwritten(source, destination);
+
         var i = 0;
         var j = 0;
 
@@ -1190,6 +1085,13 @@ public readonly struct SpeechSymbolSequence
         }
 
         charsWritten = j;
+    }
+
+    // A destination that starts inside the source would overwrite symbols before they are read. One that starts at
+    // or before the source never does, because filtering only moves symbols toward the start.
+    private static ReadOnlySpan<T> CopyIfOverwritten<T>(ReadOnlySpan<T> source, ReadOnlySpan<T> destination)
+    {
+        return source.Overlaps(destination, out var offset) && offset > 0 ? source.ToArray() : source;
     }
 
     /// <inheritdoc/>

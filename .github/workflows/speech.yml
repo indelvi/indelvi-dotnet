@@ -5,8 +5,9 @@ on:
   pull_request:
     paths:
       - "speech/**"
-      # The project that Indelvi.Speech references.
+      # The project that Indelvi.Speech references, and its build settings.
       - "observations/src/Indelvi.Observations.Abstractions/**"
+      - observations/Directory.Build.props
       - .github/workflows/build.yml
       - .github/workflows/speech.yml
       - .editorconfig

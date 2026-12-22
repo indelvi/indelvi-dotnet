@@ -53,4 +53,40 @@ public sealed class SpeechSoundValidationTests
     {
         _ = Assert.Throws<ArgumentOutOfRangeException>(() => new SpeechSound(default));
     }
+
+    [Fact]
+    public void AnUninitializedSymbolIsNotASound()
+    {
+        _ = Assert.Throws<ArgumentOutOfRangeException>(() => Convert(default));
+
+        SpeechSymbolSequence[] sequences =
+        [
+            [default],
+            [SpeechSymbol.VoicelessVelarPlosive, default],
+            [default, SpeechSymbol.VoicelessVelarPlosive]
+        ];
+        foreach (var sequence in sequences)
+        {
+            Assert.False(SpeechSound.IsValidValue(sequence));
+            _ = Assert.Throws<ArgumentOutOfRangeException>(() => new SpeechSound(sequence));
+        }
+    }
+
+    [Fact]
+    public void EverySymbolConvertsToASound()
+    {
+        Assert.Equal("g", Convert(SpeechSymbol.VoicedVelarPlosiveAlt).ToString());
+
+        foreach (var value in SpeechSymbol.StrictIpa)
+        {
+            var symbol = new SpeechSymbol((char)value);
+
+            Assert.Equal(symbol.ToString(), Convert(symbol).ToString());
+        }
+    }
+
+    private static SpeechSound Convert(SpeechSymbol symbol)
+    {
+        return symbol;
+    }
 }

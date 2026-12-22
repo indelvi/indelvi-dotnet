@@ -125,15 +125,15 @@ function Read-PackageManifest {
 }
 
 function Assert-Package {
-  param([string] $Directory, [string] $Id, [hashtable] $Versions, [string[]] $Dependencies, [string] $Commit,
-        [switch] $Notices)
+  param([string] $Directory, [string] $Id, [hashtable] $Versions, [string[]] $Dependencies, [string] $Commit)
   $path = Join-Path $Directory "$Id.$($Versions[$Id])"
   $package = [System.IO.Compression.ZipFile]::OpenRead("$path.nupkg")
   try {
     foreach ($name in @("$Id.nuspec", 'LICENSE', 'README.md', "lib/net11.0/$Id.dll", "lib/net11.0/$Id.xml")) {
       Assert-ArchiveEntry $package $name
     }
-    if ($Notices) { Assert-ArchiveEntry $package 'THIRD-PARTY-NOTICES.txt' }
+    # These packages contain data whose license requires a notice.
+    if ($Id -cin @('Indelvi.Speech')) { Assert-ArchiveEntry $package 'THIRD-PARTY-NOTICES.txt' }
     $dlls = @($package.Entries | Where-Object Name -Like '*.dll')
     if ($dlls.Count -ne 1) { throw "Unexpected assemblies in $Id." }
     $metadata = Read-PackageManifest $package $Id

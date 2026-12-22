@@ -59,12 +59,14 @@ public readonly partial struct SpeechSound
 
     /// <summary>
     /// Determines whether the specified <see cref="SpeechSymbolSequence"/> is a valid
-    /// <see cref="SpeechSound"/> value (non-empty and no longer than <see cref="MaxLength"/>).
+    /// <see cref="SpeechSound"/> value (non-empty, no longer than <see cref="MaxLength"/> and
+    /// without an uninitialized <see cref="SpeechSymbol"/>).
     /// </summary>
     public static bool IsValidValue(SpeechSymbolSequence value)
     {
         return value.Length > 0
-            && value.Length <= MaxLength;
+            && value.Length <= MaxLength
+            && !value.AsSpan().Contains(default);
     }
 
     private static void EnsureValidValue(SpeechSymbolSequence value)
@@ -334,9 +336,11 @@ public readonly partial struct SpeechSound
     /// Implicitly converts a single <see cref="SpeechSymbol"/> to a
     /// <see cref="SpeechSound"/>.
     /// </summary>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="value"/> is
+    /// uninitialized.</exception>
     public static implicit operator SpeechSound(SpeechSymbol value)
     {
-        return new(new([value]), true);
+        return new(new SpeechSymbolSequence([value]));
     }
 
     /// <summary>

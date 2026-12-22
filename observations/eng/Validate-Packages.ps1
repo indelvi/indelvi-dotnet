@@ -142,7 +142,6 @@ try {
     Invoke-DotNet pack $projects[$id] -c Release --no-restore -o $current --verbosity quiet @options
     $contents = @{
       Directory = $current; Id = $id; Versions = $versions; Dependencies = $dependencies[$id]; Commit = $commit
-      Notices = Test-Path "$(Split-Path $projects[$id])/THIRD-PARTY-NOTICES.txt"
     }
     Assert-Package @contents
     $builtFiles[$id] = "$current/$id.$version.nupkg"
