@@ -3,7 +3,6 @@
     <TargetFrameworks>$(LibraryTargetFrameworks)</TargetFrameworks>
     <Description>Protocol-aware assessment cohorts, measured projections and coverage checks for Numerics.</Description>
     <PackageTags>observations;measurements;assessment;statistics;numerics</PackageTags>
-    <PackageReleaseNotes>Totals durations that have no exact length in seconds, such as a third of an hour.</PackageReleaseNotes>
   </PropertyGroup>
 
   <ItemGroup>

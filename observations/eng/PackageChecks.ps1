@@ -25,8 +25,9 @@ function Assert-CandidateVersion {
       throw "$Id $identity is already in the supplied package inventory."
     }
   }
+  # Releases before the packages shared a version have family tags. They also block their versions.
   foreach ($tag in $Tags) {
-    if ($tag -match '^observations/v(.+)$' -and (ConvertTo-PackageIdentity $Matches[1]) -eq $identity) {
+    if ($tag -match '^(observations/)?v([0-9].*)$' -and (ConvertTo-PackageIdentity $Matches[2]) -eq $identity) {
       throw "$Id $Version already has a release tag."
     }
   }
@@ -86,6 +87,34 @@ function Assert-PackageManifest {
       throw "Stable package $Id depends on prerelease package $name."
     }
   }
+}
+
+function Get-PackageEntry {
+  # Hash what a package delivers. Leave out the packaging parts that change each time a package is packed, and
+  # a repository signature that a feed may add.
+  param([IO.Stream] $Stream, [string] $Name)
+  try {
+    $archive = [IO.Compression.ZipArchive]::new($Stream, [IO.Compression.ZipArchiveMode]::Read, $true)
+  } catch {
+    throw "Cannot read $Name as a package. $($_.Exception.Message)"
+  }
+  try {
+    foreach ($entry in $archive.Entries | Sort-Object FullName -CaseSensitive) {
+      if ($entry.FullName -cin @('_rels/.rels', '[Content_Types].xml', '.signature.p7s') -or
+          $entry.FullName -cmatch '^package/services/metadata/core-properties/[^/]+\.psmdcp\z') { continue }
+      $content = $entry.Open()
+      try { $hash = (Get-FileHash -InputStream $content -Algorithm SHA256).Hash } finally { $content.Dispose() }
+      "$hash  $($entry.FullName)"
+    }
+  } finally { $archive.Dispose() }
+}
+
+function Test-SamePackage {
+  param([IO.Stream] $Stream, [string] $Name, [string] $Path)
+  $other = @(Get-PackageEntry $Stream $Name)
+  $file = [IO.File]::OpenRead($Path)
+  try { $local = @(Get-PackageEntry $file $Path) } finally { $file.Dispose() }
+  return $other.Count -gt 0 -and !(Compare-Object $local $other -CaseSensitive -SyncWindow 0)
 }
 
 function Read-PackageManifest {

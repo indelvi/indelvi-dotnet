@@ -217,15 +217,16 @@ public sealed class ObservationTests
         Assert.NotEqual(original, StoredFor(2, BehaviorFrequency.Achieved).GetRepeatableHashCode());
     }
 
-    // Applications can store these hashes. A change here needs a migration.
+    // Applications can store these hashes, so a change is a breaking change that needs a migration. Version
+    // 0.3.0-preview.1 changed them with Axiotypic 0.19.0, which combines hash codes in order.
     [Fact]
     public void RepeatableHash_KeepsItsPublishedValues()
     {
         var recorded = new Observation<Binary>(s_id, s_time, s_time.AddDays(1), TestMeasures.BinaryMeasure.Id, true);
 
-        Assert.Equal(7845838536983050051UL, Stored(Binary.True).GetRepeatableHashCode());
-        Assert.Equal(10577679639167494611UL, recorded.GetRepeatableHashCode());
-        Assert.Equal(2361596875943327697UL, StoredFor(1, BehaviorFrequency.Achieved).GetRepeatableHashCode());
+        Assert.Equal(893238937637224939UL, Stored(Binary.True).GetRepeatableHashCode());
+        Assert.Equal(1477193758774002804UL, recorded.GetRepeatableHashCode());
+        Assert.Equal(15763413994460480280UL, StoredFor(1, BehaviorFrequency.Achieved).GetRepeatableHashCode());
     }
 
     [Fact]

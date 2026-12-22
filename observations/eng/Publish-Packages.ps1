@@ -1,5 +1,7 @@
 #Requires -Version 7.2
-# Invoked by the manual release workflow. Check and Verify use read-only job tokens.
+# Invoked by the release workflow. Check compares the staged packages with the feed, Publish pushes them and
+# Verify restores them as a consumer would. The feed is public: only Publish needs its API key, which the
+# workflow supplies in FEEDZ_PUBLISH_TOKEN.
 [CmdletBinding()]
 param(
   [Parameter(Mandatory)] [string] $Directory,
@@ -13,54 +15,70 @@ Set-StrictMode -Version Latest
 . "$PSScriptRoot/PackageChecks.ps1"
 . "$PSScriptRoot/PackageConsumers.ps1"
 . "$PSScriptRoot/PackageRelease.ps1"
-. "$PSScriptRoot/PackageRegistry.ps1"
+. "$PSScriptRoot/PackageFeed.ps1"
 
-if ($env:GITHUB_EVENT_NAME -cne 'workflow_dispatch' -or $env:GITHUB_REF -cne 'refs/heads/main' -or
-    $env:GITHUB_REPOSITORY -cne 'indelvi/indelvi-dotnet' -or !$env:GITHUB_TOKEN) {
-  throw 'Run the release workflow manually from main in the source repository.'
+# Keep the token out of every process but the push.
+$apiKey = $env:FEEDZ_PUBLISH_TOKEN
+$env:FEEDZ_PUBLISH_TOKEN = $null
+if (($Mode -eq 'Publish') -ne [bool]$apiKey) { throw 'Publish requires FEEDZ_PUBLISH_TOKEN. Other modes refuse it.' }
+
+# A tag push releases. A manual run from main only rehearses.
+$release = $env:GITHUB_EVENT_NAME -ceq 'push' -and $env:GITHUB_REF -ceq "refs/tags/$(Get-ReleaseTag $Version)"
+$rehearsal = $env:GITHUB_EVENT_NAME -ceq 'workflow_dispatch' -and $env:GITHUB_REF -ceq 'refs/heads/main'
+if ($env:GITHUB_REPOSITORY -cne 'indelvi/indelvi-dotnet' -or !($release -or ($rehearsal -and $Mode -eq 'Check'))) {
+  throw 'Push the release tag v<version> to publish, or run the workflow from main to rehearse.'
 }
 
 $commit = git rev-parse HEAD
 if ($LASTEXITCODE -or $commit -cne $env:GITHUB_SHA) { throw 'Unexpected release checkout.' }
-if ($Mode -ne 'Check') { Assert-ReleaseTag $Version $commit }
+if ($release) { Assert-ReleaseTag $Version $commit }
 $packages = @(Read-ReleaseBundle -Directory $Directory -Version $Version -Commit $commit -Digest $Digest)
-$apps = @(Get-ReleaseConsumer $packages.Id)
-if (!$apps.Count) { throw 'Select at least one package with a standalone consumer.' }
-$base = "https://nuget.pkg.github.com/$env:GITHUB_REPOSITORY_OWNER"
-$auth = [Text.Encoding]::UTF8.GetBytes("$($env:GITHUB_ACTOR):$env:GITHUB_TOKEN")
-$registry = @{ Base = $base; Headers = @{ Authorization = "Basic $([Convert]::ToBase64String($auth))" } }
+$feed = Get-PackageFeed
+
+# NuGet reads the keys from the environment, which keeps them off the command line. The symbol endpoint
+# comes from the feed's service index.
+function Invoke-Push {
+  param([string] $Path, [string[]] $Options)
+  try {
+    $env:NUGET_API_KEY = $env:NUGET_SYMBOL_API_KEY = $apiKey
+    Invoke-DotNet nuget push $Path --source $feed.Source @Options
+  } finally {
+    $env:NUGET_API_KEY = $env:NUGET_SYMBOL_API_KEY = $null
+  }
+}
 
 if ($Mode -eq 'Check' -or $Mode -eq 'Publish') {
-  $pending = @(Get-UploadPlan -Packages $packages -Version $Version -Registry $registry)
-  foreach ($package in $pending) {
-    Write-Output "Pending publication of $($package.Id) $Version"
-    if ($Mode -eq 'Publish') {
-      # Never skip a conflict that arose after preflight. Keep the symbols in the workflow artifact.
-      Invoke-DotNet nuget push $package.Path --source "$base/index.json" --api-key $env:GITHUB_TOKEN --no-symbols
-      Wait-RegistryVersion -Id $package.Id -Version $Version -Registry $registry
+  $pending = @(Get-UploadPlan -Feed $feed -Packages $packages -Version $Version)
+  Write-Output "Packages to publish: $($pending.Count) of $($packages.Count), in this order: $($pending.Id -join ', ')"
+  if ($Mode -eq 'Publish') {
+    foreach ($package in $pending) {
+      # Without --skip-duplicate a concurrent push fails, and the next attempt compares its contents.
+      Invoke-Push $package.Path '--no-symbols'
+      Wait-FeedPackage -Feed $feed -Package $package -Version $Version
     }
+    # Symbols go last, for every package, so that a rerun completes the symbols of an earlier attempt.
+    foreach ($package in $packages) {
+      Invoke-Push ([IO.Path]::ChangeExtension($package.Path, 'snupkg')) '--skip-duplicate'
+    }
+    Write-Output "Published $($packages.Count) packages at $Version to $($feed.Source)"
   }
   return
 }
 
-# No validation feed, project references or shared NuGet cache in this job.
-$credential = "Username=$env:GITHUB_ACTOR;Password=$env:GITHUB_TOKEN"
-$env:GITHUB_TOKEN = $null
+# Restore every package anonymously, as a consumer would. No validation feed, project references or shared NuGet
+# cache in this job.
 $work = (New-Item -ItemType Directory -Path "artifacts/observations/$([IO.Path]::GetRandomFileName())").FullName
 $config = [xml](Get-Content NuGet.config -Raw)
-Add-PackageSource -Config $config -Name 'indelvi' -Path "$base/index.json" -Pattern 'Indelvi.*'
+Add-PackageSource -Config $config -Name 'indelvi' -Path $feed.Source -Pattern 'Indelvi.*'
 $config.Save("$work/NuGet.config")
-$contract = [xml](Get-Content "$PSScriptRoot/../test/PackageConsumers/Directory.Packages.props" -Raw)
 $versions = @{}
-foreach ($pin in $contract.Project.ItemGroup.PackageVersion) { $versions.Add($pin.Include, $pin.Version) }
 $expected = @{}
 foreach ($package in $packages) {
-  Wait-RegistryVersion -Id $package.Id -Version $Version -Registry $registry
+  Wait-FeedPackage -Feed $feed -Package $package -Version $Version
+  $versions.Add($package.Id, $Version)
   $expected.Add($package.Id, $package.Path)
 }
 $consumerTest = @{
-  Work = $work; ConfigFile = "$work/NuGet.config"; Versions = $versions
-  Credentials = @{ axiotypic = $credential; indelvi = $credential }
-  ExpectedFiles = $expected; Apps = $apps
+  Work = $work; ConfigFile = "$work/NuGet.config"; Versions = $versions; ExpectedFiles = $expected
 }
 Invoke-ConsumerTest @consumerTest

@@ -1,7 +1,9 @@
-# Release data comes from the reviewed package pins and the validated archives.
+# The release rules in docs/versioning.md. Release data comes from the repository version, the reviewed package
+# pins and the validated archives.
 Set-StrictMode -Version Latest
 
-function Assert-ReleaseVersion {
+# Any published version, including those from before the packages shared one.
+function Assert-CanonicalVersion {
   param([string] $Version)
   $parsed = $null
   if ($Version -cnotmatch '^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?\z' -or
@@ -10,12 +12,66 @@ function Assert-ReleaseVersion {
   }
 }
 
+# A new release: Semantic Versioning 2.0.0 without build metadata. The only pre-release labels are preview.N
+# and rc.N.
+function Assert-ReleaseVersion {
+  param([string] $Version)
+  if ($Version -cnotmatch '^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-(preview|rc)\.[1-9][0-9]*)?\z') {
+    throw "Use MAJOR.MINOR.PATCH with an optional -preview.N or -rc.N label, not '$Version'."
+  }
+}
+
+# Every package has the version in eng/Version.props.
+function Get-RepositoryVersion {
+  $props = [xml](Get-Content "$PSScriptRoot/../../eng/Version.props" -Raw)
+  $version = $props.SelectSingleNode('/Project/PropertyGroup/IndelviVersion').InnerText
+  Assert-ReleaseVersion $version
+  return $version
+}
+
+function Assert-RepositoryVersion {
+  param([string] $Version)
+  Assert-ReleaseVersion $Version
+  $repository = Get-RepositoryVersion
+  if ($Version -cne $repository) { throw "The repository version is $repository, not $Version." }
+}
+
+# One tag marks each release of the whole repository. Releases before the packages shared a version
+# had family tags, such as observations/v0.1.0.
+function Get-ReleaseTag {
+  param([string] $Version)
+  return "v$Version"
+}
+
+function Assert-TagCommit {
+  param([string] $Tag, [string] $Commit)
+  $target = git rev-parse --verify --quiet "refs/tags/$Tag^{commit}"
+  if ($LASTEXITCODE -or $target -cne $Commit) { throw "Tag $Tag must point to $Commit." }
+}
+
 function Assert-ReleaseTag {
   param([string] $Version, [string] $Commit)
   Assert-ReleaseVersion $Version
-  $tag = "observations/v$Version"
-  $target = git rev-parse --verify --quiet "refs/tags/$tag^{commit}"
-  if ($LASTEXITCODE -or $target -cne $Commit) { throw "Tag $tag must point to $Commit." }
+  Assert-TagCommit (Get-ReleaseTag $Version) $Commit
+}
+
+function Get-TagVersion {
+  # A release tag is v<version>. Before 0.3.0-preview.1, each family had its own tags, <family>/v<version>.
+  param([string] $Tag)
+  $version = $null
+  if ($Tag -cmatch '^(?:[a-z][a-z0-9-]*/)?v([0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z.-]+)?)\z' -and
+      [semver]::TryParse($Matches[1], [ref] $version)) {
+    return $version
+  }
+}
+
+function Assert-VersionAdvance {
+  param([string] $Version, [string[]] $Tags)
+  $parsed = [semver] $Version
+  foreach ($tag in $Tags) {
+    $earlier = Get-TagVersion $tag
+    if ($earlier -and $earlier -ge $parsed) { throw "$Version must advance past the earlier release $tag." }
+  }
 }
 
 function Get-BaselineCommit {
@@ -27,8 +83,8 @@ function Get-BaselineCommit {
     return
   }
 
-  Assert-ReleaseVersion $version
-  $ref = "refs/tags/observations/v$version"
+  Assert-CanonicalVersion $version
+  $ref = "refs/tags/$(Get-ReleaseTag $version)"
   if ($commit) {
     if ($commit -cnotmatch '^[0-9a-f]{40}$') { throw "Use a full source commit for $($Package.Include)." }
     $ref = $commit
@@ -40,15 +96,24 @@ function Get-BaselineCommit {
   return $revision
 }
 
+# The consumer pins list every package in dependency order, each at the repository version.
+function Get-PackagePin {
+  param([xml] $Contract = (Get-Content "$PSScriptRoot/../test/PackageConsumers/Directory.Packages.props" -Raw))
+  $pins = @($Contract.Project.ItemGroup.PackageVersion)
+  foreach ($pin in $pins) {
+    if ($pin.Include -notlike 'Indelvi.*' -or $pin.Version -cne '$(IndelviVersion)') {
+      throw "Pin $($pin.Include) to the repository version, `$(IndelviVersion)."
+    }
+  }
+  return $pins
+}
+
 function Get-ReleasePackage {
   param([string] $Directory, [string] $Version, [string] $Commit)
-  Assert-ReleaseVersion $Version
-  $contract = [xml](Get-Content "$PSScriptRoot/../test/PackageConsumers/Directory.Packages.props" -Raw)
-  $all = $contract.Project.ItemGroup.PackageVersion
-  $selected = @($all | Where-Object { $_.Version -ceq $Version -and $_.GetAttribute('ReleaseCandidate') -eq 'true' })
-  if (!$selected.Count) { throw "No packages selected for $Version." }
+  Assert-RepositoryVersion $Version
+  $pins = @(Get-PackagePin)
   $seen = @()
-  foreach ($pin in $selected) {
+  foreach ($pin in $pins) {
     $id = $pin.Include
     Assert-CandidateVersion -Id $id -Version $Version -Baseline $pin.GetAttribute('BaselineVersion')
     $path = Join-Path $Directory "$id.$Version.nupkg"
@@ -57,23 +122,21 @@ function Get-ReleasePackage {
     if ($metadata.id -cne $id -or $metadata.version -cne $Version -or $metadata.repository.commit -cne $Commit) {
       throw "Unexpected identity or source revision for $id."
     }
-    if (!$metadata['releaseNotes'] -or [string]::IsNullOrWhiteSpace($metadata.releaseNotes)) {
-      throw "Missing release notes for $id."
+    # Every package's release notes link to the release's GitHub page.
+    $notes = "See $($metadata.repository.url)/releases/tag/$(Get-ReleaseTag $Version) for the changes in this release."
+    if (!$metadata['releaseNotes'] -or $metadata.releaseNotes -cne $notes) {
+      throw "The release notes of $id must be: $notes"
     }
-    $required = @{}
+    # A release includes every package, so each Indelvi dependency ships in it, and is published first.
     foreach ($dependency in $metadata.dependencies.group.dependency) {
       $name = $dependency.id
       if ($name -notlike 'Indelvi.*') { continue }
-      if ($name -in $selected.Include) {
-        if ($name -notin $seen -or $dependency.version -cne $Version) {
-          throw "Select $name before $id in the consumer pins and check its version."
-        }
-      } else {
-        $required[$name] = $dependency.version
+      if ($name -notin $seen -or $dependency.version -cne $Version) {
+        throw "Pin $name before $id and check its version."
       }
     }
     $seen += $id
-    [pscustomobject]@{ Id = $id; Path = $path; Required = $required; Notes = $metadata.releaseNotes }
+    [pscustomobject]@{ Id = $id; Path = $path; Notes = $metadata.releaseNotes }
   }
 }
 
@@ -97,11 +160,9 @@ function Get-ReleaseChecksum {
 function Write-ReleaseBundle {
   param([string] $Directory, [string] $Version, [string] $Commit)
   $packages = @(Get-ReleasePackage -Directory $Directory -Version $Version -Commit $Commit)
-  $notes = @("# Observations $Version", '', "Source commit $Commit", '',
-             'Targets .NET 11. Restore from GitHub Packages.')
-  foreach ($package in $packages) {
-    $notes += '', "## $($package.Id) $Version", '', $package.Notes
-  }
+  $notes = @("# Indelvi $Version", '', "Source commit $Commit", '',
+             "Targets .NET 11. Restore from $((Get-PackageFeed).Source).", '', $packages[0].Notes, '')
+  foreach ($package in $packages) { $notes += "- $($package.Id)" }
   $notes | Set-Content -LiteralPath "$Directory/RELEASE-NOTES.md" -Encoding utf8NoBOM
   $sums = Get-ReleaseChecksum $Directory $packages
   $sums | Set-Content -LiteralPath "$Directory/SHA256SUMS" -Encoding utf8NoBOM

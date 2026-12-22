@@ -7,33 +7,34 @@ for measured inputs and reductions.
 
 ## Package decisions
 
-These .NET 11 packages are published on GitHub Packages. Applications need read
-access to the Indelvi and Axiotypic packages. Configure the two owners' NuGet
-sources for `Indelvi.*` and `Axiotypic.*` respectively. For a source build, follow
-the [repository restore instructions](../README.md#dependencies).
+These .NET 11 packages share one version and are released together to Indelvi's
+public feed. See [versioning and releases](versioning.md) for the feed, the versioning
+policy and the earlier versions on GitHub Packages. Map `Indelvi.*` and `Axiotypic.*`
+to their owners' public feeds, as the [repository dependencies](../README.md#dependencies) describe.
 
-| Indelvi package | Published version | Use it for |
-| --- | --- | --- |
-| `Indelvi.Observations.Abstractions` | `0.1.0` | Interfaces, local values and identifiers |
-| `Indelvi.Observations` | `0.2.0-preview.1` | Measures, recording and compact JSON |
-| `Indelvi.Observations.Exchange` | Not yet published | Bindings, recording of measured quantities, exchange and migration |
-| `Indelvi.Observations.Numerics` | `0.2.0-preview.1` | Optional selection, projections, alignment and protocol summaries |
-| `Indelvi.Observations.EntityFrameworkCore` | `0.2.0` | Optional persistence converters over the abstractions and EF Core 11.0.1 |
+| Indelvi package | Use it for |
+| --- | --- |
+| `Indelvi.Observations.Abstractions` | Interfaces, local values and identifiers |
+| `Indelvi.Observations` | Measures, recording and compact JSON |
+| `Indelvi.Observations.Exchange` | Bindings, recording of measured quantities, exchange and migration |
+| `Indelvi.Observations.Numerics` | Optional selection, projections, alignment and protocol summaries |
+| `Indelvi.Observations.EntityFrameworkCore` | Optional persistence converters over the abstractions and EF Core 11.0.1 |
 
-The stable Abstractions and EF Core packages declare `Axiotypic.Values` and
-`Axiotypic.Values.Primitives` `0.2.0`. Neither requires the previews. The recording,
-exchange and analysis previews declare `0.3.0` for both. These versions can differ from
-the [central versions](../Directory.Packages.props) used to build the source tree.
+Each release declares the [central versions](../Directory.Packages.props) at its tag.
+Like Indelvi, Axiotypic releases every package at one version, and mixing its versions
+is not supported. From `0.3.0-preview.1`, every package declares Axiotypic `0.19.0`.
+On GitHub Packages, Abstractions `0.1.0` and EF Core `0.2.0` declare `Axiotypic.Values`
+and `Axiotypic.Values.Primitives` `0.2.0`, and the `0.2.0-preview.1` previews declare `0.3.0`.
 
 * `Axiotypic.Values` owns units, decimal quantities and exact conversion.
-* `Axiotypic.Measurements` and `Axiotypic.Observations` use `0.3.0-preview.1`.
-  They own variable definitions, domains, categories, context, missing responses,
-  batches, datasets and portable JSON. Only the exchange and analysis packages depend on them.
-  In `0.2.0-preview.1`, the recording package holds the exchange and migration types.
-* The analysis adapter uses `Axiotypic.Measurements.Numerics` `0.3.0-preview.1` and
-  `Axiotypic.Numerics` `0.11.0`. Recording and migration do not require the adapter.
-* F# callers can add `Axiotypic.Values.FSharp` `0.3.0` and, for measured reductions,
-  `Axiotypic.Numerics.FSharp` `0.11.0`. The F# tests use `FSharp.Core` `11.0.100`.
+* `Axiotypic.Measurements` and `Axiotypic.Observations` own variable definitions,
+  domains, categories, context, missing responses, batches, datasets and portable JSON.
+  Only the exchange and analysis packages depend on them. In `0.2.0-preview.1`, the
+  recording package holds the exchange and migration types.
+* The analysis adapter uses `Axiotypic.Measurements.Numerics` and `Axiotypic.Numerics`.
+  Recording and migration do not require the adapter.
+* F# callers can add `Axiotypic.Values.FSharp` and, for measured reductions,
+  `Axiotypic.Numerics.FSharp`. The F# tests use `FSharp.Core` `11.0.100`.
   The Indelvi libraries expose the same .NET API to both languages.
 
 ## Adoption order
@@ -208,7 +209,7 @@ dotnet test --solution observations/observations.slnf -c Release --no-build
 
 ### Validate the packages
 
-Use a checkout with full history, fetch the family tags and use PowerShell 7.2 or later.
+Use a checkout with full history, fetch the release tags and use PowerShell 7.2 or later.
 The scripts use the SDK selected by the repository. The package job in CI runs both
 scripts on Linux with read-only permissions.
 
@@ -222,25 +223,29 @@ The first script tests the release rules. The [validator](../observations/eng/Va
 rebuilds the baseline packages from their release sources in a separate directory.
 .NET package validation compares each current public API with its own baseline. It fails on a
 breaking change unless the project's `CompatibilitySuppressions.xml` accepts it. Review each new
-entry, add the change to the release notes, and regenerate the file by packing with
+entry, describe the change in the GitHub release, and regenerate the file by packing with
 `-p:ApiCompatGenerateSuppressionFile=true` and the validator's baseline options.
 
 | Package | Baseline | Source |
 | --- | --- | --- |
-| Abstractions | `0.1.0` | `observations/v0.1.0` |
-| Observations | `0.2.0-preview.1` | `observations/v0.2.0-preview.1` |
+| Abstractions | `0.1.0` | Commit `24aa0f9`, tagged `observations/v0.1.0` |
+| Observations | `0.2.0-preview.1` | Commit `cad31ea`, tagged `observations/v0.2.0-preview.1` |
 | Exchange | None | First release |
-| Numerics | `0.2.0-preview.1` | `observations/v0.2.0-preview.1` |
+| Numerics | `0.2.0-preview.1` | Commit `cad31ea`, tagged `observations/v0.2.0-preview.1` |
 | EntityFrameworkCore | `0.2.0` | Commit `9d0d88c` from the published package manifest |
 
-The EF Core release has no family tag. Its [version pin](../observations/test/PackageConsumers/Directory.Packages.props)
-records the full source commit. The validator also checks each current package's
+These releases came before the packages shared a version. Their
+[pins](../observations/test/PackageConsumers/Directory.Packages.props) record the full
+source commits. They referenced Axiotypic versions that are only on GitHub Packages, so
+the validator builds them against the current Axiotypic release. Their public API comes
+from Indelvi's source. From `0.3.0-preview.1`, each baseline is the previous release, found by
+its `v<version>` tag. The validator also checks each current package's version,
 dependencies, target framework, assembly, XML documentation, license, README,
 symbols and repository commit.
 
 The [consumer projects](../observations/test/PackageConsumers) first run against the
-current packages. When any version still matches its baseline, they run again with
-the rebuilt release packages for those unchanged versions. This tests the original
+current packages. When the version still matches a baseline, between a release and
+the next version increase, they run again with the rebuilt release packages. This tests the original
 dependency declarations alongside any new packages. Each run has its own feed and
 fresh cache. Only that feed can supply `Indelvi.*`. The validator compares the restored
 package files with the selected builds before running the consumers.
@@ -257,77 +262,25 @@ The local NuGet cache must already contain the third-party dependencies of every
 baseline and the current build, including the runtime and trimming tools. Use the
 normal authenticated run to verify feed access.
 
-### Select release candidates
+### Release the packages
 
-No release candidates are currently selected. Validation still checks all five
-packages and runs the consumers. It creates no staging directory in this state.
-
-For the next release, update the [family versions](../observations/Directory.Build.props)
-and [consumer pins](../observations/test/PackageConsumers/Directory.Packages.props)
-together. Keep `BaselineVersion` at each package's most recent published version.
-For an untagged release, set `BaselineCommit` to the full commit recorded in its
-published manifest. Set `ReleaseCandidate="true"` only on the packages to publish.
-
-List dependencies before their consumers in the pins. Supply `PackageReleaseNotes`
-in each selected project and keep its description and search tags current. The validator
-checks the dependency order in the packed manifests and groups candidates by version.
-
-CI uses `-CheckOnly` to validate packages without staging a release. To rehearse a
-selected release locally, pass its exact new version to `-ReleaseVersion` instead.
-The validator rejects a version with no selected packages.
-
-Candidates must advance past their baseline. By default an existing family tag blocks
-staging. An explicit `-ReleaseVersion` accepts the matching tag only when it points to
-the checked-out commit. Supply known additional identities as `PackageId/Version` strings
-to `-Published` to reject those versions locally. The validator never contacts a publishing
-endpoint.
-
-A successful staging run prints a `candidates` directory under `artifacts/observations`
-with the selected packages, symbols, release notes and SHA-256 checksums. When staging
-multiple versions locally, each directory has a version suffix. Other directories contain
-validation inputs, including rebuilt packages with previously released versions.
+Every package has the [repository version](../eng/Version.props), so validation treats
+them all as release candidates until that version has a release tag. Each candidate
+must advance past its baseline and link to the release's GitHub page. The validator checks the
+dependency order of the pins against the packed manifests. To rehearse a release, pass
+the repository version to `-ReleaseVersion`. Supply known additional identities as
+`PackageId/Version` strings to `-Published` to reject those versions locally. The
+validator never contacts a publishing endpoint.
 
 Before a release, also run the guide examples and the
 [F# unit mismatch check](measurement-fsharp.md#check-the-unit-boundary). The solution tests
 pin compact JSON, the default binding manifest, derived identifiers and repeatable hashes.
-Applications can store all four, so a release must not change them.
+Applications can store all four, so changing one is a breaking change. Its release notes
+must say how to migrate stored values. Version `0.3.0-preview.1` changes every repeatable
+hash, because Axiotypic `0.19.0` combines hash codes in order.
 
-### Publish to GitHub Packages
-
-Run [Publish Observations](../.github/workflows/publish-observations.yml) manually
-from `main` in the source repository. The workflow uses the repository owner's GitHub
-Packages registry. Only the publication job can write packages. It uses the job token.
-Each run publishes the selected packages of one version. Release a changed Abstractions
-version before the packages that depend on it.
-
-1. Review and merge the release changes. In Actions, enter the exact new version
-   and leave **Publish** off. Check the Linux solution and Windows family tests,
-   the release notes in the job summary and the downloadable artifact. The dry run
-   checks registry access, existing versions and required Indelvi dependencies outside
-   the selection.
-2. Create and push the family tag `observations/v<version>` on that reviewed
-   commit. Confirm that `main` still points to it. Dispatch the workflow again with
-   the same version and **Publish** enabled. A tag push alone does nothing. The workflow
-   checks the tag and source commit before publishing.
-3. The publishing run repeats validation and saves its own artifact. The writer
-   downloads that artifact by ID, checks its files against the validation job's
-   checksum digest and rechecks all registry prerequisites before the first upload.
-   It pushes dependencies first. Symbols stay in the workflow artifact.
-4. Confirm that the read-only verification job passes. It restores the selected
-   packages from GitHub Packages into a fresh cache, checks their bytes against the
-   artifact and runs the relevant consumers listed above. An Abstractions release runs
-   the persistence consumer.
-
-If a push or verification fails, rerun the failed jobs to reuse the validated artifact.
-An existing version is skipped only when the downloaded package matches byte for byte.
-If the contents differ, stop and investigate. Allocate a new version for a changed
-package. Never move a release tag or replace a published package.
-
-After successful publication, remove the released packages' `ReleaseCandidate`
-attributes and update their baselines to the published versions. Delete their
-`CompatibilitySuppressions.xml`, because the new baseline includes those changes. Remove any previous
-`BaselineCommit` override when a new family tag supplies the baseline. Update the
-published versions in this guide and in the [package README](../observations/README.md#published-packages).
+To choose the version, publish to the feed and update the baselines afterward, follow
+[versioning and releases](versioning.md).
 
 FHIR and xAPI mappings, archive-specific scope resolution and any policy for rounding
 inexact quantities remain outside the implemented exchange profile.

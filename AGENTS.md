@@ -1,13 +1,14 @@
 # Agent instructions
 
 This repository will be public. Never add a private package, workflow, URL, issue link or internal
-identifier, and never commit a secret. The one exception is the interim feed for Axiotypic's packages,
-while the repository is private ([dependencies](README.md#dependencies)).
+identifier, and never commit a secret.
 
 - **Build and test:** `dotnet build Indelvi.slnx` and `dotnet test --solution Indelvi.slnx`, with the SDK
   that `global.json` names.
 - **Families:** follow the [layout](README.md#layout-of-a-family). Name test projects `*.Tests`.
 - **Packages:** put versions in `Directory.Packages.props`, never in a project.
+- **Versions:** every package has the version in `eng/Version.props`. Never set a version in a family or
+  project, and change it only in a release pull request, as the [versioning policy](docs/versioning.md) describes.
 - **Warnings are errors.** Fix the code rather than suppress a rule. Where a suppression is right, keep it
   narrow and say why.
 - **Formatting and style:** run `dotnet format Indelvi.slnx` before committing; CI runs it with

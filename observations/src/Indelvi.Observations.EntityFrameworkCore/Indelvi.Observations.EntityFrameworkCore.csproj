@@ -2,7 +2,6 @@
   <PropertyGroup>
     <TargetFrameworks>$(LibraryTargetFrameworks)</TargetFrameworks>
     <Description>Entity Framework Core value converters for observation and measure identifiers, counts, amounts, binary choices and ratings.</Description>
-    <PackageReleaseNotes>Amount columns have a default precision of 28 and scale of 16. SQL Server used decimal(18,2), which rounded amounts without a warning. The next EF Core migration changes the column of a property that does not set its column type, or both its precision and scale. Values that were already rounded stay rounded.</PackageReleaseNotes>
   </PropertyGroup>
 
   <ItemGroup>

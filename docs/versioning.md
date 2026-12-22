@@ -1,0 +1,174 @@
+# Versioning and releases
+
+Every Indelvi package shares one version, and a release publishes all of them together to a public feed on
+feedz.io. This page sets out how the version changes, how pre-releases work and how to publish a release. It follows
+the same policy as [Axiotypic's packages](https://github.com/axiotypic/axiotypic-dotnet/blob/main/docs/versioning.md).
+
+## One version
+
+- [`eng/Version.props`](../eng/Version.props) holds the version, `IndelviVersion`. Every project takes it. No
+  project or family sets its own.
+- A release publishes every package at that version, including packages that have not changed. Packages with the
+  same version were built and tested together.
+- Reference every Indelvi package at the same version. Mixing versions is not supported.
+- A library that is not ready to ship sets `IsPackable` to `false`. When it ships, it takes the current version.
+
+## Version numbers
+
+Versions follow [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html): `MAJOR.MINOR.PATCH`, with an
+optional pre-release label and no build metadata. Each release increments the last release's version by the most
+significant change in any package since then.
+
+| Change in any package | Before 1.0.0 | From 1.0.0 |
+| --- | --- | --- |
+| A breaking change | Increment MINOR | Increment MAJOR |
+| A new feature or API that is backward compatible | Increment MINOR | Increment MINOR |
+| Fixes only | Increment PATCH | Increment PATCH |
+
+A change is breaking when code that builds and runs against the last release could fail to build, fail to run or
+behave differently from its documentation. Examples include:
+
+- removing or renaming a public type or member, or changing its signature;
+- changing documented behavior, other than to fix a defect;
+- dropping a target framework, or moving a dependency to a new major version;
+- changing a stored or exchanged format so that existing data no longer reads or means something else. Compact JSON,
+  the binding manifest, derived identifiers and repeatable hashes are all stored by applications.
+
+.NET package validation compares each package's public API with the last release, so an API break shows up in its
+pull request. The [release checks](measurement-plan.md#release-checks) describe the baselines.
+
+[Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) record the size of each change. `feat`
+means a new feature, `fix` and `perf` mean a fix, and `!` after the type or a `BREAKING CHANGE:` footer means a
+breaking change. The most significant commit since the last release decides the next version.
+
+Before 1.0.0 the APIs are still settling, so a breaking change only increments MINOR. It is still marked and
+described in the release notes. Only the latest release is supported. Fixes go into the next release, and there are
+no maintenance branches.
+
+## Pre-releases
+
+A pre-release lets people try a release before it is final. Its version is the version of the release it leads to,
+followed by one of two labels.
+
+| Label | Meaning | Example |
+| --- | --- | --- |
+| `preview.N` | Work in progress. Any new API may still change or be removed. | `0.4.0-preview.1` |
+| `rc.N` | Release candidate. The release is complete, and only fixes may follow. | `0.4.0-rc.1` |
+
+- `N` starts at 1 for each label and increments by one with each pre-release. Versions sort by the rules of
+  Semantic Versioning: `0.4.0-preview.2` < `0.4.0-preview.10` < `0.4.0-rc.1` < `0.4.0`.
+- The publish workflow rejects any other label, such as `alpha`, `beta` or `dev`.
+- Previews and release candidates are optional. A release can follow the last release directly.
+- If a pre-release series needs a larger increment, continue with the larger version. For example, after
+  `0.3.1-preview.2`, a new feature leads to `0.4.0-preview.1`.
+- Pre-releases go to the same feed. NuGet ignores them unless a consumer asks for one, with `--prerelease` or a
+  pre-release version in a reference.
+- A stable package never depends on a pre-release package, including one of Axiotypic's. The release checks enforce
+  this.
+- Pre-releases have no support once their release is out. There are no nightly or per-commit packages. To try
+  `main`, build it from source.
+
+## Publish a release
+
+1. Open a pull request titled `chore: release <version>`. In it, set `IndelviVersion` in `eng/Version.props`. Merge
+   it into `main`.
+2. Optionally, rehearse the release. In Actions, run **Publish** from `main`. The run makes every check, validates
+   and stages every package and compares them with the feed, but pushes nothing.
+3. Tag the merge commit `v<version>` and push the tag:
+
+   ```shell
+   git tag -a v0.3.0-preview.1 -m 0.3.0-preview.1
+   git push origin v0.3.0-preview.1
+   ```
+
+4. Check the [Publish workflow](../.github/workflows/publish.yml). It checks that the tag is on `main`, matches
+   `eng/Version.props` and advances past every earlier release. It builds and tests the solution, then
+   [validates every package](measurement-plan.md#validate-the-packages) against its last release and runs the
+   standalone consumers. It pushes the packages to feedz.io in dependency order, checks each one on the feed and
+   pushes their symbols. A verification job then restores every package anonymously from the feed and runs the
+   consumers again. Last, it creates a GitHub release with generated notes, marked as a pre-release for a
+   pre-release version. Every package's release notes link to that page.
+5. Edit the GitHub release to describe breaking changes and how to upgrade.
+6. In a follow-up pull request, set every `BaselineVersion` in the
+   [consumer pins](../observations/test/PackageConsumers/Directory.Packages.props) to the new version, remove each
+   `BaselineCommit` and delete each `CompatibilitySuppressions.xml`.
+
+Only the job that pushes the packages receives the `FEEDZ_PUBLISH_TOKEN` secret.
+
+### Recover from a failed release
+
+- Nothing is pushed until every check passes. If a run fails before the push, fix the problem and release a new
+  version. A tag whose run pushed nothing may be deleted and pushed again on the corrected commit.
+- If the push fails partway, rerun the failed jobs on the same run. The rerun reuses the staged archives, skips each
+  package that is already on the feed with the same contents and pushes the rest. A package on the feed with
+  different contents stops the run before anything else is pushed.
+- Once a package is on the feed, never move or delete its tag, and never delete or replace the package. If a
+  published version is broken, release a fixed version. Unlist the broken one on feedz.io only if using it causes
+  harm. Unlisting hides a version from searches, but projects that reference it still restore.
+
+## Use the feed
+
+The feed is public and needs no sign-in:
+
+```text
+https://f.feedz.io/indelvi/indelvi-dotnet/nuget/index.json
+```
+
+Add it to your `NuGet.config` with package source mapping, so that only Indelvi packages come from it. The packages
+depend on Axiotypic's, which come from Axiotypic's feed:
+
+```xml
+<configuration>
+  <packageSources>
+    <add key="nuget.org" value="https://api.nuget.org/v3/index.json" protocolVersion="3" />
+    <add key="axiotypic" value="https://f.feedz.io/axiotypic/axiotypic-dotnet/nuget/index.json"
+         protocolVersion="3" />
+    <add key="indelvi" value="https://f.feedz.io/indelvi/indelvi-dotnet/nuget/index.json" protocolVersion="3" />
+  </packageSources>
+  <packageSourceMapping>
+    <packageSource key="nuget.org">
+      <package pattern="*" />
+    </packageSource>
+    <packageSource key="axiotypic">
+      <package pattern="Axiotypic.*" />
+    </packageSource>
+    <packageSource key="indelvi">
+      <package pattern="Indelvi.*" />
+    </packageSource>
+  </packageSourceMapping>
+</configuration>
+```
+
+With central package management, one property keeps every Indelvi package at the same version:
+
+```xml
+<Project>
+  <PropertyGroup>
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+    <IndelviVersion>0.3.0-preview.1</IndelviVersion>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageVersion Include="Indelvi.Observations" Version="$(IndelviVersion)" />
+    <PackageVersion Include="Indelvi.Observations.Numerics" Version="$(IndelviVersion)" />
+  </ItemGroup>
+</Project>
+```
+
+## Earlier versions
+
+Before `0.3.0-preview.1`, each package had its own version, the Observations family had `observations/v<version>`
+release tags, and packages went to GitHub Packages. Version `0.3.0-preview.1` is the first shared version and the
+first release on feedz.io. It is higher than every package's last version, so no package's version goes backwards.
+Earlier versions remain on GitHub Packages and are not copied to feedz.io:
+
+| Package | Last version on GitHub Packages |
+| --- | --- |
+| `Indelvi.Observations.Abstractions` | `0.1.0` |
+| `Indelvi.Observations` | `0.2.0-preview.1` |
+| `Indelvi.Observations.Numerics` | `0.2.0-preview.1` |
+| `Indelvi.Observations.EntityFrameworkCore` | `0.2.0` |
+
+`Indelvi.Observations.Exchange` is new in `0.3.0-preview.1`. It holds the bindings, exchange and migration types
+that `Indelvi.Observations` `0.2.0-preview.1` included, in the same namespace. To move to feedz.io, change the feed
+and reference every Indelvi package at `0.3.0-preview.1` or later, adding the exchange package where code uses those
+types.

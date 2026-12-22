@@ -1,0 +1,10 @@
+<Project>
+
+  <!-- Every package shares this version. Change it only in a release pull request, as the versioning policy in
+       docs/versioning.md describes. The release tag is v followed by this version. The package consumers import
+       this file too. -->
+  <PropertyGroup>
+    <IndelviVersion>0.3.0-preview.1</IndelviVersion>
+  </PropertyGroup>
+
+</Project>

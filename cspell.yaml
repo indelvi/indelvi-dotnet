@@ -35,6 +35,7 @@ words:
   - contentfiles
   - encryptor
   - failwith
+  - feedz
   - finalizer
   - finalizers
   - globalconfig
@@ -45,7 +46,9 @@ words:
   - optout
   - parameterless
   - pscustomobject
+  - psmdcp
   - pshome
+  - rels
   - resharper
   - resx
   - slnf
@@ -54,6 +57,8 @@ words:
   - stackalloc
   - subclassing
   - uninstantiated
+  - unlist
+  - unlisting
   - xunit
 # British spellings that the US English dictionary accepts.
 flagWords:

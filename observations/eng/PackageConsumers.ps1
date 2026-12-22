@@ -20,30 +20,24 @@ function Add-PackageSource {
   $null = $Config.configuration.packageSourceMapping.AppendChild($mapping)
 }
 
-# Keep package read credentials out of builds and the programs under test.
 function Restore-Project {
-  param([string] $Project, [string] $ConfigFile, [hashtable] $Credentials, [string[]] $Options = @())
-  try {
-    $env:NuGetPackageSourceCredentials_axiotypic = $Credentials.axiotypic
-    $env:NuGetPackageSourceCredentials_indelvi = $Credentials.indelvi
-    Invoke-DotNet restore $Project --configfile $configFile --verbosity quiet @Options
-  } finally {
-    $env:NuGetPackageSourceCredentials_axiotypic = $null
-    $env:NuGetPackageSourceCredentials_indelvi = $null
-  }
+  param([string] $Project, [string] $ConfigFile, [string[]] $Options = @())
+  Invoke-DotNet restore $Project --configfile $ConfigFile --verbosity quiet @Options
 }
 
+# Every release includes every package, so each run exercises all the consumers.
 function Invoke-ConsumerTest {
   param(
-    [string] $Work, [string] $ConfigFile, [hashtable] $Credentials,
-    [hashtable] $Versions, [hashtable] $ExpectedFiles, [string[]] $Apps
+    [string] $Work, [string] $ConfigFile,
+    [hashtable] $Versions, [hashtable] $ExpectedFiles,
+    [string[]] $Apps = @('Recording.Tests', 'Exchange.Tests', 'Analysis.Tests', 'Persistence.Tests')
   )
   $build = Join-Path $work 'consumers'
   $consumers = Join-Path $PSScriptRoot '../test/PackageConsumers'
   $verified = @{}
   foreach ($app in $apps) {
     $project = (Get-Item "$consumers/$app/$app.*proj").FullName
-    Restore-Project -Project $project -ConfigFile $ConfigFile -Credentials $Credentials -Options @(
+    Restore-Project -Project $project -ConfigFile $ConfigFile -Options @(
       '--no-http-cache', '--packages', "$work/cache", '--artifacts-path', $build)
     $assets = Get-Content "$build/obj/$app/project.assets.json" -Raw | ConvertFrom-Json -AsHashtable
     Assert-ConsumerGraph -Libraries $assets.libraries -Consumer $app -Versions $versions
@@ -52,10 +46,12 @@ function Invoke-ConsumerTest {
       $version = $Versions[$id].ToLowerInvariant()
       if (!$assets.libraries.Contains("$id/$version")) { continue }
       $name = $id.ToLowerInvariant()
-      $restored = "$work/cache/$name/$version/$name.$version.nupkg"
-      if ((Get-FileHash -LiteralPath $restored).Hash -ne (Get-FileHash -LiteralPath $ExpectedFiles[$id]).Hash) {
-        throw "The restored package differs from the selected build of $id $version."
+      # A feed can add a repository signature, so compare what the packages deliver.
+      $restored = [IO.File]::OpenRead("$work/cache/$name/$version/$name.$version.nupkg")
+      try { $same = Test-SamePackage $restored "the restored $id $version" $ExpectedFiles[$id] } finally {
+        $restored.Dispose()
       }
+      if (!$same) { throw "The restored package differs from the selected build of $id $version." }
       $verified[$id] = $true
     }
     $output = Join-Path $work $app

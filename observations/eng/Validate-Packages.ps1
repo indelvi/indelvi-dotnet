@@ -14,27 +14,35 @@ Set-StrictMode -Version Latest
 . "$PSScriptRoot/PackageChecks.ps1"
 . "$PSScriptRoot/PackageConsumers.ps1"
 . "$PSScriptRoot/PackageRelease.ps1"
+. "$PSScriptRoot/PackageFeed.ps1"
 
-$credential = $env:NuGetPackageSourceCredentials_axiotypic
-$indelviCredential = $env:NuGetPackageSourceCredentials_indelvi
-$env:NuGetPackageSourceCredentials_axiotypic = $null
-$env:NuGetPackageSourceCredentials_indelvi = $null
 Push-Location "$PSScriptRoot/../.."
 try {
-  $credentials = @{ axiotypic = $null; indelvi = $null }
-  if (!$Offline) { $credentials.axiotypic = $credential }
   $root = $PWD.Path
   $commit = git rev-parse HEAD
   if ($LASTEXITCODE) { throw 'Run validation in a Git checkout.' }
-  $tags = @(git tag --list 'observations/v*')
+  $tags = @(git tag --list 'v*' 'observations/v*')
   if ($LASTEXITCODE) { throw 'Cannot read release tags.' }
-  $consumers = Join-Path $root 'observations/test/PackageConsumers'
-  $contract = [xml](Get-Content "$consumers/Directory.Packages.props" -Raw)
-  $packages = $contract.Project.ItemGroup.PackageVersion
+  $version = Get-RepositoryVersion
+  $tag = Get-ReleaseTag $version
+  $packages = @(Get-PackagePin)
   $central = [xml](Get-Content 'Directory.Packages.props' -Raw)
+  $properties = @{}
+  foreach ($property in $central.SelectNodes('/Project/PropertyGroup/*')) {
+    $properties[$property.Name] = $property.InnerText
+  }
   $versions = @{}
   foreach ($dependency in $central.Project.ItemGroup.PackageVersion) {
-    $versions.Add($dependency.Include, $dependency.Version)
+    # Axiotypic supports its packages only at one shared version.
+    if ($dependency.Include -like 'Axiotypic.*' -and $dependency.Version -cne '$(AxiotypicVersion)') {
+      throw "Reference $($dependency.Include) at `$(AxiotypicVersion), like every Axiotypic package."
+    }
+    $resolved = $dependency.Version -replace '\$\(([A-Za-z_][A-Za-z0-9_]*)\)', {
+      $name = $_.Groups[1].Value
+      if (!$properties.ContainsKey($name)) { throw "Cannot resolve `$($name) in Directory.Packages.props." }
+      $properties[$name]
+    }
+    $versions.Add($dependency.Include, $resolved)
   }
 
   $core = 'Indelvi.Observations'
@@ -56,28 +64,24 @@ try {
 
   if ($PSBoundParameters.ContainsKey('ReleaseVersion')) {
     if ($CheckOnly) { throw 'CheckOnly cannot stage a release.' }
-    Assert-ReleaseVersion $ReleaseVersion
-  }
-  $candidates = @()
-  foreach ($package in $packages) {
-    $id = $package.Include
-    $version = $package.Version
-    $versions.Add($id, $version)
-    $baseline = $package.GetAttribute('BaselineVersion')
-    if ($package.GetAttribute('ReleaseCandidate') -eq 'true') {
-      if ($ReleaseVersion -and $version -cne $ReleaseVersion) { continue }
-      if ($CheckOnly -and $tags -contains "observations/v$version") { continue }
-      # Only exempt an explicitly selected release tag pointing to this build.
-      if ($ReleaseVersion -and $tags -contains "observations/v$ReleaseVersion") {
-        Assert-ReleaseTag $ReleaseVersion $commit
-        $tags = @($tags -cne "observations/v$ReleaseVersion")
-      }
-      Assert-CandidateVersion -Id $id -Version $version -Baseline $baseline -Tags $tags -Published $Published
-      $candidates += $id
+    Assert-RepositoryVersion $ReleaseVersion
+    # Only exempt an explicitly selected release tag pointing to this build.
+    if ($tags -ccontains $tag) {
+      Assert-ReleaseTag $ReleaseVersion $commit
+      $tags = @($tags -cne $tag)
     }
   }
-
-  if ($ReleaseVersion -and !$candidates.Count) { throw "No packages selected for $ReleaseVersion." }
+  # Every package is a candidate until the repository version has a release tag. CI checks a released
+  # version without staging it.
+  $stage = !($CheckOnly -and $tags -ccontains $tag)
+  foreach ($package in $packages) {
+    $id = $package.Include
+    $versions.Add($id, $version)
+    if ($stage) {
+      $baseline = $package.GetAttribute('BaselineVersion')
+      Assert-CandidateVersion -Id $id -Version $version -Baseline $baseline -Tags $tags -Published $Published
+    }
+  }
 
   # Isolate each run so an earlier build cannot supply a missing package.
   $work = Join-Path $root "artifacts/observations/$([IO.Path]::GetRandomFileName())"
@@ -109,17 +113,26 @@ try {
       git archive --format=zip "--output=$source.zip" $revision
       if ($LASTEXITCODE) { throw "Could not extract baseline $revision for $id." }
       Expand-Archive -LiteralPath "$source.zip" -DestinationPath $source
+      # Releases before 0.3.0-preview.1 reference Axiotypic versions that are only on GitHub Packages. Their API
+      # comes from Indelvi's source, so build them against the current Axiotypic release instead.
+      $props = "$source/Directory.Packages.props"
+      $legacy = [xml](Get-Content -LiteralPath $props -Raw)
+      if (!$legacy.SelectSingleNode('/Project/PropertyGroup/AxiotypicVersion')) {
+        $pins = $legacy.SelectNodes("/Project/ItemGroup/PackageVersion[starts-with(@Include, 'Axiotypic.')]")
+        foreach ($pin in $pins) { $pin.SetAttribute('Version', $properties['AxiotypicVersion']) }
+        $legacy.Save($props)
+      }
       $sources[$revision] = $source
     }
     $project = "$($sources[$revision])/observations/src/$id/$id.csproj"
-    Restore-Project -Project $project -ConfigFile $configFile -Credentials $credentials
+    Restore-Project -Project $project -ConfigFile $configFile
     $pack = @('pack', $project, '-c', 'Release', '--no-restore', '-o', "$work/baseline", '--verbosity', 'quiet')
     Invoke-DotNet @pack
     $baselines[$id] = (Get-Item -LiteralPath "$work/baseline/$id.$baseline.nupkg").FullName
     Write-Output "Baseline $id $baseline from $revision"
   }
 
-  Restore-Project -Project 'observations/observations.slnf' -ConfigFile $configFile -Credentials $credentials
+  Restore-Project -Project 'observations/observations.slnf' -ConfigFile $configFile
   $builtFiles = @{}
   $releaseFiles = @{}
   $hasUnchangedVersions = $false
@@ -129,20 +142,19 @@ try {
     if ($baselines[$id]) { $options += "-p:PackageValidationBaselinePath=$($baselines[$id])" }
     Invoke-DotNet pack "observations/src/$id/$id.csproj" -c Release --no-restore -o $current --verbosity quiet @options
     Assert-Package -Directory $current -Id $id -Versions $versions -Dependencies $dependencies[$id] -Commit $commit
-    $builtFiles[$id] = "$current/$id.$($package.Version).nupkg"
+    $builtFiles[$id] = "$current/$id.$version.nupkg"
     $releaseFiles[$id] = $builtFiles[$id]
-    if ($package.Version -eq $package.GetAttribute('BaselineVersion')) {
+    if ($version -eq $package.GetAttribute('BaselineVersion')) {
       $releaseFiles[$id] = $baselines[$id]
       $hasUnchangedVersions = $true
     }
-    Write-Output "Validated $id $($package.Version)"
+    Write-Output "Validated $id $version"
   }
 
-  # Exercise the current build even when every version matches a release. A second isolated
+  # Exercise the current build even when the version matches a release. A second isolated
   # feed preserves the original dependencies of packages whose version has not advanced.
   $sets = [ordered]@{ current = $builtFiles }
   if ($hasUnchangedVersions) { $sets['release'] = $releaseFiles }
-  $apps = @('Recording.Tests', 'Exchange.Tests', 'Analysis.Tests', 'Persistence.Tests')
   foreach ($set in $sets.GetEnumerator()) {
     Write-Output "Testing $($set.Key) packages"
     $run = Join-Path $work "test-$($set.Key)"
@@ -152,40 +164,34 @@ try {
     Add-PackageSource -Config $testConfig -Name 'built' -Path $feed -Pattern 'Indelvi.*'
     $testConfig.Save("$run/NuGet.config")
     $consumerTest = @{
-      Work = $run; ConfigFile = "$run/NuGet.config"; Credentials = $credentials
-      Versions = $versions; ExpectedFiles = $set.Value; Apps = $apps
+      Work = $run; ConfigFile = "$run/NuGet.config"
+      Versions = $versions; ExpectedFiles = $set.Value
     }
     Invoke-ConsumerTest @consumerTest
   }
 
-  if (!$candidates.Count) {
-    Write-Output 'No release candidates selected. No packages staged.'
+  if (!$stage) {
+    Write-Output "Version $version has release tag $tag. No packages staged."
     return
   }
 
-  # Stage only the explicitly selected, validated identities after every consumer succeeds.
-  $groups = $candidates | Group-Object { $versions[$_] }
-  foreach ($group in $groups) {
-    $staging = (New-Item -ItemType Directory -Path "$work/staging-$($group.Name)").FullName
-    foreach ($id in $group.Group) {
-      foreach ($suffix in @('nupkg', 'snupkg')) {
-        Copy-Item -LiteralPath "$current/$id.$($versions[$id]).$suffix" -Destination $staging
-      }
+  # Stage every validated package after every consumer succeeds.
+  $staging = (New-Item -ItemType Directory -Path "$work/staging").FullName
+  foreach ($package in $packages) {
+    foreach ($suffix in @('nupkg', 'snupkg')) {
+      Copy-Item -LiteralPath "$current/$($package.Include).$version.$suffix" -Destination $staging
     }
-    $bundle = @{ Directory = $staging; Version = $group.Name; Commit = $commit }
-    $digest = Write-ReleaseBundle @bundle
-    $null = Read-ReleaseBundle @bundle -Digest $digest
-    if ($CheckOnly) { continue }
-    $name = if (@($groups).Count -eq 1) { 'candidates' } else { "candidates-$($group.Name)" }
-    Rename-Item -LiteralPath $staging -NewName $name
-    if ($ReleaseVersion -and $env:GITHUB_OUTPUT) {
-      "directory=$work/$name" >> $env:GITHUB_OUTPUT
-      "digest=$digest" >> $env:GITHUB_OUTPUT
-    }
-    Write-Output "Validated candidates in $work/$name"
   }
+  $bundle = @{ Directory = $staging; Version = $version; Commit = $commit }
+  $digest = Write-ReleaseBundle @bundle
+  $null = Read-ReleaseBundle @bundle -Digest $digest
+  if ($CheckOnly) { return }
+  Rename-Item -LiteralPath $staging -NewName 'candidates'
+  if ($ReleaseVersion -and $env:GITHUB_OUTPUT) {
+    "directory=$work/candidates" >> $env:GITHUB_OUTPUT
+    "digest=$digest" >> $env:GITHUB_OUTPUT
+  }
+  Write-Output "Validated candidates in $work/candidates"
 } finally {
   Pop-Location
-  $env:NuGetPackageSourceCredentials_axiotypic = $credential
-  $env:NuGetPackageSourceCredentials_indelvi = $indelviCredential
 }

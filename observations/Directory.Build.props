@@ -2,12 +2,6 @@
 
   <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" />
 
-  <PropertyGroup>
-    <Version>0.2.0-preview.2</Version>
-    <Version Condition=" '$(MSBuildProjectName)' == 'Indelvi.Observations.Abstractions' ">0.2.0</Version>
-    <Version Condition=" '$(MSBuildProjectName)' == 'Indelvi.Observations.EntityFrameworkCore' ">0.3.0</Version>
-  </PropertyGroup>
-
   <ItemGroup>
     <Using Include="System.Globalization" />
   </ItemGroup>

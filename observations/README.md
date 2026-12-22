@@ -5,21 +5,25 @@ the time it was observed. The time it was recorded can be later.
 
 ## Published packages
 
-All five packages target .NET 11. All but the exchange package are available from GitHub Packages. Restoring them
-requires read access to the Indelvi packages and their Axiotypic dependencies. The model
-and its abstractions use the `Indelvi.Observations` namespace.
+All five packages target .NET 11. They share one version and are released together to
+Indelvi's public feed, `https://f.feedz.io/indelvi/indelvi-dotnet/nuget/index.json`, which
+needs no credentials. Their Axiotypic dependencies come from Axiotypic's public feed,
+`https://f.feedz.io/axiotypic/axiotypic-dotnet/nuget/index.json`. The model and its
+abstractions use the `Indelvi.Observations` namespace.
 
-| Package | Published version | When to use it |
-| --- | --- | --- |
-| `Indelvi.Observations.Abstractions` | `0.1.0` | Define a value or parameter, or work with the `IMeasure` and `IObservation` interfaces. |
-| `Indelvi.Observations` | `0.2.0-preview.1` | Create measures, record observations and read or write them as compact JSON. Depends on the abstractions. |
-| `Indelvi.Observations.Exchange` | Not yet published | Bind measures to Axiotypic definitions, record measured quantities, and exchange or migrate batches. Depends on the recording package and on `Axiotypic.Measurements` and `Axiotypic.Observations`. |
-| `Indelvi.Observations.Numerics` | `0.2.0-preview.1` | Select cohorts, align attempts, project values and check coverage before summarizing results. Depends on the exchange package from the next release. The published `0.2.0-preview.1` depends on the recording package, which then held the exchange types. |
-| `Indelvi.Observations.EntityFrameworkCore` | `0.2.0` | Map identifiers, counts, amounts, binary choices and ratings to database columns. Uses the stable abstractions and EF Core. |
+| Package | When to use it |
+| --- | --- |
+| `Indelvi.Observations.Abstractions` | Define a value or parameter, or work with the `IMeasure` and `IObservation` interfaces. |
+| `Indelvi.Observations` | Create measures, record observations and read or write them as compact JSON. Depends on the abstractions. |
+| `Indelvi.Observations.Exchange` | Bind measures to Axiotypic definitions, record measured quantities, and exchange or migrate batches. Depends on the recording package and on `Axiotypic.Measurements` and `Axiotypic.Observations`. |
+| `Indelvi.Observations.Numerics` | Select cohorts, align attempts, project values and check coverage before summarizing results. Depends on the exchange package. |
+| `Indelvi.Observations.EntityFrameworkCore` | Map identifiers, counts, amounts, binary choices and ratings to database columns. Uses the abstractions and EF Core. |
 
-Choose the EF Core adapter alone for persistence without the recording and analysis previews.
-In `0.2.0-preview.1`, the recording package also holds the exchange and migration types.
-They keep their namespace when they move to the exchange package.
+Choose the EF Core adapter alone for persistence without the recording and analysis packages.
+In `0.2.0-preview.1` on GitHub Packages, the recording package also holds the exchange and
+migration types. They keep their namespace in the exchange package.
+See [versioning and releases](https://github.com/indelvi/indelvi-dotnet/blob/main/docs/versioning.md)
+for the versioning policy and the earlier versions on GitHub Packages.
 
 ## Record a count
 

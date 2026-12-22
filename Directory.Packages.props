@@ -3,15 +3,17 @@
   <PropertyGroup>
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
     <CentralPackageTransitivePinningEnabled>true</CentralPackageTransitivePinningEnabled>
+    <!-- Axiotypic releases every package at one version. Reference them all at the same version. -->
+    <AxiotypicVersion>0.19.0</AxiotypicVersion>
   </PropertyGroup>
 
   <ItemGroup Label="Libraries">
-    <PackageVersion Include="Axiotypic.Measurements" Version="0.3.0-preview.1" />
-    <PackageVersion Include="Axiotypic.Measurements.Numerics" Version="0.3.0-preview.1" />
-    <PackageVersion Include="Axiotypic.Numerics" Version="0.11.0" />
-    <PackageVersion Include="Axiotypic.Observations" Version="0.3.0-preview.1" />
-    <PackageVersion Include="Axiotypic.Values" Version="0.3.0" />
-    <PackageVersion Include="Axiotypic.Values.Primitives" Version="0.3.0" />
+    <PackageVersion Include="Axiotypic.Measurements" Version="$(AxiotypicVersion)" />
+    <PackageVersion Include="Axiotypic.Measurements.Numerics" Version="$(AxiotypicVersion)" />
+    <PackageVersion Include="Axiotypic.Numerics" Version="$(AxiotypicVersion)" />
+    <PackageVersion Include="Axiotypic.Observations" Version="$(AxiotypicVersion)" />
+    <PackageVersion Include="Axiotypic.Values" Version="$(AxiotypicVersion)" />
+    <PackageVersion Include="Axiotypic.Values.Primitives" Version="$(AxiotypicVersion)" />
     <PackageVersion Include="CommunityToolkit.Diagnostics" Version="8.4.2" />
     <PackageVersion Include="CommunityToolkit.HighPerformance" Version="8.4.2" />
     <PackageVersion Include="Microsoft.EntityFrameworkCore" Version="11.0.1" />
@@ -20,12 +22,12 @@
   </ItemGroup>
 
   <ItemGroup Label="Source generators">
-    <PackageVersion Include="Axiotypic.Values.Generators" Version="0.3.0" />
+    <PackageVersion Include="Axiotypic.Values.Generators" Version="$(AxiotypicVersion)" />
   </ItemGroup>
 
   <ItemGroup Label="Tests">
-    <PackageVersion Include="Axiotypic.Numerics.FSharp" Version="0.11.0" />
-    <PackageVersion Include="Axiotypic.Values.FSharp" Version="0.3.0" />
+    <PackageVersion Include="Axiotypic.Numerics.FSharp" Version="$(AxiotypicVersion)" />
+    <PackageVersion Include="Axiotypic.Values.FSharp" Version="$(AxiotypicVersion)" />
     <PackageVersion Include="FSharp.Core" Version="11.0.100" />
     <PackageVersion Include="Microsoft.EntityFrameworkCore.Sqlite" Version="11.0.1" />
     <PackageVersion Include="Microsoft.Extensions.TimeProvider.Testing" Version="11.1.0" />

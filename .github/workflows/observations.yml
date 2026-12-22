@@ -13,12 +13,12 @@ on:
       - Indelvi.slnx
       - NuGet.config
       - eng/analyzers.globalconfig
+      - eng/Version.props
       - global.json
   workflow_dispatch:
 
 permissions:
   contents: read
-  packages: read
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}

@@ -3,7 +3,7 @@
 $ErrorActionPreference = 'Stop'
 . "$PSScriptRoot/PackageChecks.ps1"
 . "$PSScriptRoot/PackageRelease.ps1"
-. "$PSScriptRoot/PackageRegistry.ps1"
+. "$PSScriptRoot/PackageFeed.ps1"
 
 function Assert-Rejection {
   param([scriptblock] $Check, [string] $Message)
@@ -11,6 +11,8 @@ function Assert-Rejection {
     & $Check
   } catch {
     if ($_.Exception.Message -notlike $Message) { throw }
+    # A rejection can come from a Git command that fails on purpose. Its exit code must not become the script's.
+    $global:LASTEXITCODE = 0
     return
   }
   throw "Expected validation to reject the fixture with '$Message'."
@@ -19,13 +21,15 @@ function Assert-Rejection {
 $id = 'Indelvi.Observations'
 $next = '1.1.0-preview.1'
 $prior = '1.0.0'
-Assert-CandidateVersion -Id $id -Version $next -Baseline $prior -Tags @("observations/v$prior")
+Assert-CandidateVersion -Id $id -Version $next -Baseline $prior -Tags @("v$prior", "observations/v$prior")
 Assert-Rejection {
   Assert-CandidateVersion -Id $id -Version $prior -Baseline $prior
 } '*must advance*'
-Assert-Rejection {
-  Assert-CandidateVersion -Id $id -Version $next -Tags @("observations/v$next")
-} '*already has a release tag*'
+foreach ($tag in @("v$next", "observations/v$next")) {
+  Assert-Rejection {
+    Assert-CandidateVersion -Id $id -Version $next -Tags @($tag)
+  } '*already has a release tag*'
+}
 Assert-Rejection {
   Assert-CandidateVersion -Id $id -Version "$next+rebuild" -Published @("$id/$next")
 } '*already in the supplied package inventory*'
@@ -44,18 +48,18 @@ foreach ($alias in @('1.1', '1.1.0.0', '01.001.0+published')) {
     Assert-CandidateVersion -Id $id -Version $alias -Published @("$id/1.1.0")
   } '*already in the supplied package inventory*'
   Assert-Rejection {
-    Assert-CandidateVersion -Id $id -Version '1.1.0' -Tags @("observations/v$alias")
+    Assert-CandidateVersion -Id $id -Version '1.1.0' -Tags @("v$alias")
   } '*already has a release tag*'
 }
 Assert-Rejection {
-  Assert-CandidateVersion -Id $id -Version $next -Tags @("observations/v$next+published")
+  Assert-CandidateVersion -Id $id -Version $next -Tags @("v$next+published")
 } '*already has a release tag*'
 Assert-Rejection {
   Assert-CandidateVersion -Id $id -Version "$next+rebuild" -Tags @('observations/v1.1.0.0-PREVIEW.1+published')
 } '*already has a release tag*'
-Assert-CandidateVersion -Id $id -Version '1.1.0' -Tags @("observations/v$next", 'other/v1.1') -Published @(
+Assert-CandidateVersion -Id $id -Version '1.1.0' -Tags @("v$next", 'other/v1.1', 'verified') -Published @(
   "$id/1.1.0.1", "$id.Numerics/1.1", "$id/1.1.0-preview.1")
-Assert-CandidateVersion -Id $id -Version $next -Tags @('observations/v1.1.0-preview.2+published')
+Assert-CandidateVersion -Id $id -Version $next -Tags @('v1.1.0-preview.2+published')
 Assert-CandidateVersion -Id $id -Version '1.1.0.1' -Baseline '1.1'
 Assert-CandidateVersion -Id $id -Version '1.1.0-preview.10' -Baseline '1.1.0-preview.2'
 Assert-Rejection {
@@ -105,14 +109,29 @@ Assert-Rejection $manifest '*Unexpected dependencies*'
 $fixture.metadata.license.InnerText = 'unknown'
 Assert-Rejection $manifest '*Incomplete package metadata*'
 
-Assert-ReleaseVersion $next
-foreach ($invalid in @('', 'observations/v1.0.0', '1.0', '1.0.0+build', '1.0.0-', "1.0.0`nother")) {
-  Assert-Rejection { Assert-ReleaseVersion $invalid } '*canonical package version*'
+# Any canonical version can be a baseline. A new release takes only preview.N or rc.N labels.
+foreach ($valid in @($next, '1.0.0', '1.0.0-rc.2', '0.0.0-preview.10')) { Assert-ReleaseVersion $valid }
+foreach ($invalid in @('', 'v1.0.0', '1.0', '01.0.0', '1.0.0+build', '1.0.0-', '1.0.0-alpha.1', '1.0.0-rc',
+                       '1.0.0-preview.0', '1.0.0-preview.01', '1.0.0-dev.1', "1.0.0`nother")) {
+  Assert-Rejection { Assert-ReleaseVersion $invalid } '*Use MAJOR.MINOR.PATCH*'
 }
+Assert-CanonicalVersion '0.0.0-unused'
+foreach ($invalid in @('', 'observations/v1.0.0', '1.0', '1.0.0+build', '1.0.0-', "1.0.0`nother")) {
+  Assert-Rejection { Assert-CanonicalVersion $invalid } '*canonical package version*'
+}
+
+# Each release advances past every earlier tag, including the family tags from before one shared version.
+Assert-VersionAdvance $next @('v1.0.0', 'observations/v1.1.0-preview.0', 'verified', 'other', 'v1.2')
+foreach ($tag in @("v$next", 'observations/v1.1.0', 'v1.1.0-rc.1', 'v2.0.0-preview.1')) {
+  Assert-Rejection { Assert-VersionAdvance $next @('v1.0.0', $tag) } "*advance past the earlier release $tag*"
+}
+if ((Get-ReleaseTag $next) -cne "v$next") { throw 'Expected one release tag for the repository.' }
 Assert-Rejection { Assert-ReleaseTag '0.1.0' 'not-a-commit' } '*must point to*'
 $baselineCommit = git rev-parse --verify 'refs/tags/observations/v0.1.0^{commit}'
-if ($LASTEXITCODE) { throw 'Fetch the family release tags before testing the release rules.' }
-Assert-ReleaseTag '0.1.0' $baselineCommit
+if ($LASTEXITCODE) { throw 'Fetch the release tags before testing the release rules.' }
+Assert-TagCommit 'observations/v0.1.0' $baselineCommit
+# A family tag from before the packages shared a version is not a release tag.
+Assert-Rejection { Assert-ReleaseTag '0.1.0' $baselineCommit } '*Tag v0.1.0 must point to*'
 $pin = ([xml]'<PackageVersion Include="Fixture" />').DocumentElement
 if (Get-BaselineCommit $pin) { throw 'A new package has no baseline.' }
 $pin.SetAttribute('BaselineCommit', $baselineCommit)
@@ -124,50 +143,91 @@ Assert-Rejection { Get-BaselineCommit $pin } '*full source commit*'
 $pin.SetAttribute('BaselineCommit', ('0' * 40))
 Assert-Rejection { Get-BaselineCommit $pin } '*Missing baseline*'
 $pin.RemoveAttribute('BaselineCommit')
-Assert-Rejection { Get-BaselineCommit $pin } '*Missing baseline refs/tags/observations/v0.0.0-unused*'
+Assert-Rejection { Get-BaselineCommit $pin } '*Missing baseline refs/tags/v0.0.0-unused*'
 $pin.SetAttribute('BaselineVersion', '0.1.0')
-if ((Get-BaselineCommit $pin) -cne $baselineCommit) { throw 'Expected the commit of the family release tag.' }
+Assert-Rejection { Get-BaselineCommit $pin } '*Missing baseline refs/tags/v0.1.0*'
 
+$repository = Get-RepositoryVersion
+Assert-RepositoryVersion $repository
+Assert-Rejection { Assert-RepositoryVersion '99.0.0' } "*repository version is $repository, not 99.0.0*"
 Assert-Rejection {
-  Get-ReleasePackage -Directory $PSScriptRoot -Version '0.0.0-unused' -Commit 'fixture'
-} '*No packages selected*'
-
-# Exercise the real inventory and retry logic against in-memory NuGet responses.
-function Get-RegistryResponse {
-  param([string] $Resource, [hashtable] $Registry)
-  if (!$Registry.ContainsKey($Resource)) { return @{ StatusCode = 404 } }
-  return $Registry[$Resource]
+  Get-ReleasePackage -Directory $PSScriptRoot -Version '99.0.0' -Commit 'fixture'
+} '*repository version is*'
+$pins = @(Get-PackagePin)
+if ($pins.Count -lt 4 -or $pins[0].Include -cne "$id.Abstractions") {
+  throw 'Expected every package, dependencies first.'
+}
+foreach ($version in @('1.0.0', '$(Version)')) {
+  $contract = [xml]"<Project><ItemGroup><PackageVersion Include='$id' Version='$version' /></ItemGroup></Project>"
+  Assert-Rejection { Get-PackagePin $contract } '*to the repository version*'
 }
 
-$packages = @(
-  [pscustomobject]@{ Id = $id; Path = $PSCommandPath; Required = @{ "$id.Abstractions" = $prior } }
-  [pscustomobject]@{ Id = "$id.Numerics"; Path = $PSCommandPath; Required = @{} }
-)
-$feed = @{}
-$plan = { Get-UploadPlan -Packages $packages -Version $next -Registry $feed }
-Assert-Rejection $plan '*Missing prerequisite*'
-$feed['indelvi.observations.abstractions/index.json'] = @{ StatusCode = 200; Content = '{"versions":["1.0.0"]}' }
-if ((@(& $plan).Id -join ',') -cne "$id,$id.Numerics") { throw 'Incorrect upload order.' }
-if ((@(Get-ReleaseConsumer $packages.Id) -join ',') -ne 'Recording.Tests,Analysis.Tests') {
-  throw 'Expected recording and analysis consumers for the preview.'
+# Packages compare by what they deliver. Packing metadata and a feed's repository signature do not count.
+function Get-PackageFixture {
+  param([hashtable] $Entries)
+  $stream = [IO.MemoryStream]::new()
+  $archive = [IO.Compression.ZipArchive]::new($stream, [IO.Compression.ZipArchiveMode]::Create, $true)
+  try {
+    foreach ($entry in $Entries.GetEnumerator()) {
+      $writer = [IO.StreamWriter]::new($archive.CreateEntry($entry.Key).Open())
+      try { $writer.Write($entry.Value) } finally { $writer.Dispose() }
+    }
+  } finally { $archive.Dispose() }
+  return $stream.ToArray()
 }
-if ((@(Get-ReleaseConsumer $id, "$id.Exchange") -join ',') -ne 'Recording.Tests,Exchange.Tests') {
-  throw 'Expected the exchange consumer for an exchange release.'
+$content = @{ "$id.nuspec" = 'manifest'; "lib/net11.0/$id.dll" = 'assembly' }
+$packed = $content + @{ '[Content_Types].xml' = 'a'; 'package/services/metadata/core-properties/1.psmdcp' = 'b' }
+$signed = $content + @{
+  '[Content_Types].xml' = 'c'
+  'package/services/metadata/core-properties/2.psmdcp' = 'd'
+  '.signature.p7s' = 'signature'
 }
-if ((@(Get-ReleaseConsumer "$id.Abstractions") -join ',') -ne 'Persistence.Tests') {
-  throw 'Expected the persistence consumer for an abstractions release.'
+$changed = $content + @{ "lib/net11.0/$id.xml" = 'documentation' }
+$local = Join-Path ([IO.Path]::GetTempPath()) "$([IO.Path]::GetRandomFileName()).nupkg"
+[IO.File]::WriteAllBytes($local, (Get-PackageFixture $packed))
+try {
+  $same = { param($Entries) Test-SamePackage ([IO.MemoryStream]::new((Get-PackageFixture $Entries))) 'fixture' $local }
+  if (!(& $same $signed)) { throw 'A repository signature or new packing metadata must not count as a change.' }
+  if ((& $same $changed) -or (& $same @{})) { throw 'Different or missing contents must count as a change.' }
+  Assert-Rejection { Test-SamePackage ([IO.MemoryStream]::new()) 'empty' $local } '*Cannot read empty as a package*'
+
+  # Exercise the real inventory and retry logic against in-memory NuGet responses.
+  $feed = Get-PackageFeed
+  if ($feed.Source -cne 'https://f.feedz.io/indelvi/indelvi-dotnet/nuget/index.json') { throw 'Unexpected feed.' }
+  $responses = @{}
+  function Get-FeedResponse {
+    param([hashtable] $Feed, [string] $Resource)
+    if ($Feed.Packages -cne 'https://f.feedz.io/indelvi/indelvi-dotnet/nuget/v3/packages') { throw 'Unexpected feed.' }
+    if (!$responses.ContainsKey($Resource)) { return @{ StatusCode = 404 } }
+    $response = $responses[$Resource]
+    if ($response.ContainsKey('Bytes')) { $response.RawContentStream = [IO.MemoryStream]::new($response.Bytes) }
+    return $response
+  }
+  $packages = @(
+    [pscustomobject]@{ Id = $id; Path = $local }
+    [pscustomobject]@{ Id = "$id.Numerics"; Path = $local }
+  )
+  $plan = { Get-UploadPlan -Feed $feed -Packages $packages -Version $next }
+  if ((@(& $plan).Id -join ',') -cne "$id,$id.Numerics") { throw 'Incorrect upload order.' }
+  $index = 'indelvi.observations/index.json'
+  $responses[$index] = @{ StatusCode = 401 }
+  Assert-Rejection $plan '*HTTP 401*'
+  $responses[$index] = @{ StatusCode = 200; Content = '{"versions":[]}' }
+  Assert-Rejection $plan '*Invalid version list*'
+  $responses[$index] = @{ StatusCode = 200; Content = '{"versions":["1.1.0-preview.1"]}' }
+  $file = "indelvi.observations/$next/indelvi.observations.$next.nupkg"
+  Assert-Rejection $plan '*Cannot download*HTTP 404*'
+  $responses[$file] = @{ StatusCode = 200; Bytes = (Get-PackageFixture $changed) }
+  Assert-Rejection $plan '*on the feed with different contents*'
+  Assert-Rejection { Wait-FeedPackage $feed $packages[0] $next -DelaySeconds 0 } '*different contents*'
+  $responses[$file].Bytes = Get-PackageFixture $signed
+  $remaining = @(& $plan)
+  if ($remaining.Count -ne 1 -or $remaining[0].Id -cne "$id.Numerics") {
+    throw 'Retry must skip only the same contents.'
+  }
+  Wait-FeedPackage $feed $packages[0] $next -DelaySeconds 0
+  Assert-Rejection { Wait-FeedPackage $feed $packages[1] $next -DelaySeconds 0 } '*did not appear on the feed*'
+} finally {
+  Remove-Item -LiteralPath $local
 }
-$index = 'indelvi.observations/index.json'
-$feed[$index] = @{ StatusCode = 401 }
-Assert-Rejection $plan '*HTTP 401*'
-$feed[$index] = @{ StatusCode = 200; Content = '{"versions":[]}' }
-Assert-Rejection $plan '*Invalid version list*'
-$feed[$index] = @{ StatusCode = 200; Content = '{"versions":["1.1.0-preview.1"]}' }
-$file = "indelvi.observations/$next/indelvi.observations.$next.nupkg"
-Assert-Rejection $plan '*Cannot verify*HTTP 404*'
-$feed[$file] = @{ StatusCode = 200; RawContentStream = [IO.MemoryStream]::new() }
-Assert-Rejection $plan '*already exists with different contents*'
-$feed[$file].RawContentStream = [IO.MemoryStream]::new([IO.File]::ReadAllBytes($PSCommandPath))
-$remaining = @(& $plan)
-if ($remaining.Count -ne 1 -or $remaining[0].Id -cne "$id.Numerics") { throw 'Retry must skip only identical bytes.' }
 Write-Output 'Release rule checks passed.'

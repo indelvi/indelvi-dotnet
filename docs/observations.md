@@ -6,7 +6,7 @@ These are separate decisions. This guide follows them from a local measure throu
 to analysis.
 
 See the [published packages](../observations/README.md#published-packages) for the
-.NET 11 versions of the recording, analysis and EF Core libraries.
+.NET 11 recording, analysis and EF Core libraries and where to get them.
 The [package guide](../observations/README.md) also covers local JSON and EF Core APIs.
 For existing records, see the [migration and release guide](measurement-plan.md).
 The [F# examples](measurement-fsharp.md) use the same registrations with measured decimals.

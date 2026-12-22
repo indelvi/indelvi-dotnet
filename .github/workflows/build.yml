@@ -17,7 +17,6 @@ on:
 
 permissions:
   contents: read
-  packages: read
 
 jobs:
   build:
@@ -40,8 +39,6 @@ jobs:
           global-json-file: global.json
 
       - name: Restore
-        env:
-          NuGetPackageSourceCredentials_axiotypic: Username=${{ github.actor }};Password=${{ github.token }}
         run: dotnet restore "$SOLUTION"
 
       # Formatting does not depend on the platform, so check it once, on Linux. The build itself fails on

@@ -11,8 +11,8 @@ Indelvi licenses the code under the [MIT license](LICENSE).
 | --- | --- |
 | [Observations](observations/README.md) | Measures, observation values, identifiers, JSON support, Axiotypic exchange and optional Numerics and EF Core adapters |
 
-See the [published Observations packages](docs/measurement-plan.md#package-decisions)
-for versions and dependencies on GitHub Packages. The [API guide](docs/observations.md)
+See the [Observations packages](docs/measurement-plan.md#package-decisions)
+for their dependencies. The [API guide](docs/observations.md)
 covers developmental measures, exchange and cohort analysis. The [F# examples](docs/measurement-fsharp.md)
 show measured quantities, and the [migration and release guide](docs/measurement-plan.md)
 explains how to adopt the packages and convert existing records.
@@ -30,29 +30,31 @@ FHIR and xAPI mappings remain future work.
 ```
 
 - **Build properties.** The family's `Directory.Build.props` imports the root one with `GetPathOfFileAbove`
-  and sets the family's default version and any package that differs from it.
+  and adds the family's own settings. It never sets a version, because every package has the
+  [repository version](#versions).
 - **Target frameworks.** Libraries target `$(LibraryTargetFrameworks)` unless the family sets its own.
 - **Shared source.** Code that two packages need, but should not publish, goes in `src/Shared` and is
-  compiled into each. The packages have separate versions, so one must not use another's internal members.
+  compiled into each. A consumer can update one package without the others, so one must not use another's
+  internal members.
 - **Tests.** Projects named `*.Tests` are test projects. `Directory.Build.targets` sets them up with xUnit v3
   on Microsoft.Testing.Platform. The standalone consumers in `test/PackageConsumers` are plain programs that
   run outside the solution.
-- **Release tags** take the form `<family>/v<version>`.
 - **CI.** The whole solution builds and runs its tests on Linux. Pull requests that change a family
   or shared build files also run that family's solution filter on Windows.
 
+## Versions
+
+Every package has the version in [`eng/Version.props`](eng/Version.props), and each release publishes all of
+them to Indelvi's public feed on feedz.io, `https://f.feedz.io/indelvi/indelvi-dotnet/nuget/index.json`. Versions
+follow Semantic Versioning, with `preview.N` and `rc.N` pre-releases. Each release has the tag `v<version>`.
+See [versioning and releases](docs/versioning.md) for the policy and the release steps.
+
 ## Dependencies
 
-Until Axiotypic publishes its packages on nuget.org, `NuGet.config` sends only `Axiotypic.*`
-to GitHub Packages. GitHub requires authentication to download these packages. CI uses its read-only
-job token during restore.
-
-For a local build, sign in to GitHub CLI with package read access. In PowerShell, set the NuGet
-credential for this session before building. Keep it out of files and version control.
-
-```powershell
-$env:NuGetPackageSourceCredentials_axiotypic = "Username=$(gh api user --jq .login);Password=$(gh auth token --hostname github.com)"
-```
+The libraries depend on Axiotypic's packages, from Axiotypic's public feed,
+`https://f.feedz.io/axiotypic/axiotypic-dotnet/nuget/index.json`. `NuGet.config` sends only `Axiotypic.*` there
+and everything else to nuget.org. Neither feed needs credentials. Axiotypic releases every package at one version,
+so `Directory.Packages.props` references them all at `AxiotypicVersion`.
 
 ## Build and test
 
@@ -73,8 +75,8 @@ git fetch origin --tags
 ./observations/eng/Validate-Packages.ps1 -CheckOnly
 ```
 
-To publish to GitHub Packages, follow the [Observations publishing guide](docs/measurement-plan.md#publish-to-github-packages).
-The manual workflow defaults to a dry run. Pushing a tag alone never publishes a package.
+To publish to the feed, follow the [release steps](docs/versioning.md#publish-a-release). Pushing the tag
+`v<version>` publishes. A manual run of the workflow from `main` rehearses the release and pushes nothing.
 
 ## Spelling and lint
 
@@ -112,7 +114,8 @@ Studio reads too. Add a keyword, tool name or file type to `cspell.yaml`.
 - **Formatting follows `.editorconfig`.** Run `dotnet format Indelvi.slnx` before you push. It fixes most style
   violations as well as the layout. Run it again if the build still reports some, because one fix can block
   another. CI fails if it would change anything.
-- **Package versions are central,** in `Directory.Packages.props`.
+- **Package versions are central,** in `Directory.Packages.props`. The repository's own version is in
+  `eng/Version.props`.
 - **Collections are read-only interfaces.** A public member returns a list as `IReadOnlyList<T>`, a set as
   `IReadOnlySet<T>` and a map as `IReadOnlyDictionary<TKey, TValue>`, over an object that callers cannot
   modify. The interface hides the implementation, and unlike `ImmutableArray<T>` it has no default value
@@ -122,7 +125,6 @@ Studio reads too. Add a keyword, tool name or file type to `cspell.yaml`.
 ## Before going public
 
 - Confirm the package names and choose an icon.
-- Remove the interim feed and the CI package credential once every dependency is on nuget.org.
 - Make sure fork builds stay isolated from Indelvi's private runners and secrets.
 - Add a contribution guide, a security policy and a code of conduct.
 - Protect `main`.

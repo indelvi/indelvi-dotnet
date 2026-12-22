@@ -11,7 +11,6 @@ on:
 
 permissions:
   contents: read
-  packages: read
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -83,6 +82,4 @@ jobs:
 
       - name: Pack, validate and run isolated consumers
         shell: pwsh
-        env:
-          NuGetPackageSourceCredentials_axiotypic: Username=${{ github.actor }};Password=${{ github.token }}
         run: ./observations/eng/Validate-Packages.ps1 -CheckOnly

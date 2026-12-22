@@ -1,6 +1,10 @@
 <Project>
 
+  <!-- One version for every package, set in eng/Version.props. See docs/versioning.md. -->
+  <Import Project="$(MSBuildThisFileDirectory)eng/Version.props" />
+
   <PropertyGroup>
+    <Version>$(IndelviVersion)</Version>
     <RepositoryUrl>https://github.com/indelvi/indelvi-dotnet</RepositoryUrl>
     <!-- The frameworks a library targets, unless its family sets its own. -->
     <LibraryTargetFrameworks>net11.0</LibraryTargetFrameworks>
@@ -55,6 +59,8 @@
     <Copyright>Copyright (c) Indelvi Limited</Copyright>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PackageProjectUrl>$(RepositoryUrl)</PackageProjectUrl>
+    <!-- Every package in a release shares one set of release notes, on the release's GitHub page. -->
+    <PackageReleaseNotes>See $(RepositoryUrl)/releases/tag/v$(Version) for the changes in this release.</PackageReleaseNotes>
     <IsAotCompatible>true</IsAotCompatible>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <PublishRepositoryUrl>true</PublishRepositoryUrl>
