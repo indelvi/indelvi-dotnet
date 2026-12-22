@@ -113,15 +113,6 @@ try {
       git archive --format=zip "--output=$source.zip" $revision
       if ($LASTEXITCODE) { throw "Could not extract baseline $revision for $id." }
       Expand-Archive -LiteralPath "$source.zip" -DestinationPath $source
-      # Releases before 0.3.0-preview.1 reference Axiotypic versions that are only on GitHub Packages. Their API
-      # comes from Indelvi's source, so build them against the current Axiotypic release instead.
-      $props = "$source/Directory.Packages.props"
-      $legacy = [xml](Get-Content -LiteralPath $props -Raw)
-      if (!$legacy.SelectSingleNode('/Project/PropertyGroup/AxiotypicVersion')) {
-        $pins = $legacy.SelectNodes("/Project/ItemGroup/PackageVersion[starts-with(@Include, 'Axiotypic.')]")
-        foreach ($pin in $pins) { $pin.SetAttribute('Version', $properties['AxiotypicVersion']) }
-        $legacy.Save($props)
-      }
       $sources[$revision] = $source
     }
     $project = "$($sources[$revision])/observations/src/$id/$id.csproj"

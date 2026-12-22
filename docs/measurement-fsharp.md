@@ -7,11 +7,9 @@ On the way back, `UnitBindings.inExact` checks the conversion before returning a
 measured decimal.
 
 Each example is a complete `Program.fs` for a .NET 11 console project. The examples fail if the
-observed results change. They follow the source tree: `Indelvi.Observations.Exchange` is not yet
-published, and the published `Indelvi.Observations.Numerics` `0.2.0-preview.1` predates it. Until
-the next release, reference the Exchange and Numerics projects from a clone of this repository,
-restored as its [dependencies](../README.md#dependencies) describe. Take the F# dependencies from
-[the package decisions](measurement-plan.md#package-decisions) and run `dotnet run` in the project
+observed results change. Reference the Indelvi packages at `0.3.0-preview.1` or later from
+[Indelvi's feed](versioning.md#use-the-feed), and take the F# dependencies from
+[the package decisions](measurement-plan.md#package-decisions). Run `dotnet run` in the project
 directory.
 
 ## Record seconds and exchange minutes

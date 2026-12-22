@@ -7,17 +7,16 @@
   </PropertyGroup>
   <ItemGroup>
     <!-- Every package, at the repository version. List dependencies first: releases publish them in this
-         order. BaselineVersion is the package's most recent published version. Releases before the
-         repository shared one version have family tags, or none, so their pins record the source commit. -->
-    <PackageVersion Include="Indelvi.Observations.Abstractions" Version="$(IndelviVersion)" BaselineVersion="0.1.0"
-                    BaselineCommit="24aa0f9a638307c1374759424b30934d2f2d2835" />
-    <PackageVersion Include="Indelvi.Observations" Version="$(IndelviVersion)" BaselineVersion="0.2.0-preview.1"
-                    BaselineCommit="cad31ea8922ac6524b88e0a60db85f02076ae7d6" />
-    <!-- First release, with the exchange types that Indelvi.Observations 0.2.0-preview.1 held. -->
-    <PackageVersion Include="Indelvi.Observations.Exchange" Version="$(IndelviVersion)" />
+         order. BaselineVersion is the package's most recent published version, built from its v<version> tag.
+         A release without a tag needs BaselineCommit, the full source commit in its published manifest. -->
+    <PackageVersion Include="Indelvi.Observations.Abstractions" Version="$(IndelviVersion)"
+                    BaselineVersion="0.3.0-preview.1" />
+    <PackageVersion Include="Indelvi.Observations" Version="$(IndelviVersion)" BaselineVersion="0.3.0-preview.1" />
+    <PackageVersion Include="Indelvi.Observations.Exchange" Version="$(IndelviVersion)"
+                    BaselineVersion="0.3.0-preview.1" />
     <PackageVersion Include="Indelvi.Observations.Numerics" Version="$(IndelviVersion)"
-                    BaselineVersion="0.2.0-preview.1" BaselineCommit="cad31ea8922ac6524b88e0a60db85f02076ae7d6" />
+                    BaselineVersion="0.3.0-preview.1" />
     <PackageVersion Include="Indelvi.Observations.EntityFrameworkCore" Version="$(IndelviVersion)"
-                    BaselineVersion="0.2.0" BaselineCommit="9d0d88c1c35d9f2370394608275efbb254f0a945" />
+                    BaselineVersion="0.3.0-preview.1" />
   </ItemGroup>
 </Project>

@@ -226,20 +226,11 @@ breaking change unless the project's `CompatibilitySuppressions.xml` accepts it.
 entry, describe the change in the GitHub release, and regenerate the file by packing with
 `-p:ApiCompatGenerateSuppressionFile=true` and the validator's baseline options.
 
-| Package | Baseline | Source |
-| --- | --- | --- |
-| Abstractions | `0.1.0` | Commit `24aa0f9`, tagged `observations/v0.1.0` |
-| Observations | `0.2.0-preview.1` | Commit `cad31ea`, tagged `observations/v0.2.0-preview.1` |
-| Exchange | None | First release |
-| Numerics | `0.2.0-preview.1` | Commit `cad31ea`, tagged `observations/v0.2.0-preview.1` |
-| EntityFrameworkCore | `0.2.0` | Commit `9d0d88c` from the published package manifest |
-
-These releases came before the packages shared a version. Their
-[pins](../observations/test/PackageConsumers/Directory.Packages.props) record the full
-source commits. They referenced Axiotypic versions that are only on GitHub Packages, so
-the validator builds them against the current Axiotypic release. Their public API comes
-from Indelvi's source. From `0.3.0-preview.1`, each baseline is the previous release, found by
-its `v<version>` tag. The validator also checks each current package's version,
+Each package's baseline is the previous release, `0.3.0-preview.1`, built from its
+`v<version>` tag. The [pins](../observations/test/PackageConsumers/Directory.Packages.props)
+name it as `BaselineVersion`. After each release, a follow-up pull request moves every
+baseline to the new version, as [versioning and releases](versioning.md#publish-a-release)
+describes. The validator also checks each current package's version,
 dependencies, target framework, assembly, XML documentation, license, README,
 symbols and repository commit.
 
