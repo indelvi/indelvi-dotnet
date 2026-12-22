@@ -874,13 +874,46 @@ public readonly struct SpeechSymbolSequence
 
         var normalized = s.ToString().Normalize(NormalizationForm.FormD);
 
-        // 'ç' (U+00E7) is the one strict-IPA symbol with a decomposition, so put it back together. A tilde
-        // overlay (U+0334) sorts before the cedilla (U+0327).
-        normalized = normalized
-            .Replace("c\u0327", "\u00E7", StringComparison.Ordinal)
-            .Replace("c\u0334\u0327", "\u00E7\u0334", StringComparison.Ordinal);
+        return TryParseExact(ComposeCedillas(normalized), out result);
 
-        return TryParseExact(normalized, out result);
+        // 'ç' (U+00E7) is the one strict-IPA symbol with a decomposition, so put it back together. The tilde
+        // overlay (U+0334) is the only IPA mark that sorts before the cedilla (U+0327).
+        static ReadOnlySpan<char> ComposeCedillas(string s)
+        {
+            if (!s.Contains('\u0327', StringComparison.Ordinal))
+            {
+                return s;
+            }
+
+            var chars = new char[s.Length];
+            var length = 0;
+
+            foreach (var c in s)
+            {
+                if (c == '\u0327')
+                {
+                    var letter = length - 1;
+
+                    while (letter >= 0 && chars[letter] == '\u0334')
+                    {
+                        letter--;
+                    }
+
+                    if (letter < 0 || chars[letter] != 'c')
+                    {
+                        // No other letter takes a cedilla, so the text is not IPA.
+                        return s;
+                    }
+
+                    chars[letter] = '\u00E7';
+                    continue;
+                }
+
+                chars[length++] = c;
+            }
+
+            return chars.AsSpan(0, length);
+        }
 
         static bool TryParseExact(ReadOnlySpan<char> s, out SpeechSymbolSequence result)
         {

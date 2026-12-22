@@ -345,10 +345,24 @@ public sealed class SpeechSymbolSequenceTests
     [InlineData("c\u0327", "\u00E7")]
     [InlineData("c\u0327\u0325", "\u00E7\u0325")]
     [InlineData("\u00E7\u0334\u0129", "\u00E7\u0334i\u0303")]
+    [InlineData("\u00E7\u0334\u0334\u0129", "\u00E7\u0334\u0334i\u0303")]
+    [InlineData("c\u0334\u0334\u0334\u0327\u0325", "\u00E7\u0334\u0334\u0334\u0325")]
+    [InlineData("\u00E7c\u0327c\u0129", "\u00E7\u00E7ci\u0303")]
     public void TryParse_WithADecomposition_KeepsCWithCedilla(string text, string expected)
     {
         Assert.True(SpeechSymbolSequence.TryParse(text, CultureInfo.InvariantCulture, out var result));
         Assert.Equal(expected, result.ToString());
+    }
+
+    [Theory]
+    [InlineData("\u0327")]
+    [InlineData("\u0334\u0327")]
+    [InlineData("s\u0327")]
+    [InlineData("c\u0327\u0327")]
+    [InlineData("c\u0334\u0327\u0327\u0129")]
+    public void TryParse_WithACedillaThatIsNotOnC_ReturnsFalse(string text)
+    {
+        Assert.False(SpeechSymbolSequence.TryParse(text, CultureInfo.InvariantCulture, out _));
     }
 
     [Theory]

@@ -51,6 +51,23 @@ public sealed class SpeechSymbolTests
         Assert.True(SpeechSymbol.IsStrictIpaSymbol(symbol));
     }
 
+    [Fact]
+    public void NoConsonantIsBothPulmonicAndNonPulmonic()
+    {
+        Assert.Empty(SpeechSymbol.PulmonicConsonants.Intersect(SpeechSymbol.NonPulmonicConsonants));
+    }
+
+    [Fact]
+    public void TheUvularImplosiveIsANonPulmonicUvularConsonant()
+    {
+        var implosive = SpeechSymbol.VoicedUvularImplosive.Value;
+
+        Assert.Contains(implosive, SpeechSymbol.NonPulmonicConsonants);
+        Assert.Contains(implosive, SpeechSymbol.UvularConsonants);
+        Assert.Contains(implosive, SpeechSymbol.Consonants);
+        Assert.DoesNotContain(implosive, SpeechSymbol.PulmonicConsonants);
+    }
+
     public static TheoryData<char> Consonants => [.. SpeechSymbol.Consonants.Select(c => (char)c)];
 
     public static TheoryData<char> Vowels => [.. SpeechSymbol.Vowels.Select(c => (char)c)];

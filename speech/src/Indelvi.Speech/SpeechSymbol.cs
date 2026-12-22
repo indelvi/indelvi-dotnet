@@ -1767,6 +1767,8 @@ public readonly partial struct SpeechSymbol
         .Union(s_uvularConsonants)
         .Union(s_pharyngealConsonants)
         .Union(s_glottalConsonants)
+        // The uvular consonants include an implosive, 'ʛ', which is not pulmonic.
+        .Except(s_voicedImplosivesConsonants)
         .ToFrozenSet();
 
     private static readonly FrozenSet<uint> s_clicksConsonantsSet = s_clicksConsonants.ToFrozenSet();
