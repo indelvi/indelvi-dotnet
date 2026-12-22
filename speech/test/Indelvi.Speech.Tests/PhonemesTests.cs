@@ -1,0 +1,90 @@
+// Licensed to Indelvi under one or more agreements.
+// Indelvi licenses this file to you under the MIT license.
+
+using static Indelvi.Speech.Phonemes;
+
+namespace Indelvi.Speech;
+
+public sealed class PhonemesTests
+{
+    [Fact]
+    public void EnglishAllIsTheConsonantsAndVowels()
+    {
+        Assert.Equal(50, English.All.Count);
+        Assert.True(English.All.SetEquals(English.Consonants.Union(English.Vowels)));
+    }
+
+    [Fact]
+    public void EnglishAllAbstractionsAreUnique()
+    {
+        Assert.Equal(English.All.Count, English.All.DistinctBy(p => p.Abstraction).Count());
+    }
+
+    [Fact]
+    public void EnglishConsonantsCount()
+    {
+        Assert.Equal(26, English.Consonants.Count);
+    }
+
+    [Fact]
+    public void EnglishConsonantsAreConsonants()
+    {
+        foreach (var p in English.Consonants)
+        {
+            Assert.True(p.IsConsonant, $"{p.Abstraction} not classified as consonant");
+        }
+    }
+
+    [Fact]
+    public void EnglishVowelsCount()
+    {
+        Assert.Equal(24, English.Vowels.Count);
+    }
+
+    [Fact]
+    public void EnglishVowelsAreVowels()
+    {
+        foreach (var p in English.Vowels)
+        {
+            Assert.True(p.IsVowel, $"{p.Abstraction} not classified as vowel");
+        }
+    }
+
+    [Theory]
+    [InlineData("ˈælɪɡˌeɪtɐ")]
+    [InlineData("ˈænɪməlz")]
+    public void WordsStartingWithA(string word)
+    {
+        var transcription = SpeechSymbolSequence.ParseInvariant(word);
+        Assert.True(transcription.StartsWith(English.a.Abstraction, SpeechSymbolSequenceComparison.ConsonantsAndVowels));
+    }
+
+    [Theory]
+    [InlineData("bˈɑːθɹuːm")]
+    [InlineData("blˈækbəɹi")]
+    public void WordsStartingWithB(string word)
+    {
+        var transcription = SpeechSymbolSequence.ParseInvariant(word);
+        Assert.True(transcription.StartsWith(English.b.Abstraction));
+    }
+
+    [Theory]
+    [InlineData("kˈæbɪdʒ")]
+    [InlineData("kˈeɪks")]
+    public void WordsStartingWithK(string word)
+    {
+        var transcription = SpeechSymbolSequence.ParseInvariant(word);
+        Assert.True(transcription.StartsWith(English.k.Abstraction));
+    }
+
+    [Theory]
+    [MemberData(nameof(WordTranscriptions))]
+    public void InitialSoundsArePhonemes(string word)
+    {
+        var sequence = SpeechSymbolSequence.ParseInvariant(word);
+        var initialSound = sequence.GetInitialSound();
+        Assert.Contains(English.All, p => p.Abstraction == initialSound || p.Allophones.Contains(initialSound));
+    }
+
+    public static TheoryData<string> WordTranscriptions => TranscriptionData.Words;
+}

@@ -11,6 +11,8 @@
          A release without a tag needs BaselineCommit, the full source commit in its published manifest. -->
     <PackageVersion Include="Indelvi.Observations.Abstractions" Version="$(IndelviVersion)"
                     BaselineVersion="0.3.0-preview.1" />
+    <!-- No release includes this package yet, so it has no baseline. -->
+    <PackageVersion Include="Indelvi.Speech" Version="$(IndelviVersion)" />
     <PackageVersion Include="Indelvi.Observations" Version="$(IndelviVersion)" BaselineVersion="0.3.0-preview.1" />
     <PackageVersion Include="Indelvi.Observations.Exchange" Version="$(IndelviVersion)"
                     BaselineVersion="0.3.0-preview.1" />

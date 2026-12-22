@@ -104,6 +104,15 @@ languageSettings:
       # An escape such as `n runs into the word after it.
       - /`[0abefnrtv]/g
 overrides:
+  - filename:
+      - speech/**
+      - observations/test/PackageConsumers/Speech.Tests/**
+    ignoreWords:
+      # The Latin letters of the phonetic alphabet, which has its own letter g.
+      - abcdefhijklmnopqrstuvwxyz
+    ignoreRegExpList:
+      # A transcription: a word with a phonetic letter, a modifier letter or a combining mark.
+      - /[\p{L}\p{M}]*[æðøœŋβθχⱱ\u0250-\u036f][\p{L}\p{M}]*/gu
   - filename: .editorconfig
     ignoreRegExpList:
       # Section headers list file extensions.

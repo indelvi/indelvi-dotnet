@@ -75,6 +75,15 @@ foreach ($extra in @('FSharp.Core', 'Axiotypic.Numerics', 'Microsoft.EntityFrame
   Assert-Rejection $recording '*Unexpected dependency graph*'
   $libraries.Remove("$extra/$prior")
 }
+$speech = @{ "$id.Abstractions/$prior" = @{ type = 'package' }; "Indelvi.Speech/$next" = @{ type = 'package' } }
+$versions['Indelvi.Speech'] = $next
+$speaking = { Assert-ConsumerGraph -Libraries $speech -Consumer 'Speech.Tests' -Versions $versions }
+& $speaking
+foreach ($extra in @($id, 'Axiotypic.Numerics', 'Microsoft.EntityFrameworkCore')) {
+  $speech["$extra/$next"] = @{ type = 'package' }
+  Assert-Rejection $speaking '*Unexpected dependency graph*'
+  $speech.Remove("$extra/$next")
+}
 $libraries["$id/$next"].type = 'project'
 Assert-Rejection $recording '*non-package reference*'
 

@@ -55,10 +55,18 @@ try {
     "$core.Exchange" = $values + $exchange + $core
     "$core.EntityFrameworkCore" = $values + "$core.Abstractions" + 'Microsoft.EntityFrameworkCore'
     "$core.Numerics" = $values + $exchange + "$core.Exchange" + 'Axiotypic.Measurements.Numerics' +
-                        'Axiotypic.Numerics' + 'System.Numerics.Tensors'
+                        'Axiotypic.Numerics' + 'Axiotypic.Collections' + 'System.Numerics.Tensors'
+    'Indelvi.Speech' = $values + "$core.Abstractions" + 'Axiotypic.Collections' + 'Axiotypic.Globalization'
   }
-  $projects = @(Get-ChildItem observations/src/*/*.csproj | Select-Object -ExpandProperty BaseName)
-  if ((Compare-Object $projects $packages.Include) -or (Compare-Object $projects @($dependencies.Keys))) {
+  $families = @('observations', 'speech')
+  $projects = @{}
+  foreach ($family in $families) {
+    foreach ($file in Get-ChildItem "$family/src/*/*.csproj") {
+      $projects.Add($file.BaseName, "$family/src/$($file.BaseName)/$($file.Name)")
+    }
+  }
+  $ids = @($projects.Keys)
+  if ((Compare-Object $ids $packages.Include) -or (Compare-Object $ids @($dependencies.Keys))) {
     throw 'Every library must have a version and dependency contract.'
   }
 
@@ -115,7 +123,7 @@ try {
       Expand-Archive -LiteralPath "$source.zip" -DestinationPath $source
       $sources[$revision] = $source
     }
-    $project = "$($sources[$revision])/observations/src/$id/$id.csproj"
+    $project = "$($sources[$revision])/$($projects[$id])"
     Restore-Project -Project $project -ConfigFile $configFile
     $pack = @('pack', $project, '-c', 'Release', '--no-restore', '-o', "$work/baseline", '--verbosity', 'quiet')
     Invoke-DotNet @pack
@@ -123,7 +131,7 @@ try {
     Write-Output "Baseline $id $baseline from $revision"
   }
 
-  Restore-Project -Project 'observations/observations.slnf' -ConfigFile $configFile
+  foreach ($family in $families) { Restore-Project -Project "$family/$family.slnf" -ConfigFile $configFile }
   $builtFiles = @{}
   $releaseFiles = @{}
   $hasUnchangedVersions = $false
@@ -131,8 +139,12 @@ try {
     $id = $package.Include
     $options = @('-p:EnablePackageValidation=true')
     if ($baselines[$id]) { $options += "-p:PackageValidationBaselinePath=$($baselines[$id])" }
-    Invoke-DotNet pack "observations/src/$id/$id.csproj" -c Release --no-restore -o $current --verbosity quiet @options
-    Assert-Package -Directory $current -Id $id -Versions $versions -Dependencies $dependencies[$id] -Commit $commit
+    Invoke-DotNet pack $projects[$id] -c Release --no-restore -o $current --verbosity quiet @options
+    $contents = @{
+      Directory = $current; Id = $id; Versions = $versions; Dependencies = $dependencies[$id]; Commit = $commit
+      Notices = Test-Path "$(Split-Path $projects[$id])/THIRD-PARTY-NOTICES.txt"
+    }
+    Assert-Package @contents
     $builtFiles[$id] = "$current/$id.$version.nupkg"
     $releaseFiles[$id] = $builtFiles[$id]
     if ($version -eq $package.GetAttribute('BaselineVersion')) {

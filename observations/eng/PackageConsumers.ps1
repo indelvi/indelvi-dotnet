@@ -30,7 +30,7 @@ function Invoke-ConsumerTest {
   param(
     [string] $Work, [string] $ConfigFile,
     [hashtable] $Versions, [hashtable] $ExpectedFiles,
-    [string[]] $Apps = @('Recording.Tests', 'Exchange.Tests', 'Analysis.Tests', 'Persistence.Tests')
+    [string[]] $Apps = @('Recording.Tests', 'Exchange.Tests', 'Analysis.Tests', 'Persistence.Tests', 'Speech.Tests')
   )
   $build = Join-Path $work 'consumers'
   $consumers = Join-Path $PSScriptRoot '../test/PackageConsumers'
@@ -58,7 +58,7 @@ function Invoke-ConsumerTest {
     $publish = @('publish', $project, '-c', 'Release', '--no-restore', '--artifacts-path', $build,
                  '-o', $output, '--verbosity', 'quiet')
     Invoke-DotNet @publish
-    if ($app -in @('Recording.Tests', 'Exchange.Tests')) {
+    if ($app -in @('Recording.Tests', 'Exchange.Tests', 'Speech.Tests')) {
       $executable = if ($IsWindows) { "$output/$app.exe" } else { "$output/$app" }
       & $executable
       if ($LASTEXITCODE) { throw "Trimmed consumer $app failed." }

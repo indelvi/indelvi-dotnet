@@ -10,6 +10,7 @@ Indelvi licenses the code under the [MIT license](LICENSE).
 | Directory | Family |
 | --- | --- |
 | [Observations](observations/README.md) | Measures, observation values, identifiers, JSON support, Axiotypic exchange and optional Numerics and EF Core adapters |
+| [Speech](speech/README.md) | International Phonetic Alphabet symbols, speech sounds, transcriptions and English phonemes |
 
 See the [Observations packages](docs/measurement-plan.md#package-decisions)
 for their dependencies. The [API guide](docs/observations.md)
@@ -119,8 +120,9 @@ Studio reads too. Add a keyword, tool name or file type to `cspell.yaml`.
 - **Collections are read-only interfaces.** A public member returns a list as `IReadOnlyList<T>`, a set as
   `IReadOnlySet<T>` and a map as `IReadOnlyDictionary<TKey, TValue>`, over an object that callers cannot
   modify. The interface hides the implementation, and unlike `ImmutableArray<T>` it has no default value
-  that throws. The exception is the `All` property of an enumerated value, which keeps
-  `IReadOnlyCollection<T>` because Axiotypic's `IEnumeratedValue<T>` declares it.
+  that throws. There are two exceptions. The `All` property of an enumerated value keeps
+  `IReadOnlyCollection<T>` because Axiotypic's `IEnumeratedValue<T>` declares it. `Phoneme.Allophones` is
+  Axiotypic's `ReadOnlyValueSet<T>`, which callers can set with a collection expression.
 
 ## Before going public
 

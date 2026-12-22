@@ -1,0 +1,391 @@
+// Licensed to Indelvi under one or more agreements.
+// Indelvi licenses this file to you under the MIT license.
+
+using System.Text.Json;
+
+namespace Indelvi.Speech;
+
+public sealed class SpeechSymbolSequenceTests
+{
+    [Theory]
+    [InlineData("ˈeəɹəplˌeɪn", false, "eə")]
+    [InlineData("lˈɒlɪpˌɒp", true, "l")]
+    [InlineData("dɹˈɪŋkɪŋ", true, "d")]
+    [InlineData("mˈɒp", true, "m")]
+    [InlineData("təmˈɑːtəʊ", true, "t")]
+    [InlineData("ɹˈæbɪt", true, "ɹ")]
+    [InlineData("ˌæftɜ˞ˈnun", true, "ˌæ")]
+    [InlineData("ˈɑːnsɐ", true, "ˈɑː")]
+    [InlineData("ˌæftɜ˞ˈnun", false, "æ")]
+    [InlineData("ˈɑːnsɐ", false, "ɑː")]
+    [InlineData("flˈæɡ", false, "f")]
+    [InlineData("ˈdɹɪŋkɪŋ", false, "d")]
+    [InlineData("ˈdɹɪŋkɪŋ", true, "ˈd")]
+    [InlineData("ɡlˈɑːs", true, "ɡ")]
+    [InlineData("θɹˈəʊɪŋ", true, "θ")]
+    [InlineData("tʃˈiːz", true, "tʃ")]
+    [InlineData("ʃˈɒpɪŋ", true, "ʃ")]
+    [InlineData("ɜ˞ˈaʊnd", true, "ɜ˞")]
+    [InlineData("ˈɬædɜ˞", false, "ɬ")]
+    [InlineData("ˈɬædɜ˞", true, "ˈɬ")]
+    public void GetInitialSound(string sequence, bool includeInitialStressMarkers, string expected)
+    {
+        var transcription = SpeechSymbolSequence.ParseInvariant(sequence);
+        var expectedSound = SpeechSound.ParseInvariant(expected);
+        var initialSound = transcription.GetInitialSound(includeInitialStressMarkers);
+        Assert.Equal(expectedSound, initialSound);
+    }
+
+    [Fact]
+    public void CanCastMemoryToChar()
+    {
+        var transcription = SpeechSymbolSequence.Parse("dɹˈɪŋkɪŋ", CultureInfo.InvariantCulture);
+        var chars = transcription.AsCharSpan();
+        Assert.Equal("dɹˈɪŋkɪŋ", new(chars));
+    }
+
+    [Theory]
+    [InlineData("lˈɒlɪpˌɒp", "lˈɒlɪpˌɒp")]
+    [InlineData("lɒlɪpˌɒp", "lˈɒlɪpˌɒp")]
+    [InlineData("lˈɒlɪpˌɒp", "lɒlɪpˌɒp")]
+    [InlineData("lˈɒlɪpˌɒp", "lɒlɪpɒp")]
+    [InlineData("lɒlɪpɒp", "lˈɒlɪpˌɒp")]
+    public void EqualsConsonantsAndVowels(string t1, string t2)
+    {
+        var transcription1 = SpeechSymbolSequence.Parse(t1, CultureInfo.InvariantCulture);
+        var transcription2 = t2.AsSpan();
+        Assert.True(transcription1.Equals(transcription2, SpeechSymbolSequenceComparison.ConsonantsAndVowels));
+    }
+
+    [Theory]
+    [InlineData("lˈɒlɪpˌp", "lˈɒlɪpˌɒp")]
+    [InlineData("lɒlɪpˌɒp", "lˈɒɪpˌɒp")]
+    [InlineData("lˈɒlɪpˌɒp", "lɒlpˌɒp")]
+    [InlineData("lˈɒlɪˌɒp", "lɒlɪpɒp")]
+    [InlineData("lɒlɪpɒp", "lˈɒpˌɒp")]
+    public void NotEqualsConsonantsAndVowels(string t1, string t2)
+    {
+        var transcription1 = SpeechSymbolSequence.Parse(t1, CultureInfo.InvariantCulture);
+        var transcription2 = t2.AsSpan();
+        Assert.False(transcription1.Equals(transcription2, SpeechSymbolSequenceComparison.ConsonantsAndVowels));
+    }
+
+    [Theory]
+    [InlineData("hˈɛlɪkˌɒptɐ", "h", 0)]
+    [InlineData("hˈɛlɪkˌɒptɐ", "ɒptɐ", 7)]
+    [InlineData("hˈɛlɪkˌɒptɐ", "hˈɛlɪkˌɒptɐ", 0)]
+    [InlineData("hˈɛlɪkˌɒptɐ", "ˌ", 6)]
+    [InlineData("hˈɛlɪkˌɒptɐ", "ɐ", 10)]
+    public void IndexOf(string t1, string t2, int expected)
+    {
+        var transcription1 = SpeechSymbolSequence.Parse(t1, CultureInfo.InvariantCulture);
+        var transcription2 = SpeechSymbolSequence.Parse(t2, CultureInfo.InvariantCulture);
+        Assert.Equal(expected, transcription1.IndexOf(transcription2));
+    }
+
+    [Theory]
+    [InlineData("hˈɛlɪkˌɒptɐ", "h", 0)]
+    [InlineData("hˈɛlɪkˌɒptɐ", "ɒptɐ", 7)]
+    [InlineData("hˈɛlɪkˌɒptɐ", "hˈɛlɪkˌɒptɐ", 0)]
+    [InlineData("hˈɛlɪkˌɒptɐ", "ˌ", 6)]
+    [InlineData("hˈɛlɪkˌɒptɐ", "ɐ", 10)]
+    public void IndexOfCharSpan(string t1, string t2, int expected)
+    {
+        var transcription1 = SpeechSymbolSequence.Parse(t1, CultureInfo.InvariantCulture);
+        var transcription2 = t2.AsSpan();
+        Assert.Equal(expected, transcription1.IndexOf(transcription2));
+    }
+
+    [Theory]
+    [InlineData("hˈɛlɪkˌɒptɐ", "h")]
+    [InlineData("hˈɛlɪkˌɒptɐ", "ɒptɐ")]
+    [InlineData("hˈɛlɪkˌɒptɐ", "hˈɛlɪkˌɒptɐ")]
+    [InlineData("hˈɛlɪkˌɒptɐ", "ˌ")]
+    [InlineData("hˈɛlɪkˌɒptɐ", "ɐ")]
+    public void Contains(string t1, string t2)
+    {
+        var transcription1 = SpeechSymbolSequence.Parse(t1, CultureInfo.InvariantCulture);
+        var transcription2 = SpeechSymbolSequence.Parse(t2, CultureInfo.InvariantCulture);
+        Assert.True(transcription1.Contains(transcription2));
+    }
+
+    [Theory]
+    [InlineData("hˈɛlɪkˌɒptɐ", "h")]
+    [InlineData("hˈɛlɪkˌɒptɐ", "ɒptɐ")]
+    [InlineData("hˈɛlɪkˌɒptɐ", "hˈɛlɪkˌɒptɐ")]
+    [InlineData("hˈɛlɪkˌɒptɐ", "ˌ")]
+    [InlineData("hˈɛlɪkˌɒptɐ", "ɐ")]
+    public void ContainsExact(string t1, string t2)
+    {
+        var transcription1 = SpeechSymbolSequence.Parse(t1, CultureInfo.InvariantCulture);
+        var transcription2 = t2.AsSpan();
+        Assert.True(transcription1.Contains(transcription2, SpeechSymbolSequenceComparison.Exact));
+    }
+
+    [Theory]
+    [InlineData("hˈɛlɪkˌɒptɐ", "h")]
+    [InlineData("hˈɛlɪkˌɒptɐ", "ɒptɐ")]
+    [InlineData("hˈɛlɪkˌɒptɐ", "hɛlɪkɒptɐ")]
+    [InlineData("hˈɛlɪkˌɒptɐ", "ɐ")]
+    public void ContainsConsonantsAndVowels(string t1, string t2)
+    {
+        var transcription1 = SpeechSymbolSequence.Parse(t1, CultureInfo.InvariantCulture);
+        var transcription2 = SpeechSymbolSequence.Parse(t2, CultureInfo.InvariantCulture);
+        Assert.True(transcription1.Contains(transcription2, SpeechSymbolSequenceComparison.ConsonantsAndVowels));
+        var overlapping = SpeechSymbolSequence.ParseInvariant("ppɑ");
+        var overlappingTarget = SpeechSymbolSequence.ParseInvariant("pɑ");
+        Assert.Equal(1, overlapping.IndexOf(overlappingTarget.AsSpan(), SpeechSymbolSequenceComparison.ConsonantsAndVowels));
+        Assert.Equal(1, overlapping.IndexOf("pɑ".AsSpan(), SpeechSymbolSequenceComparison.ConsonantsAndVowels));
+    }
+
+    [Theory]
+    [InlineData("hˈɛlɪkˌɒptɐ", "h")]
+    [InlineData("hˈɛlɪkˌɒptɐ", "hˈɛlɪk")]
+    [InlineData("hˈɛlɪkˌɒptɐ", "hˈɛlɪkˌɒptɐ")]
+    [InlineData("hˈɛlɪkˌɒptɐ", "hˈɛlɪkˌɒ")]
+    [InlineData("hˈɛlɪkˌɒptɐ", "hˈ")]
+    public void StartsWith(string t1, string t2)
+    {
+        var transcription1 = SpeechSymbolSequence.Parse(t1, CultureInfo.InvariantCulture);
+        var transcription2 = SpeechSymbolSequence.Parse(t2, CultureInfo.InvariantCulture);
+        Assert.True(transcription1.StartsWith(transcription2));
+    }
+
+    [Theory]
+    [InlineData("hˈɛlɪkˌɒptɐ", "h")]
+    [InlineData("hˈɛlɪkˌɒptɐ", "hˈɛlɪk")]
+    [InlineData("hˈɛlɪkˌɒptɐ", "hˈɛlɪkˌɒptɐ")]
+    [InlineData("hˈɛlɪkˌɒptɐ", "hˈɛlɪkˌɒ")]
+    [InlineData("hˈɛlɪkˌɒptɐ", "hˈ")]
+    public void StartsWithExact(string t1, string t2)
+    {
+        var transcription1 = SpeechSymbolSequence.Parse(t1, CultureInfo.InvariantCulture);
+        var transcription2 = t2.AsSpan();
+        Assert.True(transcription1.StartsWith(transcription2, SpeechSymbolSequenceComparison.Exact));
+    }
+
+    [Theory]
+    [InlineData("hˈɛlɪkˌɒptɐ", "h")]
+    [InlineData("hˈɛlɪkˌɒptɐ", "hɛlɪk")]
+    [InlineData("hɛlɪkɒptɐ", "hˈɛlɪk")]
+    [InlineData("hˈɛlɪkˌɒptɐ", "hˈɛlɪkˌɒ")]
+    [InlineData("hˈɛlɪkˌɒptɐ", "hˈ")]
+    public void StartsWithConsonantsAndVowels(string t1, string t2)
+    {
+        var transcription1 = SpeechSymbolSequence.Parse(t1, CultureInfo.InvariantCulture);
+        var transcription2 = SpeechSymbolSequence.Parse(t2, CultureInfo.InvariantCulture);
+        Assert.True(transcription1.StartsWith(transcription2, SpeechSymbolSequenceComparison.ConsonantsAndVowels));
+    }
+
+    [Theory]
+    [InlineData("hˈɛlɪkˌɒptɐ", "h")]
+    [InlineData("hˈɛlɪkˌɒptɐ", "hɛlɪk")]
+    [InlineData("hɛlɪkɒptɐ", "hˈɛlɪkˌɒptɐ")]
+    [InlineData("hˈɛlɪkˌɒptɐ", "hˈɛlɪkˌɒ")]
+    [InlineData("hˈɛlɪkˌɒptɐ", "hˈ")]
+    public void StartsWithConsonantsAndVowelsCharSpan(string t1, string t2)
+    {
+        var transcription1 = SpeechSymbolSequence.Parse(t1, CultureInfo.InvariantCulture);
+        var transcription2 = t2.AsSpan();
+        Assert.True(transcription1.StartsWith(transcription2, SpeechSymbolSequenceComparison.ConsonantsAndVowels));
+    }
+
+    [Fact]
+    public void StartsWithConsonantsAndVowels_WithNonMatchingSequence_ShouldReturnFalse()
+    {
+        var transcription = SpeechSymbolSequence.Parse("hˈɛlɪkˌɒptɐ", CultureInfo.InvariantCulture);
+        var prefix = SpeechSymbolSequence.Parse("z", CultureInfo.InvariantCulture);
+
+        Assert.False(transcription.StartsWith(prefix, SpeechSymbolSequenceComparison.ConsonantsAndVowels));
+    }
+
+    [Fact]
+    public void StartsWithConsonantsAndVowelsCharSpan_WithNonMatchingSequence_ShouldReturnFalse()
+    {
+        var transcription = SpeechSymbolSequence.Parse("hˈɛlɪkˌɒptɐ", CultureInfo.InvariantCulture);
+
+        Assert.False(transcription.StartsWith("z".AsSpan(), SpeechSymbolSequenceComparison.ConsonantsAndVowels));
+    }
+
+    [Theory]
+    [MemberData(nameof(WordTranscriptions))]
+    public void ParseInvariant(string transcription)
+    {
+        var sequence = SpeechSymbolSequence.ParseInvariant(transcription);
+        Assert.False(sequence.IsEmpty);
+    }
+
+    [Theory]
+    [MemberData(nameof(WordTranscriptions))]
+    public void Equals_SameSymbols_True(string transcription)
+    {
+        var transcription1 = SpeechSymbolSequence.Parse(transcription, CultureInfo.InvariantCulture);
+        var transcription2 = SpeechSymbolSequence.Parse(transcription, CultureInfo.InvariantCulture);
+        Assert.True(transcription1.Equals(transcription2));
+    }
+
+    [Theory]
+    [MemberData(nameof(WordTranscriptions))]
+    public void Equals_SameChars_True(string transcription)
+    {
+        var sequence = SpeechSymbolSequence.Parse(transcription, CultureInfo.InvariantCulture);
+        Assert.True(sequence.Equals(transcription.AsSpan()));
+    }
+
+    [Theory]
+    [MemberData(nameof(WordTranscriptions))]
+    public void TryFormat_Parse_Roundtrip(string transcription)
+    {
+        Span<char> buffer = stackalloc char[128];
+        var sequence = SpeechSymbolSequence.Parse(transcription, CultureInfo.InvariantCulture);
+
+        var formatted = sequence.TryFormat(buffer, out var charsWritten, default, null);
+        Assert.True(formatted);
+
+        var parsed = SpeechSymbolSequence.Parse(buffer[..charsWritten], CultureInfo.InvariantCulture);
+        Assert.Equal(sequence, parsed);
+    }
+
+    [Fact]
+    public void GetRepeatableHashCode_ReturnsExpectedValue()
+    {
+        var value = SpeechSymbolSequence.Parse("hɛlɪkɒptɐ", CultureInfo.InvariantCulture);
+        Assert.Equal(3774544766252701229u, value.GetRepeatableHashCode());
+    }
+
+    [Fact]
+    public void TryParse_WithPrecomposedNfcCharacter_NormalizesToDecomposedStrictIpa()
+    {
+        // U+0129 is 'i' with a tilde in one character, which strict IPA leaves out. Its canonical
+        // decomposition is 'i' and the combining tilde U+0303, which strict IPA includes.
+        var precomposed = "\u0129".AsSpan();
+        var decomposed = SpeechSymbolSequence.Parse("i\u0303", CultureInfo.InvariantCulture);
+
+        Assert.True(SpeechSymbolSequence.TryParse(precomposed, CultureInfo.InvariantCulture, out var fromPrecomposed));
+        Assert.Equal(decomposed, fromPrecomposed);
+    }
+
+    [Fact]
+    public void TryParse_WithLoneSurrogate_ReturnsFalseInsteadOfThrowing()
+    {
+        // string.Normalize throws for text that is not valid UTF-16.
+        Span<char> loneSurrogate = ['\uD800'];
+
+        var result = SpeechSymbolSequence.TryParse(loneSurrogate, CultureInfo.InvariantCulture, out var sequence);
+
+        Assert.False(result);
+        Assert.Equal(default, sequence);
+    }
+
+    [Theory]
+    [InlineData('\uFDD0')]
+    [InlineData('\uFDEF')]
+    [InlineData('\uFFFE')]
+    [InlineData('\uFFFF')]
+    public void TryParse_WithNoncharacter_ReturnsFalseInsteadOfThrowing(char value)
+    {
+        Assert.False(SpeechSymbolSequence.TryParse($"k{value}", CultureInfo.InvariantCulture, out _));
+        Assert.False(SpeechSound.TryParse($"{value}", CultureInfo.InvariantCulture, out _));
+        Assert.False(SpeechTranscription.TryParse($"[{value}]", CultureInfo.InvariantCulture, out _));
+        _ = Assert.Throws<JsonException>(() => JsonSerializer.Deserialize<SpeechSound>($"\"\\u{(int)value:X4}\""));
+    }
+
+    [Theory]
+    [InlineData("\u00E7\u0129", "\u00E7i\u0303")]
+    [InlineData("c\u0327", "\u00E7")]
+    [InlineData("c\u0327\u0325", "\u00E7\u0325")]
+    [InlineData("\u00E7\u0334\u0129", "\u00E7\u0334i\u0303")]
+    public void TryParse_WithADecomposition_KeepsCWithCedilla(string text, string expected)
+    {
+        Assert.True(SpeechSymbolSequence.TryParse(text, CultureInfo.InvariantCulture, out var result));
+        Assert.Equal(expected, result.ToString());
+    }
+
+    [Theory]
+    [InlineData("kæt", "g")]
+    [InlineData("kæt", "GG99")]
+    [InlineData("kæt", "gkæt")]
+    [InlineData("kæt", "kægt")]
+    [InlineData("kæt", "kæt9")]
+    [InlineData("ɡəʊ", "gəʊ")]
+    public void ConsonantsAndVowels_TextThatIsNotIpa_DoesNotMatch(string sequence, string text)
+    {
+        var value = SpeechSymbolSequence.ParseInvariant(sequence);
+
+        Assert.False(value.Equals(text, SpeechSymbolSequenceComparison.ConsonantsAndVowels));
+        Assert.False(value.Contains(text, SpeechSymbolSequenceComparison.ConsonantsAndVowels));
+        Assert.False(value.StartsWith(text, SpeechSymbolSequenceComparison.ConsonantsAndVowels));
+        Assert.Equal(-1, value.IndexOf(text, SpeechSymbolSequenceComparison.ConsonantsAndVowels));
+    }
+
+    [Theory]
+    [InlineData("kæt")]
+    [InlineData("ˈk æ.tʼ")]
+    [InlineData("k\u0301æt\u035C")]
+    public void ConsonantsAndVowels_TextWithMarks_Matches(string text)
+    {
+        var value = SpeechSymbolSequence.ParseInvariant("ˌkæt");
+
+        Assert.True(value.Equals(text, SpeechSymbolSequenceComparison.ConsonantsAndVowels));
+        Assert.True(value.Contains(text, SpeechSymbolSequenceComparison.ConsonantsAndVowels));
+        Assert.True(value.StartsWith(text, SpeechSymbolSequenceComparison.ConsonantsAndVowels));
+        Assert.Equal(1, value.IndexOf(text, SpeechSymbolSequenceComparison.ConsonantsAndVowels));
+    }
+
+    [Fact]
+    public void GetInitialSound_OfTheMaximumLength_CanBeFollowedByAnotherSound()
+    {
+        const string Longest = "aa\u02D0\u0303\u02E5\u02E6\u02E7\u02E8";
+
+        Assert.Equal(SpeechSound.MaxLength, Longest.Length);
+        Assert.Equal(Longest, SpeechSymbolSequence.ParseInvariant(Longest + "s").GetInitialSound().ToString());
+
+        var tooLong = SpeechSymbolSequence.ParseInvariant(Longest + "\u02E9");
+        _ = Assert.Throws<InvalidOperationException>(() => tooLong.GetInitialSound());
+    }
+
+    [Fact]
+    public void EqualsObject_BoxedSpeechSymbolSequence_ReturnsTrueWhenEqual()
+    {
+        var seq1 = SpeechSymbolSequence.ParseInvariant("kæ");
+        var seq2 = SpeechSymbolSequence.ParseInvariant("kæ");
+
+        Assert.True(seq1.Equals((object)seq1));
+        Assert.True(seq1.Equals((object)seq2));
+        Assert.True(Equals(seq1, seq2));
+        Assert.False(seq1.Equals((object)"kæ"));
+    }
+
+    [Fact]
+    public void ConsonantsAndVowels_TrailingDiacriticsEmptyNeedleAndInitialSound_BehaveConsistently()
+    {
+        var seq = SpeechSymbolSequence.ParseInvariant("kæ");
+        var trailingLong = SpeechSymbolSequence.ParseInvariant("kæː");
+        var stressOnly = SpeechSymbolSequence.ParseInvariant("ˈ");
+
+        Assert.True(seq.Contains("kæː".AsSpan(), SpeechSymbolSequenceComparison.ConsonantsAndVowels));
+        Assert.True(seq.Contains(trailingLong, SpeechSymbolSequenceComparison.ConsonantsAndVowels));
+        Assert.True(seq.StartsWith("kæː".AsSpan(), SpeechSymbolSequenceComparison.ConsonantsAndVowels));
+        Assert.True(seq.StartsWith(ReadOnlySpan<char>.Empty, SpeechSymbolSequenceComparison.ConsonantsAndVowels));
+        Assert.Equal(0, seq.IndexOf(stressOnly, SpeechSymbolSequenceComparison.ConsonantsAndVowels));
+
+        Assert.Equal(SpeechSound.Empty, stressOnly.GetInitialSound(includeInitialStressMarkers: false));
+        Assert.Equal(SpeechSound.Empty, stressOnly.GetInitialSound(includeInitialStressMarkers: true));
+    }
+
+    [Fact]
+    public void SpeechSymbol_ConsonantPlaceSets_IncludePalatalAndLabiodentalConsonantsWithoutDuplicates()
+    {
+        Assert.True(SpeechSymbol.IsConsonant('ç'));
+        Assert.True(SpeechSymbol.IsConsonant('ʝ'));
+        Assert.True(SpeechSymbol.IsConsonant('ʋ'));
+        Assert.Contains('ç', SpeechSymbol.PalatalConsonants);
+        Assert.Contains('ʝ', SpeechSymbol.PalatalConsonants);
+        Assert.Contains('ʋ', SpeechSymbol.LabiodentalConsonants);
+        Assert.DoesNotContain('ⱱ', SpeechSymbol.BilabialConsonants);
+        Assert.DoesNotContain('ʃ', SpeechSymbol.AlveolarConsonants);
+        Assert.DoesNotContain('ʒ', SpeechSymbol.AlveolarConsonants);
+    }
+
+    public static TheoryData<string> WordTranscriptions => TranscriptionData.Words;
+}

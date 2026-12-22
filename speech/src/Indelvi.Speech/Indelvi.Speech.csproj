@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFrameworks>$(LibraryTargetFrameworks)</TargetFrameworks>
+    <RootNamespace>Indelvi.Speech</RootNamespace>
+    <!-- SpeechValuesMarshal reads symbols as chars without copying them. -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <Description>International Phonetic Alphabet symbols, speech sounds, transcriptions and phonemes.</Description>
+    <PackageTags>speech;ipa;phonetics;phonemes;transcription</PackageTags>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../../observations/src/Indelvi.Observations.Abstractions/Indelvi.Observations.Abstractions.csproj" />
+    <PackageReference Include="Axiotypic.Collections" />
+    <PackageReference Include="Axiotypic.Globalization" />
+    <PackageReference Include="Axiotypic.Values" />
+    <PackageReference Include="Axiotypic.Values.Generators" PrivateAssets="all" />
+    <PackageReference Include="CommunityToolkit.Diagnostics" />
+    <PackageReference Include="CommunityToolkit.HighPerformance" />
+    <Using Include="CommunityToolkit.Diagnostics" />
+    <!-- Update would match nothing: pack reads the project without a target framework, which has no default items. -->
+    <None Remove="THIRD-PARTY-NOTICES.txt" />
+    <None Include="THIRD-PARTY-NOTICES.txt" Pack="true" PackagePath="/" />
+  </ItemGroup>
+</Project>
