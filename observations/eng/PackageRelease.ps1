@@ -86,7 +86,9 @@ function Get-BaselineCommit {
   Assert-CanonicalVersion $version
   $ref = "refs/tags/$(Get-ReleaseTag $version)"
   if ($commit) {
-    if ($commit -cnotmatch '^[0-9a-f]{40}$') { throw "Use a full source commit for $($Package.Include)." }
+    if ($commit -cnotmatch '^([0-9a-f]{40}|[0-9a-f]{64})$') {
+      throw "Use a full source commit for $($Package.Include)."
+    }
     $ref = $commit
   }
   $revision = git rev-parse --verify --quiet "$ref^{commit}"

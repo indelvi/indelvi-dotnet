@@ -140,8 +140,11 @@ $pin.SetAttribute('BaselineVersion', '0.0.0-unused')
 if ((Get-BaselineCommit $pin) -cne $baselineCommit) { throw 'Expected the pinned commit of an untagged release.' }
 $pin.SetAttribute('BaselineCommit', 'HEAD')
 Assert-Rejection { Get-BaselineCommit $pin } '*full source commit*'
-$pin.SetAttribute('BaselineCommit', ('0' * 40))
-Assert-Rejection { Get-BaselineCommit $pin } '*Missing baseline*'
+# A full commit ID has 40 characters in a SHA-1 repository and 64 in a SHA-256 one.
+foreach ($length in 40, 64) {
+  $pin.SetAttribute('BaselineCommit', ('0' * $length))
+  Assert-Rejection { Get-BaselineCommit $pin } '*Missing baseline*'
+}
 $pin.RemoveAttribute('BaselineCommit')
 Assert-Rejection { Get-BaselineCommit $pin } '*Missing baseline refs/tags/v0.0.0-unused*'
 $pin.SetAttribute('BaselineVersion', '0.1.0')
