@@ -10,15 +10,14 @@
          order. BaselineVersion is the package's most recent published version, built from its v<version> tag.
          A release without a tag needs BaselineCommit, the full source commit in its published manifest. -->
     <PackageVersion Include="Indelvi.Observations.Abstractions" Version="$(IndelviVersion)"
-                    BaselineVersion="0.3.0-preview.1" />
-    <!-- No release includes this package yet, so it has no baseline. -->
-    <PackageVersion Include="Indelvi.Speech" Version="$(IndelviVersion)" />
-    <PackageVersion Include="Indelvi.Observations" Version="$(IndelviVersion)" BaselineVersion="0.3.0-preview.1" />
+                    BaselineVersion="0.3.0-preview.2" />
+    <PackageVersion Include="Indelvi.Speech" Version="$(IndelviVersion)" BaselineVersion="0.3.0-preview.2" />
+    <PackageVersion Include="Indelvi.Observations" Version="$(IndelviVersion)" BaselineVersion="0.3.0-preview.2" />
     <PackageVersion Include="Indelvi.Observations.Exchange" Version="$(IndelviVersion)"
-                    BaselineVersion="0.3.0-preview.1" />
+                    BaselineVersion="0.3.0-preview.2" />
     <PackageVersion Include="Indelvi.Observations.Numerics" Version="$(IndelviVersion)"
-                    BaselineVersion="0.3.0-preview.1" />
+                    BaselineVersion="0.3.0-preview.2" />
     <PackageVersion Include="Indelvi.Observations.EntityFrameworkCore" Version="$(IndelviVersion)"
-                    BaselineVersion="0.3.0-preview.1" />
+                    BaselineVersion="0.3.0-preview.2" />
   </ItemGroup>
 </Project>

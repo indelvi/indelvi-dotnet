@@ -226,7 +226,7 @@ breaking change unless the project's `CompatibilitySuppressions.xml` accepts it.
 entry, describe the change in the GitHub release, and regenerate the file by packing with
 `-p:ApiCompatGenerateSuppressionFile=true` and the validator's baseline options.
 
-Each package's baseline is the previous release, `0.3.0-preview.1`, built from its
+Each package's baseline is the previous release, `0.3.0-preview.2`, built from its
 `v<version>` tag. The [pins](../observations/test/PackageConsumers/Directory.Packages.props)
 name it as `BaselineVersion`. After each release, a follow-up pull request moves every
 baseline to the new version, as [versioning and releases](versioning.md#publish-a-release)
