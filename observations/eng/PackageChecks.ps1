@@ -132,6 +132,8 @@ function Assert-Package {
     foreach ($name in @("$Id.nuspec", 'LICENSE', 'README.md', "lib/net11.0/$Id.dll", "lib/net11.0/$Id.xml")) {
       Assert-ArchiveEntry $package $name
     }
+    # These packages contain data whose license requires a notice.
+    if ($Id -cin @('Indelvi.Speech')) { Assert-ArchiveEntry $package 'THIRD-PARTY-NOTICES.txt' }
     $dlls = @($package.Entries | Where-Object Name -Like '*.dll')
     if ($dlls.Count -ne 1) { throw "Unexpected assemblies in $Id." }
     $metadata = Read-PackageManifest $package $Id
@@ -172,6 +174,10 @@ function Assert-ConsumerGraph {
     'Persistence.Tests' {
       $expected += 'Indelvi.Observations.EntityFrameworkCore'
       $forbidden = '^(FSharp\.Core|Axiotypic\.(Observations|Measurements|Numerics))'
+    }
+    'Speech.Tests' {
+      $expected += 'Indelvi.Speech'
+      $forbidden = '^(FSharp\.Core|Microsoft\.EntityFrameworkCore|Axiotypic\.(Observations|Measurements|Numerics))'
     }
     default { throw "Unknown consumer $Consumer." }
   }

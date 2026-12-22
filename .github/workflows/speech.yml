@@ -1,0 +1,35 @@
+name: Speech
+
+# The full solution runs on Linux. Exercise the family filter on Windows as well.
+on:
+  pull_request:
+    paths:
+      - "speech/**"
+      # The project that Indelvi.Speech references, and its build settings.
+      - "observations/src/Indelvi.Observations.Abstractions/**"
+      - observations/Directory.Build.props
+      - .github/workflows/build.yml
+      - .github/workflows/speech.yml
+      - .editorconfig
+      - "Directory.Build.*"
+      - Directory.Packages.props
+      - Indelvi.slnx
+      - NuGet.config
+      - eng/analyzers.globalconfig
+      - eng/Version.props
+      - global.json
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    uses: ./.github/workflows/build.yml
+    with:
+      windows: true
+      solution: speech/speech.slnf

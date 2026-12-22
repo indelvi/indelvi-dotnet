@@ -58,9 +58,14 @@ jobs:
 
   family:
     needs: version
+    strategy:
+      matrix:
+        solution:
+          - observations/observations.slnf
+          - speech/speech.slnf
     uses: ./.github/workflows/build.yml
     with:
-      solution: observations/observations.slnf
+      solution: ${{ matrix.solution }}
       windows: true
 
   prepare:

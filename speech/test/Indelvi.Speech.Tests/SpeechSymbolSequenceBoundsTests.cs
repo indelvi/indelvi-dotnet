@@ -1,0 +1,95 @@
+// Licensed to Indelvi under one or more agreements.
+// Indelvi licenses this file to you under the MIT license.
+
+namespace Indelvi.Speech;
+
+/// <summary>
+/// Compares sequences that are empty, or that start or end with symbols the
+/// <see cref="SpeechSymbolSequenceComparison.ConsonantsAndVowels"/> comparison ignores.
+/// </summary>
+public sealed class SpeechSymbolSequenceBoundsTests
+{
+    [Fact]
+    public void EqualsConsonantsAndVowels_EmptyVsNonEmpty_ReturnsFalse()
+    {
+        var empty = SpeechSymbolSequence.ParseInvariant(string.Empty);
+        Assert.False(empty.Equals("a".AsSpan(), SpeechSymbolSequenceComparison.ConsonantsAndVowels));
+    }
+
+    [Fact]
+    public void EqualsConsonantsAndVowels_NonEmptyVsEmpty_ReturnsFalse()
+    {
+        var sequence = SpeechSymbolSequence.ParseInvariant("a");
+        Assert.False(sequence.Equals([], SpeechSymbolSequenceComparison.ConsonantsAndVowels));
+    }
+
+    [Fact]
+    public void EqualsConsonantsAndVowels_EmptyVsEmpty_ReturnsTrue()
+    {
+        var empty = SpeechSymbolSequence.ParseInvariant(string.Empty);
+        Assert.True(empty.Equals([], SpeechSymbolSequenceComparison.ConsonantsAndVowels));
+    }
+
+    [Fact]
+    public void EqualsConsonantsAndVowels_OnlyStressMarkers_TreatedAsEmpty()
+    {
+        var stress = SpeechSymbolSequence.ParseInvariant("ˈˌ");
+        Assert.True(stress.Equals([], SpeechSymbolSequenceComparison.ConsonantsAndVowels));
+    }
+
+    [Fact]
+    public void EqualsConsonantsAndVowels_TrailingStressOnBuffer_DoesNotThrow()
+    {
+        var sequence = SpeechSymbolSequence.ParseInvariant("aˈb");
+        Assert.False(sequence.Equals("a".AsSpan(), SpeechSymbolSequenceComparison.ConsonantsAndVowels));
+    }
+
+    [Fact]
+    public void EqualsConsonantsAndVowels_TrailingStressOnChars_DoesNotThrow()
+    {
+        var sequence = SpeechSymbolSequence.ParseInvariant("a");
+        Assert.False(sequence.Equals("aˈb".AsSpan(), SpeechSymbolSequenceComparison.ConsonantsAndVowels));
+    }
+
+    [Fact]
+    public void EqualsConsonantsAndVowels_TrailingStressBothSides_IgnoresMarkers()
+    {
+        var sequence = SpeechSymbolSequence.ParseInvariant("aˈb");
+        Assert.True(sequence.Equals("abˌ".AsSpan(), SpeechSymbolSequenceComparison.ConsonantsAndVowels));
+    }
+
+    [Theory]
+    [InlineData("kæt", "ˈkæt")]
+    [InlineData("ˈkæt", "kæt")]
+    [InlineData("ˌkæt", "kætˈ")]
+    [InlineData("kˌæt", "kæˈt")]
+    public void EqualsConsonantsAndVowels_IgnoresInternalStressMarkers(string lhs, string rhs)
+    {
+        var sequence = SpeechSymbolSequence.ParseInvariant(lhs);
+        Assert.True(sequence.Equals(rhs.AsSpan(), SpeechSymbolSequenceComparison.ConsonantsAndVowels));
+    }
+
+    [Fact]
+    public void TryParse_InvalidCharacter_ReturnsFalse()
+    {
+        var ok = SpeechSymbolSequence.TryParse("abc\0def".AsSpan(), null, out var result);
+        Assert.False(ok);
+        Assert.True(result.IsEmpty);
+    }
+
+    [Fact]
+    public void TryParse_NullString_ReturnsFalse()
+    {
+        var ok = SpeechSymbolSequence.TryParse(null, out var result);
+        Assert.False(ok);
+        Assert.True(result.IsEmpty);
+    }
+
+    [Fact]
+    public void TryParse_EmptyString_ReturnsTrueWithEmptySequence()
+    {
+        var ok = SpeechSymbolSequence.TryParse(string.Empty, out var result);
+        Assert.True(ok);
+        Assert.True(result.IsEmpty);
+    }
+}

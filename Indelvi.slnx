@@ -12,4 +12,8 @@
     <Project Path="observations/test/Indelvi.Observations.Numerics.Tests/Indelvi.Observations.Numerics.Tests.csproj" />
     <Project Path="observations/test/Indelvi.Observations.Tests/Indelvi.Observations.Tests.csproj" />
   </Folder>
+  <Folder Name="/Speech/">
+    <Project Path="speech/src/Indelvi.Speech/Indelvi.Speech.csproj" />
+    <Project Path="speech/test/Indelvi.Speech.Tests/Indelvi.Speech.Tests.csproj" />
+  </Folder>
 </Solution>

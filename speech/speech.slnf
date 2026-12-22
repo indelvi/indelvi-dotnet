@@ -1,0 +1,10 @@
+{
+  "solution": {
+    "path": "../Indelvi.slnx",
+    "projects": [
+      "observations/src/Indelvi.Observations.Abstractions/Indelvi.Observations.Abstractions.csproj",
+      "speech/src/Indelvi.Speech/Indelvi.Speech.csproj",
+      "speech/test/Indelvi.Speech.Tests/Indelvi.Speech.Tests.csproj"
+    ]
+  }
+}

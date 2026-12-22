@@ -75,6 +75,15 @@ foreach ($extra in @('FSharp.Core', 'Axiotypic.Numerics', 'Microsoft.EntityFrame
   Assert-Rejection $recording '*Unexpected dependency graph*'
   $libraries.Remove("$extra/$prior")
 }
+$speech = @{ "$id.Abstractions/$prior" = @{ type = 'package' }; "Indelvi.Speech/$next" = @{ type = 'package' } }
+$versions['Indelvi.Speech'] = $next
+$speaking = { Assert-ConsumerGraph -Libraries $speech -Consumer 'Speech.Tests' -Versions $versions }
+& $speaking
+foreach ($extra in @($id, 'Axiotypic.Numerics', 'Microsoft.EntityFrameworkCore')) {
+  $speech["$extra/$next"] = @{ type = 'package' }
+  Assert-Rejection $speaking '*Unexpected dependency graph*'
+  $speech.Remove("$extra/$next")
+}
 $libraries["$id/$next"].type = 'project'
 Assert-Rejection $recording '*non-package reference*'
 
@@ -97,6 +106,7 @@ $fixture = [xml]@"
   </dependencies>
 </metadata>
 "@
+$speechManifest = "<package>$($fixture.OuterXml.Replace("<id>$id</id>", '<id>Indelvi.Speech</id>'))</package>"
 $manifest = {
   $expected = @{ Id = $id; Versions = $versions; Dependencies = "$id.Abstractions"; Commit = 'fixture' }
   Assert-PackageManifest -Metadata $fixture.metadata @expected
@@ -178,6 +188,27 @@ function Get-PackageFixture {
   } finally { $archive.Dispose() }
   return $stream.ToArray()
 }
+
+# A package whose data needs a notice must contain it.
+$speechPackage = @{ 'Indelvi.Speech.nuspec' = $speechManifest; 'THIRD-PARTY-NOTICES.txt' = 'notice' }
+foreach ($name in @('LICENSE', 'README.md', 'lib/net11.0/Indelvi.Speech.dll', 'lib/net11.0/Indelvi.Speech.xml')) {
+  $speechPackage[$name] = 'fixture'
+}
+$directory = Join-Path ([IO.Path]::GetTempPath()) ([IO.Path]::GetRandomFileName())
+$null = New-Item -ItemType Directory $directory
+try {
+  $path = "$directory/Indelvi.Speech.$next"
+  $assert = {
+    [IO.File]::WriteAllBytes("$path.nupkg", (Get-PackageFixture $speechPackage))
+    $expected = @{ Id = 'Indelvi.Speech'; Versions = $versions; Dependencies = "$id.Abstractions"; Commit = 'fixture' }
+    Assert-Package -Directory $directory @expected
+  }
+  [IO.File]::WriteAllBytes("$path.snupkg", (Get-PackageFixture @{ 'lib/net11.0/Indelvi.Speech.pdb' = 'symbols' }))
+  & $assert
+  $speechPackage.Remove('THIRD-PARTY-NOTICES.txt')
+  Assert-Rejection $assert '*Expected a single nonempty THIRD-PARTY-NOTICES.txt*'
+} finally { Remove-Item -LiteralPath $directory -Recurse }
+
 $content = @{ "$id.nuspec" = 'manifest'; "lib/net11.0/$id.dll" = 'assembly' }
 $packed = $content + @{ '[Content_Types].xml' = 'a'; 'package/services/metadata/core-properties/1.psmdcp' = 'b' }
 $signed = $content + @{
