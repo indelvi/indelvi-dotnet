@@ -34,7 +34,7 @@ and `Axiotypic.Values.Primitives` `0.2.0`, and the `0.2.0-preview.1` previews de
 * The analysis adapter uses `Axiotypic.Measurements.Numerics` and `Axiotypic.Numerics`.
   Recording and migration do not require the adapter.
 * F# callers can add `Axiotypic.Values.FSharp` and, for measured reductions,
-  `Axiotypic.Numerics.FSharp`. The F# tests use `FSharp.Core` `11.0.100`.
+  `Axiotypic.Numerics.FSharp`. The F# tests use `FSharp.Core` `11.0.102`.
   The Indelvi libraries expose the same .NET API to both languages.
 
 ## Adoption order
