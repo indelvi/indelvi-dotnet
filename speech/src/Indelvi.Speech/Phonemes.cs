@@ -219,7 +219,14 @@ public static class Phonemes
         {
             Language = LanguageCode2.English,
             Abstraction = SpeechSound.VoicedPostalveolarAffricate,
-            Allophones = []
+            Allophones =
+            [
+                new(
+                [
+                    SpeechSymbol.VoicedAlveolarPlosive,
+                    SpeechSymbol.VoicedPostalveolarFricative
+                ]),
+            ]
         };
 
         /// <summary>

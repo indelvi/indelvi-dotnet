@@ -86,5 +86,25 @@ public sealed class PhonemesTests
         Assert.Contains(English.All, p => p.Abstraction == initialSound || p.Allophones.Contains(initialSound));
     }
 
+    [Theory]
+    [InlineData("dʒˈʌmp")]
+    [InlineData("d\u0361ʒʌmp")]
+    public void InitialAffricateIsJ(string word)
+    {
+        var initialSound = SpeechSymbolSequence.ParseInvariant(word).GetInitialSound();
+
+        Assert.Equal(English.j, Assert.Single(English.All, p => p.IsMatch(initialSound)));
+    }
+
+    [Theory]
+    [InlineData("tʃˈiːz")]
+    [InlineData("t\u0361ʃiːz")]
+    public void InitialAffricateIsCh(string word)
+    {
+        var initialSound = SpeechSymbolSequence.ParseInvariant(word).GetInitialSound();
+
+        Assert.Equal(English.ch, Assert.Single(English.All, p => p.IsMatch(initialSound)));
+    }
+
     public static TheoryData<string> WordTranscriptions => TranscriptionData.Words;
 }

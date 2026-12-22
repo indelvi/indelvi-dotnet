@@ -36,6 +36,56 @@ public sealed class SpeechSymbolSequenceTests
         Assert.Equal(expectedSound, initialSound);
     }
 
+    [Theory]
+    [InlineData("dʒˈʌmp", false, "dʒ")]
+    [InlineData("ˈdʒəmp", false, "dʒ")]
+    [InlineData("ˈdʒəmp", true, "ˈdʒ")]
+    [InlineData("d\u0361ʒʌmp", false, "d\u0361ʒ")]
+    [InlineData("t\u0361ʃiːz", false, "t\u0361ʃ")]
+    [InlineData("ˈt\u0361ʃiːz", true, "ˈt\u0361ʃ")]
+    [InlineData("t\u0361ʃʰiːz", false, "t\u0361ʃʰ")]
+    [InlineData("t\u0361su", false, "t\u0361s")]
+    [InlineData("t\u032A\u0361s\u032Au", false, "t\u032A\u0361s\u032A")]
+    [InlineData("p\u0361fɛɐt", false, "p\u0361f")]
+    public void GetInitialSound_OfAnAffricate_IsBothConsonants(
+        string sequence, bool includeInitialStressMarkers, string expected)
+    {
+        var initialSound = SpeechSymbolSequence.ParseInvariant(sequence).GetInitialSound(includeInitialStressMarkers);
+
+        Assert.Equal(SpeechSound.ParseInvariant(expected), initialSound);
+    }
+
+    [Fact]
+    public void GetInitialSound_OfAnAffricateWithATieBarBelow_IsBothConsonants()
+    {
+        // The parser does not accept this tie bar, so the sequence is built from symbols.
+        SpeechSymbolSequence sequence =
+        [
+            SpeechSymbol.VoicelessAlveolarPlosive,
+            SpeechSymbol.TieBarBelow,
+            SpeechSymbol.VoicelessPostalveolarFricative,
+            SpeechSymbol.CloseFrontUnrounded,
+        ];
+
+        SpeechSymbolSequence initialSound = sequence.GetInitialSound();
+
+        Assert.Equal(sequence[..3], initialSound);
+    }
+
+    [Theory]
+    [InlineData("dɹˈɛs", "d")]
+    [InlineData("tsuː", "t")]
+    [InlineData("dzeɪ", "d")]
+    [InlineData("t\u0361ʃɹiː", "t\u0361ʃ")]
+    [InlineData("tʃʒiː", "tʃ")]
+    [InlineData("k\u0361pa", "k\u0361")]
+    public void GetInitialSound_OfOtherConsonants_IsTheFirst(string sequence, string expected)
+    {
+        var initialSound = SpeechSymbolSequence.ParseInvariant(sequence).GetInitialSound();
+
+        Assert.Equal(SpeechSound.ParseInvariant(expected), initialSound);
+    }
+
     [Fact]
     public void CanCastMemoryToChar()
     {
