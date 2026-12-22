@@ -28,7 +28,18 @@ try {
   $settings = Join-Path $root 'PSScriptAnalyzerSettings.psd1'
   $count = 0
   foreach ($file in $files) {
-    foreach ($finding in Invoke-ScriptAnalyzer -Path $file -Settings $settings) {
+    # The analyzer's own rules sometimes throw a NullReferenceException, whatever the file contains. Analyze
+    # the file again when they do, up to twice. Any other error stops the run.
+    $findings = $null
+    for ($attempt = 1; $null -eq $findings; $attempt++) {
+      try {
+        $findings = @(Invoke-ScriptAnalyzer -Path $file -Settings $settings)
+      } catch [NullReferenceException] {
+        if ($attempt -eq 3) { throw }
+        Write-Warning "PSScriptAnalyzer crashed on $file. Analyzing it again."
+      }
+    }
+    foreach ($finding in $findings) {
       $count++
       $place = "${file}:$($finding.Line):$($finding.Column)"
       Write-Output "$place $($finding.Severity) $($finding.RuleName) $($finding.Message)"
