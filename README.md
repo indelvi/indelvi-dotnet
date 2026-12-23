@@ -28,12 +28,13 @@ FHIR and xAPI mappings remain future work.
   src/<project>/
   test/<project>.Tests/
   <family>.slnf
-  Directory.Build.props
+  README.md
 ```
 
-- **Build properties.** The family's `Directory.Build.props` imports the root one with `GetPathOfFileAbove`
-  and adds the family's own settings. It never sets a version, because every package has the
-  [repository version](#versions).
+- **README.** Every package in the family includes the family's `README.md`.
+- **Build properties.** The root `Directory.Build.props` sets up every project. A family that needs settings of
+  its own adds a `Directory.Build.props` that imports the root one with `GetPathOfFileAbove`. It never sets a
+  version, because every package has the [repository version](#versions).
 - **Target frameworks.** Libraries target `$(LibraryTargetFrameworks)` unless the family sets its own.
 - **Shared source.** Code that two packages need, but should not publish, goes in `src/Shared` and is
   compiled into each. NuGet can restore different versions of two packages, so one must not use another's
