@@ -6,6 +6,7 @@ using System.Buffers.Binary;
 using System.IO.Hashing;
 using System.Security.Cryptography;
 using System.Text;
+using Axiotypic.Globalization;
 using Axiotypic.Values.Primitives.Runtime.Helpers;
 
 namespace Indelvi.Language;
@@ -54,6 +55,19 @@ public static class LanguageIds
         }
 
         return true;
+    }
+
+    /// <summary>
+    /// Writes the language tag in the standard form of RFC 5646, such as <c>en-GB</c>, so that equal tags give the
+    /// same bytes.
+    /// </summary>
+    /// <param name="language">The language tag.</param>
+    /// <param name="destination">At least <see cref="LanguageTag.MaxSerializedByteLength"/> bytes.</param>
+    /// <returns>The number of bytes written.</returns>
+    internal static int WriteLanguage(LanguageTag language, Span<byte> destination)
+    {
+        _ = language.TryFormat(destination, out var written, "N", CultureInfo.InvariantCulture);
+        return written;
     }
 
     /// <summary>

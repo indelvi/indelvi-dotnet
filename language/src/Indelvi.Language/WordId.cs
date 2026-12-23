@@ -21,9 +21,8 @@ namespace Indelvi.Language;
 /// and its language.
 /// </para>
 /// <para>
-/// The characters of the language tag are used as they are. The tags <c>en-GB</c> and <c>en-gb</c> are equal but
-/// give different identifiers, so write every tag in the same way. <see cref="LanguageTag.ToStringFormatted"/>
-/// returns a tag in the standard form.
+/// The case of the language tag makes no difference, so <c>en-GB</c> and <c>en-gb</c> give the same identifier. Any
+/// other difference does, so <c>en</c> and <c>en-GB</c> give different ones.
 /// </para>
 /// <para>
 /// Two words can give the same identifier, so check that identifiers are unique when you add a word to a
@@ -213,11 +212,14 @@ public readonly partial struct WordId
         }
 
         // Applications store these identifiers, so the hashed bytes must not change:
-        // [meaning, 8 bytes little-endian][word, UTF-8][language, ASCII].
+        // [meaning, 8 bytes little-endian][word, UTF-8][language in its standard form, ASCII].
         Span<byte> meaning = stackalloc byte[sizeof(ulong)];
         BinaryPrimitives.WriteUInt64LittleEndian(meaning, meaningId.ToUInt64());
 
-        return new WordId(LanguageIds.GetHashedIdValue(meaning, word, wordUtf8, ((AsciiString)language).AsBytes()));
+        Span<byte> tag = stackalloc byte[LanguageTag.MaxSerializedByteLength];
+        tag = tag[..LanguageIds.WriteLanguage(language, tag)];
+
+        return new WordId(LanguageIds.GetHashedIdValue(meaning, word, wordUtf8, tag));
     }
 
     /// <inheritdoc/>

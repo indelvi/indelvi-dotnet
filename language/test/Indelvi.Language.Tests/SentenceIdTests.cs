@@ -8,7 +8,7 @@ namespace Indelvi.Language;
 public sealed class SentenceIdTests
 {
     // Applications store these identifiers, so the hashed bytes must not change:
-    // [meaning, decimal digits][language, ASCII][sentence, UTF-8].
+    // [meaning, decimal digits][language in its standard form, ASCII][sentence, UTF-8].
     [Theory]
     [InlineData(100000000001ul, "en-GB", "The cat sat on the mat.", 142127808821ul)]
     [InlineData(500000000042ul, "es-ES", "El gato se sentó en la alfombra.", 849164640725ul)]
@@ -45,18 +45,38 @@ public sealed class SentenceIdTests
             () => SentenceId.FromSentence(new SentenceMeaningId(100000000001ul), default, "Run.")).ParamName);
     }
 
-    // Language tags are equal whatever their case, but their characters are hashed as they are. Changing the case
-    // before the hash would change stored identifiers.
-    [Fact]
-    public void FromSentence_depends_on_the_case_of_the_language_tag()
+    // Applications store the identifiers of tags in the standard form, so they must not change. The same tag in
+    // another case is equal, so it gives the same identifier. In the standard form a region is in uppercase and a
+    // script starts with a capital, but not at the start of a tag or after a part of one letter.
+    [Theory]
+    [InlineData("en", "EN", 175754782316ul)]
+    [InlineData("en-GB", "en-gb", 541315161476ul)]
+    [InlineData("en-GB", "EN-gB", 541315161476ul)]
+    [InlineData("zh-Hant-TW", "ZH-hANT-tw", 195793726440ul)]
+    [InlineData("de-CH-1996", "de-ch-1996", 472554632745ul)]
+    [InlineData("en-CA-x-ca", "en-ca-X-CA", 257872351642ul)]
+    [InlineData("az-Latn-x-latn", "AZ-LATN-X-LATN", 148820402760ul)]
+    [InlineData("x-private", "X-Private", 516981009141ul)]
+    public void FromSentence_ignores_the_case_of_the_language_tag(string standard, string other, ulong expectedId)
     {
         var meaning = new SentenceMeaningId(100000000001ul);
-        var upper = LanguageTag.FromString("en-GB");
-        var lower = LanguageTag.FromString("en-gb");
+        var tag = LanguageTag.FromString(other);
 
-        Assert.Equal(upper, lower);
-        Assert.Equal(541315161476ul, SentenceId.FromSentence(meaning, upper, "Run.").ToUInt64());
-        Assert.Equal(408343745094ul, SentenceId.FromSentence(meaning, lower, "Run.").ToUInt64());
+        Assert.Equal(LanguageTag.FromString(standard), tag);
+        Assert.Equal(expectedId, SentenceId.FromSentence(meaning, LanguageTag.FromString(standard), "Run.").ToUInt64());
+        Assert.Equal(expectedId, SentenceId.FromSentence(meaning, tag, "Run.").ToUInt64());
+    }
+
+    // The longest tag and the longest number of a meaning fill the space for both.
+    [Fact]
+    public void FromSentence_accepts_the_longest_language_tag()
+    {
+        var tag = LanguageTag.FromString("eng-GB-x-abcdefgh-abcdefgh-abcdefgh");
+        Assert.Equal(LanguageTag.MaxLength, tag.ToString().Length);
+
+        var id = SentenceId.FromSentence(new SentenceMeaningId(LanguageIds.MaxIdValue), tag, "Run.");
+
+        Assert.True(SentenceId.IsValidValue(id.ToUInt64()));
     }
 
     // The hashed bytes have no separators, so these two sentences share an identifier. Adding separators would

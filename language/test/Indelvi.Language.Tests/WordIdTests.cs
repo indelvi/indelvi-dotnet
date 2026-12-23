@@ -9,7 +9,7 @@ namespace Indelvi.Language;
 public sealed class WordIdTests
 {
     // Applications store these identifiers, so the hashed bytes must not change:
-    // [meaning, 8 bytes little-endian][word, UTF-8][language, ASCII].
+    // [meaning, 8 bytes little-endian][word, UTF-8][language in its standard form, ASCII].
     [Theory]
     [InlineData(100000000001ul, "run", "en-GB", 472822766454ul)]
     [InlineData(500000000042ul, "correr", "es-ES", 297543461288ul)]
@@ -92,21 +92,36 @@ public sealed class WordIdTests
         Assert.True(WordId.IsValidValue(id.ToUInt64()));
     }
 
-    // Language tags are equal whatever their case, but their characters are hashed as they are. Changing the case
-    // before the hash would change stored identifiers.
-    [Fact]
-    public void FromWord_depends_on_the_case_of_the_language_tag()
+    // Applications store the identifiers of tags in the standard form, so they must not change. The same tag in
+    // another case is equal, so it gives the same identifier. In the standard form a region is in uppercase and a
+    // script starts with a capital, but not at the start of a tag or after a part of one letter.
+    [Theory]
+    [InlineData("en", "EN", 639396317390ul)]
+    [InlineData("en-GB", "en-gb", 472822766454ul)]
+    [InlineData("en-GB", "EN-gB", 472822766454ul)]
+    [InlineData("zh-Hant-TW", "ZH-hANT-tw", 995673050650ul)]
+    [InlineData("de-CH-1996", "de-ch-1996", 458934944682ul)]
+    [InlineData("en-CA-x-ca", "en-ca-X-CA", 338835641712ul)]
+    [InlineData("az-Latn-x-latn", "AZ-LATN-X-LATN", 375085466880ul)]
+    [InlineData("x-private", "X-Private", 600021115466ul)]
+    public void FromWord_ignores_the_case_of_the_language_tag(string standard, string other, ulong expectedId)
     {
         var meaning = new WordMeaningId(100000000001ul);
-        var upper = LanguageTag.FromString("en-GB");
-        var lower = LanguageTag.FromString("en-gb");
+        var tag = LanguageTag.FromString(other);
 
-        Assert.Equal(upper, lower);
-        Assert.Equal(472822766454ul, WordId.FromWord(meaning, "run", upper).ToUInt64());
-        Assert.Equal(880687743434ul, WordId.FromWord(meaning, "run", lower).ToUInt64());
-        Assert.Equal(
-            WordId.FromWord(meaning, "run", upper),
-            WordId.FromWord(meaning, "run", LanguageTag.FromString(lower.ToStringFormatted())));
+        Assert.Equal(LanguageTag.FromString(standard), tag);
+        Assert.Equal(expectedId, WordId.FromWord(meaning, "run", LanguageTag.FromString(standard)).ToUInt64());
+        Assert.Equal(expectedId, WordId.FromWord(meaning, "run", tag).ToUInt64());
+        Assert.Equal(expectedId, WordId.FromWord(meaning, "run"u8, tag).ToUInt64());
+    }
+
+    [Fact]
+    public void FromWord_distinguishes_languages()
+    {
+        var meaning = new WordMeaningId(100000000001ul);
+
+        Assert.NotEqual(
+            WordId.FromWord(meaning, "run", LanguageTag.English), WordId.FromWord(meaning, "run", LanguageTag.EnglishUk));
     }
 
     // The hashed bytes have no separators, so these two words share an identifier. Adding separators would change

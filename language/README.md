@@ -48,9 +48,8 @@ Console.WriteLine(word); // 819665079228
 Console.WriteLine(item); // 965675051366
 ```
 
-- **The content is exact.** A change of case, spelling, language tag or meaning gives another identifier.
-- **Write each language tag in one way.** `en-GB` and `en-gb` are equal tags, but they give different identifiers.
-  `LanguageTag.ToStringFormatted` returns the standard form.
+- **The content is exact.** A change of case, spelling, language or meaning gives another identifier. Only the case of
+  the language tag makes no difference: `en-GB` and `en-gb` give the same identifier, but `en` gives another.
 - **Two items can share an identifier.** The chance that this happens somewhere in a collection is about 0.006% for
   10,000 items, 0.6% for 100,000 and 43% for a million. Check for it when you add an item.
 - **Different kinds can share a number.** A word and a sentence can both be 334926270592, so store the kind of item too.

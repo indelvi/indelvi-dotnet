@@ -19,9 +19,8 @@ namespace Indelvi.Language;
 /// <see cref="FromSentence"/> derives the identifier from the sentence, its meaning and its language.
 /// </para>
 /// <para>
-/// The characters of the language tag are used as they are. The tags <c>en-GB</c> and <c>en-gb</c> are equal but
-/// give different identifiers, so write every tag in the same way. <see cref="LanguageTag.ToStringFormatted"/>
-/// returns a tag in the standard form.
+/// The case of the language tag makes no difference, so <c>en-GB</c> and <c>en-gb</c> give the same identifier. Any
+/// other difference does, so <c>en</c> and <c>en-GB</c> give different ones.
 /// </para>
 /// <para>
 /// Two sentences can give the same identifier, so check that identifiers are unique when you add a sentence to a
@@ -176,14 +175,14 @@ public readonly partial struct SentenceId
         }
 
         // Applications store these identifiers, so the hashed bytes must not change:
-        // [meaning, decimal digits][language, ASCII][sentence, UTF-8].
-        var languageBytes = ((AsciiString)language).AsBytes();
-        Span<byte> prefix = stackalloc byte[SentenceMeaningId.MaxSerializedByteLength + languageBytes.Length];
+        // [meaning, decimal digits][language in its standard form, ASCII][sentence, UTF-8].
+        Span<byte> prefix =
+            stackalloc byte[SentenceMeaningId.MaxSerializedByteLength + LanguageTag.MaxSerializedByteLength];
 
-        _ = meaningId.TryFormat(prefix, out var digits, default, CultureInfo.InvariantCulture);
-        languageBytes.CopyTo(prefix[digits..]);
+        _ = meaningId.TryFormat(prefix, out var written, default, CultureInfo.InvariantCulture);
+        written += LanguageIds.WriteLanguage(language, prefix[written..]);
 
-        return new SentenceId(LanguageIds.GetHashedIdValue(prefix[..(digits + languageBytes.Length)], sentence));
+        return new SentenceId(LanguageIds.GetHashedIdValue(prefix[..written], sentence));
     }
 
     /// <inheritdoc/>
