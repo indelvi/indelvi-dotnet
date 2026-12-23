@@ -14,6 +14,5 @@
     <PackageReference Include="Axiotypic.Values" />
     <PackageReference Include="CommunityToolkit.Diagnostics" />
     <Using Include="CommunityToolkit.Diagnostics" />
-    <InternalsVisibleTo Include="Indelvi.Observations.Exchange.Tests" />
   </ItemGroup>
 </Project>
