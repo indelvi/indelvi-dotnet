@@ -2,6 +2,7 @@
   <ItemGroup>
     <PackageReference Include="Indelvi.Observations.Abstractions" />
     <PackageReference Include="Indelvi.Observations.EntityFrameworkCore" />
+    <PackageReference Include="Indelvi.Speech.EntityFrameworkCore" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" />
   </ItemGroup>
 </Project>

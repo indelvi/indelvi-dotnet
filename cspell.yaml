@@ -113,6 +113,19 @@ overrides:
     ignoreRegExpList:
       # A transcription: a word with a phonetic letter, a modifier letter or a combining mark.
       - /[\p{L}\p{M}]*[æðøœŋβθχⱱ\u0250-\u036f][\p{L}\p{M}]*/gu
+  - filename: language/test/**
+    ignoreWords:
+      # Words in several languages and scripts, which the tests store and identify.
+      - Geschwindigkeitsüberschreitung
+      - Llanfairpwllgwyngyllgogerychwyrn
+      - alfombra
+      - aujourd'hui
+      - aujourd’hui
+      - correr
+      - gato
+      - sentó
+      - переосвидетельствование
+      - ηλεκτροεγκεφαλογράφημα
   - filename: .editorconfig
     ignoreRegExpList:
       # Section headers list file extensions.

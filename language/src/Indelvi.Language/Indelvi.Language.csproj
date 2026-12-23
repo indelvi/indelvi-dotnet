@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFrameworks>$(LibraryTargetFrameworks)</TargetFrameworks>
+    <Description>Identifiers and labels for words, sentences, their meanings, checklist items and signs.</Description>
+    <PackageTags>language;words;sentences;vocabulary;signs</PackageTags>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../../observations/src/Indelvi.Observations.Abstractions/Indelvi.Observations.Abstractions.csproj" />
+    <PackageReference Include="Axiotypic.Globalization" />
+    <PackageReference Include="Axiotypic.Language.Annotations" />
+    <PackageReference Include="Axiotypic.Values" />
+    <PackageReference Include="Axiotypic.Values.Generators" PrivateAssets="all" />
+    <PackageReference Include="CommunityToolkit.Diagnostics" />
+    <PackageReference Include="System.IO.Hashing" />
+    <Using Include="CommunityToolkit.Diagnostics" />
+  </ItemGroup>
+</Project>

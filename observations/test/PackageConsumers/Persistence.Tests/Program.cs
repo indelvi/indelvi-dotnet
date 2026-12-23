@@ -5,18 +5,21 @@ using System;
 using System.Linq;
 using Indelvi.Observations;
 using Indelvi.Observations.EntityFrameworkCore;
+using Indelvi.Speech;
+using Indelvi.Speech.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 
 using var db = new Readings();
 db.Database.OpenConnection();
 db.Database.EnsureCreated();
 var id = ObservationId.FromInt64(42);
-db.Add(new Reading { Id = id, Duration = new Amount(1.5m), Frequency = BehaviorFrequency.Never });
+var sound = SpeechSound.VoicelessPostalveolarAffricate;
+db.Add(new Reading { Id = id, Duration = new Amount(1.5m), Frequency = BehaviorFrequency.Never, Sound = sound });
 db.SaveChanges();
 db.ChangeTracker.Clear();
 
-var result = db.Set<Reading>().Single(row => row.Id == id);
-if (result.Duration.GetAmount() != 1.5m || result.Frequency != BehaviorFrequency.Never)
+var result = db.Set<Reading>().Single(row => row.Id == id && row.Sound == sound);
+if (result.Duration.GetAmount() != 1.5m || result.Frequency != BehaviorFrequency.Never || result.Sound != sound)
 {
     throw new InvalidOperationException("The EF Core converters changed the stored values.");
 }
@@ -26,6 +29,7 @@ internal sealed class Reading
     public ObservationId Id { get; init; }
     public Amount Duration { get; init; }
     public BehaviorFrequency Frequency { get; init; }
+    public SpeechSound Sound { get; init; }
 }
 
 internal sealed class Readings : DbContext
@@ -39,5 +43,6 @@ internal sealed class Readings : DbContext
         reading.Property(x => x.Id).HasConversion(ObservationIdToInt64Converter.Default).ValueGeneratedNever();
         reading.Property(x => x.Duration).HasConversion(AmountToDecimalConverter.Default);
         reading.Property(x => x.Frequency).HasConversion(BehaviorFrequencyToByteConverter.Default);
+        reading.Property(x => x.Sound).HasConversion(SpeechSoundToStringConverter.Default);
     }
 }

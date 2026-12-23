@@ -84,6 +84,21 @@ foreach ($extra in @($id, 'Axiotypic.Numerics', 'Microsoft.EntityFrameworkCore')
   Assert-Rejection $speaking '*Unexpected dependency graph*'
   $speech.Remove("$extra/$next")
 }
+$language = @{ "$id.Abstractions/$prior" = @{ type = 'package' } }
+foreach ($name in @($id, 'Indelvi.Speech', 'Indelvi.Language', 'Indelvi.Language.Observations')) {
+  $versions[$name] = $next
+  $language["$name/$next"] = @{ type = 'package' }
+}
+$recordingLanguage = { Assert-ConsumerGraph -Libraries $language -Consumer 'Language.Tests' -Versions $versions }
+& $recordingLanguage
+foreach ($extra in @("$id.Exchange", 'Axiotypic.Observations', 'Microsoft.EntityFrameworkCore')) {
+  $versions[$extra] = $next
+  $language["$extra/$next"] = @{ type = 'package' }
+  Assert-Rejection $recordingLanguage '*Unexpected dependency graph*'
+  $language.Remove("$extra/$next")
+}
+$language.Remove("Indelvi.Speech/$next")
+Assert-Rejection $recordingLanguage '*Unexpected dependency graph*'
 $libraries["$id/$next"].type = 'project'
 Assert-Rejection $recording '*non-package reference*'
 

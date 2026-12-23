@@ -10,6 +10,7 @@
   <ItemGroup Label="Libraries">
     <PackageVersion Include="Axiotypic.Collections" Version="$(AxiotypicVersion)" />
     <PackageVersion Include="Axiotypic.Globalization" Version="$(AxiotypicVersion)" />
+    <PackageVersion Include="Axiotypic.Language.Annotations" Version="$(AxiotypicVersion)" />
     <PackageVersion Include="Axiotypic.Measurements" Version="$(AxiotypicVersion)" />
     <PackageVersion Include="Axiotypic.Measurements.Numerics" Version="$(AxiotypicVersion)" />
     <PackageVersion Include="Axiotypic.Numerics" Version="$(AxiotypicVersion)" />
