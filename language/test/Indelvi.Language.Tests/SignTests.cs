@@ -23,9 +23,15 @@ public class SignTests
     [InlineData("written:ball")]
     [InlineData("gestured:ball")]
     [InlineData("pictured:ball")]
+    // An accent as a separate character, Hindi, Thai, and a letter beyond U+FFFF.
+    [InlineData("spoken:cafe\u0301")]
+    [InlineData("spoken:\u0939\u093F\u0928\u094D\u0926\u0940")]
+    [InlineData("spoken:\u0E17\u0E35\u0E48")]
+    [InlineData("spoken:\U00020BB7")]
     public void SerializeDeserialize(string signValue)
     {
         var sign = Sign.Parse(signValue, CultureInfo.InvariantCulture);
+        Assert.Equal(signValue, sign.ToString());
         AssertJson.Roundtrip(sign);
     }
 

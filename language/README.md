@@ -113,8 +113,16 @@ a number unless you ask for it, with `ToInt64`, `ToUInt64` or a cast.
 An uninitialized identifier, word or label, such as `default(WordId)`, has no text. Writing one throws
 `InvalidOperationException`. `ToInt64` returns zero for it, and `FromInt64` refuses zero.
 
-A `WordText` has at most 32 characters. It does not accept a word with separate accents or vowel signs, which excludes
-many Hindi and Thai words. The type's documentation has the full rule.
+A `WordText` has at most 32 UTF-16 characters. An accent or vowel sign can be a separate character, as in many Hindi and
+Thai words, and counts toward the limit. A letter beyond U+FFFF counts as two. The type's documentation has the full
+rule.
+
+A stored word can contain a line break, so the type accepts one. Before you create a new word, such as one that a person
+enters, check the text with `WordText.IsValidNewValue`, which refuses a line break.
+
+The library keeps the characters of a word as they are. "é" can be one character or two, and the two forms give
+different words and different identifiers. Call `string.Normalize()` on new text before you create a word, but leave
+stored words as they are.
 
 ## Upgrade from 0.3.0-preview.3
 

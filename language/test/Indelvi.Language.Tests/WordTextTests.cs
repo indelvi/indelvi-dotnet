@@ -123,6 +123,11 @@ public class WordTextTests
         "ice cream",
         "teachers'",
         "{{ child_given_name }}",
+        // Each letter is two characters and four UTF-8 bytes. 16 of them reach the limit, and an encoder that escapes
+        // them writes the most bytes that a word can have.
+        string.Concat(Enumerable.Repeat("\U00020BB7", WordText.MaxSerializedCharLength / 2)),
+        // Hindi for "Hindi", with three vowel signs or marks.
+        "\u0939\u093F\u0928\u094D\u0926\u0940",
     ];
 
     private static readonly JsonSerializerOptions[] s_encoders =
@@ -165,6 +170,19 @@ public class WordTextTests
     [InlineData("ice\ncream")]
     [InlineData("ice  cream")]
     [InlineData("a--b")]
+    // Combining marks: one accent, two on the same letter, and one before an apostrophe.
+    [InlineData("cafe\u0301")]
+    [InlineData("vie\u0323\u0302t")]
+    [InlineData("cafe\u0301's")]
+    // Hindi, Thai and Arabic, with vowel signs and other marks.
+    [InlineData("\u0939\u093F\u0928\u094D\u0926\u0940")]
+    [InlineData("\u0E17\u0E35\u0E48")]
+    [InlineData("\u0643\u064F\u062A\u064F\u0628")]
+    // Letters beyond U+FFFF: alone, first, last, and with a mark that is also beyond U+FFFF.
+    [InlineData("\U00020BB7")]
+    [InlineData("\U00020BB7\u7530")]
+    [InlineData("\u7530\U00020BB7")]
+    [InlineData("\U00020BB7\U000E0100")]
     public void Parse_AcceptsAWord(string value)
     {
         var word = WordText.Parse(value, CultureInfo.InvariantCulture);
@@ -214,15 +232,84 @@ public class WordTextTests
     [InlineData("{{ ab }}")]
     [InlineData("{{abc}}")]
     [InlineData("{{child_subject_given_name_id}}")]
-    // A letter with a separate accent, a vowel sign, and a letter outside the first 65,536 characters of Unicode.
-    [InlineData("cafe\u0301")]
-    [InlineData("\u0939\u093F\u0928\u094D\u0926\u0940")]
-    [InlineData("\U00020BB7")]
+    // A combining mark needs a letter before it.
+    [InlineData("\u0301")]
+    [InlineData("\u0301a")]
+    [InlineData("a'\u0301")]
+    [InlineData("a \u0301b")]
+    [InlineData("a-\u0301b")]
+    [InlineData("a.\u0301")]
+    // A mark that encloses a letter, the two invisible joiners, and an emoji.
+    [InlineData("a\u20DD")]
+    [InlineData("a\u200Cb")]
+    [InlineData("a\u200Db")]
+    [InlineData("a\U0001F600")]
     public void Parse_RefusesOtherText(string value)
+    {
+        AssertRefused(value);
+    }
+
+    // An attribute cannot hold half of a surrogate pair, so these are not in the theory above.
+    [Fact]
+    public void Parse_RefusesHalfOfASurrogatePair()
+    {
+        AssertRefused("a\uD842");
+        AssertRefused("\uDFB7a");
+        AssertRefused("a\uD842b");
+        AssertRefused("\uDFB7\uD842");
+    }
+
+    [Fact]
+    public void Parse_CountsASurrogatePairAsTwoCharacters()
+    {
+        const string letter = "\U00020BB7";
+
+        Assert.Equal(32, WordText.Parse(new string('a', 30) + letter, CultureInfo.InvariantCulture).Length);
+        AssertRefused(new string('a', 31) + letter);
+    }
+
+    private static void AssertRefused(string value)
     {
         Assert.False(WordText.TryParse(value, CultureInfo.InvariantCulture, out _));
         _ = Assert.Throws<FormatException>(() => WordText.Parse(value, CultureInfo.InvariantCulture));
         _ = Assert.Throws<ArgumentOutOfRangeException>(() => new WordText(value));
+    }
+
+    [Theory]
+    [MemberData(nameof(Words))]
+    public void IsValidNewValue_AcceptsAWordOnOneLine(string value)
+    {
+        Assert.True(WordText.IsValidNewValue(value));
+    }
+
+    // A stored word can contain a line break, so only this check refuses one.
+    [Theory]
+    [InlineData('\n')]
+    [InlineData('\v')]
+    [InlineData('\f')]
+    [InlineData('\r')]
+    [InlineData('\u0085')]
+    [InlineData('\u2028')]
+    [InlineData('\u2029')]
+    public void IsValidNewValue_RefusesALineBreak(char lineBreak)
+    {
+        string[] stored = [$"ice{lineBreak}cream", $"{{{{{lineBreak}child_name{lineBreak}}}}}"];
+
+        foreach (var value in stored)
+        {
+            Assert.False(WordText.IsValidNewValue(value));
+            Assert.Equal(value, new WordText(value).ToString());
+            AssertJson.Roundtrip(WordText.Parse(value, CultureInfo.InvariantCulture));
+        }
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("7up")]
+    [InlineData("television ")]
+    public void IsValidNewValue_RefusesTextThatIsNotAWord(string value)
+    {
+        Assert.False(WordText.IsValidNewValue(value));
     }
 
     // Applications store values computed from this hash, so it must not change.
