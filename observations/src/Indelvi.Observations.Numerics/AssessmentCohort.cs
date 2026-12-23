@@ -86,7 +86,7 @@ public sealed class AssessmentCohort<T> where T : notnull, IEquatable<T>
         TargetScheme = targetScheme;
         Eligibility = new bool[batch.Count];
         _exclusions = new AssessmentExclusion?[batch.Count];
-        var records = new Dictionary<(string Source, string Record), int>();
+        var records = new Dictionary<(string Source, string Record), int>(batch.Count);
         for (var i = 0; i < batch.Count; i++)
         {
             var row = batch[i];
