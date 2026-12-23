@@ -139,6 +139,7 @@ public static partial class ObservationExchange
     }
 
     /// <summary>Recovers the complete original context using the registration that imported the answer.</summary>
+    /// <exception cref="ArgumentException">Another registration imported the answer.</exception>
     public static Shared.Observation<TStored> Export<TValue, TStored>(RegisteredMeasure<TValue, TStored> handle,
         ImportedObservation<Observation<TValue>, TStored> imported)
         where TValue : struct, IEquatable<TValue>, IObservationValue where TStored : notnull
@@ -147,6 +148,7 @@ public static partial class ObservationExchange
     }
 
     /// <summary>Recovers the complete original context and target using the importing registration.</summary>
+    /// <exception cref="ArgumentException">Another registration imported the answer.</exception>
     public static Shared.Observation<TStored> Export<TValue, TParam, TStored>(RegisteredMeasure<TValue, TParam, TStored> handle,
         ImportedObservation<Observation<TValue, TParam>, TStored> imported)
         where TValue : struct, IEquatable<TValue>, IObservationValue

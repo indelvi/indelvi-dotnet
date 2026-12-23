@@ -89,9 +89,10 @@ followed by one of two labels.
    consumers again. Last, it creates a GitHub release with generated notes, marked as a pre-release for a
    pre-release version. Every package's release notes link to that page.
 5. Edit the GitHub release to describe breaking changes and how to upgrade.
-6. In a follow-up pull request, set every `BaselineVersion` in the
-   [consumer pins](../observations/test/PackageConsumers/Directory.Packages.props) to the new version, remove each
-   `BaselineCommit` and delete each `CompatibilitySuppressions.xml`.
+6. In a follow-up pull request, set the `BaselineVersion` of every package in the
+   [consumer pins](../observations/test/PackageConsumers/Directory.Packages.props) to the new version, and add one to
+   a package that this release was the first to include. Remove each `BaselineCommit` and delete each
+   `CompatibilitySuppressions.xml`.
 
 Only the job that pushes the packages receives the `FEEDZ_PUBLISH_TOKEN` secret.
 

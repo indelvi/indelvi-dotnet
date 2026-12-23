@@ -11,12 +11,12 @@ namespace Indelvi.Observations;
 
 /// <summary>
 /// An observation records a value observed and the time of the observation, the meaning of which
-/// is defined by a measure and, optionally, one or two parameters.
+/// is defined by a measure and, optionally, a parameter.
 /// </summary>
 /// <remarks>
 /// An observation reads and writes as JSON with its <see cref="MeasureType"/> as the discriminator,
 /// <c>d</c>. The shapes without a parameter are declared here. A shape with a parameter reads and writes
-/// once its library's <see cref="ObservationShapeRegistry"/> modifies the JSON type info.
+/// once an <see cref="ObservationShapeRegistry"/> that includes it modifies the JSON type info.
 /// Use <see cref="ObservationShapeRegistry.CreateJsonOptions"/> to reject duplicate properties.
 /// Every answer must include <c>v</c> and a parameterized answer must also include <c>p</c>,
 /// even when the value or parameter is zero.
@@ -88,7 +88,8 @@ public abstract class Observation : IObservation, IEquatable<Observation>, IRepe
     }
 
     /// <summary>
-    /// Initializes a new observation instance when deserializing.
+    /// Initializes an observation from recorded data, checking its times against each other and against
+    /// <paramref name="timeProvider"/>.
     /// </summary>
     protected Observation(
         ObservationId id,
@@ -307,7 +308,7 @@ public abstract class Observation : IObservation, IEquatable<Observation>, IRepe
     protected abstract object GetValueCore();
 
     /// <summary>
-    /// When overridden in a derived class, returns the boxed first parameter used to implement
+    /// When overridden in a derived class, returns the boxed parameter used to implement
     /// <see cref="IObservation.Parameter"/>, or <see langword="null"/> if the observation has no parameter.
     /// </summary>
     protected abstract object? GetParameterCore();
@@ -321,10 +322,10 @@ public abstract class Observation : IObservation, IEquatable<Observation>, IRepe
     /// <summary>
     /// Gets a hash code for the measurement within the current process.
     /// </summary>
-    /// <returns>A hash code for the measure and any parameters.</returns>
+    /// <returns>A hash code for the measure and any parameter.</returns>
     /// <remarks>
-    /// Observations without parameters hash the <see cref="MeasureId"/>. Derived types with parameters
-    /// include those parameters. Hash collisions do not establish measurement equality.
+    /// An observation without a parameter hashes the <see cref="MeasureId"/>. A derived type with a parameter
+    /// includes it. Hash collisions do not establish measurement equality.
     /// </remarks>
     public int GetMeasurementHashCode()
     {
@@ -336,7 +337,7 @@ public abstract class Observation : IObservation, IEquatable<Observation>, IRepe
     /// When overridden in a derived class, computes the value returned by <see cref="GetMeasurementHashCode"/>.
     /// The default implementation hashes only the <see cref="MeasureId"/>.
     /// </summary>
-    /// <returns>A hash code that identifies the measurement (measure plus any parameters).</returns>
+    /// <returns>A hash code that identifies the measurement (the measure and any parameter).</returns>
     protected virtual int GetMeasurementHashCodeCore()
     {
         return HashCode.Combine(MeasureId);
@@ -358,7 +359,7 @@ public abstract class Observation : IObservation, IEquatable<Observation>, IRepe
     /// <inheritdoc/>
     /// <remarks>
     /// This compares the type, identifier, times and measure. Derived types also compare their value and
-    /// any parameters.
+    /// any parameter.
     /// </remarks>
     public virtual bool Equals([NotNullWhen(true)] Observation? other)
     {
@@ -414,8 +415,7 @@ public abstract class Observation : IObservation, IEquatable<Observation>, IRepe
     }
 
     /// <summary>
-    /// Creates an observation with a single measurement value recorded at a historical
-    /// <paramref name="time"/>; the <see cref="Recorded"/> timestamp is set from
+    /// Creates an observation that was made at an earlier <paramref name="time"/> and is recorded now, by
     /// <see cref="TimeProvider.System"/>.
     /// </summary>
     /// <typeparam name="TValue">The type of the observed value.</typeparam>
@@ -433,8 +433,7 @@ public abstract class Observation : IObservation, IEquatable<Observation>, IRepe
     }
 
     /// <summary>
-    /// Creates an observation with a single measurement value recorded at a historical
-    /// <paramref name="time"/>; the <see cref="Recorded"/> timestamp is obtained from
+    /// Creates an observation that was made at an earlier <paramref name="time"/> and is recorded now, by
     /// <paramref name="timeProvider"/>.
     /// </summary>
     /// <typeparam name="TValue">The type of the observed value.</typeparam>
@@ -483,9 +482,8 @@ public abstract class Observation : IObservation, IEquatable<Observation>, IRepe
     }
 
     /// <summary>
-    /// Creates an observation with a single measurement value and a single parameter, recorded
-    /// at a historical <paramref name="time"/>; the <see cref="Recorded"/> timestamp is set from
-    /// <see cref="TimeProvider.System"/>.
+    /// Creates an observation with a parameter that was made at an earlier <paramref name="time"/> and is
+    /// recorded now, by <see cref="TimeProvider.System"/>.
     /// </summary>
     /// <typeparam name="TValue">The type of the observed value.</typeparam>
     /// <typeparam name="TParam">The type of the parameter.</typeparam>
@@ -506,9 +504,8 @@ public abstract class Observation : IObservation, IEquatable<Observation>, IRepe
     }
 
     /// <summary>
-    /// Creates an observation with a single measurement value and a single parameter, recorded
-    /// at a historical <paramref name="time"/>; the <see cref="Recorded"/> timestamp is obtained
-    /// from <paramref name="timeProvider"/>.
+    /// Creates an observation with a parameter that was made at an earlier <paramref name="time"/> and is
+    /// recorded now, by <paramref name="timeProvider"/>.
     /// </summary>
     /// <typeparam name="TValue">The type of the observed value.</typeparam>
     /// <typeparam name="TParam">The type of the parameter.</typeparam>
@@ -533,7 +530,7 @@ public abstract class Observation : IObservation, IEquatable<Observation>, IRepe
     /// <summary>
     /// Returns a repeatable 64-bit hash that incorporates <see cref="Id"/>, <see cref="Time"/>,
     /// <see cref="Recorded"/> and <see cref="MeasureId"/>. Derived types extend this to also
-    /// include the value and any parameters.
+    /// include the value and any parameter.
     /// </summary>
     public virtual ulong GetRepeatableHashCode()
     {
@@ -565,7 +562,7 @@ public abstract class Observation : IObservation, IEquatable<Observation>, IRepe
 /// is defined by a measure.
 /// </summary>
 /// <remarks>
-/// An example of this type of measure is a yes/no measure of "[subject] can sit unsupported".
+/// For example, a <see cref="Binary"/> value can answer "[subject] can sit unsupported".
 /// </remarks>
 public sealed class Observation<TValue>
     : Observation,
@@ -699,8 +696,8 @@ public sealed class Observation<TValue>
 /// is defined by a measure and a single parameter.
 /// </summary>
 /// <remarks>
-/// An example of this type of measure is a yes/no measure of "[subject] can say [word] independently"
-/// (where [word] is the parameter value).
+/// For example, a <see cref="Binary"/> value can answer "[subject] can say [word] independently", where
+/// [word] is the parameter.
 /// </remarks>
 public sealed class Observation<TValue, TParam>
     : Observation,

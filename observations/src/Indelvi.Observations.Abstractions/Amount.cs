@@ -37,12 +37,16 @@ public readonly partial struct Amount
     /// Initializes a new <see cref="Amount"/> with the specified value.
     /// </summary>
     /// <param name="value">The amount value.</param>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="value"/> is negative or greater than
+    /// <see cref="IObservationValue.MaxAmount"/>.</exception>
     public Amount(decimal value) : this(value, false) { }
 
     /// <summary>
     /// Initializes a new <see cref="Amount"/> from the specified <see cref="Half"/> value.
     /// </summary>
     /// <param name="value">The amount value.</param>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="value"/> is negative.</exception>
+    /// <exception cref="OverflowException"><paramref name="value"/> is infinite or not a number.</exception>
     public Amount(Half value) : this((decimal)value) { }
 
     /// <inheritdoc/>

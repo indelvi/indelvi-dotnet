@@ -10,7 +10,8 @@ namespace Indelvi.Observations;
 /// </summary>
 /// <remarks>
 /// Implement <see cref="ValueType"/> and the getter for that type. The getters throw by default, so
-/// omitting the one that is needed fails only when it is called.
+/// omitting the one that is needed fails only when it is called. A measure or observation accepts only the
+/// value types that a <see cref="MeasureType"/> names.
 /// </remarks>
 public interface IObservationValue
 {

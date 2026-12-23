@@ -1,4 +1,4 @@
-# Release rules shared by the package validator and its negative tests.
+# Release rules shared by the package validator, the publish script and their negative tests.
 Set-StrictMode -Version Latest
 
 function ConvertTo-PackageIdentity {

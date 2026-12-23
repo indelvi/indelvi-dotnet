@@ -252,8 +252,8 @@ package files with the selected builds before running the consumers.
 
 For a disconnected rehearsal, run `./observations/eng/Validate-Packages.ps1 -Offline`.
 The local NuGet cache must already contain the third-party dependencies of every
-baseline and the current build, including the runtime and trimming tools. Use the
-normal authenticated run to verify feed access.
+baseline and the current build, including the runtime and trimming tools. Run without
+`-Offline` to verify feed access.
 
 ### Release the packages
 
@@ -269,8 +269,9 @@ Before a release, also run the guide examples and the
 [F# unit mismatch check](measurement-fsharp.md#check-the-unit-boundary). The solution tests
 pin compact JSON, the default binding manifest, derived identifiers and repeatable hashes.
 Applications can store all four, so changing one is a breaking change. Its release notes
-must say how to migrate stored values. Version `0.3.0-preview.1` changes every repeatable
-hash, because Axiotypic `0.19.0` combines hash codes in order.
+must say how to migrate stored values. Version `0.3.0-preview.1` changes the repeatable
+hash of every observation and `GroundPoint`, because Axiotypic `0.19.0` combines hash codes
+in order. The hash of a single value or identifier did not change.
 
 To choose the version, publish to the feed and update the baselines afterward, follow
 [versioning and releases](versioning.md).

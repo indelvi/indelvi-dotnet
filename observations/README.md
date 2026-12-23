@@ -8,12 +8,12 @@ the time it was observed. The time it was recorded can be later.
 All five packages target .NET 11. They share one version and are released together to
 Indelvi's public feed, `https://f.feedz.io/indelvi/indelvi-dotnet/nuget/index.json`, which
 needs no credentials. Their Axiotypic dependencies come from Axiotypic's public feed,
-`https://f.feedz.io/axiotypic/axiotypic-dotnet/nuget/index.json`. The model and its
-abstractions use the `Indelvi.Observations` namespace.
+`https://f.feedz.io/axiotypic/axiotypic-dotnet/nuget/index.json`. The abstractions, recording
+and exchange packages all use the `Indelvi.Observations` namespace.
 
 | Package | When to use it |
 | --- | --- |
-| `Indelvi.Observations.Abstractions` | Define a value or parameter, or work with the `IMeasure` and `IObservation` interfaces. |
+| `Indelvi.Observations.Abstractions` | Define a parameter, or work with the values, identifiers and the `IMeasure` and `IObservation` interfaces. |
 | `Indelvi.Observations` | Create measures, record observations and read or write them as compact JSON. Depends on the abstractions. |
 | `Indelvi.Observations.Exchange` | Bind measures to Axiotypic definitions, record measured quantities, and exchange or migrate batches. Depends on the recording package and on `Axiotypic.Measurements` and `Axiotypic.Observations`. |
 | `Indelvi.Observations.Numerics` | Select cohorts, align attempts, project values and check coverage before summarizing results. Depends on the exchange package. |
@@ -53,9 +53,10 @@ if (restored is Observation<Count> count)
 }
 ```
 
-Serializing through the base type includes the numeric discriminator. Its JSON property is
-`d` for an observation and `type` for a measure. Observations store times in UTC and write
-them as Unix milliseconds. Both `Observation` and `IObservation` include the recording time
+Serialize through `Observation` or `Measure` to include the numeric discriminator. Its JSON
+property is `d` for an observation and `type` for a measure, and it must come first when read.
+JSON written through `IObservation` has no discriminator. Observations store times in UTC and
+write them as Unix milliseconds. Both `Observation` and `IObservation` include the recording time
 (`r`) for historical observations.
 
 Every compact answer requires `v`. A parameterized answer also requires `p`. An explicit
@@ -66,18 +67,17 @@ With your own options, set `AllowDuplicateProperties` to `false` to prevent a la
 overwriting an earlier one.
 
 An observation needs a valid measure identifier and a time on or after 1 January 2000 UTC.
-Use a named value for `Completeness`, `SpeechClarity` and `YesNo`. Their default is invalid.
-If you define a value type whose default cannot be recorded, implement
-`IObservationValue.IsDefaultValid` to return `false`.
-An observation also refuses an uninitialized parameter that has no identifier, such as a default
+Use a named value for `Completeness` and `SpeechClarity`. Their default is invalid. An
+observation also refuses an uninitialized parameter that has no identifier, such as a default
 `WordId` from `Indelvi.Language`, because its JSON could not be read back.
 
 ## Add a parameter
 
 `ObservationShapeRegistry.Default` provides six value types without parameters. These are
 `Binary`, `BehaviorFrequency`, `Count`, `Amount`, `SpeechClarity` and `Completeness`.
-They are the only value types that a measure or observation can carry. Creating one with
-another value type, such as `YesNo` or `Proportion`, throws `NotSupportedException`.
+They are the only value types that a measure or observation can carry, and `Count` and `Amount`
+cannot take a parameter. Creating one with another combination, or with another value type such
+as `YesNo` or `Proportion`, throws `NotSupportedException`.
 
 To distinguish individual items within a measure, implement `IObservationParameter` and use
 `ObservationShape.Create<TValue, TParam>` with the measure type that names the value and the
@@ -129,8 +129,8 @@ minutes is inexact. Use a finer storage unit or record a separately documented r
 decision. An unbound measure still works with the original local factories and JSON.
 
 For ratings use `MeasureBinding.SpeechClarity`, `Completeness`, `BehaviorFrequency` or
-`Binary`. Use `AbsoluteCount` for counts with implicit unit one. A parameterized rating
-requires its closed shape and a reversible `TargetCodec.Integer` or `TargetCodec.Text`.
+`Binary`. Use `AbsoluteCount` for counts with implicit unit one. A parameterized rating or
+binary answer requires its closed shape and a reversible `TargetCodec.Integer` or `TargetCodec.Text`.
 For example, `word-v1:17` identifies a word in a vocabulary. The case identifies the child.
 
 Supply the expected scope on import from a trusted case mapping. `TryImport` rejects a
@@ -163,7 +163,7 @@ also exchange a batch, compute a measured mean and summarize ordered ratings.
 ## Exchange a batch or dataset
 
 A batch groups attempts for one variable. Keep the expected case and source for each
-position in an independent list. Continuing the duration example with a single case,
+position in an independent list. This example continues from the duration above, with a single case.
 
 ```csharp
 var batch = ObservationExchange.ExportBatch(handle, [local], _ => scope);
@@ -312,6 +312,10 @@ The default converters throw `InvalidOperationException` when a stored value fal
 the model type's range. Counts and amounts can be zero. An observation identifier is from 1
 to 9007199254740991 and a measure identifier is from 100000000001 to 999999999999.
 
+The identifier converters write an uninitialized identifier as zero, because EF Core needs that
+for compiled models. The default converters then refuse to read the row. Add a check constraint
+for the valid range, so that the database rejects the zero when it is written.
+
 ### Binary choices and ratings
 
 | Converter | Provider values |
@@ -357,8 +361,7 @@ can use null as its sentinel.
 
 ## Build and test
 
-After [configuring access to Axiotypic's packages](https://github.com/indelvi/indelvi-dotnet#dependencies),
-run these commands from the repository root.
+Run these commands from the repository root.
 
 ```shell
 dotnet build observations/observations.slnf

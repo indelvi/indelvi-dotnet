@@ -63,6 +63,7 @@ public static partial class ObservationExchange
     /// <summary>Checks a plain batch against an independent list of expected cases and sources.</summary>
     /// <remarks>A null scope rejects just that row. A record conflict rejects every trusted copy.
     /// An incompatible batch definition rejects the batch.</remarks>
+    /// <exception cref="ArgumentException">The batch definition differs from the registered variable.</exception>
     public static BatchImport<Observation<TValue>, TStored> ImportBatch<TValue, TStored>(
         RegisteredMeasure<TValue, TStored> handle, Shared.ObservationBatch<TStored> batch,
         Func<int, ExchangeScope?> scopeForRow)
@@ -79,6 +80,7 @@ public static partial class ObservationExchange
     /// <summary>Checks a targeted batch against independent scopes and the registered target codec.</summary>
     /// <remarks>A null scope rejects just that row. A record conflict rejects every trusted copy.
     /// An incompatible batch definition rejects the batch.</remarks>
+    /// <exception cref="ArgumentException">The batch definition differs from the registered variable.</exception>
     public static BatchImport<Observation<TValue, TParam>, TStored> ImportBatch<TValue, TParam, TStored>(
         RegisteredMeasure<TValue, TParam, TStored> handle, Shared.ObservationBatch<TStored> batch,
         Func<int, ExchangeScope?> scopeForRow)

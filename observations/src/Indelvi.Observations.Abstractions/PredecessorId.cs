@@ -46,6 +46,8 @@ public readonly partial struct PredecessorId
     /// Initializes a new <see cref="PredecessorId"/> from the specified value.
     /// </summary>
     /// <param name="value">The underlying identifier value.</param>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="value"/> is less than
+    /// <see cref="MinIdValue"/> or greater than <see cref="MaxIdValue"/>.</exception>
     public PredecessorId(ulong value) : this(value, false)
     {
     }
@@ -104,6 +106,7 @@ public readonly partial struct PredecessorId
     /// <summary>
     /// Converts a <see cref="long"/> value to a <see cref="PredecessorId"/>.
     /// </summary>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="value"/> is not a valid identifier.</exception>
     public static explicit operator PredecessorId(long value)
     {
         return FromInt64(value);
@@ -161,8 +164,8 @@ public readonly partial struct PredecessorId
     /// Derives a <see cref="PredecessorId"/> from the specified URI.
     /// </summary>
     /// <param name="urn">The URI from which to derive the identifier.</param>
-    /// <remarks>An absolute URI gives the same identifier as <see cref="FromUri(Uri)"/>, however its host, port
-    /// or escaped characters are written. Any other text gives an identifier for the exact text.</remarks>
+    /// <remarks>An absolute URI gives the same identifier as <see cref="FromUri(Uri)"/> gives for that text. Any
+    /// other text gives an identifier for the exact text.</remarks>
     public static PredecessorId FromUri(ReadOnlySpan<char> urn)
     {
         return (PredecessorId)ObservationsHashedId.FromUri(urn, MinIdValue, MaxIdValue);

@@ -11,6 +11,8 @@ namespace Indelvi.Observations.Numerics;
 public static class AssessmentCohort
 {
     /// <summary>Selects attempts for an untargeted measure.</summary>
+    /// <exception cref="ArgumentException">The selection has a target or conflicts with the registration, the batch has another
+    /// definition, or copies of one record differ.</exception>
     public static AssessmentCohort<T> Select<TValue, T>(RegisteredMeasure<TValue, T> handle,
         ObservationBatch<T> batch, AssessmentSelection selection)
         where TValue : struct, IEquatable<TValue>, IObservationValue where T : notnull, IEquatable<T>
@@ -26,6 +28,8 @@ public static class AssessmentCohort
     }
 
     /// <summary>Selects one canonical target using the registered codec.</summary>
+    /// <exception cref="ArgumentException">The selection lacks a valid target or conflicts with the registration, the batch has another
+    /// definition, or copies of one record differ.</exception>
     public static AssessmentCohort<T> Select<TValue, TParam, T>(RegisteredMeasure<TValue, TParam, T> handle,
         ObservationBatch<T> batch, AssessmentSelection selection)
         where TValue : struct, IEquatable<TValue>, IObservationValue
@@ -43,6 +47,7 @@ public static class AssessmentCohort
     }
 
     /// <summary>Projects a numeric decimal cohort into doubles while retaining its exact companion.</summary>
+    /// <exception cref="ProjectionException">The missing policy does not allow an eligible row that has no value.</exception>
     public static ApproximateProjection ProjectDouble(this AssessmentCohort<decimal> cohort,
         string name, MissingPolicy missingPolicy)
     {
@@ -129,6 +134,7 @@ public sealed class AssessmentCohort<T> where T : notnull, IEquatable<T>
     }
 
     /// <summary>Projects the original batch using one eligibility bit per source position.</summary>
+    /// <exception cref="ProjectionException">The missing policy does not allow an eligible row that has no value.</exception>
     public AssessmentProjection<T> Project(string name, MissingPolicy missingPolicy)
     {
         var column = MeasuredColumn.Project(Source, name, missingPolicy, Eligibility);
