@@ -191,11 +191,14 @@ public sealed class ObservationMigrationTests
         var first = Row(1, 90);
         var later = new Observation<Amount>(first.Id, s_time.AddSeconds(1), first.Recorded, s_seconds.Id, first.Value);
         var otherCase = new ExchangeScope("other", s_scope.SourceKey);
-        var preview = plan.DryRun([first, later, Row(2, 30), Row(2, 30), Row(3, 60), Row(3, 90)],
-            i => i switch { 3 => otherCase, 5 => null, _ => s_scope });
+        var otherSource = new ExchangeScope(s_scope.CaseKey, "elsewhere");
+        var preview = plan.DryRun(
+            [first, later, Row(2, 30), Row(2, 30), Row(3, 60), Row(3, 90), Row(4, 60), Row(4, 90)],
+            i => i switch { 3 => otherCase, 5 => null, 7 => otherSource, _ => s_scope });
         Assert.Equal(4, preview.IssueCounts[AssessmentIssueCodes.RecordConflict]);
         Assert.Equal(AssessmentIssueCodes.UnknownScope, preview.Rows[5].Issue!.Code);
-        Assert.Equal(4, Assert.Single(preview.Rows, row => row.Candidate is not null).SourceIndex);
+        Assert.Equal(AssessmentIssueCodes.ScopeMismatch, preview.Rows[7].Issue!.Code);
+        Assert.Equal([4, 6], preview.Rows.Where(row => row.Candidate is not null).Select(row => row.SourceIndex));
     }
 
     [Fact]

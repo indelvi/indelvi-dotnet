@@ -114,6 +114,24 @@ public sealed class CohortTests
     }
 
     [Fact]
+    public void AlignmentNeedsTheSameTarget()
+    {
+        var handle = Clarity();
+        var v = handle.Variable;
+        var batch = ObservationBatch.Create(v,
+            Shared.RecordStored(v, Context("a"), (byte)90), Shared.RecordStored(v, Context("b", "word:2"), (byte)10));
+        AssessmentCohort<byte> WordCohort(string word)
+        {
+            return AssessmentCohort.Select(handle, batch, new("speech", ["child"], _ => true, word));
+        }
+
+        var mapping = new AttemptMap("speech", "speech", (_, _) => "attempt", (_, _) => "attempt");
+        _ = Assert.Single(AssessmentAlignment.Create(WordCohort("word:1"), WordCohort("word:1"), mapping).Rows);
+        _ = Assert.Throws<ArgumentException>("mapping", () =>
+            AssessmentAlignment.Create(WordCohort("word:1"), WordCohort("word:2"), mapping));
+    }
+
+    [Fact]
     public void DistinctWordsAreUnitedAcrossAttemptsAndSessions()
     {
         var handle = Clarity();
