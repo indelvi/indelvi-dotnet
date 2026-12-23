@@ -53,12 +53,12 @@ public readonly record struct Sign
     /// <summary>
     /// The modality of the sign.
     /// </summary>
-    public SignModality Modality { get; init; }
+    public SignModality Modality { get; }
 
     /// <summary>
     /// A <see cref="Word"/> that identifies the sign.
     /// </summary>
-    public WordText Word { get; init; }
+    public WordText Word { get; }
 
     /// <summary>
     /// Parses a <see cref="Sign"/> from the given character span.
@@ -99,12 +99,7 @@ public readonly record struct Sign
     {
         ArgumentNullException.ThrowIfNull(s);
 
-        if (!TryParse(s, provider, out var result))
-        {
-            ThrowHelper.ThrowFormatException("The input is not a sign.");
-        }
-
-        return result;
+        return Parse(s.AsSpan(), provider);
     }
 
     /// <summary>
@@ -135,16 +130,12 @@ public readonly record struct Sign
 
         var i = s.IndexOf(':');
 
-        if (i > 0)
+        if (i > 0
+            && SignModality.TryParse(s[..i], provider, out var modality)
+            && WordText.TryParse(s[(i + 1)..], provider, out var word))
         {
-            if (SignModality.TryParse(s[..i], provider, out var modality))
-            {
-                if (WordText.TryParse(s[(i + 1)..], provider, out var word))
-                {
-                    result = new(modality, word);
-                    return true;
-                }
-            }
+            result = new(modality, word);
+            return true;
         }
 
         result = default;
@@ -189,24 +180,11 @@ public readonly record struct Sign
     /// <inheritdoc/>
     public string ToString(string? format, IFormatProvider? formatProvider)
     {
-        if (this == Empty)
-        {
-            return string.Empty;
-        }
-
-        if (Modality == default || Word == default(WordText))
-        {
-            throw new InvalidOperationException("Cannot format a partially initialized Sign.");
-        }
-
         Span<char> buffer = stackalloc char[MaxSerializedCharLength];
 
-        if (TryFormat(buffer, out var charsWritten, format, formatProvider))
-        {
-            return buffer[..charsWritten].ToString();
-        }
-
-        throw new UnreachableException("The buffer holds every sign.");
+        return TryFormat(buffer, out var charsWritten, format, formatProvider)
+            ? buffer[..charsWritten].ToString()
+            : throw new UnreachableException("The buffer holds every sign.");
     }
 
     /// <summary>
@@ -231,36 +209,22 @@ public readonly record struct Sign
         ReadOnlySpan<char> format,
         IFormatProvider? provider)
     {
+        charsWritten = 0;
+
         if (this == Empty)
         {
-            charsWritten = 0;
             return true;
         }
 
-        if (Modality == default || Word == default(WordText))
+        if (!Modality.TryFormat(destination, out var modalityLength, format, provider)
+            || modalityLength == destination.Length
+            || !Word.TryFormat(destination[(modalityLength + 1)..], out var wordLength, format, provider))
         {
-            charsWritten = 0;
             return false;
         }
 
-        if (Modality.TryFormat(destination, out charsWritten, format, provider))
-        {
-            if (charsWritten >= destination.Length)
-            {
-                charsWritten = 0;
-                return false;
-            }
-
-            destination[charsWritten++] = ':';
-
-            if (Word.TryFormat(destination[charsWritten..], out var wordCharsWritten, format, provider))
-            {
-                charsWritten += wordCharsWritten;
-                return true;
-            }
-        }
-
-        charsWritten = 0;
-        return false;
+        destination[modalityLength] = ':';
+        charsWritten = modalityLength + 1 + wordLength;
+        return true;
     }
 }
