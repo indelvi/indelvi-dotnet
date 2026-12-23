@@ -1,9 +1,10 @@
 name: Publish
 
 # Publishes every package to Indelvi's feed on feedz.io when a release tag, v<version>, is pushed. The tag must be
-# on main and match eng/Version.props, as docs/versioning.md describes. Only the publish job can push, and only the
-# release job can write to the repository. A manual run from main rehearses the release: it checks the version,
-# builds, tests, packs and validates every package, and compares the packages with the feed, but pushes nothing.
+# on main and match eng/Version.props, as docs/versioning.md describes. Only the publish job can push, because the
+# release environment holds the feed's API key and accepts only v* tags. Only the release job can write to the
+# repository. A manual run from main rehearses the release: it checks the version, builds, tests, packs and
+# validates every package, and compares the packages with the feed, but pushes nothing.
 
 on:
   push:
@@ -116,6 +117,7 @@ jobs:
     permissions:
       contents: read
     runs-on: ubuntu-latest
+    environment: release
     env:
       VERSION: ${{ needs.version.outputs.version }}
     steps:

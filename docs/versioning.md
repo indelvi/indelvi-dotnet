@@ -81,6 +81,9 @@ followed by one of two labels.
    git push origin v0.3.0-preview.1
    ```
 
+   Only an organization owner can push a `v*` tag, and the repository's rules stop everyone from moving or deleting
+   one. Check the version and the commit before you push.
+
 4. Check the [Publish workflow](../.github/workflows/publish.yml). It checks that the tag is on `main`, matches
    `eng/Version.props` and advances past every earlier release. It builds and tests the solution, then
    [validates every package](measurement-plan.md#validate-the-packages) against its last release and runs the
@@ -98,13 +101,17 @@ The follow-up pull request must cover every package, including one that was new 
 `BaselineVersion` yet. Until it merges, CI warns that packages are compared with an older API or not at all. The
 next release pull request [fails without it](measurement-plan.md#validate-the-packages).
 
-Only the job that pushes the packages receives the `FEEDZ_PUBLISH_TOKEN` secret.
+The `release` environment holds the `FEEDZ_PUBLISH_TOKEN` secret and accepts only `v*` tags. Only the job that pushes
+the packages uses that environment.
 
 ### Recover from a failed release
 
-- Nothing is pushed until every check passes. If a run fails before the push, fix the problem and release a new
-  version. A tag whose run pushed nothing may be deleted and pushed again on the corrected commit. If you release a
-  new version instead, delete that tag first, because the package checks take the last tag as the last release.
+- Nothing is pushed until every check passes. If a run fails before the push, remove the tag and fix the problem.
+  Then tag the corrected commit, or release a new version. The tag cannot stay, because the package checks take the
+  last tag as the last release.
+- Only an organization owner can remove a tag. In the repository's settings, under Rules, disable the
+  **immutable tags** ruleset, delete the tag and enable the ruleset again. Do this only for a tag whose run pushed
+  nothing.
 - If the push fails partway, rerun the failed jobs on the same run. The rerun reuses the staged archives, skips each
   package that is already on the feed with the same contents and pushes the rest. A package on the feed with
   different contents stops the run before anything else is pushed.
