@@ -1,9 +1,7 @@
 // Licensed to Indelvi under one or more agreements.
 // Indelvi licenses this file to you under the MIT license.
 
-using System.Buffers;
 using System.Runtime.InteropServices;
-using System.Text;
 using System.Text.Json.Serialization;
 using Axiotypic.Globalization;
 using Axiotypic.Values;
@@ -50,7 +48,7 @@ public readonly partial struct SentenceId
     /// </summary>
     public static bool IsValidValue(ulong value)
     {
-        return value is <= LanguageIds.MaxIdValue and >= LanguageIds.MinIdValue;
+        return LanguageIds.IsValidValue(value);
     }
 
     /// <summary>
@@ -59,7 +57,7 @@ public readonly partial struct SentenceId
     /// </summary>
     public static bool IsValidValue(long value)
     {
-        return value is <= ((long)LanguageIds.MaxIdValue) and >= ((long)LanguageIds.MinIdValue);
+        return IsValidValue(unchecked((ulong)value));
     }
 
     /// <summary>
@@ -71,16 +69,7 @@ public readonly partial struct SentenceId
     /// <returns><see langword="true"/> if the value was within the valid range; otherwise <see langword="false"/>.</returns>
     public static bool TryFromInt64(long value, out SentenceId id)
     {
-        if (IsValidValue(value))
-        {
-            id = new SentenceId((ulong)value);
-            return true;
-        }
-        else
-        {
-            id = default;
-            return false;
-        }
+        return TryFromValue(unchecked((ulong)value), out id);
     }
 
     /// <summary>
@@ -91,12 +80,7 @@ public readonly partial struct SentenceId
     /// outside the range of valid <see cref="SentenceId"/> values.</exception>
     public static SentenceId FromInt64(long value)
     {
-        if (!IsValidValue(value))
-        {
-            ThrowHelper.ThrowArgumentOutOfRangeException(nameof(value));
-        }
-
-        return new SentenceId((ulong)value);
+        return FromValue(unchecked((ulong)value));
     }
 
     /// <summary>
@@ -107,12 +91,7 @@ public readonly partial struct SentenceId
     /// outside the range of valid <see cref="SentenceId"/> values.</exception>
     public static SentenceId FromUInt64(ulong value)
     {
-        if (!IsValidValue(value))
-        {
-            ThrowHelper.ThrowArgumentOutOfRangeException(nameof(value));
-        }
-
-        return new SentenceId(value);
+        return FromValue(value);
     }
 
     /// <summary>
@@ -128,10 +107,7 @@ public readonly partial struct SentenceId
     /// </summary>
     public long ToInt64()
     {
-        unchecked
-        {
-            return (long)_value;
-        }
+        return unchecked((long)_value);
     }
 
     /// <summary>
@@ -173,39 +149,15 @@ public readonly partial struct SentenceId
             ThrowHelper.ThrowArgumentOutOfRangeException(nameof(sentence), "A sentence must be provided.");
         }
 
-        var langSpan = ((AsciiString)language).AsBytes();
-
         // Applications store these identifiers, so the hashed bytes must not change:
         // [meaning, decimal digits][language, ASCII][sentence, UTF-8].
-        var length = Encoding.UTF8.GetByteCount(sentence) +
-            20 // max length of UInt64
-            +
-            langSpan.Length;
+        var languageBytes = ((AsciiString)language).AsBytes();
+        Span<byte> prefix = stackalloc byte[SentenceMeaningId.MaxSerializedByteLength + languageBytes.Length];
 
-        byte[]? rented = null;
+        _ = meaningId.TryFormat(prefix, out var digits, default, CultureInfo.InvariantCulture);
+        languageBytes.CopyTo(prefix[digits..]);
 
-        try
-        {
-            var buffer = length > 256
-                ? (rented = ArrayPool<byte>.Shared.Rent(length))
-                : stackalloc byte[length];
-
-            _ = meaningId.TryFormat(buffer, out var bytesWritten, default, CultureInfo.InvariantCulture);
-
-            langSpan.CopyTo(buffer[bytesWritten..]);
-            bytesWritten += langSpan.Length;
-
-            bytesWritten += Encoding.UTF8.GetBytes(sentence, buffer[bytesWritten..]);
-
-            return new SentenceId(LanguageIds.GetHashedIdValue(buffer[..bytesWritten]));
-        }
-        finally
-        {
-            if (rented is not null)
-            {
-                ArrayPool<byte>.Shared.Return(rented);
-            }
-        }
+        return new SentenceId(LanguageIds.GetHashedIdValue(prefix[..(digits + languageBytes.Length)], sentence));
     }
 
     /// <inheritdoc/>

@@ -1,9 +1,7 @@
 // Licensed to Indelvi under one or more agreements.
 // Indelvi licenses this file to you under the MIT license.
 
-using System.Buffers;
 using System.Runtime.InteropServices;
-using System.Text;
 using System.Text.Json.Serialization;
 using Axiotypic.Values;
 using Axiotypic.Values.Primitives;
@@ -49,7 +47,7 @@ public readonly partial struct WordMeaningId
     /// </summary>
     public static bool IsValidValue(ulong value)
     {
-        return value is <= LanguageIds.MaxIdValue and >= LanguageIds.MinIdValue;
+        return LanguageIds.IsValidValue(value);
     }
 
     /// <summary>
@@ -58,7 +56,7 @@ public readonly partial struct WordMeaningId
     /// </summary>
     public static bool IsValidValue(long value)
     {
-        return value is <= ((long)LanguageIds.MaxIdValue) and >= ((long)LanguageIds.MinIdValue);
+        return IsValidValue(unchecked((ulong)value));
     }
 
     /// <summary>
@@ -70,16 +68,7 @@ public readonly partial struct WordMeaningId
     /// <returns><see langword="true"/> if the value was within the valid range; otherwise <see langword="false"/>.</returns>
     public static bool TryFromInt64(long value, out WordMeaningId id)
     {
-        if (IsValidValue(value))
-        {
-            id = new WordMeaningId((ulong)value);
-            return true;
-        }
-        else
-        {
-            id = default;
-            return false;
-        }
+        return TryFromValue(unchecked((ulong)value), out id);
     }
 
     /// <summary>
@@ -90,12 +79,7 @@ public readonly partial struct WordMeaningId
     /// outside the range of valid <see cref="WordMeaningId"/> values.</exception>
     public static WordMeaningId FromInt64(long value)
     {
-        if (!IsValidValue(value))
-        {
-            ThrowHelper.ThrowArgumentOutOfRangeException(nameof(value));
-        }
-
-        return new WordMeaningId((ulong)value);
+        return FromValue(unchecked((ulong)value));
     }
 
     /// <summary>
@@ -106,12 +90,7 @@ public readonly partial struct WordMeaningId
     /// outside the range of valid <see cref="WordMeaningId"/> values.</exception>
     public static WordMeaningId FromUInt64(ulong value)
     {
-        if (!IsValidValue(value))
-        {
-            ThrowHelper.ThrowArgumentOutOfRangeException(nameof(value));
-        }
-
-        return new WordMeaningId(value);
+        return FromValue(value);
     }
 
     /// <summary>
@@ -127,10 +106,7 @@ public readonly partial struct WordMeaningId
     /// </summary>
     public long ToInt64()
     {
-        unchecked
-        {
-            return (long)_value;
-        }
+        return unchecked((long)_value);
     }
 
     /// <summary>
@@ -167,38 +143,10 @@ public readonly partial struct WordMeaningId
             ThrowHelper.ThrowArgumentOutOfRangeException(nameof(label), "A label must be provided.");
         }
 
-        var posSpan = pos.AsBytes();
-        var altPosSpan = altPos is null ? default : altPos.Value.AsBytes();
-
         // Applications store these identifiers, so the hashed bytes must not change:
         // [label, UTF-8][part of speech, ASCII][treebank tag, ASCII].
-        var length = Encoding.UTF8.GetByteCount(label) + posSpan.Length + altPosSpan.Length;
-
-        byte[]? rented = null;
-
-        try
-        {
-            var buffer = length > 256
-                ? (rented = ArrayPool<byte>.Shared.Rent(length))
-                : stackalloc byte[length];
-
-            var bytesWritten = Encoding.UTF8.GetBytes(label, buffer);
-
-            posSpan.CopyTo(buffer[bytesWritten..]);
-            bytesWritten += posSpan.Length;
-
-            altPosSpan.CopyTo(buffer[bytesWritten..]);
-            bytesWritten += altPosSpan.Length;
-
-            return new WordMeaningId(LanguageIds.GetHashedIdValue(buffer[..bytesWritten]));
-        }
-        finally
-        {
-            if (rented is not null)
-            {
-                ArrayPool<byte>.Shared.Return(rented);
-            }
-        }
+        return new WordMeaningId(
+            LanguageIds.GetHashedIdValue([], label, pos.AsBytes(), altPos.GetValueOrDefault().AsBytes()));
     }
 
     /// <inheritdoc/>

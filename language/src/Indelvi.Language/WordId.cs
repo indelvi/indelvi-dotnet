@@ -1,10 +1,8 @@
 // Licensed to Indelvi under one or more agreements.
 // Indelvi licenses this file to you under the MIT license.
 
-using System.Buffers;
 using System.Buffers.Binary;
 using System.Runtime.InteropServices;
-using System.Text;
 using System.Text.Json.Serialization;
 using Axiotypic.Globalization;
 using Axiotypic.Values;
@@ -51,7 +49,7 @@ public readonly partial struct WordId
     /// </summary>
     public static bool IsValidValue(ulong value)
     {
-        return value is <= LanguageIds.MaxIdValue and >= LanguageIds.MinIdValue;
+        return LanguageIds.IsValidValue(value);
     }
 
     /// <summary>
@@ -60,7 +58,7 @@ public readonly partial struct WordId
     /// </summary>
     public static bool IsValidValue(long value)
     {
-        return value is <= ((long)LanguageIds.MaxIdValue) and >= ((long)LanguageIds.MinIdValue);
+        return IsValidValue(unchecked((ulong)value));
     }
 
     /// <summary>
@@ -72,16 +70,7 @@ public readonly partial struct WordId
     /// <returns><see langword="true"/> if the value was within the valid range; otherwise <see langword="false"/>.</returns>
     public static bool TryFromInt64(long value, out WordId id)
     {
-        if (IsValidValue(value))
-        {
-            id = new WordId((ulong)value);
-            return true;
-        }
-        else
-        {
-            id = default;
-            return false;
-        }
+        return TryFromValue(unchecked((ulong)value), out id);
     }
 
     /// <summary>
@@ -92,12 +81,7 @@ public readonly partial struct WordId
     /// outside the range of valid <see cref="WordId"/> values.</exception>
     public static WordId FromInt64(long value)
     {
-        if (!IsValidValue(value))
-        {
-            ThrowHelper.ThrowArgumentOutOfRangeException(nameof(value));
-        }
-
-        return new WordId((ulong)value);
+        return FromValue(unchecked((ulong)value));
     }
 
     /// <summary>
@@ -108,12 +92,7 @@ public readonly partial struct WordId
     /// outside the range of valid <see cref="WordId"/> values.</exception>
     public static WordId FromUInt64(ulong value)
     {
-        if (!IsValidValue(value))
-        {
-            ThrowHelper.ThrowArgumentOutOfRangeException(nameof(value));
-        }
-
-        return new WordId(value);
+        return FromValue(value);
     }
 
     /// <summary>
@@ -129,10 +108,7 @@ public readonly partial struct WordId
     /// </summary>
     public long ToInt64()
     {
-        unchecked
-        {
-            return (long)_value;
-        }
+        return unchecked((long)_value);
     }
 
     /// <summary>
@@ -176,39 +152,12 @@ public readonly partial struct WordId
     /// <returns>A <see cref="WordId"/> derived from the inputs.</returns>
     public static WordId FromWord(WordMeaningId meaningId, ReadOnlySpan<char> word, LanguageTag language)
     {
-        var langSpan = ((AsciiString)language).AsBytes();
-
         // Applications store these identifiers, so the hashed bytes must not change:
         // [meaning, 8 bytes little-endian][word, UTF-8][language, ASCII].
-        var length = sizeof(ulong)
-            + Encoding.UTF8.GetByteCount(word)
-            + langSpan.Length;
+        Span<byte> meaning = stackalloc byte[sizeof(ulong)];
+        BinaryPrimitives.WriteUInt64LittleEndian(meaning, meaningId.ToUInt64());
 
-        byte[]? rented = null;
-
-        try
-        {
-            var buffer = length > 256
-                ? (rented = ArrayPool<byte>.Shared.Rent(length))
-                : stackalloc byte[length];
-
-            BinaryPrimitives.WriteUInt64LittleEndian(buffer, meaningId.ToUInt64());
-            var bytesWritten = sizeof(ulong);
-
-            bytesWritten += Encoding.UTF8.GetBytes(word, buffer[bytesWritten..]);
-
-            langSpan.CopyTo(buffer[bytesWritten..]);
-            bytesWritten += langSpan.Length;
-
-            return new WordId(LanguageIds.GetHashedIdValue(buffer[..bytesWritten]));
-        }
-        finally
-        {
-            if (rented is not null)
-            {
-                ArrayPool<byte>.Shared.Return(rented);
-            }
-        }
+        return new WordId(LanguageIds.GetHashedIdValue(meaning, word, ((AsciiString)language).AsBytes()));
     }
 
     /// <summary>
@@ -220,39 +169,11 @@ public readonly partial struct WordId
     /// <returns>A <see cref="WordId"/> derived from the inputs.</returns>
     public static WordId FromWord(WordMeaningId meaningId, ReadOnlySpan<byte> wordUtf8, LanguageTag language)
     {
-        var langSpan = ((AsciiString)language).AsBytes();
-
         // The same bytes as the overload that takes characters.
-        var length = sizeof(ulong)
-            + wordUtf8.Length
-            + langSpan.Length;
+        Span<byte> meaning = stackalloc byte[sizeof(ulong)];
+        BinaryPrimitives.WriteUInt64LittleEndian(meaning, meaningId.ToUInt64());
 
-        byte[]? rented = null;
-
-        try
-        {
-            var buffer = length > 256
-                ? (rented = ArrayPool<byte>.Shared.Rent(length))
-                : stackalloc byte[length];
-
-            BinaryPrimitives.WriteUInt64LittleEndian(buffer, meaningId.ToUInt64());
-            var bytesWritten = sizeof(ulong);
-
-            wordUtf8.CopyTo(buffer[bytesWritten..]);
-            bytesWritten += wordUtf8.Length;
-
-            langSpan.CopyTo(buffer[bytesWritten..]);
-            bytesWritten += langSpan.Length;
-
-            return new WordId(LanguageIds.GetHashedIdValue(buffer[..bytesWritten]));
-        }
-        finally
-        {
-            if (rented is not null)
-            {
-                ArrayPool<byte>.Shared.Return(rented);
-            }
-        }
+        return new WordId(LanguageIds.GetHashedIdValue(meaning, [], wordUtf8, ((AsciiString)language).AsBytes()));
     }
 
     /// <inheritdoc/>

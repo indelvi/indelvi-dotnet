@@ -44,7 +44,7 @@ public readonly partial struct TranscriptionId
     /// </summary>
     public static bool IsValidValue(ulong value)
     {
-        return value is <= LanguageIds.MaxIdValue and >= LanguageIds.MinIdValue;
+        return LanguageIds.IsValidValue(value);
     }
 
     /// <summary>
@@ -52,7 +52,7 @@ public readonly partial struct TranscriptionId
     /// </summary>
     public static bool IsValidValue(long value)
     {
-        return value is <= ((long)LanguageIds.MaxIdValue) and >= ((long)LanguageIds.MinIdValue);
+        return IsValidValue(unchecked((ulong)value));
     }
 
     /// <summary>
@@ -60,14 +60,7 @@ public readonly partial struct TranscriptionId
     /// </summary>
     public static bool TryFromInt64(long value, out TranscriptionId id)
     {
-        if (IsValidValue(value))
-        {
-            id = new TranscriptionId((ulong)value);
-            return true;
-        }
-
-        id = default;
-        return false;
+        return TryFromValue(unchecked((ulong)value), out id);
     }
 
     /// <summary>
@@ -76,12 +69,7 @@ public readonly partial struct TranscriptionId
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="value"/> is outside the valid id range.</exception>
     public static TranscriptionId FromInt64(long value)
     {
-        if (!IsValidValue(value))
-        {
-            ThrowHelper.ThrowArgumentOutOfRangeException(nameof(value));
-        }
-
-        return new TranscriptionId((ulong)value);
+        return FromValue(unchecked((ulong)value));
     }
 
     /// <summary>
@@ -90,12 +78,7 @@ public readonly partial struct TranscriptionId
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="value"/> is outside the valid id range.</exception>
     public static TranscriptionId FromUInt64(ulong value)
     {
-        if (!IsValidValue(value))
-        {
-            ThrowHelper.ThrowArgumentOutOfRangeException(nameof(value));
-        }
-
-        return new TranscriptionId(value);
+        return FromValue(value);
     }
 
     /// <summary>
@@ -111,10 +94,7 @@ public readonly partial struct TranscriptionId
     /// </summary>
     public long ToInt64()
     {
-        unchecked
-        {
-            return (long)_value;
-        }
+        return unchecked((long)_value);
     }
 
     /// <summary>

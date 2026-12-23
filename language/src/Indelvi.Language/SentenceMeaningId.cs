@@ -1,9 +1,7 @@
 // Licensed to Indelvi under one or more agreements.
 // Indelvi licenses this file to you under the MIT license.
 
-using System.Buffers;
 using System.Runtime.InteropServices;
-using System.Text;
 using System.Text.Json.Serialization;
 using Axiotypic.Values;
 using Axiotypic.Values.Primitives;
@@ -49,7 +47,7 @@ public readonly partial struct SentenceMeaningId
     /// </summary>
     public static bool IsValidValue(ulong value)
     {
-        return value is <= LanguageIds.MaxIdValue and >= LanguageIds.MinIdValue;
+        return LanguageIds.IsValidValue(value);
     }
 
     /// <summary>
@@ -58,7 +56,7 @@ public readonly partial struct SentenceMeaningId
     /// </summary>
     public static bool IsValidValue(long value)
     {
-        return value is <= ((long)LanguageIds.MaxIdValue) and >= ((long)LanguageIds.MinIdValue);
+        return IsValidValue(unchecked((ulong)value));
     }
 
     /// <summary>
@@ -70,16 +68,7 @@ public readonly partial struct SentenceMeaningId
     /// <returns><see langword="true"/> if the value was within the valid range; otherwise <see langword="false"/>.</returns>
     public static bool TryFromInt64(long value, out SentenceMeaningId id)
     {
-        if (IsValidValue(value))
-        {
-            id = new SentenceMeaningId((ulong)value);
-            return true;
-        }
-        else
-        {
-            id = default;
-            return false;
-        }
+        return TryFromValue(unchecked((ulong)value), out id);
     }
 
     /// <summary>
@@ -90,12 +79,7 @@ public readonly partial struct SentenceMeaningId
     /// outside the range of valid <see cref="SentenceMeaningId"/> values.</exception>
     public static SentenceMeaningId FromInt64(long value)
     {
-        if (!IsValidValue(value))
-        {
-            ThrowHelper.ThrowArgumentOutOfRangeException(nameof(value));
-        }
-
-        return new SentenceMeaningId((ulong)value);
+        return FromValue(unchecked((ulong)value));
     }
 
     /// <summary>
@@ -106,12 +90,7 @@ public readonly partial struct SentenceMeaningId
     /// outside the range of valid <see cref="SentenceMeaningId"/> values.</exception>
     public static SentenceMeaningId FromUInt64(ulong value)
     {
-        if (!IsValidValue(value))
-        {
-            ThrowHelper.ThrowArgumentOutOfRangeException(nameof(value));
-        }
-
-        return new SentenceMeaningId(value);
+        return FromValue(value);
     }
 
     /// <summary>
@@ -127,10 +106,7 @@ public readonly partial struct SentenceMeaningId
     /// </summary>
     public long ToInt64()
     {
-        unchecked
-        {
-            return (long)_value;
-        }
+        return unchecked((long)_value);
     }
 
     /// <summary>
@@ -171,27 +147,8 @@ public readonly partial struct SentenceMeaningId
             ThrowHelper.ThrowArgumentOutOfRangeException(nameof(definition), "A definition must be provided.");
         }
 
-        var length = Encoding.UTF8.GetByteCount(definition);
-
-        byte[]? rented = null;
-
-        try
-        {
-            var buffer = length > 256
-                ? (rented = ArrayPool<byte>.Shared.Rent(length))
-                : stackalloc byte[length];
-
-            var l = Encoding.UTF8.GetBytes(definition, buffer);
-
-            return new SentenceMeaningId(LanguageIds.GetHashedIdValue(buffer[..l]));
-        }
-        finally
-        {
-            if (rented is not null)
-            {
-                ArrayPool<byte>.Shared.Return(rented);
-            }
-        }
+        // Applications store these identifiers, so the hashed bytes must not change: [definition, UTF-8].
+        return new SentenceMeaningId(LanguageIds.GetHashedIdValue([], definition));
     }
 
     /// <inheritdoc/>
