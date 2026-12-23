@@ -1299,7 +1299,6 @@ public readonly partial struct SpeechSymbol
     [
         VoicelessPostalveolarFricative, // ʃ
         VoicedPostalveolarFricative, // ʒ
-        VoicedRetroflexTap, // ɽ
     ]);
 
     /// <summary>

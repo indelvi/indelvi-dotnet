@@ -100,7 +100,7 @@ public sealed class SpeechSymbolTests
         AssertHolds("fvɱʋⱱ", SpeechSymbol.LabiodentalConsonants);
         AssertHolds("ðθ", SpeechSymbol.DentalConsonants);
         AssertHolds("dlnrstzɬɮɹɾ", SpeechSymbol.AlveolarConsonants);
-        AssertHolds("ɽʃʒ", SpeechSymbol.PostalveolarConsonants);
+        AssertHolds("ʃʒ", SpeechSymbol.PostalveolarConsonants);
         AssertHolds("ɖɭɳɻɽʂʈʐ", SpeechSymbol.RetroflexConsonants);
         AssertHolds("cjçɕɟɲʎʑʝ", SpeechSymbol.PalatalConsonants);
         AssertHolds("kxŋɡɣɰʟ", SpeechSymbol.VelarConsonants);
