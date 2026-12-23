@@ -42,7 +42,17 @@ public static class AssessmentCohort
             throw new ArgumentException("A targeted measure requires one target.", nameof(selection));
         }
 
-        _ = handle.Target.Decode(target);
+        try
+        {
+            _ = handle.Target.Decode(target);
+        }
+        catch (Exception exception) when (
+            exception is ArgumentException or FormatException or OverflowException or ParameterTypeMismatchException)
+        {
+            // The application's decoder can reject an identifier with any of these.
+            throw new ArgumentException("The selection has an invalid target.", nameof(selection), exception);
+        }
+
         return new(handle.Measure, handle.Aggregation, handle.Variable, handle.ProcedureKey, batch, selection, handle.Target.Scheme);
     }
 
