@@ -52,6 +52,27 @@ public sealed class SpeechSymbolTests
     }
 
     [Fact]
+    public void ASpanIsClassifiedAsItsCharactersAre()
+    {
+        for (var value = 0; value <= char.MaxValue; value++)
+        {
+            var c = (char)value;
+
+            Assert.Equal(SpeechSymbol.IsStrictIpaSymbol(c), SpeechSymbol.AllStrictIpa(['k', c]));
+            Assert.Equal(SpeechSymbol.IsValidIpaSymbol(c), SpeechSymbol.AllValidIpa(['k', c]));
+            Assert.Equal(SpeechSymbol.IsConsonantOrVowel(c), SpeechSymbol.AllConsonantOrVowel(['k', c]));
+            Assert.Equal(!SpeechSymbol.IsConsonantOrVowel(c), SpeechSymbol.NoneConsonantOrVowel(['\u02C8', c]));
+        }
+
+        SpeechSymbol[] marks = [SpeechSymbol.PrimaryStress, SpeechSymbol.Long];
+
+        Assert.False(SpeechSymbol.AllConsonantOrVowel(marks));
+        Assert.True(SpeechSymbol.NoneConsonantOrVowel(marks));
+        Assert.True(SpeechSymbol.AllConsonantOrVowel(ReadOnlySpan<char>.Empty));
+        Assert.True(SpeechSymbol.NoneConsonantOrVowel(ReadOnlySpan<char>.Empty));
+    }
+
+    [Fact]
     public void NoConsonantIsBothPulmonicAndNonPulmonic()
     {
         Assert.Empty(SpeechSymbol.PulmonicConsonants.Intersect(SpeechSymbol.NonPulmonicConsonants));

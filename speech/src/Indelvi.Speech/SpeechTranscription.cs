@@ -1,13 +1,11 @@
 // Licensed to Indelvi under one or more agreements.
 // Indelvi licenses this file to you under the MIT license.
 
-using System.Collections.Frozen;
+using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
 using System.Runtime.InteropServices;
 using System.Text.Json.Serialization;
 using Axiotypic.Values.Primitives;
-using Axiotypic.Values.Primitives.Runtime.Helpers;
-using CommunityToolkit.HighPerformance.Buffers;
 using Indelvi.Speech.Serialization;
 
 namespace Indelvi.Speech;
@@ -81,38 +79,6 @@ public readonly record struct SpeechTranscription
     /// </summary>
     public const char RightDoubleParenthesis = '⸩';
 
-    private readonly record struct DelimiterDefinition(
-        TranscriptionNotation Notation,
-        char LeftDelimiter,
-        char RightDelimiter);
-
-    private static readonly DelimiterDefinition s_phoneticDelimiter =
-        new(TranscriptionNotation.Phonetic, LeftSquareBracket, RightSquareBracket);
-
-    private static readonly DelimiterDefinition s_phonemicDelimiter =
-        new(TranscriptionNotation.Phonemic, Slash, Slash);
-
-    private static readonly DelimiterDefinition s_prosodicDelimiter =
-        new(TranscriptionNotation.Prosodic, LeftBrace, RightBrace);
-
-    private static readonly DelimiterDefinition s_indistinguishableDelimiter =
-        new(TranscriptionNotation.IndistinguishableOrSilentArticulation, LeftParenthesis, RightParenthesis);
-
-    private static readonly DelimiterDefinition s_obscuredDelimiter =
-        new(TranscriptionNotation.ObscuredSpeechOrObscuringNoise, LeftDoubleParenthesis, RightDoubleParenthesis);
-
-    private static readonly DelimiterDefinition[] s_delimiters =
-    [
-        s_phoneticDelimiter,
-        s_phonemicDelimiter,
-        s_prosodicDelimiter,
-        s_indistinguishableDelimiter,
-        s_obscuredDelimiter,
-    ];
-
-    private static readonly FrozenDictionary<TranscriptionNotation, DelimiterDefinition> s_delimitersLookup =
-        s_delimiters.ToFrozenDictionary(d => d.Notation, d => d);
-
     /// <summary>
     /// Initializes a new <see cref="SpeechTranscription"/> from a single <see cref="SpeechSymbol"/>
     /// and the specified <paramref name="notation"/>.
@@ -152,7 +118,10 @@ public readonly record struct SpeechTranscription
     /// <inheritdoc/>
     public override string ToString()
     {
-        return ToString(null, null);
+        return string.Create(
+            CharCount,
+            this,
+            static (destination, value) => value.TryFormat(destination, out _, default, null));
     }
 
     /// <inheritdoc/>
@@ -162,63 +131,28 @@ public readonly record struct SpeechTranscription
         ReadOnlySpan<char> format,
         IFormatProvider? provider)
     {
-        var transcription = SpeechValuesMarshal.AsChars(_transcription.AsSpan());
+        charsWritten = CharCount;
 
-        if (_notation == TranscriptionNotation.Undefined)
+        if (destination.Length < charsWritten)
         {
-            if (transcription.Length <= destination.Length)
-            {
-                transcription.CopyTo(destination);
-                charsWritten = transcription.Length;
-                return true;
-            }
-            else
-            {
-                charsWritten = 0;
-                return false;
-            }
+            charsWritten = 0;
+            return false;
         }
 
-        var delimiters = s_delimitersLookup[_notation];
-        var outputLength = transcription.Length + 2;
-
-        if (outputLength <= destination.Length)
+        if (_notation != TranscriptionNotation.Undefined)
         {
-            destination[0] = delimiters.LeftDelimiter;
-            transcription.CopyTo(destination.Slice(1, transcription.Length));
-            destination[outputLength - 1] = delimiters.RightDelimiter;
-            charsWritten = outputLength;
-            return true;
+            (destination[0], destination[charsWritten - 1]) = GetDelimiters(_notation);
+            destination = destination[1..];
         }
 
-        charsWritten = 0;
-        return false;
+        _transcription.AsCharSpan().CopyTo(destination);
+        return true;
     }
 
     /// <inheritdoc/>
     public string ToString(string? format, IFormatProvider? formatProvider)
     {
-        var outputLength = _notation == TranscriptionNotation.Undefined
-            ? _transcription.Length
-            : _transcription.Length + 2;
-
-        var rented = SpanOwner<char>.Empty;
-
-        var buffer = MemoryThresholds.CanStackalloc<char>(outputLength)
-            ? stackalloc char[outputLength]
-            : (rented = SpanOwner<char>.Allocate(outputLength)).Span;
-
-        using (rented)
-        {
-            if (TryFormat(buffer, out var charsWritten, format.AsSpan(), formatProvider))
-            {
-                return buffer[..charsWritten].ToString();
-            }
-
-            ThrowHelper.ThrowFormatException(
-                $"Could not format {nameof(SpeechTranscription)} value: '{_transcription}'");
-            return null; // unreachable
-        }
+        return ToString();
     }
 
     /// <inheritdoc/>
@@ -237,34 +171,14 @@ public readonly record struct SpeechTranscription
     {
         s = s.Trim();
 
-        if (s.IsEmpty)
+        if (TryGetNotation(s, out var notation))
         {
-            result = Empty;
-            return true;
+            s = s[1..^1];
         }
 
-        var first = s[0];
-        var last = s[^1];
-
-        foreach (var d in s_delimiters)
+        if (SpeechSymbolSequence.TryParse(s, provider, out var transcription))
         {
-            if (s.Length > 1 && first == d.LeftDelimiter && last == d.RightDelimiter)
-            {
-                var contents = s[1..^1];
-
-                if (SpeechSymbolSequence.TryParse(contents, CultureInfo.InvariantCulture, out var transcription))
-                {
-                    result = new(transcription, d.Notation);
-                    return true;
-                }
-            }
-        }
-
-        // not delimited
-
-        if (SpeechSymbolSequence.TryParse(s, CultureInfo.InvariantCulture, out var transcription2))
-        {
-            result = new(transcription2, TranscriptionNotation.Undefined);
+            result = new(transcription, notation);
             return true;
         }
 
@@ -305,45 +219,47 @@ public readonly record struct SpeechTranscription
     /// <see langword="false"/>.</returns>
     public static bool TryGetNotation(ReadOnlySpan<char> value, out TranscriptionNotation notation)
     {
-        if (value.IsEmpty)
-        {
-            notation = TranscriptionNotation.Undefined;
-            return false;
-        }
-
-        if (value.Length < 2)
-        {
-            notation = TranscriptionNotation.Undefined;
-            return false;
-        }
-
-        var first = value[0];
-        var last = value[^1];
-
-        foreach (var d in s_delimiters)
-        {
-            if (first == d.LeftDelimiter && last == d.RightDelimiter)
+        notation = value is [var first, .., var last]
+            ? (first, last) switch
             {
-                notation = d.Notation;
-                return true;
+                (LeftSquareBracket, RightSquareBracket) => TranscriptionNotation.Phonetic,
+                (Slash, Slash) => TranscriptionNotation.Phonemic,
+                (LeftBrace, RightBrace) => TranscriptionNotation.Prosodic,
+                (LeftParenthesis, RightParenthesis) => TranscriptionNotation.IndistinguishableOrSilentArticulation,
+                (LeftDoubleParenthesis, RightDoubleParenthesis) => TranscriptionNotation.ObscuredSpeechOrObscuringNoise,
+                _ => TranscriptionNotation.Undefined,
             }
-        }
+            : TranscriptionNotation.Undefined;
 
-        notation = TranscriptionNotation.Undefined;
-        return false;
+        return notation != TranscriptionNotation.Undefined;
     }
+
+    // The reverse of TryGetNotation.
+    private static (char Left, char Right) GetDelimiters(TranscriptionNotation notation)
+    {
+        return notation switch
+        {
+            TranscriptionNotation.Phonetic => (LeftSquareBracket, RightSquareBracket),
+            TranscriptionNotation.Phonemic => (Slash, Slash),
+            TranscriptionNotation.Prosodic => (LeftBrace, RightBrace),
+            TranscriptionNotation.IndistinguishableOrSilentArticulation => (LeftParenthesis, RightParenthesis),
+            TranscriptionNotation.ObscuredSpeechOrObscuringNoise => (LeftDoubleParenthesis, RightDoubleParenthesis),
+            TranscriptionNotation.Undefined or _ => throw new UnreachableException("The notation has no delimiters."),
+        };
+    }
+
+    // The number of symbols, and the two delimiters when the notation has them.
+    internal int CharCount => _notation == TranscriptionNotation.Undefined
+        ? _transcription.Length
+        : _transcription.Length + 2;
 
     int ISpanFormattableCharCountProvider.GetCharCount(ReadOnlySpan<char> format, IFormatProvider? provider)
     {
-        return _notation == TranscriptionNotation.Undefined
-            ? _transcription.Length
-            : _transcription.Length + 2;
+        return CharCount;
     }
 
     int IFormattableCharCountProvider.GetCharCount(string? format, IFormatProvider? formatProvider)
     {
-        return _notation == TranscriptionNotation.Undefined
-            ? _transcription.Length
-            : _transcription.Length + 2;
+        return CharCount;
     }
 }

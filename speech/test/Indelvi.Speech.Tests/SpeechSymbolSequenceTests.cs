@@ -173,6 +173,30 @@ public sealed class SpeechSymbolSequenceTests
     }
 
     [Fact]
+    public void AnUndefinedComparisonIsRejected()
+    {
+        const SpeechSymbolSequenceComparison comparison = (SpeechSymbolSequenceComparison)99;
+        var word = SpeechSymbolSequence.ParseInvariant("k\u00E6t");
+
+        _ = Assert.Throws<ArgumentOutOfRangeException>(() => word.Equals("k", comparison));
+        _ = Assert.Throws<ArgumentOutOfRangeException>(() => word.StartsWith("k", comparison));
+        _ = Assert.Throws<ArgumentOutOfRangeException>(() => word.IndexOf("k", comparison));
+        _ = Assert.Throws<ArgumentOutOfRangeException>(() => word.Contains("k", comparison));
+    }
+
+    [Fact]
+    public void ASymbolIsFoundAtItsFirstAndLastPositions()
+    {
+        var word = SpeechSymbolSequence.ParseInvariant("t\u00E6kt");
+
+        Assert.Equal(0, word.IndexOf(SpeechSymbol.VoicelessAlveolarPlosive));
+        Assert.Equal(3, word.LastIndexOf(SpeechSymbol.VoicelessAlveolarPlosive));
+        Assert.Equal(-1, word.IndexOf(SpeechSymbol.Long));
+        Assert.True(word.StartsWith(SpeechSymbol.VoicelessAlveolarPlosive));
+        Assert.False(default(SpeechSymbolSequence).StartsWith(SpeechSymbol.VoicelessAlveolarPlosive));
+    }
+
+    [Fact]
     public void Equals_WithNullText_IsFalse()
     {
         Assert.False(default(SpeechSymbolSequence).Equals((string)null!));

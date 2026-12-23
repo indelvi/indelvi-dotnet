@@ -1,8 +1,6 @@
 // Licensed to Indelvi under one or more agreements.
 // Indelvi licenses this file to you under the MIT license.
 
-using System.Buffers;
-using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
 using System.Runtime.CompilerServices;
@@ -40,7 +38,7 @@ public readonly struct SpeechSymbolSequence
     /// Initializes a new <see cref="SpeechSymbolSequence"/> by copying the symbols
     /// from <paramref name="value"/>.
     /// </summary>
-    public SpeechSymbolSequence(IEnumerable<SpeechSymbol> value) : this(value.ToArray(), false)
+    public SpeechSymbolSequence(IEnumerable<SpeechSymbol> value) : this(value.ToArray(), copy: false)
     {
     }
 
@@ -48,7 +46,7 @@ public readonly struct SpeechSymbolSequence
     /// Initializes a new <see cref="SpeechSymbolSequence"/> by copying the symbols
     /// from <paramref name="value"/>.
     /// </summary>
-    public SpeechSymbolSequence(ReadOnlySpan<SpeechSymbol> value) : this(value.ToArray(), false)
+    public SpeechSymbolSequence(ReadOnlySpan<SpeechSymbol> value) : this(value.ToArray(), copy: false)
     {
     }
 
@@ -81,7 +79,7 @@ public readonly struct SpeechSymbolSequence
     /// </summary>
     public static SpeechSymbolSequence CreateUnsafe(ReadOnlyMemory<SpeechSymbol> value)
     {
-        return new(value, false);
+        return new(value, copy: false);
     }
 
     /// <summary>
@@ -292,7 +290,7 @@ public readonly struct SpeechSymbolSequence
     /// </summary>
     public bool Equals(ReadOnlySpan<SpeechSymbol> other)
     {
-        return _value.Span.SequenceEqual(other);
+        return AsCharSpan().SequenceEqual(SpeechValuesMarshal.AsChars(other));
     }
 
     /// <inheritdoc/>
@@ -343,55 +341,13 @@ public readonly struct SpeechSymbolSequence
         ReadOnlySpan<char> chars,
         SpeechSymbolSequenceComparison comparison = SpeechSymbolSequenceComparison.Exact)
     {
-        var buffer = SpeechValuesMarshal.AsChars(_value.Span);
-
-        if (comparison == SpeechSymbolSequenceComparison.Exact)
+        return comparison switch
         {
-            return buffer.SequenceEqual(chars);
-        }
-
-        if (comparison == SpeechSymbolSequenceComparison.ConsonantsAndVowels)
-        {
-            return EqualsConsonantsAndVowels(buffer, chars);
-        }
-
-        ThrowHelper.ThrowArgumentOutOfRangeException(nameof(comparison));
-        return false; // unreachable
-
-        static bool EqualsConsonantsAndVowels(
-            ReadOnlySpan<char> buffer,
-            ReadOnlySpan<char> chars)
-        {
-            var l = 0;
-            var r = 0;
-
-            while (l < buffer.Length && r < chars.Length)
-            {
-                if (IsMark(buffer[l]))
-                {
-                    l++;
-                    continue;
-                }
-
-                if (IsMark(chars[r]))
-                {
-                    r++;
-                    continue;
-                }
-
-                if (buffer[l] != chars[r])
-                {
-                    return false;
-                }
-
-                l++;
-                r++;
-            }
-
-            // Any remaining characters on either side must be marks for the comparison to still hold.
-
-            return AllMarks(buffer[l..]) && AllMarks(chars[r..]);
-        }
+            SpeechSymbolSequenceComparison.Exact => AsCharSpan().SequenceEqual(chars),
+            SpeechSymbolSequenceComparison.ConsonantsAndVowels =>
+                StartsWithConsonantsAndVowels(AsCharSpan(), chars, out var rest) && SkipMarks(rest).IsEmpty,
+            _ => ThrowHelper.ThrowArgumentOutOfRangeException<bool>(nameof(comparison)),
+        };
     }
 
     /// <summary>
@@ -399,7 +355,7 @@ public readonly struct SpeechSymbolSequence
     /// </summary>
     public bool Contains(SpeechSymbol value)
     {
-        return _value.Span.Contains(value);
+        return AsCharSpan().Contains(value.Value);
     }
 
     /// <summary>
@@ -429,7 +385,7 @@ public readonly struct SpeechSymbolSequence
     /// </summary>
     public bool StartsWith(SpeechSymbol value)
     {
-        return !_value.Span.IsEmpty && _value.Span[0] == value;
+        return !IsEmpty && this[0] == value;
     }
 
     /// <summary>
@@ -451,28 +407,13 @@ public readonly struct SpeechSymbolSequence
         ReadOnlySpan<char> chars,
         SpeechSymbolSequenceComparison comparison = SpeechSymbolSequenceComparison.Exact)
     {
-        var i = IndexOf(chars, comparison);
-
-        if (i == 0)
+        return comparison switch
         {
-            return true;
-        }
-
-        if (i < 0)
-        {
-            return false;
-        }
-
-        switch (comparison)
-        {
-            case SpeechSymbolSequenceComparison.Exact:
-                return false;
-            case SpeechSymbolSequenceComparison.ConsonantsAndVowels:
-                return AllMarks(AsCharSpan()[..i]);
-            default:
-                ThrowHelper.ThrowArgumentOutOfRangeException(nameof(comparison));
-                return false; // unreachable
-        }
+            SpeechSymbolSequenceComparison.Exact => AsCharSpan().StartsWith(chars),
+            SpeechSymbolSequenceComparison.ConsonantsAndVowels =>
+                StartsWithConsonantsAndVowels(AsCharSpan(), chars, out _),
+            _ => ThrowHelper.ThrowArgumentOutOfRangeException<bool>(nameof(comparison)),
+        };
     }
 
     /// <summary>
@@ -494,116 +435,81 @@ public readonly struct SpeechSymbolSequence
         ReadOnlySpan<char> chars,
         SpeechSymbolSequenceComparison comparison = SpeechSymbolSequenceComparison.Exact)
     {
-        var buffer = SpeechValuesMarshal.AsChars(_value.Span);
-
-        if (comparison == SpeechSymbolSequenceComparison.Exact)
+        return comparison switch
         {
-            return buffer.IndexOf(chars);
-        }
+            SpeechSymbolSequenceComparison.Exact => AsCharSpan().IndexOf(chars),
+            SpeechSymbolSequenceComparison.ConsonantsAndVowels => IndexOfConsonantsAndVowels(AsCharSpan(), chars),
+            _ => ThrowHelper.ThrowArgumentOutOfRangeException<int>(nameof(comparison)),
+        };
 
-        if (comparison == SpeechSymbolSequenceComparison.ConsonantsAndVowels)
+        static int IndexOfConsonantsAndVowels(ReadOnlySpan<char> value, ReadOnlySpan<char> chars)
         {
-            return IndexOfConsonantsAndVowels(buffer, chars);
-        }
+            chars = SkipMarks(chars);
 
-        ThrowHelper.ThrowArgumentOutOfRangeException(nameof(comparison));
-        return -1; // unreachable
-
-        static int IndexOfConsonantsAndVowels(
-            ReadOnlySpan<char> buffer,
-            ReadOnlySpan<char> chars)
-        {
-            if (AllMarks(chars))
+            if (chars.IsEmpty)
             {
                 return 0;
             }
 
-            var bi = 0; // current buffer index
-            var ci = 0; // current chars index
-            var i = -1; // index of first match
-
-            while (bi < buffer.Length)
+            for (var start = 0; ; start++)
             {
-                if (ci >= chars.Length)
+                var next = value[start..].IndexOf(chars[0]);
+
+                if (next < 0)
                 {
-                    // we have checked all of the symbols in the
-                    // sequence we are looking for
-                    return i;
+                    return -1;
                 }
 
-                var b = buffer[bi];
-                var c = chars[ci];
+                start += next;
 
-                // ignore marks on either side
-
-                if (IsMark(b))
+                if (StartsWithConsonantsAndVowels(value[start..], chars, out _))
                 {
-                    bi++;
-                    continue;
+                    return start;
                 }
-
-                if (IsMark(c))
-                {
-                    ci++;
-                    continue;
-                }
-
-                if (b == c)
-                {
-                    // we have a match
-                    if (i == -1)
-                    {
-                        // this is the first match
-                        i = bi;
-                    }
-
-                    // move on to the next symbol in the sequence
-                    // we are searching for
-                    ci++;
-                }
-                else
-                {
-                    // no match, reset
-                    if (i != -1)
-                    {
-                        bi = i;
-                    }
-
-                    i = -1;
-                    ci = 0;
-                }
-
-                bi++;
             }
-
-            while (ci < chars.Length && IsMark(chars[ci]))
-            {
-                ci++;
-            }
-
-            return ci >= chars.Length ? i : -1;
         }
     }
 
-    // A comparison of consonants and vowels ignores marks, such as stress, length and diacritics. It cannot
-    // ignore a character that is not IPA, such as the 'g' on a keyboard, because text with one matches nothing.
-    private static bool IsMark(char c)
+    // A comparison of consonants and vowels ignores marks, such as stress, length and diacritics, on both sides. It
+    // cannot ignore a character that is not IPA, because text with one matches nothing. When the start matches,
+    // rest is the text after it.
+    private static bool StartsWithConsonantsAndVowels(
+        ReadOnlySpan<char> value,
+        ReadOnlySpan<char> start,
+        out ReadOnlySpan<char> rest)
     {
-        return !SpeechSymbol.IsConsonantOrVowel(c, SpeechSymbolComparison.Permissive)
-            && SpeechSymbol.IsValidIpaSymbol(c);
-    }
+        rest = value;
 
-    private static bool AllMarks(ReadOnlySpan<char> chars)
-    {
-        foreach (var c in chars)
+        foreach (var c in start)
         {
-            if (!IsMark(c))
+            if (SpeechSymbol.IsMark(c))
+            {
+                continue;
+            }
+
+            rest = SkipMarks(rest);
+
+            if (rest.IsEmpty || rest[0] != c)
             {
                 return false;
             }
+
+            rest = rest[1..];
         }
 
         return true;
+    }
+
+    private static ReadOnlySpan<char> SkipMarks(ReadOnlySpan<char> chars)
+    {
+        var count = 0;
+
+        while (count < chars.Length && SpeechSymbol.IsMark(chars[count]))
+        {
+            count++;
+        }
+
+        return chars[count..];
     }
 
     /// <inheritdoc/>
@@ -623,7 +529,7 @@ public readonly struct SpeechSymbolSequence
     /// </summary>
     public Enumerator GetEnumerator()
     {
-        return new(this);
+        return new(_value.Span);
     }
 
 #pragma warning disable CA1034 // Nested types should not be visible
@@ -633,11 +539,11 @@ public readonly struct SpeechSymbolSequence
     public ref struct Enumerator
 #pragma warning restore CA1034 // Nested types should not be visible
     {
-        private readonly SpeechSymbolSequence _span;
+        private readonly ReadOnlySpan<SpeechSymbol> _span;
         private int _index;
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        internal Enumerator(SpeechSymbolSequence span)
+        internal Enumerator(ReadOnlySpan<SpeechSymbol> span)
         {
             _span = span;
             _index = -1;
@@ -871,7 +777,7 @@ public readonly struct SpeechSymbolSequence
     /// <inheritdoc/>
     public override int GetHashCode()
     {
-        return string.GetHashCode(SpeechValuesMarshal.AsChars(_value.Span), StringComparison.Ordinal);
+        return string.GetHashCode(AsCharSpan(), StringComparison.Ordinal);
     }
 
     /// <summary>
@@ -880,7 +786,7 @@ public readonly struct SpeechSymbolSequence
     /// </summary>
     public int IndexOf(SpeechSymbol c)
     {
-        return _value.Span.IndexOf(c);
+        return AsCharSpan().IndexOf(c.Value);
     }
 
     /// <summary>
@@ -889,24 +795,19 @@ public readonly struct SpeechSymbolSequence
     /// </summary>
     public int LastIndexOf(SpeechSymbol c)
     {
-        return _value.Span.LastIndexOf(c);
+        return AsCharSpan().LastIndexOf(c.Value);
     }
 
     /// <inheritdoc/>
     public override string ToString()
     {
-        return ToString(default, default);
+        return AsCharSpan().ToString();
     }
 
     /// <inheritdoc/>
     public string ToString(string? format, IFormatProvider? formatProvider)
     {
-        return string.Create(_value.Length, (this, format, formatProvider), (span, state) =>
-        {
-            var result = state.Item1.TryFormat(span, out var charsWritten, state.format, state.formatProvider);
-            Debug.Assert(charsWritten == span.Length);
-            Debug.Assert(result);
-        });
+        return ToString();
     }
 
     /// <inheritdoc/>
@@ -916,16 +817,9 @@ public readonly struct SpeechSymbolSequence
         ReadOnlySpan<char> format,
         IFormatProvider? provider)
     {
-        var chars = SpeechValuesMarshal.AsChars(_value.Span);
-
-        if (chars.TryCopyTo(destination))
-        {
-            charsWritten = chars.Length;
-            return true;
-        }
-
-        charsWritten = 0;
-        return false;
+        var copied = AsCharSpan().TryCopyTo(destination);
+        charsWritten = copied ? Length : 0;
+        return copied;
     }
 
     /// <inheritdoc/>
@@ -935,15 +829,7 @@ public readonly struct SpeechSymbolSequence
         ReadOnlySpan<char> format,
         IFormatProvider? provider)
     {
-        var chars = SpeechValuesMarshal.AsChars(_value.Span);
-
-        if (Encoding.UTF8.TryGetBytes(chars, utf8Destination, out bytesWritten))
-        {
-            return true;
-        }
-
-        bytesWritten = 0;
-        return false;
+        return Encoding.UTF8.TryGetBytes(AsCharSpan(), utf8Destination, out bytesWritten);
     }
 
     /// <summary>
@@ -972,7 +858,7 @@ public readonly struct SpeechSymbolSequence
         var combined = new SpeechSymbol[left._value.Length + right._value.Length];
         left._value.Span.CopyTo(combined.AsSpan());
         right._value.Span.CopyTo(combined.AsSpan()[left._value.Length..]);
-        return new((ReadOnlyMemory<SpeechSymbol>)combined, false);
+        return new(combined, copy: false);
     }
 
 #pragma warning disable CA2225 // Operator overloads have named alternates (Parse)
@@ -1021,30 +907,7 @@ public readonly struct SpeechSymbolSequence
         out int charsWritten)
     {
         source = CopyIfOverwritten(source, destination);
-
-        var i = 0;
-        var j = 0;
-
-        while (i < source.Length)
-        {
-            if (SpeechSymbol.IsConsonantOrVowel(source[i]))
-            {
-                if (j >= destination.Length)
-                {
-                    ThrowHelper.ThrowArgumentException(
-                        "Unable to copy consonants and vowels: destination buffer is too short.");
-                    charsWritten = j; // unreachable
-                    return; // unreachable
-                }
-
-                destination[j] = source[i];
-                j++;
-            }
-
-            i++;
-        }
-
-        charsWritten = j;
+        charsWritten = CopyConsonantsAndVowels(source, SpeechValuesMarshal.AsChars(source), destination);
     }
 
     /// <summary>
@@ -1065,30 +928,34 @@ public readonly struct SpeechSymbolSequence
         out int charsWritten)
     {
         source = CopyIfOverwritten(source, destination);
+        charsWritten = CopyConsonantsAndVowels(source, source, destination);
+    }
 
-        var i = 0;
-        var j = 0;
+    // The chars are the text of the source.
+    private static int CopyConsonantsAndVowels<T>(
+        ReadOnlySpan<T> source,
+        ReadOnlySpan<char> chars,
+        Span<T> destination)
+    {
+        var count = 0;
 
-        while (i < source.Length)
+        for (var i = 0; i < source.Length; i++)
         {
-            if (SpeechSymbol.IsConsonantOrVowel(source[i]))
+            if (!SpeechSymbol.IsConsonantOrVowel(chars[i]))
             {
-                if (j >= destination.Length)
-                {
-                    ThrowHelper.ThrowArgumentException(
-                        "Unable to copy consonants and vowels: destination buffer is too short.");
-                    charsWritten = j; // unreachable
-                    return; // unreachable
-                }
-
-                destination[j] = source[i];
-                j++;
+                continue;
             }
 
-            i++;
+            if (count >= destination.Length)
+            {
+                ThrowHelper.ThrowArgumentException(
+                    "Unable to copy consonants and vowels: destination buffer is too short.");
+            }
+
+            destination[count++] = source[i];
         }
 
-        charsWritten = j;
+        return count;
     }
 
     // A destination that starts inside the source would overwrite symbols before they are read. One that starts at
@@ -1101,7 +968,6 @@ public readonly struct SpeechSymbolSequence
     /// <inheritdoc/>
     public ulong GetRepeatableHashCode()
     {
-        var chars = SpeechValuesMarshal.AsChars(_value.Span);
-        return RepeatableHash64Provider.Default.GetRepeatableHashCode(chars);
+        return RepeatableHash64Provider.Default.GetRepeatableHashCode(AsCharSpan());
     }
 }

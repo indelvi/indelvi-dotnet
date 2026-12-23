@@ -8,6 +8,7 @@
 // Copyright (c) 2018 Steven Moran and Michael Cysouw. Licensed under the Creative Commons Attribution 4.0
 // International License. See THIRD-PARTY-NOTICES.txt.
 
+using System.Buffers;
 using System.Collections.Frozen;
 using System.Runtime.InteropServices;
 using Axiotypic.Values;
@@ -138,15 +139,7 @@ public readonly partial struct SpeechSymbol
     /// IPA characters or the sequence is empty; otherwise <see langword="false"/>.</returns>
     public static bool AllStrictIpa(ReadOnlySpan<char> chars)
     {
-        foreach (var c in chars)
-        {
-            if (!IsStrictIpaSymbol(c))
-            {
-                return false;
-            }
-        }
-
-        return true;
+        return !chars.ContainsAnyExcept(s_strictIpaChars);
     }
 
     /// <summary>
@@ -155,15 +148,7 @@ public readonly partial struct SpeechSymbol
     /// </summary>
     public static bool AllValidIpa(ReadOnlySpan<char> chars)
     {
-        foreach (var c in chars)
-        {
-            if (!IsValidIpaSymbol(c))
-            {
-                return false;
-            }
-        }
-
-        return true;
+        return !chars.ContainsAnyExcept(s_validIpaChars);
     }
 
     /// <summary>
@@ -172,15 +157,7 @@ public readonly partial struct SpeechSymbol
     /// </summary>
     public static bool AllConsonantOrVowel(ReadOnlySpan<SpeechSymbol> chars)
     {
-        foreach (var c in chars)
-        {
-            if (!IsConsonantOrVowel(c))
-            {
-                return false;
-            }
-        }
-
-        return true;
+        return AllConsonantOrVowel(SpeechValuesMarshal.AsChars(chars));
     }
 
     /// <summary>
@@ -189,15 +166,7 @@ public readonly partial struct SpeechSymbol
     /// </summary>
     public static bool AllConsonantOrVowel(ReadOnlySpan<char> chars)
     {
-        foreach (var c in chars)
-        {
-            if (!IsConsonantOrVowel(c))
-            {
-                return false;
-            }
-        }
-
-        return true;
+        return !chars.ContainsAnyExcept(s_consonantAndVowelChars);
     }
 
     /// <summary>
@@ -206,15 +175,7 @@ public readonly partial struct SpeechSymbol
     /// </summary>
     public static bool NoneConsonantOrVowel(ReadOnlySpan<SpeechSymbol> chars)
     {
-        foreach (var c in chars)
-        {
-            if (IsConsonantOrVowel(c))
-            {
-                return false;
-            }
-        }
-
-        return true;
+        return NoneConsonantOrVowel(SpeechValuesMarshal.AsChars(chars));
     }
 
     /// <summary>
@@ -223,15 +184,7 @@ public readonly partial struct SpeechSymbol
     /// </summary>
     public static bool NoneConsonantOrVowel(ReadOnlySpan<char> chars)
     {
-        foreach (var c in chars)
-        {
-            if (IsConsonantOrVowel(c))
-            {
-                return false;
-            }
-        }
-
-        return true;
+        return !chars.ContainsAny(s_consonantAndVowelChars);
     }
 
     /// <summary>
@@ -335,6 +288,14 @@ public readonly partial struct SpeechSymbol
     {
         return symbols.Contains(c)
             || (comparison != SpeechSymbolComparison.Exact && symbols.Contains(ToStrictIpa(c)));
+    }
+
+    /// <summary>
+    /// Determines whether the character is a valid-IPA character that a comparison of consonants and vowels ignores.
+    /// </summary>
+    internal static bool IsMark(char c)
+    {
+        return s_marks.Contains(c);
     }
 
     // Maps a keyboard character to the strict-IPA character it stands for in a permissive comparison.
@@ -1689,4 +1650,20 @@ public readonly partial struct SpeechSymbol
     /// (beyond the strict-IPA set).
     /// </summary>
     public static IReadOnlySet<uint> ValidIpa => s_validIpa;
+
+    // All valid IPA except the consonants, the vowels and the keyboard letter g, which stands for a consonant.
+    private static readonly FrozenSet<uint> s_marks = s_strictIpa
+        .Union(s_validIpa)
+        .Except([.. s_consonantsAndVowels, VoicedVelarPlosiveAlt])
+        .ToFrozenSet();
+
+    // These search a whole span faster than a set lookup for each character.
+    private static readonly SearchValues<char> s_strictIpaChars = ToSearchValues(s_strictIpa);
+    private static readonly SearchValues<char> s_validIpaChars = ToSearchValues(s_strictIpa.Union(s_validIpa));
+    private static readonly SearchValues<char> s_consonantAndVowelChars = ToSearchValues(s_consonantsAndVowels);
+
+    private static SearchValues<char> ToSearchValues(IEnumerable<uint> values)
+    {
+        return SearchValues.Create([.. values.Select(value => (char)value)]);
+    }
 }

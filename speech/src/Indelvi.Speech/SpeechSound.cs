@@ -153,7 +153,7 @@ public readonly partial struct SpeechSound
     /// <inheritdoc/>
     public override string ToString()
     {
-        return ToString(null, null);
+        return _value.ToString();
     }
 
     /// <summary>
@@ -162,15 +162,13 @@ public readonly partial struct SpeechSound
     /// </summary>
     public string ToStringInvariant()
     {
-        return ToString(null, null);
+        return _value.ToString();
     }
 
     /// <inheritdoc/>
     public string ToString(string? format, IFormatProvider? formatProvider)
     {
-        return _value.IsEmpty
-            ? string.Empty
-            : _value.ToString(format, formatProvider);
+        return _value.ToString();
     }
 
     /// <inheritdoc/>
