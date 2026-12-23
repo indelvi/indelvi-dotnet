@@ -64,6 +64,55 @@ public sealed class ValueConverterTests
     }
 
     [Fact]
+    public void AnEmptyTranscription_IsStoredAsItsDelimiters()
+    {
+        var phonetic = new SpeechTranscription(default(SpeechSymbolSequence), TranscriptionNotation.Phonetic);
+
+        Assert.Equal("[]", SpeechTranscriptionToStringConverter.ConvertTo(phonetic));
+        Assert.Equal(phonetic, SpeechTranscriptionToStringConverter.ConvertFrom("[]"));
+        Assert.Equal("", SpeechTranscriptionToStringConverter.ConvertTo(SpeechTranscription.Empty));
+        Assert.Equal(SpeechTranscription.Empty, SpeechTranscriptionToStringConverter.ConvertFrom(""));
+    }
+
+    [Fact]
+    public void ATranscriptionWithoutDelimiters_LosesTheSpacesAroundIt()
+    {
+        SpeechSymbolSequence symbols =
+            [SpeechSymbol.WordBreak, SpeechSymbol.VoicelessVelarPlosive, SpeechSymbol.WordBreak];
+        var phonetic = new SpeechTranscription(symbols, TranscriptionNotation.Phonetic);
+        var plain = new SpeechTranscription(symbols, TranscriptionNotation.Undefined);
+
+        Assert.Equal(phonetic, RoundTrip(phonetic));
+        Assert.Equal(new(symbols[1..2], TranscriptionNotation.Undefined), RoundTrip(plain));
+
+        static SpeechTranscription RoundTrip(SpeechTranscription value)
+        {
+            return SpeechTranscriptionToStringConverter.ConvertFrom(
+                SpeechTranscriptionToStringConverter.ConvertTo(value));
+        }
+    }
+
+    [Fact]
+    public void AValueThatCouldNotBeRead_IsNotStored()
+    {
+        // The keyboard letter g and an uninitialized symbol have text that the converters cannot read.
+        foreach (var symbol in new[] { SpeechSymbol.VoicedVelarPlosiveAlt, default })
+        {
+            SpeechSymbolSequence symbols = [SpeechSymbol.OpenFrontUnrounded, symbol];
+            var transcription = new SpeechTranscription(symbols, TranscriptionNotation.Phonetic);
+
+            _ = Assert.Throws<InvalidOperationException>(
+                () => SpeechTranscriptionToStringConverter.ConvertTo(transcription));
+            _ = Assert.Throws<InvalidOperationException>(
+                () => SpeechTranscriptionListToJsonStringConverter.ConvertTo([SpeechTranscription.Empty, transcription]));
+        }
+
+        _ = Assert.Throws<InvalidOperationException>(() => SpeechSoundToStringConverter.ConvertTo(SpeechSound.Empty));
+        _ = Assert.Throws<InvalidOperationException>(
+            () => SpeechSoundToStringConverter.ConvertTo(SpeechSymbol.VoicedVelarPlosiveAlt));
+    }
+
+    [Fact]
     public void InvalidText_IsRejected()
     {
         // The keyboard letter g is not a phonetic symbol.
@@ -80,5 +129,31 @@ public sealed class ValueConverterTests
     public void InvalidLists_AreRejected(string json)
     {
         _ = Assert.Throws<InvalidOperationException>(() => SpeechTranscriptionListToJsonStringConverter.ConvertFrom(json));
+    }
+
+    [Fact]
+    public void AListOfTheLongestTranscription_IsStoredAndRead()
+    {
+        var text = $"/{new string('a', SpeechSymbolSequence.MaxJsonLength)}/";
+        SpeechTranscription[] transcriptions = [SpeechTranscription.Parse(text, CultureInfo.InvariantCulture)];
+
+        var json = SpeechTranscriptionListToJsonStringConverter.ConvertTo(transcriptions);
+
+        Assert.Equal(transcriptions, SpeechTranscriptionListToJsonStringConverter.ConvertFrom(json));
+    }
+
+    [Fact]
+    public void ATranscriptionLongerThanJsonAllows_IsStoredAsTextButNotInAList()
+    {
+        var text = $"/{new string('a', SpeechSymbolSequence.MaxJsonLength + 1)}/";
+        var transcription = SpeechTranscription.Parse(text, CultureInfo.InvariantCulture);
+
+        Assert.Equal(text, SpeechTranscriptionToStringConverter.ConvertTo(transcription));
+        Assert.Equal(transcription, SpeechTranscriptionToStringConverter.ConvertFrom(text));
+
+        _ = Assert.Throws<InvalidOperationException>(
+            () => SpeechTranscriptionListToJsonStringConverter.ConvertTo([transcription]));
+        _ = Assert.Throws<InvalidOperationException>(
+            () => SpeechTranscriptionListToJsonStringConverter.ConvertFrom($"[\"{text}\"]"));
     }
 }

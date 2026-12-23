@@ -53,6 +53,48 @@ public sealed class PersistenceTests
         Assert.Equal([Parse("[k]")], context.Set<Pronunciation>().Single().Alternatives);
     }
 
+    [Fact]
+    public void RejectsAnEmptySoundBeforeItIsSaved()
+    {
+        using var context = new PronunciationContext();
+        context.Database.OpenConnection();
+        _ = context.Database.EnsureCreated();
+        _ = context.Add(new Pronunciation { Id = 1, Preferred = Parse("/k/") });
+
+        var error = Assert.Throws<DbUpdateException>(() => context.SaveChanges());
+        _ = Assert.IsType<InvalidOperationException>(error.InnerException);
+
+        context.ChangeTracker.Clear();
+        Assert.Empty(context.Set<Pronunciation>());
+    }
+
+    [Fact]
+    public void AnEmptySoundInARowIsRepairedWithSql()
+    {
+        using var context = new PronunciationContext();
+        context.Database.OpenConnection();
+        _ = context.Database.EnsureCreated();
+        _ = context.Database.ExecuteSql(
+            $"""
+            INSERT INTO Pronunciations (Id, Initial, Preferred, Alternatives)
+            VALUES (1, '', '/k/', '[]'), (2, ' ', '/k/', '[]')
+            """);
+
+        // EF Core converts the value in the query with the same converter.
+        _ = Assert.Throws<InvalidOperationException>(() =>
+            context.Set<Pronunciation>().Count(row => row.Initial == SpeechSound.Empty));
+
+        var replacement = "k";
+        Assert.Equal(
+            1,
+            context.Database.ExecuteSql($"UPDATE Pronunciations SET Initial = {replacement} WHERE Initial = ''"));
+
+        // A space is a valid sound, so the statement leaves it as it is.
+        Assert.Equal(
+            [SpeechSound.VoicelessVelarPlosive, SpeechSound.ParseInvariant(" ")],
+            context.Set<Pronunciation>().OrderBy(row => row.Id).Select(row => row.Initial));
+    }
+
     [Theory]
     [InlineData("g", "/k/", "[]", nameof(SpeechSound))]
     [InlineData("k", "/g/", "[]", nameof(SpeechTranscription))]
