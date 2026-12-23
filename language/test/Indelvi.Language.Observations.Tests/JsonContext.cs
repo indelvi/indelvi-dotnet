@@ -3,13 +3,13 @@
 
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using System.Text.Json.Serialization.Metadata;
 using Indelvi.Observations;
 using Indelvi.Speech;
 
 namespace Indelvi.Language;
 
 [JsonSerializable(typeof(IObservation))]
+[JsonSerializable(typeof(Measure))]
 [JsonSerializable(typeof(Measure<Amount>))]
 [JsonSerializable(typeof(Measure<BehaviorFrequency, ChecklistItemId>))]
 [JsonSerializable(typeof(Measure<BehaviorFrequency, SentenceId>))]
@@ -68,6 +68,4 @@ internal static class LanguageJson
     {
         TypeInfoResolver = LanguageObservationShapes.AddTo(JsonContext.Default),
     };
-
-    public static JsonTypeInfo<Observation> Observation { get; } = Options.GetTypeInfo<Observation>();
 }

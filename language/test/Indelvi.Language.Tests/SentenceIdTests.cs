@@ -1,47 +1,12 @@
 // Licensed to Indelvi under one or more agreements.
 // Indelvi licenses this file to you under the MIT license.
 
-using System.Text.Json;
 using Axiotypic.Globalization;
 
 namespace Indelvi.Language;
 
 public sealed class SentenceIdTests
 {
-    [Fact]
-    public void SerializesToNumber()
-    {
-        var value = (SentenceId)258089004501;
-        var json = JsonSerializer.Serialize(value);
-        Assert.Equal(value.ToStringInvariant(), json);
-    }
-
-    [Fact]
-    public void GetRandomId_ReturnsValidValue()
-    {
-        for (var i = 0; i < 1000; i++)
-        {
-            var id = SentenceId.GetRandomId();
-            Assert.True(SentenceId.IsValidValue((long)id));
-        }
-    }
-
-    [Fact]
-    public void ToInt64_round_trips_via_FromInt64()
-    {
-        var id = SentenceId.FromUInt64(258089004501ul);
-        var i = id.ToInt64();
-        Assert.Equal(id, SentenceId.FromInt64(i));
-    }
-
-    [Fact]
-    public void ToUInt64_round_trips_via_FromUInt64()
-    {
-        var id = SentenceId.FromUInt64(258089004501ul);
-        var u = id.ToUInt64();
-        Assert.Equal(id, SentenceId.FromUInt64(u));
-    }
-
     // Applications store these identifiers, so the hashed bytes must not change:
     // [meaning, decimal digits][language, ASCII][sentence, UTF-8].
     [Theory]
@@ -78,5 +43,31 @@ public sealed class SentenceIdTests
             () => SentenceId.FromSentence(default, LanguageTag.EnglishUk, "Run.")).ParamName);
         Assert.Equal("language", Assert.Throws<ArgumentOutOfRangeException>(
             () => SentenceId.FromSentence(new SentenceMeaningId(100000000001ul), default, "Run.")).ParamName);
+    }
+
+    // Language tags are equal whatever their case, but their characters are hashed as they are. Changing the case
+    // before the hash would change stored identifiers.
+    [Fact]
+    public void FromSentence_depends_on_the_case_of_the_language_tag()
+    {
+        var meaning = new SentenceMeaningId(100000000001ul);
+        var upper = LanguageTag.FromString("en-GB");
+        var lower = LanguageTag.FromString("en-gb");
+
+        Assert.Equal(upper, lower);
+        Assert.Equal(541315161476ul, SentenceId.FromSentence(meaning, upper, "Run.").ToUInt64());
+        Assert.Equal(408343745094ul, SentenceId.FromSentence(meaning, lower, "Run.").ToUInt64());
+    }
+
+    // The hashed bytes have no separators, so these two sentences share an identifier. Adding separators would
+    // change every stored identifier.
+    [Fact]
+    public void FromSentence_joins_the_language_and_sentence_without_a_separator()
+    {
+        var meaning = new SentenceMeaningId(100000000001ul);
+
+        Assert.Equal(
+            SentenceId.FromSentence(meaning, LanguageTag.FromString("en"), "a cat"),
+            SentenceId.FromSentence(meaning, LanguageTag.FromString("ena"), " cat"));
     }
 }

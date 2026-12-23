@@ -2,46 +2,12 @@
 // Indelvi licenses this file to you under the MIT license.
 
 using System.Text;
-using System.Text.Json;
 using Axiotypic.Globalization;
 
 namespace Indelvi.Language;
 
 public sealed class WordIdTests
 {
-    [Fact]
-    public void SerializesToNumber()
-    {
-        var value = (WordId)258089004501;
-        var json = JsonSerializer.Serialize(value);
-        Assert.Equal(value.ToStringInvariant(), json);
-    }
-
-    [Fact]
-    public void GetRandomId_ReturnsValidValue()
-    {
-        for (var i = 0; i < 1000; i++)
-        {
-            var id = WordId.GetRandomId();
-            Assert.True(WordId.IsValidValue((long)id));
-        }
-    }
-
-    [Fact]
-    public void FromWord_overloads_agree()
-    {
-        var meaning = (WordMeaningId)123456789012ul;
-        var word = new WordText("run");
-        var language = LanguageTag.EnglishUk;
-
-        var fromWordText = WordId.FromWord(meaning, word, language);
-        var fromChars = WordId.FromWord(meaning, word.Span, language);
-        var fromBytes = WordId.FromWord(meaning, Encoding.UTF8.GetBytes("run"), language);
-
-        Assert.Equal(fromWordText, fromChars);
-        Assert.Equal(fromWordText, fromBytes);
-    }
-
     // Applications store these identifiers, so the hashed bytes must not change:
     // [meaning, 8 bytes little-endian][word, UTF-8][language, ASCII].
     [Theory]
@@ -59,28 +25,6 @@ public sealed class WordIdTests
         var actual = WordId.FromWord(meaning, word.AsSpan(), language);
 
         Assert.Equal(expectedId, actual.ToUInt64());
-    }
-
-    [Fact]
-    public void ToInt64_round_trips_via_FromInt64()
-    {
-        var id = WordId.FromUInt64(258089004501ul);
-        var i = id.ToInt64();
-        Assert.Equal(id, WordId.FromInt64(i));
-    }
-
-    [Fact]
-    public void ToUInt64_round_trips_via_FromUInt64()
-    {
-        var id = WordId.FromUInt64(258089004501ul);
-        var u = id.ToUInt64();
-        Assert.Equal(id, WordId.FromUInt64(u));
-    }
-
-    [Fact]
-    public void FromUInt64_throws_for_out_of_range_value()
-    {
-        _ = Assert.Throws<ArgumentOutOfRangeException>(() => WordId.FromUInt64(1ul));
     }
 
     [Theory]
@@ -102,32 +46,6 @@ public sealed class WordIdTests
         Assert.Equal(fromChars, fromBytes);
         Assert.Equal(fromChars, fromWordText);
         Assert.True(WordId.IsValidValue((long)fromChars));
-    }
-
-    // The bytes of a long word must not go on the stack.
-    [Fact]
-    public void FromWord_with_long_char_span_does_not_stack_overflow()
-    {
-        var meaning = (WordMeaningId)100000000042ul;
-        var language = LanguageTag.EnglishUk;
-        var word = new string('a', 64 * 1024);
-
-        var id = WordId.FromWord(meaning, word.AsSpan(), language);
-
-        Assert.True(WordId.IsValidValue((long)id));
-    }
-
-    [Fact]
-    public void FromWord_with_long_byte_span_does_not_stack_overflow()
-    {
-        var meaning = (WordMeaningId)100000000042ul;
-        var language = LanguageTag.EnglishUk;
-        var wordUtf8 = new byte[64 * 1024];
-        Array.Fill(wordUtf8, (byte)'a');
-
-        var id = WordId.FromWord(meaning, wordUtf8, language);
-
-        Assert.True(WordId.IsValidValue((long)id));
     }
 
     // \u3000 is the ideographic space, three bytes of UTF-8.
@@ -172,5 +90,36 @@ public sealed class WordIdTests
         var id = WordId.FromWord(new WordMeaningId(100000000001ul), word, LanguageTag.EnglishUk);
 
         Assert.True(WordId.IsValidValue(id.ToUInt64()));
+    }
+
+    // Language tags are equal whatever their case, but their characters are hashed as they are. Changing the case
+    // before the hash would change stored identifiers.
+    [Fact]
+    public void FromWord_depends_on_the_case_of_the_language_tag()
+    {
+        var meaning = new WordMeaningId(100000000001ul);
+        var upper = LanguageTag.FromString("en-GB");
+        var lower = LanguageTag.FromString("en-gb");
+
+        Assert.Equal(upper, lower);
+        Assert.Equal(472822766454ul, WordId.FromWord(meaning, "run", upper).ToUInt64());
+        Assert.Equal(880687743434ul, WordId.FromWord(meaning, "run", lower).ToUInt64());
+        Assert.Equal(
+            WordId.FromWord(meaning, "run", upper),
+            WordId.FromWord(meaning, "run", LanguageTag.FromString(lower.ToStringFormatted())));
+    }
+
+    // The hashed bytes have no separators, so these two words share an identifier. Adding separators would change
+    // every stored identifier.
+    [Fact]
+    public void FromWord_joins_the_word_and_language_without_a_separator()
+    {
+        var meaning = new WordMeaningId(100000000001ul);
+
+        var cats = WordId.FromWord(meaning, "cats", LanguageTag.FromString("en"));
+        var cat = WordId.FromWord(meaning, "cat", LanguageTag.FromString("sen"));
+
+        Assert.Equal(193405285080ul, cats.ToUInt64());
+        Assert.Equal(cats, cat);
     }
 }

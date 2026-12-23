@@ -38,19 +38,6 @@ internal static class TestMeasures
         "[subject] does something",
         50610010);
 
-    public static readonly Measure<Binary, SentenceId> BinarySentenceMeasure = new(
-        new Uri("https://example.test/measures/binary-sentence-measure"),
-        MeasurementLevel.Nominal,
-        "Test measure",
-        "[subject] does something",
-        6081850);
-
-    public static readonly Measure<Count> CountMeasure = new(
-        new Uri("https://example.test/measures/count-measure"),
-        MeasurementLevel.Ordinal,
-        "Test measure",
-        "[subject] does something");
-
     public static readonly Measure<Amount> AmountMeasure = new(
         new Uri("https://example.test/measures/amount-measure"),
         MeasurementLevel.Interval,
@@ -66,80 +53,10 @@ internal static class TestMeasures
         "[subject] does something",
         160900);
 
-    public static readonly Measure<BehaviorFrequency> BehaviorFrequencyMeasure = new(
-        new Uri("https://example.test/measures/frequency-measure"),
-        MeasurementLevel.Ordinal,
-        "Test measure",
-        "[subject] does something",
-        161000);
-
-    public static readonly Measure<BehaviorFrequency, WordId> BehaviorFrequencyWordMeasure = new(
-        new Uri("https://example.test/measures/frequency-word-measure"),
-        MeasurementLevel.Ordinal,
-        "Test measure",
-        "[subject] does something",
-        161100);
-
-    public static readonly Measure<BehaviorFrequency, SentenceId> BehaviorFrequencySentenceMeasure = new(
-        new Uri("https://example.test/measures/frequency-sentence-measure"),
-        MeasurementLevel.Ordinal,
-        "Test measure",
-        "[subject] does something",
-        161200);
-
-    public static readonly Measure<SpeechClarity> SpeechClarityMeasure = new(
-        new Uri("https://example.test/measures/speech-clarity-measure"),
-        MeasurementLevel.Ordinal,
-        "Test measure",
-        "[subject] is clear",
-        170000);
-
-    public static readonly Measure<SpeechClarity, SpeechSound> SpeechClaritySpeechSoundMeasure = new(
-        new Uri("https://example.test/measures/speech-clarity-speech-sound-measure"),
-        MeasurementLevel.Ordinal,
-        "Test measure",
-        "[subject] is clear",
-        170100);
-
-    public static readonly Measure<SpeechClarity, WordId> SpeechClarityWordMeasure = new(
-        new Uri("https://example.test/measures/speech-clarity-word-measure"),
-        MeasurementLevel.Ordinal,
-        "Test measure",
-        "[subject] is clear",
-        170200);
-
-    public static readonly Measure<SpeechClarity, SentenceId> SpeechClaritySentenceMeasure = new(
-        new Uri("https://example.test/measures/speech-clarity-sentence-measure"),
-        MeasurementLevel.Ordinal,
-        "Test measure",
-        "[subject] is clear",
-        170300);
-
-    public static readonly Measure<Completeness> CompletenessMeasure = new(
-        new Uri("https://example.test/measures/completeness-measure"),
-        MeasurementLevel.Ordinal,
-        "Test measure",
-        "[subject] is complete",
-        180000);
-
-    public static readonly Measure<Completeness, SpeechSound> CompletenessSpeechSoundMeasure = new(
-        new Uri("https://example.test/measures/completeness-speech-sound-measure"),
-        MeasurementLevel.Ordinal,
-        "Test measure",
-        "[subject] is complete",
-        180100);
-
     public static readonly Measure<Completeness, WordId> CompletenessWordMeasure = new(
         new Uri("https://example.test/measures/completeness-word-measure"),
         MeasurementLevel.Ordinal,
         "Test measure",
         "[subject] is complete",
         180200);
-
-    public static readonly Measure<Completeness, SentenceId> CompletenessSentenceMeasure = new(
-        new Uri("https://example.test/measures/completeness-sentence-measure"),
-        MeasurementLevel.Ordinal,
-        "Test measure",
-        "[subject] is complete",
-        180300);
 }

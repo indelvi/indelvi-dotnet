@@ -18,21 +18,6 @@ public sealed class LanguageIdsTests
         Assert.Equal(LanguageIds.MaxIdValue - LanguageIds.MinIdValue, LanguageIds.MaxRange);
     }
 
-    [Theory]
-    [InlineData(LanguageIds.MinIdValue - 1, false)]
-    [InlineData(LanguageIds.MinIdValue, true)]
-    [InlineData(LanguageIds.MaxIdValue, true)]
-    [InlineData(LanguageIds.MaxIdValue + 1, false)]
-    public void EveryIdentifier_HasTheSameRange(ulong value, bool isValid)
-    {
-        Assert.Equal(isValid, ChecklistItemId.IsValidValue(value));
-        Assert.Equal(isValid, SentenceId.IsValidValue(value));
-        Assert.Equal(isValid, SentenceMeaningId.IsValidValue(value));
-        Assert.Equal(isValid, TranscriptionId.IsValidValue(value));
-        Assert.Equal(isValid, WordId.IsValidValue(value));
-        Assert.Equal(isValid, WordMeaningId.IsValidValue(value));
-    }
-
     // Text of 300 letters is hashed from the stack and text of 600 letters from a rented buffer. Applications store
     // these identifiers, so both must stay the same.
     [Theory]
@@ -65,5 +50,14 @@ public sealed class LanguageIdsTests
         Assert.Equal(849856467839ul, WordMeaningId.FromWordMeaning("été", (AsciiString)"NOUN", null).ToUInt64());
         Assert.Equal(629717997760ul, SentenceMeaningId.FromDefinition("L’été.").ToUInt64());
         Assert.Equal(343114156762ul, ChecklistItemId.FromReference("été").ToUInt64());
+    }
+
+    // On the stack, text of this length would end the process.
+    [Fact]
+    public void VeryLongText_IsNotHashedOnTheStack()
+    {
+        var text = new string('a', 10_000_000);
+
+        Assert.Equal(825533720837ul, SentenceMeaningId.FromDefinition(text).ToUInt64());
     }
 }

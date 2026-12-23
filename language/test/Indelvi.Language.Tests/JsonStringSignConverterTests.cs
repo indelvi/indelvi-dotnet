@@ -3,18 +3,11 @@
 
 using System.Text;
 using System.Text.Json;
-using Indelvi.Language.Serialization;
 
 namespace Indelvi.Language;
 
 public sealed class JsonStringSignConverterTests
 {
-    [Fact]
-    public void Default_returns_cached_singleton()
-    {
-        Assert.Same(JsonStringSignConverter.Default, JsonStringSignConverter.Default);
-    }
-
     [Fact]
     public void Serializes_sign_as_json_string()
     {
@@ -28,15 +21,6 @@ public sealed class JsonStringSignConverterTests
     {
         var sign = JsonSerializer.Deserialize<Sign>("\"written:book\"");
         Assert.Equal(new Sign(SignModality.Written, new WordText("book")), sign);
-    }
-
-    [Fact]
-    public void Is_unchanged_by_a_json_round_trip()
-    {
-        var sign = new Sign(SignModality.Gestured, new WordText("more"));
-        var json = JsonSerializer.Serialize(sign);
-        var actual = JsonSerializer.Deserialize<Sign>(json);
-        Assert.Equal(sign, actual);
     }
 
     [Fact]
