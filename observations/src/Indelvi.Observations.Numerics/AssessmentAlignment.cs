@@ -24,6 +24,8 @@ public static class AssessmentAlignment
 {
     /// <summary>Preserves left order, then appends unmatched right attempts in their original order.</summary>
     /// <remarks>Each side must resolve to at most one eligible row per key.</remarks>
+    /// <exception cref="ArgumentException">The procedures, target or population differ, or a row has no attempt or
+    /// shares its key with another row on the same side.</exception>
     public static AssessmentAlignment<TLeft, TRight> Create<TLeft, TRight>(AssessmentCohort<TLeft> left,
         AssessmentCohort<TRight> right, AttemptMap mapping)
         where TLeft : notnull, IEquatable<TLeft> where TRight : notnull, IEquatable<TRight>
@@ -37,8 +39,8 @@ public static class AssessmentAlignment
             throw new ArgumentException("Check both procedures, target and population before aligning.", nameof(mapping));
         }
 
-        var first = Index(left, mapping, true);
-        var second = Index(right, mapping, false);
+        var first = Index(left, mapping, true, nameof(left));
+        var second = Index(right, mapping, false, nameof(right));
         var rows = new List<AssessmentMatch>();
         foreach (var (key, i) in first)
         {
@@ -57,7 +59,8 @@ public static class AssessmentAlignment
         return new(left, right, rows.AsReadOnly());
     }
 
-    private static OrderedDictionary<AttemptKey, int> Index<T>(AssessmentCohort<T> cohort, AttemptMap mapping, bool left)
+    private static OrderedDictionary<AttemptKey, int> Index<T>(AssessmentCohort<T> cohort, AttemptMap mapping, bool left,
+        string argument)
         where T : notnull, IEquatable<T>
     {
         var index = new OrderedDictionary<AttemptKey, int>();
@@ -68,7 +71,7 @@ public static class AssessmentAlignment
                 continue;
             }
 
-            var key = mapping.Resolve(cohort.Source[i].Context, left);
+            var key = mapping.Resolve(cohort.Source[i].Context, i, left, argument, nameof(mapping));
             if (!index.TryAdd(key, i))
             {
                 throw new ArgumentException($"Ambiguous attempt at source row {i}. Resolve repeated attempts explicitly.", nameof(mapping));

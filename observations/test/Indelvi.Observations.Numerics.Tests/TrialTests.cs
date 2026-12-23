@@ -126,6 +126,25 @@ public sealed class TrialTests
     }
 
     [Fact]
+    public void AlignmentErrorsNameTheCallersArgumentAndTheRow()
+    {
+        string[] cases = ["one"];
+        var successes = Counts(Hits, cases, ("one", "a", 1), ("one", "b", 2));
+        var opportunities = Counts(Trials, cases, ("one", "a", 3), ("one", "b", 2));
+        var blank = new AttemptMap(Hits, Trials, (_, id) => id, (_, id) => id == "tb" ? " " : id);
+        var error = Assert.Throws<ArgumentException>("mapping", () => AssessmentAlignment.Create(successes, opportunities, blank));
+        Assert.Contains("source row 1.", error.Message, StringComparison.Ordinal);
+
+        var v = opportunities.Source.Definition;
+        var keyless = ObservationBatch.Create(v, Shared.RecordStored(v, new ObservationContext("one", procedureKey: Trials), 2UL));
+        var binding = MeasureBinding.AbsoluteCount((Measure<Count>)opportunities.Measure, v.Id, Trials);
+        var handle = MeasureCatalog.Create(ObservationShapeRegistry.Default, binding).Resolve<Count, ulong>(binding.Measure.Id);
+        var anonymous = AssessmentCohort.Select(handle, keyless, new(Trials, cases, _ => true));
+        error = Assert.Throws<ArgumentException>("right", () => AssessmentAlignment.Create(successes, anonymous, s_mapping));
+        Assert.Contains("source row 0.", error.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void CheckedPoolingRefusesToWrapTheDenominator()
     {
         var keys = Enumerable.Range(0, checked((int)(ulong.MaxValue / Count.MaxCountValue) + 1))
