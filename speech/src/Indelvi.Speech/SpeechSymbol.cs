@@ -9,7 +9,6 @@
 // International License. See THIRD-PARTY-NOTICES.txt.
 
 using System.Collections.Frozen;
-using System.Collections.Immutable;
 using System.Runtime.InteropServices;
 using Axiotypic.Values;
 using Axiotypic.Values.Primitives;
@@ -113,7 +112,7 @@ public readonly partial struct SpeechSymbol
     /// </remarks>
     public static bool IsStrictIpaSymbol(char c)
     {
-        return s_strictIpaSet.Contains(c);
+        return s_strictIpa.Contains(c);
     }
 
     /// <summary>
@@ -126,7 +125,7 @@ public readonly partial struct SpeechSymbol
     /// </remarks>
     public static bool IsValidIpaSymbol(char c)
     {
-        return IsStrictIpaSymbol(c) || s_validIpaSet.Contains(c);
+        return IsStrictIpaSymbol(c) || s_validIpa.Contains(c);
     }
 
     /// <summary>
@@ -250,7 +249,7 @@ public readonly partial struct SpeechSymbol
     /// </summary>
     public static bool IsConsonant(SpeechSymbol symbol)
     {
-        return s_consonantsSet.Contains(symbol._value);
+        return s_consonants.Contains(symbol._value);
     }
 
     /// <summary>
@@ -258,7 +257,7 @@ public readonly partial struct SpeechSymbol
     /// </summary>
     public static bool IsDiacritic(SpeechSymbol symbol)
     {
-        return s_diacriticsSet.Contains(symbol._value);
+        return s_diacritics.Contains(symbol._value);
     }
 
     /// <summary>
@@ -267,7 +266,7 @@ public readonly partial struct SpeechSymbol
     /// </summary>
     public static bool IsSuprasegmental(SpeechSymbol symbol)
     {
-        return s_suprasegmentalsSet.Contains(symbol._value);
+        return s_suprasegmentals.Contains(symbol._value);
     }
 
     /// <summary>
@@ -275,7 +274,7 @@ public readonly partial struct SpeechSymbol
     /// </summary>
     public static bool IsVowel(SpeechSymbol symbol)
     {
-        return s_vowelsSet.Contains(symbol._value);
+        return s_vowels.Contains(symbol._value);
     }
 
     /// <summary>
@@ -284,7 +283,7 @@ public readonly partial struct SpeechSymbol
     /// </summary>
     public static bool IsConsonantOrVowel(SpeechSymbol symbol)
     {
-        return s_consonantsAndVowelsSet.Contains(symbol._value);
+        return s_consonantsAndVowels.Contains(symbol._value);
     }
 
     /// <summary>
@@ -293,7 +292,7 @@ public readonly partial struct SpeechSymbol
     /// </summary>
     public static bool IsConsonant(char symbol, SpeechSymbolComparison comparison = SpeechSymbolComparison.Exact)
     {
-        return Contains(s_consonantsSet, symbol, comparison);
+        return Contains(s_consonants, symbol, comparison);
     }
 
     /// <summary>
@@ -302,7 +301,7 @@ public readonly partial struct SpeechSymbol
     /// </summary>
     public static bool IsDiacritic(char symbol, SpeechSymbolComparison comparison = SpeechSymbolComparison.Exact)
     {
-        return Contains(s_diacriticsSet, symbol, comparison);
+        return Contains(s_diacritics, symbol, comparison);
     }
 
     /// <summary>
@@ -311,7 +310,7 @@ public readonly partial struct SpeechSymbol
     /// </summary>
     public static bool IsSuprasegmental(char symbol, SpeechSymbolComparison comparison = SpeechSymbolComparison.Exact)
     {
-        return Contains(s_suprasegmentalsSet, symbol, comparison);
+        return Contains(s_suprasegmentals, symbol, comparison);
     }
 
     /// <summary>
@@ -320,7 +319,7 @@ public readonly partial struct SpeechSymbol
     /// </summary>
     public static bool IsVowel(char symbol, SpeechSymbolComparison comparison = SpeechSymbolComparison.Exact)
     {
-        return Contains(s_vowelsSet, symbol, comparison);
+        return Contains(s_vowels, symbol, comparison);
     }
 
     /// <summary>
@@ -329,7 +328,7 @@ public readonly partial struct SpeechSymbol
     /// </summary>
     public static bool IsConsonantOrVowel(char symbol, SpeechSymbolComparison comparison = SpeechSymbolComparison.Exact)
     {
-        return Contains(s_consonantsAndVowelsSet, symbol, comparison);
+        return Contains(s_consonantsAndVowels, symbol, comparison);
     }
 
     private static bool Contains(FrozenSet<uint> symbols, char c, SpeechSymbolComparison comparison)
@@ -1272,687 +1271,422 @@ public readonly partial struct SpeechSymbol
     public static readonly SpeechSymbol TieBarBelow = new((char)0x035C, true);
 
     /// <summary>
-    /// Characters allowed for strict IPA.
-    /// </summary>
-    private static readonly ImmutableArray<uint> s_strictIpa =
-    [
-        0x0020,  // space (word break)
-        0x002E,  // full stop (syllable break)
-        0x0061,  // latin small letter a (open front unrounded)
-        0x0062,  // latin small letter b (voiced bilabial plosive)
-        0x0063,  // latin small letter c (voiceless palatal plosive)
-        0x0064,  // latin small letter d (voiced alveolar plosive)
-        0x0065,  // latin small letter e (close-mid front unrounded)
-        0x0066,  // latin small letter f (voiceless labiodental fricative)
-        0x0068,  // latin small letter h (voiceless glottal fricative)
-        0x0069,  // latin small letter i (close front unrounded)
-        0x006A,  // latin small letter j (voiced palatal approximant)
-        0x006B,  // latin small letter k (voiceless velar plosive)
-        0x006C,  // latin small letter l (voiced alveolar lateral approximant)
-        0x006D,  // latin small letter m (voiced bilabial nasal)
-        0x006E,  // latin small letter n (voiced alveolar nasal)
-        0x006F,  // latin small letter o (close-mid back rounded)
-        0x0070,  // latin small letter p (voiceless bilabial plosive)
-        0x0071,  // latin small letter q (voiceless uvular plosive)
-        0x0072,  // latin small letter r (voiced alveolar trill)
-        0x0073,  // latin small letter s (voiceless alveolar fricative)
-        0x0074,  // latin small letter t (voiceless alveolar plosive)
-        0x0075,  // latin small letter u (close back rounded)
-        0x0076,  // latin small letter v (voiced labiodental fricative)
-        0x0077,  // latin small letter w (voiced labial-velar approximant)
-        0x0078,  // latin small letter x (voiceless velar fricative)
-        0x0079,  // latin small letter y (close front rounded)
-        0x007A,  // latin small letter z (voiced alveolar fricative)
-        0x007C,  // vertical line (minor group break (foot))
-        0x00E6,  // latin small letter ae (raised open front unrounded)
-        0x00E7,  // latin small letter c with cedilla (voiceless palatal fricative)
-        0x00F0,  // latin small letter eth (voiced dental fricative)
-        0x00F8,  // latin small letter o with stroke (close-mid front rounded)
-        0x0127,  // latin small letter h with stroke (voiceless pharyngeal fricative)
-        0x014B,  // latin small letter eng (voiced velar nasal)
-        0x0153,  // latin small ligature oe (open-mid front rounded)
-        0x01C0,  // latin letter dental click (voiceless dental click)
-        0x01C1,  // latin letter lateral click (voiceless alveolar lateral click)
-        0x01C2,  // latin letter alveolar click (voiceless palatoalveolar click)
-        0x01C3,  // latin letter retroflex click (voiceless (post)alveolar click)
-        0x0250,  // latin small letter turned a (lowered schwa)
-        0x0251,  // latin small letter alpha (open back unrounded)
-        0x0252,  // latin small letter turned alpha (open back rounded)
-        0x0253,  // latin small letter b with hook (voiced bilabial implosive)
-        0x0254,  // latin small letter open o (open-mid back rounded)
-        0x0255,  // latin small letter c with curl (voiceless alveolo-palatal fricative)
-        0x0256,  // latin small letter d with tail (voiced retroflex plosive)
-        0x0257,  // latin small letter d with hook (voiced dental/alveolar implosive)
-        0x0258,  // latin small letter reversed e (close-mid central unrounded)
-        0x0259,  // latin small letter schwa (mid-central schwa)
-        0x025B,  // latin small letter open e (open-mid front unrounded)
-        0x025C,  // latin small letter reversed open e (open-mid central unrounded)
-        0x025E,  // latin small letter closed reversed open e (open-mid central rounded)
-        0x025F,  // latin small letter dotless j with stroke (voiced palatal plosive)
-        0x0260,  // latin small letter g with hook (voiced velar implosive)
-        0x0261,  // latin small letter script g (voiced velar plosive)
-        0x0262,  // latin letter small capital g (voiced uvular plosive)
-        0x0263,  // latin small letter gamma (voiced velar fricative)
-        0x0264,  // latin small letter rams horn (close-mid back unrounded)
-        0x0265,  // latin small letter turned h (voiced labial-palatal approximant)
-        0x0266,  // latin small letter h with hook (voiced glottal fricative)
-        0x0267,  // latin small letter heng with hook (simultaneous voiceless postalveolar+velar fricative)
-        0x0268,  // latin small letter i with stroke (close central unrounded)
-        0x026A,  // latin letter small capital i (lax close front unrounded)
-        0x026C,  // latin small letter l with belt (voiceless alveolar lateral fricative)
-        0x026D,  // latin small letter l with retroflex hook (voiced retroflex lateral approximant)
-        0x026E,  // latin small letter lezh (voiced alveolar lateral fricative)
-        0x026F,  // latin small letter turned m (close back unrounded)
-        0x0270,  // latin small letter turned m with long leg (voiced velar approximant)
-        0x0271,  // latin small letter m with hook (voiced labiodental nasal)
-        0x0272,  // latin small letter n with left hook (voiced palatal nasal)
-        0x0273,  // latin small letter n with retroflex hook (voiced retroflex nasal)
-        0x0274,  // latin letter small capital n (voiced uvular nasal)
-        0x0275,  // latin small letter barred o (close-mid central rounded)
-        0x0276,  // latin letter small capital oe (open front rounded)
-        0x0278,  // latin small letter phi (voiceless bilabial fricative)
-        0x0279,  // latin small letter turned r (voiced alveolar approximant)
-        0x027A,  // latin small letter turned r with long leg (voiced alveolar lateral flap)
-        0x027B,  // latin small letter turned r with hook (voiced retroflex approximant)
-        0x027D,  // latin small letter r with tail (voiced retroflex tap)
-        0x027E,  // latin small letter r with fishhook (voiced alveolar tap)
-        0x0280,  // latin letter small capital r (voiced uvular trill)
-        0x0281,  // latin letter small capital inverted r (voiced uvular fricative)
-        0x0282,  // latin small letter s with hook (voiceless retroflex fricative)
-        0x0283,  // latin small letter esh (voiceless postalveolar fricative)
-        0x0284,  // latin small letter dotless j with stroke and hook (voiced palatal implosive)
-        0x0288,  // latin small letter t with retroflex hook (voiceless retroflex plosive)
-        0x0289,  // latin small letter u bar (close central rounded)
-        0x028A,  // latin small letter upsilon (lax close back rounded)
-        0x028B,  // latin small letter v with hook (voiced labiodental approximant)
-        0x028C,  // latin small letter turned v (open-mid back unrounded)
-        0x028D,  // latin small letter turned w (voiceless labial-velar fricative)
-        0x028E,  // latin small letter turned y (voiced palatal lateral approximant)
-        0x028F,  // latin letter small capital y (lax close front rounded)
-        0x0290,  // latin small letter z with retroflex hook (voiced retroflex fricative)
-        0x0291,  // latin small letter z with curl (voiced alveolo-palatal fricative)
-        0x0292,  // latin small letter ezh (voiced postalveolar fricative)
-        0x0294,  // latin letter glottal stop (voiceless glottal plosive)
-        0x0295,  // latin letter pharyngeal voiced fricative (voiced pharyngeal fricative)
-        0x0298,  // latin letter bilabial click (voiceless bilabial click)
-        0x0299,  // latin letter small capital b (voiced bilabial trill)
-        0x029B,  // latin letter small capital g with hook (voiced uvular implosive)
-        0x029C,  // latin letter small capital h (voiceless epiglottal fricative)
-        0x029D,  // latin small letter j with crossed tail (voiced palatal fricative)
-        0x029F,  // latin letter small capital l (voiced velar lateral approximant)
-        0x02A1,  // latin letter glottal stop with stroke (epiglottal plosive)
-        0x02A2,  // latin letter reversed glottal stop with stroke (voiced epiglottal fricative)
-        0x02B0,  // modifier letter small h (aspirated)
-        0x02B2,  // modifier letter small j (palatalized)
-        0x02B7,  // modifier letter small w (labialized)
-        0x02BC,  // modifier letter apostrophe (ejective)
-        0x02C8,  // modifier letter vertical line (primary stress)
-        0x02CC,  // modifier letter low vertical line (secondary stress)
-        0x02D0,  // modifier letter triangular colon (long)
-        0x02D1,  // modifier letter half triangular colon (half-long)
-        0x02DE,  // modifier letter rhotic hook (rhotacized)
-        0x02E0,  // modifier letter small gamma (velarized)
-        0x02E1,  // modifier letter small l (lateral release)
-        0x02E4,  // modifier letter small reversed glottal stop (pharyngealized)
-        0x02E5,  // modifier letter extra-high tone bar (extra high tone)
-        0x02E6,  // modifier letter high tone bar (high tone)
-        0x02E7,  // modifier letter mid tone bar (mid tone)
-        0x02E8,  // modifier letter low tone bar (low tone)
-        0x02E9,  // modifier letter extra-low tone bar (extra low tone)
-        0x0303,  // combining tilde (nasalized)
-        0x0306,  // combining breve (extra-short)
-        0x0308,  // combining diaeresis (centralized)
-        0x0318,  // combining left tack below (advanced tongue root)
-        0x0319,  // combining right tack below (retracted tongue root)
-        0x031A,  // combining left angle above (no audible release)
-        0x031C,  // combining left half ring below (less rounded)
-        0x031D,  // combining up tack below (raised)
-        0x031E,  // combining down tack below (lowered)
-        0x031F,  // combining plus sign below (advanced)
-        0x0320,  // combining minus sign below (retracted)
-        0x0324,  // combining diaeresis below (breathy voiced)
-        0x0325,  // combining ring below (voiceless)
-        0x0329,  // combining vertical line below (syllabic)
-        0x032A,  // combining bridge below (dental)
-        0x032C,  // combining caron below (voiced)
-        0x032F,  // combining inverted breve below (non-syllabic)
-        0x0330,  // combining tilde below (creaky voiced)
-        0x0334,  // combining tilde overlay (velarized or pharyngealized)
-        0x0339,  // combining right half ring below (more rounded)
-        0x033A,  // combining inverted bridge below (apical)
-        0x033B,  // combining square below (laminal)
-        0x033C,  // combining seagull below (linguolabial)
-        0x033D,  // combining x above (mid-centralized)
-        0x0361,  // combining double inverted breve (tie bar)
-        0x03B2,  // greek small letter beta (voiced bilabial fricative)
-        0x03B8,  // greek small letter theta (voiceless dental fricative)
-        0x03C7,  // greek small letter chi (voiceless uvular fricative)
-        0x2016,  // double vertical line (major group break (intonation))
-        0x203F,  // undertie (linking (absence of a break))
-        0x207F,  // superscript latin small letter n (nasal release)
-        0x2191,  // upwards arrow (global rise)
-        0x2193,  // downwards arrow (global fall)
-        0x2197,  // north east arrow (global rise)
-        0x2198,  // south east arrow (global fall)
-        0x2C71,  // latin small letter v with right hook (voiced labiodental tap)
-        0xA71B,  // modifier letter raised up arrow (upstep)
-        0xA71C,  // modifier letter raised down arrow (downstep)
-    ];
-
-    /// <summary>
-    /// Characters (in addition to strict) allowed for valid IPA.
-    /// </summary>
-    private static readonly ImmutableArray<uint> s_validIpa =
-    [
-        0x0067,  // latin small letter g (voiced velar plosive)
-        0x0300,  // combining grave accent (low tone)
-        0x0301,  // combining acute accent (high tone)
-        0x0302,  // combining circumflex accent (falling)
-        0x0304,  // combining macron (mid tone)
-        0x030A,  // combining ring above (voiceless (above))
-        0x030B,  // combining double acute accent (extra high tone)
-        0x030C,  // combining caron (rising)
-        0x030F,  // combining double grave accent (extra low tone)
-        0x035C,  // combining double breve below (tie bar (below))
-        0x1DC4,  // combining macron-acute (high rising)
-        0x1DC5,  // combining grave-macron (low rising)
-        0x1DC6,  // combining macron-grave (low falling)
-        0x1DC7,  // combining acute-macron (high falling)
-        0x1DC8,  // combining grave-acute-grave (rising-falling)
-        0x1DC9,  // combining acute-grave-acute (falling-rising)
-    ];
-
-    private static readonly ImmutableArray<uint> s_bilabialConsonants =
-    [
-        0x0070, // 'p' Voiceless bilabial plosive
-        0x0062, // 'b' Voiced bilabial plosive
-        0x006D, // 'm' Bilabial nasal
-        0x0299, // 'ʙ' Bilabial trill
-        0x0278, // 'ɸ' Voiceless bilabial fricative
-        0x03B2, // 'β' Voiced bilabial fricative
-    ];
-
-    private static readonly ImmutableArray<uint> s_labiodentalConsonants =
-    [
-        0x0066, // 'f' Voiceless labiodental fricative
-        0x0076, // 'v' Voiced labiodental fricative
-        0x0271, // 'ɱ' Labiodental nasal
-        0x2C71, // 'ⱱ' Labiodental flap
-        0x028B, // 'ʋ' Labiodental approximant
-    ];
-
-    private static readonly ImmutableArray<uint> s_dentalConsonants =
-    [
-        0x03B8, // 'θ' Voiceless dental fricative
-        0x00F0, // 'ð' Voiced dental fricative
-    ];
-
-    private static readonly ImmutableArray<uint> s_alveolarConsonants =
-    [
-        0x0074, // 't' Voiceless alveolar plosive
-        0x0064, // 'd' Voiced alveolar plosive
-        0x006E, // 'n' Alveolar nasal
-        0x0072, // 'r' Alveolar trill
-        0x027E, // 'ɾ' Alveolar tap
-        0x0073, // 's' Voiceless alveolar fricative
-        0x007A, // 'z' Voiced alveolar fricative
-        0x0279, // 'ɹ' Alveolar approximant
-        0x026C, // 'ɬ' Voiceless alveolar lateral fricative
-        0x026E, // 'ɮ' Voiced alveolar lateral fricative
-        0x006C, // 'l' Alveolar lateral approximant
-    ];
-
-    private static readonly ImmutableArray<uint> s_postalveolarConsonants =
-    [
-        0x0283, // 'ʃ' Voiceless postalveolar fricative
-        0x0292, // 'ʒ' Voiced postalveolar fricative
-        0x027D, // 'ɽ' Retroflex flap, often considered postalveolar or retroflex
-    ];
-
-    private static readonly ImmutableArray<uint> s_retroflexConsonants =
-    [
-        0x0288, // 'ʈ' Voiceless retroflex plosive
-        0x0256, // 'ɖ' Voiced retroflex plosive
-        0x0273, // 'ɳ' Retroflex nasal
-        0x027D, // 'ɽ' Retroflex flap
-        0x0282, // 'ʂ' Voiceless retroflex fricative
-        0x0290, // 'ʐ' Voiced retroflex fricative
-        0x027B, // 'ɻ' Retroflex approximant
-        0x026D, // 'ɭ' Retroflex lateral approximant
-    ];
-
-    private static readonly ImmutableArray<uint> s_palatalConsonants =
-    [
-        0x0063, // 'c' Voiceless palatal plosive
-        0x025F, // 'ɟ' Voiced palatal plosive
-        0x0272, // 'ɲ' Palatal nasal
-        0x00E7, // 'ç' Voiceless palatal fricative
-        0x029D, // 'ʝ' Voiced palatal fricative
-        0x0255, // 'ɕ' Voiceless alveolo-palatal fricative
-        0x0291, // 'ʑ' Voiced alveolo-palatal fricative
-        0x006A, // 'j' Palatal approximant
-        0x028E, // 'ʎ' Palatal lateral approximant
-    ];
-
-    private static readonly ImmutableArray<uint> s_velarConsonants =
-    [
-        0x006B, // 'k' Voiceless velar plosive
-        0x0261, // 'ɡ' Voiced velar plosive
-        0x014B, // 'ŋ' Velar nasal
-        0x0078, // 'x' Voiceless velar fricative
-        0x0263, // 'ɣ' Voiced velar fricative
-        0x0270, // 'ɰ' Velar approximant
-        0x029F, // 'ʟ' Velar lateral approximant
-    ];
-
-    private static readonly ImmutableArray<uint> s_uvularConsonants =
-    [
-        0x0071, // 'q' Voiceless uvular plosive
-        0x0262, // 'ɢ' Voiced uvular plosive
-        0x0274, // 'ɴ' Uvular nasal
-        0x0281, // 'ʁ' Voiced uvular fricative
-        0x03C7, // 'χ' Voiceless uvular fricative
-        0x029B, // 'ʛ' Voiced uvular implosive
-        0x0280, // 'ʀ' Uvular trill
-    ];
-
-    private static readonly ImmutableArray<uint> s_pharyngealConsonants =
-    [
-        0x0295, // 'ʕ' Voiced pharyngeal fricative
-        0x0127, // 'ħ' Voiceless pharyngeal fricative
-    ];
-
-    private static readonly ImmutableArray<uint> s_glottalConsonants =
-    [
-        0x0294, // 'ʔ' Voiceless glottal plosive (glottal stop)
-        0x0068, // 'h' Voiceless glottal fricative
-        0x0266, // 'ɦ' Voiced glottal fricative
-    ];
-
-    private static readonly ImmutableArray<uint> s_clicksConsonants =
-    [
-        0x0298, // 'ʘ' Bilabial click
-        0x01C0, // 'ǀ' Dental click
-        0x01C3, // 'ǃ' (Post)Alveolar click
-        0x01C2, // 'ǂ' Palatoalveolar click
-        0x01C1, // 'ǁ' Alveolar lateral click
-    ];
-
-    private static readonly ImmutableArray<uint> s_voicedImplosivesConsonants =
-    [
-        0x0253, // 'ɓ' Voiced bilabial implosive
-        0x0257, // 'ɗ' Voiced dental/alveolar implosive
-        0x0284, // 'ʄ' Voiced palatal implosive
-        0x0260, // 'ɠ' Voiced velar implosive
-        0x029B, // 'ʛ' Voiced uvular implosive
-    ];
-
-    private static readonly ImmutableArray<uint> s_frontVowels =
-    [
-        0x0069, // 'i' Close front unrounded vowel
-        0x0079, // 'y' Close front rounded vowel
-        0x026A, // 'ɪ' Near-close near-front unrounded vowel
-        0x028F, // 'ʏ' Near-close near-front rounded vowel
-        0x0065, // 'e' Close-mid front unrounded vowel
-        0x00F8, // 'ø' Close-mid front rounded vowel
-        0x025B, // 'ɛ' Open-mid front unrounded vowel
-        0x0153, // 'œ' Open-mid front rounded vowel
-        0x00E6, // 'æ' Near-open front unrounded vowel
-        0x0061, // 'a' Open front unrounded vowel
-        0x0276  // 'ɶ' Open front rounded vowel
-    ];
-
-    private static readonly ImmutableArray<uint> s_centralVowels =
-    [
-        0x0268, // 'ɨ' Close central unrounded vowel
-        0x0289, // 'ʉ' Close central rounded vowel
-        0x0258, // 'ɘ' Close-mid central unrounded vowel
-        0x0275, // 'ɵ' Close-mid central rounded vowel
-        0x0259, // 'ə' Mid-central vowel
-        0x025C, // 'ɜ' Open-mid central unrounded vowel
-        0x025E, // 'ɞ' Open-mid central rounded vowel
-        0x0250, // 'ɐ' Near-open central vowel
-    ];
-
-    private static readonly ImmutableArray<uint> s_backVowels =
-    [
-        0x026F, // 'ɯ' Close back unrounded vowel
-        0x0075, // 'u' Close back rounded vowel
-        0x028A, // 'ʊ' Near-close near-back rounded vowel
-        0x0264, // 'ɤ' Close-mid back unrounded vowel
-        0x006F, // 'o' Close-mid back rounded vowel
-        0x028C, // 'ʌ' Open-mid back unrounded vowel
-        0x0254, // 'ɔ' Open-mid back rounded vowel
-        0x0251, // 'ɑ' Open back unrounded vowel
-        0x0252  // 'ɒ' Open back rounded vowel
-    ];
-
-    private static readonly ImmutableArray<uint> s_otherConsonants =
-    [
-        0x028D, // 'ʍ' Voiceless labial-velar fricative
-        0x0077, // 'w' Voiced labial-velar approximant
-        0x0265, // 'ɥ' Voiced labial-palatal approximant
-        0x029C, // 'ʜ' voiceless epiglottal fricative
-        0x02A1, // 'ʡ' Epiglottal plosive
-        0x02A2, // 'ʢ' Voiced epiglottal fricative
-        0x0255, // 'ɕ' Voiceless alveolo-palatal fricative
-        0x0291, // 'ʑ' Voiced alveolo-palatal fricative
-        0x027A, // 'ɺ' Voiced alveolar lateral flap
-        0x0267, // 'ɧ' Simultaneous voiceless postalveolar+velar fricative
-    ];
-
-    private static readonly ImmutableArray<uint> s_otherSymbols =
-    [
-        0x028D, // 'ʍ' Voiceless labial-velar fricative
-        0x0077, // 'w' Voiced labial-velar approximant
-        0x0265, // 'ɥ' Voiced labial-palatal approximant
-        0x029C, // 'ʜ' voiceless epiglottal fricative
-        0x02A1, // 'ʡ' Epiglottal plosive
-        0x02A2, // 'ʢ' Voiced epiglottal fricative
-        0x0255, // 'ɕ' Voiceless alveolo-palatal fricative
-        0x0291, // 'ʑ' Voiced alveolo-palatal fricative
-        0x027A, // 'ɺ' Voiced alveolar lateral flap
-        0x0267, // 'ɧ' Simultaneous voiceless postalveolar+velar fricative
-
-        0x0361, // '͡' Tie bar
-    ];
-
-    private static readonly ImmutableArray<uint> s_diacritics =
-    [
-        0x0325, // Voiceless
-        0x032C, // Voiced
-        0x02B0, // Aspirated
-        0x0339, // More rounded
-        0x031C, // Less rounded
-        0x031F, // Advanced
-        0x0320, // Retracted
-        0x0308, // Centralized
-        0X033D, // Mid-centralized
-        0x0329, // Syllabic
-        0x032F, // Non-syllabic
-        0x02DE, // Rhotacized
-        0x0324, // Breathy voiced
-        0x0330, // Creaky voiced
-        0x033C, // Linguolabial
-        0x02B7, // Labialized
-        0x02B2, // Palatalized
-        0x02E0, // Velarized
-        0x02E4, // Pharyngealized
-        0x0334, // Velarized or pharyngealized
-        0x031D, // Raised
-        0x031E, // Lowered
-        0x0318, // Advanced tongue root
-        0x0319, // Retracted tongue root
-        0x032A, // Dental
-        0x033A, // Apical
-        0x033B, // Laminal
-        0x0303, // Nasalized
-        0x207F, // Nasal release
-        0x02E1, // Lateral release
-        0x031A, // No audible release
-    ];
-
-    private static readonly ImmutableArray<uint> s_suprasegmentals =
-    [
-        0x02C8, // Primary stress
-        0x02CC, // Secondary stress
-        0x02D0, // Length mark (long)
-        0x02D1, // Half-length mark
-        0x0306, // Extra-short
-        0x007C, // Minor (foot) group
-        0x2016, // Major (intonation) group
-        0x002E, // Syllable break
-        0x203F, // Linking (absence of a break)
-
-        // Tone letters
-
-        0x02E5, // Extra-high tone
-        0x02E6, // High tone
-        0x02E7, // Mid tone
-        0x02E8, // Low tone
-        0x02E9, // Extra-low tone
-        0xA71C, // Downstep
-        0xA71B, // Upstep
-        0x2191, // Global rise
-        0x2197, // Global rise (right)
-        0x2193, // Global fall
-        0x2198, // Global fall (right)
-    ];
-
-    private static readonly FrozenSet<uint> s_strictIpaSet = s_strictIpa.ToFrozenSet();
-
-    private static readonly FrozenSet<uint> s_validIpaSet = s_validIpa.ToFrozenSet();
-
-    private static readonly FrozenSet<uint> s_bilabialConsonantsSet = s_bilabialConsonants.ToFrozenSet();
-
-    private static readonly FrozenSet<uint> s_labiodentalConsonantsSet = s_labiodentalConsonants.ToFrozenSet();
-
-    private static readonly FrozenSet<uint> s_dentalConsonantsSet = s_dentalConsonants.ToFrozenSet();
-
-    private static readonly FrozenSet<uint> s_alveolarConsonantsSet = s_alveolarConsonants.ToFrozenSet();
-
-    private static readonly FrozenSet<uint> s_postalveolarConsonantsSet = s_postalveolarConsonants.ToFrozenSet();
-
-    private static readonly FrozenSet<uint> s_retroflexConsonantsSet = s_retroflexConsonants.ToFrozenSet();
-
-    private static readonly FrozenSet<uint> s_palatalConsonantsSet = s_palatalConsonants.ToFrozenSet();
-
-    private static readonly FrozenSet<uint> s_velarConsonantsSet = s_velarConsonants.ToFrozenSet();
-
-    private static readonly FrozenSet<uint> s_uvularConsonantsSet = s_uvularConsonants.ToFrozenSet();
-
-    private static readonly FrozenSet<uint> s_pharyngealConsonantsSet = s_pharyngealConsonants.ToFrozenSet();
-
-    private static readonly FrozenSet<uint> s_glottalConsonantsSet = s_glottalConsonants.ToFrozenSet();
-
-    private static readonly FrozenSet<uint> s_pulmonicConsonantsSet =
-        s_bilabialConsonants
-        .Union(s_labiodentalConsonants)
-        .Union(s_dentalConsonants)
-        .Union(s_alveolarConsonants)
-        .Union(s_postalveolarConsonants)
-        .Union(s_retroflexConsonants)
-        .Union(s_palatalConsonants)
-        .Union(s_velarConsonants)
-        .Union(s_uvularConsonants)
-        .Union(s_pharyngealConsonants)
-        .Union(s_glottalConsonants)
-        // The uvular consonants include an implosive, 'ʛ', which is not pulmonic.
-        .Except(s_voicedImplosivesConsonants)
-        .ToFrozenSet();
-
-    private static readonly FrozenSet<uint> s_clicksConsonantsSet = s_clicksConsonants.ToFrozenSet();
-
-    private static readonly FrozenSet<uint> s_voicedImplosivesConsonantsSet = s_voicedImplosivesConsonants.ToFrozenSet();
-
-    private static readonly FrozenSet<uint> s_nonPulmonicConsonantsSet =
-        s_clicksConsonants
-        .Union(s_voicedImplosivesConsonants)
-        .ToFrozenSet();
-
-    private static readonly FrozenSet<uint> s_otherConsonantsSet = s_otherConsonants.ToFrozenSet();
-
-    private static readonly FrozenSet<uint> s_consonantsSet =
-        s_bilabialConsonants
-        .Union(s_labiodentalConsonants)
-        .Union(s_dentalConsonants)
-        .Union(s_alveolarConsonants)
-        .Union(s_postalveolarConsonants)
-        .Union(s_retroflexConsonants)
-        .Union(s_palatalConsonants)
-        .Union(s_velarConsonants)
-        .Union(s_uvularConsonants)
-        .Union(s_pharyngealConsonants)
-        .Union(s_glottalConsonants)
-        .Union(s_clicksConsonants)
-        .Union(s_voicedImplosivesConsonants)
-        .Union(s_otherConsonants)
-        .ToFrozenSet();
-
-    private static readonly FrozenSet<uint> s_frontVowelsSet = s_frontVowels.ToFrozenSet();
-
-    private static readonly FrozenSet<uint> s_centralVowelsSet = s_centralVowels.ToFrozenSet();
-
-    private static readonly FrozenSet<uint> s_backVowelsSet = s_backVowels.ToFrozenSet();
-
-    private static readonly FrozenSet<uint> s_vowelsSet =
-        s_frontVowels
-        .Union(s_centralVowels)
-        .Union(s_backVowels)
-        .ToFrozenSet();
-
-    private static readonly FrozenSet<uint> s_consonantsAndVowelsSet =
-        s_consonantsSet
-        .Union(s_vowelsSet)
-        .ToFrozenSet();
-
-    private static readonly FrozenSet<uint> s_diacriticsSet = s_diacritics.ToFrozenSet();
-
-    private static readonly FrozenSet<uint> s_suprasegmentalsSet = s_suprasegmentals.ToFrozenSet();
-
-    private static readonly FrozenSet<uint> s_otherSymbolsSet = s_otherSymbols.ToFrozenSet();
-
-    /// <summary>
-    /// Gets a set of Unicode values for all strict-IPA characters.
-    /// </summary>
-    public static IReadOnlySet<uint> StrictIpa => s_strictIpaSet;
-
-    /// <summary>
-    /// Gets a set of Unicode values for additional characters allowed by valid-IPA
-    /// (beyond the strict-IPA set).
-    /// </summary>
-    public static IReadOnlySet<uint> ValidIpa => s_validIpaSet;
-
-    /// <summary>
     /// Gets a set of Unicode values for the bilabial consonant symbols in the IPA.
     /// </summary>
-    public static IReadOnlySet<uint> BilabialConsonants => s_bilabialConsonantsSet;
+    public static IReadOnlySet<uint> BilabialConsonants { get; } = FrozenSet.ToFrozenSet<uint>(
+    [
+        VoicelessBilabialPlosive, // p
+        VoicedBilabialPlosive, // b
+        VoicedBilabialNasal, // m
+        VoicedBilabialTrill, // ʙ
+        VoicelessBilabialFricative, // ɸ
+        VoicedBilabialFricative, // β
+    ]);
 
     /// <summary>
     /// Gets a set of Unicode values for the labiodental consonant symbols in the IPA.
     /// </summary>
-    public static IReadOnlySet<uint> LabiodentalConsonants => s_labiodentalConsonantsSet;
+    public static IReadOnlySet<uint> LabiodentalConsonants { get; } = FrozenSet.ToFrozenSet<uint>(
+    [
+        VoicelessLabiodentalFricative, // f
+        VoicedLabiodentalFricative, // v
+        VoicedLabiodentalNasal, // ɱ
+        VoicedLabiodentalFlap, // ⱱ
+        VoicedLabiodentalApproximant, // ʋ
+    ]);
 
     /// <summary>
     /// Gets a set of Unicode values for the dental consonant symbols in the IPA.
     /// </summary>
-    public static IReadOnlySet<uint> DentalConsonants => s_dentalConsonantsSet;
+    public static IReadOnlySet<uint> DentalConsonants { get; } = FrozenSet.ToFrozenSet<uint>(
+    [
+        VoicelessDentalFricative, // θ
+        VoicedDentalFricative, // ð
+    ]);
 
     /// <summary>
     /// Gets a set of Unicode values for the alveolar consonant symbols in the IPA.
     /// </summary>
-    public static IReadOnlySet<uint> AlveolarConsonants => s_alveolarConsonantsSet;
+    public static IReadOnlySet<uint> AlveolarConsonants { get; } = FrozenSet.ToFrozenSet<uint>(
+    [
+        VoicelessAlveolarPlosive, // t
+        VoicedAlveolarPlosive, // d
+        VoicedAlveolarNasal, // n
+        VoicedAlveolarTrill, // r
+        VoicedAlveolarTap, // ɾ
+        VoicelessAlveolarFricative, // s
+        VoicedAlveolarFricative, // z
+        VoicedAlveolarApproximant, // ɹ
+        VoicelessAlveolarLateralFricative, // ɬ
+        VoicedAlveolarLateralFricative, // ɮ
+        VoicedAlveolarLateralApproximant, // l
+    ]);
 
     /// <summary>
     /// Gets a set of Unicode values for the postalveolar consonant symbols in the IPA.
     /// </summary>
-    public static IReadOnlySet<uint> PostalveolarConsonants => s_postalveolarConsonantsSet;
+    public static IReadOnlySet<uint> PostalveolarConsonants { get; } = FrozenSet.ToFrozenSet<uint>(
+    [
+        VoicelessPostalveolarFricative, // ʃ
+        VoicedPostalveolarFricative, // ʒ
+        VoicedRetroflexTap, // ɽ
+    ]);
 
     /// <summary>
     /// Gets a set of Unicode values for the retroflex consonant symbols in the IPA.
     /// </summary>
-    public static IReadOnlySet<uint> RetroflexConsonants => s_retroflexConsonantsSet;
+    public static IReadOnlySet<uint> RetroflexConsonants { get; } = FrozenSet.ToFrozenSet<uint>(
+    [
+        VoicelessRetroflexPlosive, // ʈ
+        VoicedRetroflexPlosive, // ɖ
+        VoicedRetroflexNasal, // ɳ
+        VoicedRetroflexTap, // ɽ
+        VoicelessRetroflexFricative, // ʂ
+        VoicedRetroflexFricative, // ʐ
+        VoicedRetroflexApproximant, // ɻ
+        VoicedRetroflexLateralApproximant, // ɭ
+    ]);
 
     /// <summary>
     /// Gets a set of Unicode values for the palatal consonant symbols in the IPA.
     /// </summary>
-    public static IReadOnlySet<uint> PalatalConsonants => s_palatalConsonantsSet;
+    public static IReadOnlySet<uint> PalatalConsonants { get; } = FrozenSet.ToFrozenSet<uint>(
+    [
+        VoicelessPalatalPlosive, // c
+        VoicedPalatalPlosive, // ɟ
+        VoicedPalatalNasal, // ɲ
+        VoicelessPalatalFricative, // ç
+        VoicedPalatalFricative, // ʝ
+        VoicelessAlveoloPalatalFricative, // ɕ
+        VoicedAlveoloPalatalFricative, // ʑ
+        VoicedPalatalApproximant, // j
+        VoicedPalatalLateralApproximant, // ʎ
+    ]);
 
     /// <summary>
     /// Gets a set of Unicode values for the velar consonant symbols in the IPA.
     /// </summary>
-    public static IReadOnlySet<uint> VelarConsonants => s_velarConsonantsSet;
+    public static IReadOnlySet<uint> VelarConsonants { get; } = FrozenSet.ToFrozenSet<uint>(
+    [
+        VoicelessVelarPlosive, // k
+        VoicedVelarPlosive, // ɡ
+        VoicedVelarNasal, // ŋ
+        VoicelessVelarFricative, // x
+        VoicedVelarFricative, // ɣ
+        VoicedVelarApproximant, // ɰ
+        VoicedVelarLateralApproximant, // ʟ
+    ]);
 
     /// <summary>
     /// Gets a set of Unicode values for the uvular consonant symbols in the IPA.
     /// </summary>
-    public static IReadOnlySet<uint> UvularConsonants => s_uvularConsonantsSet;
+    public static IReadOnlySet<uint> UvularConsonants { get; } = FrozenSet.ToFrozenSet<uint>(
+    [
+        VoicelessUvularPlosive, // q
+        VoicedUvularPlosive, // ɢ
+        VoicedUvularNasal, // ɴ
+        VoicedUvularFricative, // ʁ
+        VoicelessUvularFricative, // χ
+        VoicedUvularImplosive, // ʛ
+        VoicedUvularTrill, // ʀ
+    ]);
 
     /// <summary>
     /// Gets a set of Unicode values for the pharyngeal consonant symbols in the IPA.
     /// </summary>
-    public static IReadOnlySet<uint> PharyngealConsonants => s_pharyngealConsonantsSet;
+    public static IReadOnlySet<uint> PharyngealConsonants { get; } = FrozenSet.ToFrozenSet<uint>(
+    [
+        VoicedPharyngealFricative, // ʕ
+        VoicelessPharyngealFricative, // ħ
+    ]);
 
     /// <summary>
     /// Gets a set of Unicode values for all of the glottal consonant symbols
     /// in the International Phonetic Alphabet.
     /// </summary>
-    public static IReadOnlySet<uint> GlottalConsonants => s_glottalConsonantsSet;
+    public static IReadOnlySet<uint> GlottalConsonants { get; } = FrozenSet.ToFrozenSet<uint>(
+    [
+        VoicelessGlottalPlosive, // ʔ
+        VoicelessGlottalFricative, // h
+        VoicedGlottalFricative, // ɦ
+    ]);
+
+    /// <summary>
+    /// Gets a set of Unicode values for the click consonant symbols in the IPA.
+    /// </summary>
+    public static IReadOnlySet<uint> ClicksConsonants { get; } = FrozenSet.ToFrozenSet<uint>(
+    [
+        VoicelessBilabialClick, // ʘ
+        VoicelessDentalClick, // ǀ
+        VoicelessPostalveolarClick, // ǃ
+        VoicelessPalatoalveolarClick, // ǂ
+        VoicelessAlveolarLateralClick, // ǁ
+    ]);
+
+    /// <summary>
+    /// Gets a set of Unicode values for the voiced implosive consonant symbols in the IPA.
+    /// </summary>
+    public static IReadOnlySet<uint> VoicedImplosivesConsonants { get; } = FrozenSet.ToFrozenSet<uint>(
+    [
+        VoicedBilabialImplosive, // ɓ
+        VoicedDentalAlveolarImplosive, // ɗ
+        VoicedPalatalImplosive, // ʄ
+        VoicedVelarImplosive, // ɠ
+        VoicedUvularImplosive, // ʛ
+    ]);
 
     /// <summary>
     /// Gets a set of Unicode values for all of the pulmonic consonant symbols
     /// in the International Phonetic Alphabet.
     /// </summary>
-    public static IReadOnlySet<uint> PulmonicConsonants => s_pulmonicConsonantsSet;
-
-    /// <summary>
-    /// Gets a set of Unicode values for the click consonant symbols in the IPA.
-    /// </summary>
-    public static IReadOnlySet<uint> ClicksConsonants => s_clicksConsonantsSet;
-
-    /// <summary>
-    /// Gets a set of Unicode values for the voiced implosive consonant symbols in the IPA.
-    /// </summary>
-    public static IReadOnlySet<uint> VoicedImplosivesConsonants => s_voicedImplosivesConsonantsSet;
-
-    /// <summary>
-    /// Gets a set of Unicode values for consonant symbols that are not grouped as pulmonic
-    /// or non-pulmonic on the IPA chart, but rather included in 'other symbols'.
-    /// </summary>
-    public static IReadOnlySet<uint> OtherConsonants => s_otherConsonantsSet;
-
-    /// <summary>
-    /// Gets the Unicode values for consonant symbols, including the IPA chart's 'other symbols'.
-    /// Ejectives require a plosive or affricate followed by an apostrophe, so they have no separate
-    /// symbol in this set.
-    /// </summary>
-    public static IReadOnlySet<uint> Consonants => s_consonantsSet;
+    public static IReadOnlySet<uint> PulmonicConsonants { get; } = FrozenSet.ToFrozenSet(
+    [
+        .. BilabialConsonants,
+        .. LabiodentalConsonants,
+        .. DentalConsonants,
+        .. AlveolarConsonants,
+        .. PostalveolarConsonants,
+        .. RetroflexConsonants,
+        .. PalatalConsonants,
+        .. VelarConsonants,
+        // The uvular consonants include an implosive, ʛ, which is not pulmonic.
+        .. UvularConsonants.Except(VoicedImplosivesConsonants),
+        .. PharyngealConsonants,
+        .. GlottalConsonants,
+    ]);
 
     /// <summary>
     /// Gets a set of Unicode values for all of the non-pulmonic consonant symbols
     /// in the International Phonetic Alphabet. Ejectives require multiple symbols, so they have
     /// no separate symbol in this set.
     /// </summary>
-    public static IReadOnlySet<uint> NonPulmonicConsonants => s_nonPulmonicConsonantsSet;
+    public static IReadOnlySet<uint> NonPulmonicConsonants { get; } = FrozenSet.ToFrozenSet(
+    [
+        .. ClicksConsonants,
+        .. VoicedImplosivesConsonants,
+    ]);
+
+    /// <summary>
+    /// Gets a set of Unicode values for consonant symbols that are not grouped as pulmonic
+    /// or non-pulmonic on the IPA chart, but rather included in 'other symbols'.
+    /// </summary>
+    public static IReadOnlySet<uint> OtherConsonants { get; } = FrozenSet.ToFrozenSet<uint>(
+    [
+        VoicelessLabialVelarFricative, // ʍ
+        VoicedLabialVelarApproximant, // w
+        VoicedLabialPalatalApproximant, // ɥ
+        VoicelessEpiglottalFricative, // ʜ
+        EpiglottalPlosive, // ʡ
+        VoicedEpiglottalFricative, // ʢ
+        VoicelessAlveoloPalatalFricative, // ɕ
+        VoicedAlveoloPalatalFricative, // ʑ
+        VoicedAlveolarLateralFlap, // ɺ
+        SimultaneousVoicelessPostalveolarVelarFricative, // ɧ
+    ]);
+
+    private static readonly FrozenSet<uint> s_consonants = FrozenSet.ToFrozenSet(
+    [
+        .. PulmonicConsonants,
+        .. NonPulmonicConsonants,
+        .. OtherConsonants,
+    ]);
+
+    /// <summary>
+    /// Gets the Unicode values for consonant symbols, including the IPA chart's 'other symbols'.
+    /// Ejectives require a plosive or affricate followed by an apostrophe, so they have no separate
+    /// symbol in this set.
+    /// </summary>
+    public static IReadOnlySet<uint> Consonants => s_consonants;
 
     /// <summary>
     /// Gets a set of Unicode values for the front vowel symbols in the IPA.
     /// </summary>
-    public static IReadOnlySet<uint> FrontVowels => s_frontVowelsSet;
+    public static IReadOnlySet<uint> FrontVowels { get; } = FrozenSet.ToFrozenSet<uint>(
+    [
+        CloseFrontUnrounded, // i
+        CloseFrontRounded, // y
+        LaxCloseFrontUnrounded, // ɪ
+        LaxCloseFrontRounded, // ʏ
+        CloseMidFrontUnrounded, // e
+        CloseMidFrontRounded, // ø
+        OpenMidFrontUnrounded, // ɛ
+        OpenMidFrontRounded, // œ
+        RaisedOpenFrontUnrounded, // æ
+        OpenFrontUnrounded, // a
+        OpenFrontRounded, // ɶ
+    ]);
 
     /// <summary>
     /// Gets a set of Unicode values for the central vowel symbols in the IPA.
     /// </summary>
-    public static IReadOnlySet<uint> CentralVowels => s_centralVowelsSet;
+    public static IReadOnlySet<uint> CentralVowels { get; } = FrozenSet.ToFrozenSet<uint>(
+    [
+        CloseCentralUnrounded, // ɨ
+        CloseCentralRounded, // ʉ
+        CloseMidCentralUnrounded, // ɘ
+        CloseMidCentralRounded, // ɵ
+        MidCentralSchwa, // ə
+        OpenMidCentralUnrounded, // ɜ
+        OpenMidCentralRounded, // ɞ
+        LoweredSchwa, // ɐ
+    ]);
 
     /// <summary>
     /// Gets a set of Unicode values for the back vowel symbols in the IPA.
     /// </summary>
-    public static IReadOnlySet<uint> BackVowels => s_backVowelsSet;
+    public static IReadOnlySet<uint> BackVowels { get; } = FrozenSet.ToFrozenSet<uint>(
+    [
+        CloseBackUnrounded, // ɯ
+        CloseBackRounded, // u
+        LaxCloseBackRounded, // ʊ
+        CloseMidBackUnrounded, // ɤ
+        CloseMidBackRounded, // o
+        OpenMidBackUnrounded, // ʌ
+        OpenMidBackRounded, // ɔ
+        OpenBackUnrounded, // ɑ
+        OpenBackRounded, // ɒ
+    ]);
+
+    private static readonly FrozenSet<uint> s_vowels = FrozenSet.ToFrozenSet(
+    [
+        .. FrontVowels,
+        .. CentralVowels,
+        .. BackVowels,
+    ]);
 
     /// <summary>
     /// Gets a set of Unicode values for all vowel symbols in the IPA.
     /// </summary>
-    public static IReadOnlySet<uint> Vowels => s_vowelsSet;
+    public static IReadOnlySet<uint> Vowels => s_vowels;
+
+    private static readonly FrozenSet<uint> s_consonantsAndVowels = FrozenSet.ToFrozenSet(
+    [
+        .. s_consonants,
+        .. s_vowels,
+    ]);
 
     /// <summary>
     /// Gets a set of Unicode values for all consonant and vowel symbols in the IPA.
     /// </summary>
-    public static IReadOnlySet<uint> ConsonantsAndVowels => s_consonantsAndVowelsSet;
+    public static IReadOnlySet<uint> ConsonantsAndVowels => s_consonantsAndVowels;
+
+    private static readonly FrozenSet<uint> s_diacritics = FrozenSet.ToFrozenSet<uint>(
+    [
+        Voiceless,
+        Voiced,
+        Aspirated, // ʰ
+        MoreRounded,
+        LessRounded,
+        Advanced,
+        Retracted,
+        Centralized,
+        MidCentralized,
+        Syllabic,
+        NonSyllabic,
+        Rhotacized, // ˞
+        BreathyVoiced,
+        CreakyVoiced,
+        Linguolabial,
+        Labialized, // ʷ
+        Palatalized, // ʲ
+        Velarized, // ˠ
+        Pharyngealized, // ˤ
+        VelarizedOrPharyngealized,
+        Raised,
+        Lowered,
+        AdvancedTongueRoot,
+        RetractedTongueRoot,
+        Dental,
+        Apical,
+        Laminal,
+        Nasalized,
+        NasalRelease, // ⁿ
+        LateralRelease, // ˡ
+        NoAudibleRelease,
+    ]);
 
     /// <summary>
     /// Gets a set of Unicode values for the diacritic symbols in the IPA.
     /// </summary>
-    public static IReadOnlySet<uint> Diacritics => s_diacriticsSet;
+    public static IReadOnlySet<uint> Diacritics => s_diacritics;
+
+    private static readonly FrozenSet<uint> s_suprasegmentals = FrozenSet.ToFrozenSet<uint>(
+    [
+        PrimaryStress, // ˈ
+        SecondaryStress, // ˌ
+        Long, // ː
+        HalfLong, // ˑ
+        ExtraShort,
+        MinorGroupBreakFoot, // |
+        MajorGroupBreakIntonation, // ‖
+        SyllableBreak, // .
+        LinkingAbsenceOfABreak, // ‿
+        ExtraHighTone, // ˥
+        HighTone, // ˦
+        MidTone, // ˧
+        LowTone, // ˨
+        ExtraLowTone, // ˩
+        Downstep, // ꜜ
+        Upstep, // ꜛ
+        GlobalRiseUp, // ↑
+        GlobalRiseUpRight, // ↗
+        GlobalFallDown, // ↓
+        GlobalFallDownRight, // ↘
+    ]);
 
     /// <summary>
     /// Gets a set of Unicode values for the suprasegmental symbols in the IPA.
     /// </summary>
-    public static IReadOnlySet<uint> Suprasegmentals => s_suprasegmentalsSet;
+    public static IReadOnlySet<uint> Suprasegmentals => s_suprasegmentals;
 
     /// <summary>
     /// Gets a set of Unicode values for the IPA 'other symbols' category (symbols that
     /// are not consonants, vowels, diacritics or suprasegmentals).
     /// </summary>
-    public static IReadOnlySet<uint> OtherSymbols => s_otherSymbolsSet;
+    public static IReadOnlySet<uint> OtherSymbols { get; } = FrozenSet.ToFrozenSet(
+    [
+        .. OtherConsonants,
+        TieBar,
+    ]);
+
+    private static readonly FrozenSet<uint> s_strictIpa = FrozenSet.ToFrozenSet(
+    [
+        .. s_consonantsAndVowels,
+        .. s_diacritics,
+        .. s_suprasegmentals,
+        TieBar,
+        Ejective,
+        WordBreak,
+    ]);
+
+    /// <summary>
+    /// Gets a set of Unicode values for all strict-IPA characters.
+    /// </summary>
+    public static IReadOnlySet<uint> StrictIpa => s_strictIpa;
+
+    private static readonly FrozenSet<uint> s_validIpa = FrozenSet.ToFrozenSet<uint>(
+    [
+        VoicedVelarPlosiveAlt, // g
+        LowToneAlt,
+        HighToneAlt,
+        Falling,
+        MidToneAlt,
+        VoicelessAlt,
+        ExtraHighToneAlt,
+        Rising,
+        ExtraLowToneAlt,
+        TieBarBelow,
+        HighRising,
+        LowRising,
+        LowFalling,
+        HighFalling,
+        RisingFalling,
+        FallingRising,
+    ]);
+
+    /// <summary>
+    /// Gets a set of Unicode values for additional characters allowed by valid-IPA
+    /// (beyond the strict-IPA set).
+    /// </summary>
+    public static IReadOnlySet<uint> ValidIpa => s_validIpa;
 }
