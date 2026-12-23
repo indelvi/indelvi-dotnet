@@ -433,29 +433,46 @@ public sealed class BatchExchangeTests
         Assert.Equal("clinic\U0001F600\uFFFD", BindingManifest.Create(Catalog(), "clinic\U0001F600\uFFFD", 7).SourceKey);
     }
 
-    [Fact]
-    public async Task DatasetImportStopsAtTheNextRowWhenCanceled()
+    // The import looks up the scope of every row, then converts every row. It must stop during either.
+    [Theory]
+    [InlineData("scope 1", 1, 0)]
+    [InlineData("scope 3", 3, 0)]
+    [InlineData("target 1", 3, 1)]
+    public async Task DatasetImportStopsAtTheNextRowWhenCanceled(string cancelAt, int expectedScopes, int expectedTargets)
     {
-        var catalog = Catalog();
+        using var source = CancellationTokenSource.CreateLinkedTokenSource(Cancellation);
+        int scopes = 0, targets = 0;
+        void Reach(string step)
+        {
+            if (step == cancelAt)
+            {
+                source.Cancel();
+            }
+        }
+
+        var catalog = MeasureCatalog.Create(s_shapes, MeasureBinding.SpeechClarity(s_word, s_rating, "independent",
+            TargetCodec.Integer("word-v1", id =>
+            {
+                Reach($"target {++targets}");
+                return new TestParameter(id);
+            })));
         var manifest = BindingManifest.Create(catalog, "clinic", 7);
         var variable = catalog.Variables.Resolve<byte>(s_rating);
-        var row = Shared.Observation.RecordStored(variable, Context("1"), (byte)90);
+        var rows = Enumerable.Range(1, 3).Select(i =>
+            Shared.Observation.RecordStored(variable, Context($"{i}", target: $"word-v1:{i}"), (byte)90));
         using var mapping = new MemoryStream();
         using var data = new MemoryStream();
         await manifest.WriteAsync(mapping, Cancellation);
         Shared.ObservationJson.WriteDataset(data,
-            Shared.ObservationDataset.Create(catalog.Variables, Shared.ObservationBatch.Create(variable, row, row, row)));
+            Shared.ObservationDataset.Create(catalog.Variables, Shared.ObservationBatch.Create(variable, rows)));
         mapping.Position = data.Position = 0;
-        using var source = CancellationTokenSource.CreateLinkedTokenSource(Cancellation);
-        var calls = 0;
         _ = await Assert.ThrowsAnyAsync<OperationCanceledException>(() => ObservationExchange.ImportDatasetAsync(manifest,
             mapping, 8192, 8, data, new Shared.ObservationDatasetLimits(8192, 16, 1, 3, 1, 3), (_, _) =>
             {
-                calls++;
-                source.Cancel();
+                Reach($"scope {++scopes}");
                 return s_expected;
             }, source.Token));
-        Assert.Equal(1, calls);
+        Assert.Equal((expectedScopes, expectedTargets), (scopes, targets));
     }
 
     [Fact]

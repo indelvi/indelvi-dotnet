@@ -32,11 +32,7 @@ public static partial class ObservationExchange
             var content = await ExchangeStream.ReadAsync(datasetSource, limits.MaxBytes, cancellationToken)
                 .ConfigureAwait(false);
             var dataset = Shared.ObservationJson.ReadDataset(content, limits);
-            return ImportDataset(manifest, dataset, (batch, row) =>
-            {
-                cancellationToken.ThrowIfCancellationRequested();
-                return scopeForRow(batch, row);
-            });
+            return ImportRows(manifest, dataset, scopeForRow, cancellationToken);
         }
     }
 
@@ -51,6 +47,12 @@ public static partial class ObservationExchange
         ArgumentNullException.ThrowIfNull(manifest);
         ArgumentNullException.ThrowIfNull(dataset);
         ArgumentNullException.ThrowIfNull(scopeForRow);
+        return ImportRows(manifest, dataset, scopeForRow, CancellationToken.None);
+    }
+
+    private static DatasetImport ImportRows(BindingManifest manifest, Shared.ObservationDataset dataset,
+        Func<int, int, ExchangeScope?> scopeForRow, CancellationToken cancellationToken)
+    {
         manifest.Validate(dataset);
 
         var records = new ExchangeRecords();
@@ -60,6 +62,7 @@ public static partial class ObservationExchange
             var batch = dataset.Batches[b];
             for (var i = 0; i < batch.Count; i++)
             {
+                cancellationToken.ThrowIfCancellationRequested();
                 var expected = scopeForRow(b, i);
                 var context = IndexRow(batch, i, expected?.SourceKey == manifest.SourceKey ? expected : null, records);
                 pending.Add((b, i, context, expected));
@@ -69,6 +72,7 @@ public static partial class ObservationExchange
         var rows = new List<DatasetImportRow>(pending.Count);
         foreach (var (b, i, context, expected) in pending)
         {
+            cancellationToken.ThrowIfCancellationRequested();
             if (expected is null)
             {
                 rows.Add(new(b, i, null, UnknownScope()));
