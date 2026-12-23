@@ -64,7 +64,7 @@ public static class ObservationMigration
             {
                 if (!Equivalent(previous.Original, original))
                 {
-                    entries[original.Id] = new(previous.Original, null, MigrationStatus.Conflicting);
+                    entries[original.Id] = new(previous.Original, previous.Registration, MigrationStatus.Conflicting);
                 }
 
                 continue;
@@ -80,8 +80,8 @@ public static class ObservationMigration
     private static bool Equivalent(Measure left, Measure right)
     {
         return left.GetType() == right.GetType() && left.Uri.ToString() == right.Uri.ToString() &&
-        left.MeasurementLevel == right.MeasurementLevel && left.IsExtensive == right.IsExtensive &&
-        left.Unit == right.Unit;
+            left.MeasurementLevel == right.MeasurementLevel && left.IsExtensive == right.IsExtensive &&
+            left.Unit == right.Unit;
     }
 
     private static MigrationEntry Classify(Measure original, BindingManifest manifest, MeasureId id)

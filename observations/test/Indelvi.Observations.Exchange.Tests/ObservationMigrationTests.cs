@@ -204,7 +204,9 @@ public sealed class ObservationMigrationTests
         var reused = Duration("v1", "min");
         Assert.Equal(s_seconds.Id, reused.Id);
         var plan = ObservationMigration.Inspect(Manifest(), 1, [s_seconds, reused, s_seconds], Mappings());
-        Assert.Equal(MigrationStatus.Conflicting, Assert.Single(plan.Inventory).Status);
+        var entry = Assert.Single(plan.Inventory);
+        Assert.Equal(MigrationStatus.Conflicting, entry.Status);
+        Assert.Same(s_minutes, entry.Destination);
         var preview = plan.DryRun([Row(1, 1), Row(2, 60)], _ => s_scope);
         Assert.Equal(2, preview.IssueCounts[AssessmentIssueCodes.DefinitionConflict]);
         Assert.Empty(preview.Dataset.Batches);
