@@ -47,4 +47,27 @@ public class ObservationParameterProviderTests
         Assert.Equal(MeasurementParameterType.Integer, parameter.ParameterType);
         Assert.Equal(number, ObservationParameterProvider<TParam>.Default.GetIntegerId(parameter));
     }
+
+    // An uninitialized identifier cannot be written as JSON, so an observation must not hold one.
+    [Fact]
+    public void An_observation_refuses_an_uninitialized_identifier()
+    {
+        Refuses<WordId>();
+        Refuses<SentenceId>();
+        Refuses<ChecklistItemId>();
+        Refuses<WordMeaningId>();
+        Refuses<SentenceMeaningId>();
+        Refuses<SpeechSound>();
+
+        static void Refuses<TParam>()
+            where TParam : struct, IEquatable<TParam>
+        {
+            var measure = new Measure<Binary, TParam>(
+                new Uri("https://example.test/measures/said"), MeasurementLevel.Nominal, "Said", "[subject] says it");
+
+            _ = Assert.Throws<ArgumentException>("parameter", () => measure.CreateObservation(default, true));
+            _ = Assert.Throws<ArgumentException>("parameter", () =>
+                Observation.CreateHistorical(measure, default, true, Observation.MinimumObservationTime));
+        }
+    }
 }

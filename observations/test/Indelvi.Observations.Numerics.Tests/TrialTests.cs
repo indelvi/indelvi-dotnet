@@ -17,6 +17,12 @@ public sealed class TrialTests
     private static AssessmentCohort<ulong> Counts(string procedure, string[] cases,
         params (string Case, string Group, ulong? Count)[] rows)
     {
+        return Counts(procedure, cases, null, rows);
+    }
+
+    private static AssessmentCohort<ulong> Counts(string procedure, string[] cases, string? population,
+        (string Case, string Group, ulong? Count)[] rows)
+    {
         var measure = new Measure<Count>(new Uri("https://example.org/" + procedure), MeasurementLevel.Absolute,
             procedure, "How many?", isExtensive: true);
         var binding = MeasureBinding.AbsoluteCount(measure, new DefinitionId(procedure, 1), procedure)
@@ -30,7 +36,7 @@ public sealed class TrialTests
             return row.Count is ulong count ? Shared.RecordStored(v, context, count)
                 : Shared.Missing(v, context, MissingReason.NotCollected);
         }));
-        return AssessmentCohort.Select(handle, batch, new(procedure, cases, _ => true));
+        return AssessmentCohort.Select(handle, batch, new(procedure, cases, _ => true, populationKey: population));
     }
 
     private static TrialCoverage Coverage(params AttemptKey[] keys)
@@ -123,6 +129,92 @@ public sealed class TrialTests
         var ambiguous = new AttemptMap(Hits, Trials, (_, _) => "one", (_, id) => id);
         _ = Assert.Throws<ArgumentException>(() => AssessmentAlignment.Create(successes, opportunities, ambiguous));
         _ = Assert.Throws<ArgumentException>(() => AssessmentAlignment.Create(opportunities, successes, s_mapping));
+    }
+
+    [Fact]
+    public void PoolingNeedsTwoMeasuresAndARosterForTheSelectedCasesAndTarget()
+    {
+        string[] cases = ["one", "two"];
+        var successes = Counts(Hits, cases, ("one", "a", 1), ("two", "a", 1));
+        var opportunities = Counts(Trials, cases, ("one", "a", 2), ("two", "a", 2));
+        AttemptKey one = new("one", null, "a"), two = new("two", null, "a");
+        Assert.Equal(0.5m, AssessmentSummary.PoolTrials(successes, opportunities, Coverage(one, two)).PooledFraction);
+
+        // The same count on both sides would give a fraction of 1.
+        var twice = new TrialCoverage("trials-v1", new AttemptMap(Hits, Hits, (_, id) => id, (_, id) => id),
+            [new("one", null, "sa"), new("two", null, "sa")]);
+        _ = Assert.Throws<ArgumentException>("coverage", () => AssessmentSummary.PoolTrials(successes, successes, twice));
+        var fewer = Counts(Trials, ["one"], ("one", "a", 2));
+        _ = Assert.Throws<ArgumentException>("coverage", () => AssessmentSummary.PoolTrials(successes, fewer, Coverage(one, two)));
+        _ = Assert.Throws<ArgumentException>("coverage", () => AssessmentSummary.PoolTrials(
+            Counts(Hits, cases, ("one", "a", 1)), Counts(Trials, cases, ("one", "a", 2)), Coverage(one)));
+        _ = Assert.Throws<ArgumentException>("coverage", () =>
+            AssessmentSummary.PoolTrials(successes, opportunities, Coverage(one, two, new("two", "word:1", "b"))));
+        _ = Assert.Throws<ArgumentException>("expected", () => Coverage(one, one));
+
+        AttemptKey[] unobserved = [new("two", null, "c"), new("one", null, "d"), new("two", null, "b")];
+        var partial = AssessmentSummary.PoolTrials(successes, opportunities, Coverage([one, two, .. unobserved]));
+        Assert.Equal([unobserved[1], unobserved[2], unobserved[0]], partial.Absent);
+        Assert.Equal(CoverageStatus.Partial, partial.Coverage);
+    }
+
+    // Pooling aligns the counts itself, so it must not name the arguments of the alignment.
+    [Fact]
+    public void PoolingErrorsNameItsOwnArguments()
+    {
+        string[] cases = ["one"];
+        var successes = Counts(Hits, cases, ("one", "a", 1), ("one", "b", 1));
+        var opportunities = Counts(Trials, cases, ("one", "a", 2), ("one", "b", 2));
+        void Pool(string argument, AttemptMap mapping, AssessmentCohort<ulong>? left = null, AssessmentCohort<ulong>? right = null)
+        {
+            var coverage = new TrialCoverage("trials-v1", mapping, [new("one", null, "a"), new("one", null, "b")]);
+            _ = Assert.Throws<ArgumentException>(argument, () =>
+                AssessmentSummary.PoolTrials(left ?? successes, right ?? opportunities, coverage));
+        }
+
+        Pool("successes", s_mapping, left: Keyless(successes));
+        Pool("opportunities", s_mapping, right: Keyless(opportunities));
+        Pool("coverage", new AttemptMap(Hits, Trials, (_, id) => id, (_, _) => " "));
+        Pool("coverage", new AttemptMap(Hits, Trials, (_, _) => "same", (_, id) => id));
+        Pool("coverage", new AttemptMap(Trials, Hits, (_, id) => id, (_, id) => id));
+
+        static AssessmentCohort<ulong> Keyless(AssessmentCohort<ulong> cohort)
+        {
+            var (v, procedure) = (cohort.Source.Definition, cohort.Selection.ProcedureKey);
+            var binding = MeasureBinding.AbsoluteCount((Measure<Count>)cohort.Measure, v.Id, procedure).WithAggregation(cohort.Aggregation);
+            var handle = MeasureCatalog.Create(ObservationShapeRegistry.Default, binding).Resolve<Count, ulong>(binding.Measure.Id);
+            var row = Shared.RecordStored(v, new ObservationContext("one", procedureKey: procedure), 1UL);
+            return AssessmentCohort.Select(handle, ObservationBatch.Create(v, row), cohort.Selection);
+        }
+    }
+
+    [Fact]
+    public void AlignmentNeedsTheSamePopulation()
+    {
+        string[] cases = ["one"];
+        var successes = Counts(Hits, cases, "school-age", [("one", "a", 1)]);
+        _ = Assert.Single(AssessmentAlignment.Create(successes, Counts(Trials, cases, "school-age", [("one", "a", 2)]), s_mapping).Rows);
+        _ = Assert.Throws<ArgumentException>("mapping", () =>
+            AssessmentAlignment.Create(successes, Counts(Trials, cases, ("one", "a", 2)), s_mapping));
+    }
+
+    [Fact]
+    public void AlignmentErrorsNameTheCallersArgumentAndTheRow()
+    {
+        string[] cases = ["one"];
+        var successes = Counts(Hits, cases, ("one", "a", 1), ("one", "b", 2));
+        var opportunities = Counts(Trials, cases, ("one", "a", 3), ("one", "b", 2));
+        var blank = new AttemptMap(Hits, Trials, (_, id) => id, (_, id) => id == "tb" ? " " : id);
+        var error = Assert.Throws<ArgumentException>("mapping", () => AssessmentAlignment.Create(successes, opportunities, blank));
+        Assert.Contains("source row 1.", error.Message, StringComparison.Ordinal);
+
+        var v = opportunities.Source.Definition;
+        var keyless = ObservationBatch.Create(v, Shared.RecordStored(v, new ObservationContext("one", procedureKey: Trials), 2UL));
+        var binding = MeasureBinding.AbsoluteCount((Measure<Count>)opportunities.Measure, v.Id, Trials);
+        var handle = MeasureCatalog.Create(ObservationShapeRegistry.Default, binding).Resolve<Count, ulong>(binding.Measure.Id);
+        var anonymous = AssessmentCohort.Select(handle, keyless, new(Trials, cases, _ => true));
+        error = Assert.Throws<ArgumentException>("right", () => AssessmentAlignment.Create(successes, anonymous, s_mapping));
+        Assert.Contains("source row 0.", error.Message, StringComparison.Ordinal);
     }
 
     [Fact]

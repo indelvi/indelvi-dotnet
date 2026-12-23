@@ -59,6 +59,78 @@ public sealed class ObservationTests
     }
 
     [Fact]
+    public void AnUninitializedIdentifier_IsRejectedByName()
+    {
+        var clock = new FakeTimeProvider(s_now);
+        Observation Restore(ObservationId id, MeasureId measureId)
+        {
+            return new Observation<Binary, TestParameter>(id, s_time, measureId, new TestParameter(1), true, clock);
+        }
+
+        _ = Assert.Throws<ArgumentException>("id", () => Restore(default, TestMeasures.BinaryMeasure.Id));
+        _ = Assert.Throws<ArgumentException>("measureId", () => Restore(s_id, default));
+
+        var unidentified = new UnidentifiedMeasure();
+        _ = Assert.Throws<ArgumentException>("measure", () => Observation.Create(unidentified, true));
+        _ = Assert.Throws<ArgumentException>("measure", () => Observation.CreateHistorical(unidentified, true, s_time));
+    }
+
+    private sealed class UnidentifiedMeasure : IMeasure<Binary>
+    {
+        public MeasureId Id => default;
+        public Uri Uri => TestMeasures.BinaryMeasure.Uri;
+        public MeasurementLevel MeasurementLevel => MeasurementLevel.Nominal;
+        public string Name => "Unidentified";
+        public string Statement => "Has no identifier";
+        public uint Sequence => 0;
+        public string? Unit => null;
+        public bool IsExtensive => false;
+
+        public IObservation<Binary> CreateObservation(Binary value, TimeProvider timeProvider)
+        {
+            return Observation.Create(this, value, timeProvider);
+        }
+    }
+
+    [Fact]
+    public void AParameterWithNoIdentifier_IsRejected()
+    {
+        var measure = new Measure<Binary, NamedParameter>(
+            new Uri("https://example.test/named"), MeasurementLevel.Nominal, "Named", "Names it");
+
+        _ = Assert.Throws<ArgumentException>("parameter", () => Observation.Create(measure, default, true));
+        _ = Assert.Throws<ArgumentException>("parameter", () =>
+            Observation.CreateHistorical(measure, default, true, Observation.MinimumObservationTime));
+        _ = Assert.Throws<ArgumentException>("parameter", () => new Observation<Binary, NamedParameter>(
+            s_id, s_time, measure.Id, default, true, new FakeTimeProvider(s_now)));
+        _ = Assert.Throws<ArgumentException>("parameter", () =>
+            new Observation<Binary, NamedParameter>(measure, new NamedParameter("a"), true, TimeProvider.System)
+            {
+                Parameter = default,
+            });
+        _ = Assert.Throws<JsonException>(() => new Observation<Binary, NamedParameter>(
+            s_id, s_time, recorded: null, measure.Id, default, true));
+
+        Assert.Equal("a", Observation.Create(measure, new NamedParameter("a"), true).Parameter.Name);
+    }
+
+    // The default has no text, so it has no identifier. Zero is a valid identifier for TestParameter.
+    private readonly record struct NamedParameter(string Name) : IObservationParameter
+    {
+        public MeasurementParameterType ParameterType => MeasurementParameterType.Text;
+
+        public ulong GetIntegerId()
+        {
+            return IObservationParameter.ThrowParameterMismatchException<ulong>();
+        }
+
+        public ReadOnlySpan<char> GetTextId()
+        {
+            return Name;
+        }
+    }
+
+    [Fact]
     public void ValueTypesThatNoMeasureTypeCarries_FailWhenCreated()
     {
         var uri = new Uri("https://example.test/present");
@@ -66,8 +138,9 @@ public sealed class ObservationTests
             new Measure<YesNo>(uri, MeasurementLevel.Nominal, "Present", "Is present"));
         _ = Assert.Throws<NotSupportedException>(() =>
             new Measure<Proportion>(MeasureId.FromUri(uri), uri, MeasurementLevel.Ratio, "Share", "Share", 0, "1"));
-        _ = Assert.Throws<NotSupportedException>(() =>
+        var parameterized = Assert.Throws<NotSupportedException>(() =>
             new Measure<Count, TestParameter>(uri, MeasurementLevel.Absolute, "Count", "Counted"));
+        Assert.EndsWith(" Use one of Binary, BehaviorFrequency, SpeechClarity, Completeness.", parameterized.Message, StringComparison.Ordinal);
         _ = Assert.Throws<NotSupportedException>(() => new Observation<YesNo>(
             ObservationId.FromInt64(1), s_time, null, MeasureId.FromUri(uri), YesNo.Yes));
         _ = Assert.Throws<NotSupportedException>(() => new Observation<Count, TestParameter>(
@@ -332,6 +405,16 @@ public sealed class ObservationTests
         _ = Assert.Throws<ArgumentOutOfRangeException>("time", () => At(61));
     }
 
+    // Observations keep whole milliseconds, so a smaller excess is lost before the comparison.
+    [Fact]
+    public void ClockTolerance_IgnoresLessThanAMillisecond()
+    {
+        var restored = new Observation<Binary, TestParameter>(s_id, s_time.AddSeconds(60).AddTicks(9999), s_time,
+            TestMeasures.BinaryWithParameter.Id, new TestParameter(1), true, new FakeTimeProvider(s_time.AddDays(1)));
+
+        Assert.Equal(s_time.AddSeconds(60), restored.Time);
+    }
+
     [Fact]
     public void RecordingTime_CanBeTheLatestRepresentableTime()
     {
@@ -363,6 +446,17 @@ public sealed class ObservationTests
         {
             return null;
         }
+    }
+
+    [Fact]
+    public void Equals_TimeDiffers_NotEqual()
+    {
+        var first = new Observation<Binary>(s_id, s_time, null, TestMeasures.BinaryMeasure.Id, true);
+        var second = new Observation<Binary>(s_id, s_time.AddMilliseconds(1), null, TestMeasures.BinaryMeasure.Id, true);
+
+        Assert.NotEqual(first, second);
+        Assert.NotEqual(first.GetHashCode(), second.GetHashCode());
+        Assert.NotEqual(first.GetRepeatableHashCode(), second.GetRepeatableHashCode());
     }
 
     [Fact]

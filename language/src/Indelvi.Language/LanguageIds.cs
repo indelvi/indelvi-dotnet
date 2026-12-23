@@ -8,6 +8,7 @@ using System.Security.Cryptography;
 using System.Text;
 using Axiotypic.Globalization;
 using Axiotypic.Values.Primitives.Runtime.Helpers;
+using Indelvi.Observations;
 
 namespace Indelvi.Language;
 
@@ -122,6 +123,21 @@ public static class LanguageIds
     internal static ulong GetHashedIdValue(ReadOnlySpan<byte> bytes)
     {
         return MinIdValue + (ulong)(XxHash3.HashToUInt64(bytes) / (decimal)ulong.MaxValue * MaxRange);
+    }
+
+    /// <summary>
+    /// Returns the value of an identifier that an observation takes as its parameter.
+    /// </summary>
+    /// <exception cref="ParameterTypeMismatchException">The identifier is uninitialized.</exception>
+    /// <remarks>
+    /// An uninitialized identifier cannot be written as JSON. This refuses one when an observation is created, before
+    /// an application tries to store it.
+    /// </remarks>
+    internal static ulong GetParameterId(ulong value)
+    {
+        return value != 0
+            ? value
+            : throw new ParameterTypeMismatchException("An uninitialized identifier does not identify anything.");
     }
 
     internal static ulong GetRandomIdValue()

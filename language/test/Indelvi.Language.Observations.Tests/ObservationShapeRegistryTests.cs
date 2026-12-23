@@ -217,17 +217,6 @@ public sealed class ObservationShapeRegistryTests
         _ = Assert.IsType<Measure<Completeness, WordId>>(JsonSerializer.Deserialize<Measure>(json, options));
     }
 
-    // No reader accepts zero as an identifier, so an observation that holds it could never be read back.
-    [Theory]
-    [MemberData(nameof(Resolvers))]
-    public void An_observation_of_an_uninitialized_word_is_not_written(string resolver)
-    {
-        var observation = Observation.Create(TestMeasures.BinaryWordMeasure, default, true);
-
-        _ = Assert.Throws<InvalidOperationException>(
-            () => JsonSerializer.Serialize<Observation>(observation, GetOptions(resolver)));
-    }
-
     private static JsonSerializerOptions GetOptions(string resolver)
     {
         return resolver == "reflection" ? s_reflectedOptions : s_sourceGeneratedOptions;

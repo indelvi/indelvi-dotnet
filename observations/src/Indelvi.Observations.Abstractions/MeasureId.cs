@@ -45,6 +45,8 @@ public readonly partial struct MeasureId
     /// Initializes a new <see cref="MeasureId"/> from the specified value.
     /// </summary>
     /// <param name="value">The underlying identifier value.</param>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="value"/> is less than
+    /// <see cref="MinIdValue"/> or greater than <see cref="MaxIdValue"/>.</exception>
     public MeasureId(ulong value) : this(value, false)
     {
     }
@@ -103,6 +105,7 @@ public readonly partial struct MeasureId
     /// <summary>
     /// Converts a <see cref="long"/> value to a <see cref="MeasureId"/>.
     /// </summary>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="value"/> is not a valid identifier.</exception>
     public static explicit operator MeasureId(long value)
     {
         return FromInt64(value);
@@ -160,8 +163,8 @@ public readonly partial struct MeasureId
     /// Derives a <see cref="MeasureId"/> from the specified URI.
     /// </summary>
     /// <param name="urn">The URI from which to derive the identifier.</param>
-    /// <remarks>An absolute URI gives the same identifier as <see cref="FromUri(Uri)"/>, however its host, port
-    /// or escaped characters are written. Any other text gives an identifier for the exact text.</remarks>
+    /// <remarks>An absolute URI gives the same identifier as <see cref="FromUri(Uri)"/> gives for that text. Any
+    /// other text gives an identifier for the exact text.</remarks>
     public static MeasureId FromUri(ReadOnlySpan<char> urn)
     {
         return (MeasureId)ObservationsHashedId.FromUri(urn, MinIdValue, MaxIdValue);

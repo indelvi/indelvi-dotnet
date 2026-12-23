@@ -12,7 +12,7 @@ public readonly partial struct ChecklistItemId : IObservationParameter
 
     ulong IObservationParameter.GetIntegerId()
     {
-        return this;
+        return LanguageIds.GetParameterId(ToUInt64());
     }
 
     ReadOnlySpan<char> IObservationParameter.GetTextId()

@@ -36,6 +36,8 @@ public readonly partial struct Percent : IDivisibleValue<Percent, decimal>, IUtf
     /// Initializes a new <see cref="Percent"/> from the specified value.
     /// </summary>
     /// <param name="value">The underlying value, in the inclusive range -100 to 100.</param>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="value"/> is less than -100 or
+    /// greater than 100.</exception>
     public Percent(decimal value) : this(value, false) { }
 
     /// <summary>

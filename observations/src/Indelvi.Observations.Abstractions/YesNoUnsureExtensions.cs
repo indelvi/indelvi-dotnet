@@ -28,8 +28,8 @@ public static class YesNoUnsureExtensions
 
     /// <summary>
     /// Returns <see langword="true"/> when <paramref name="value"/> is either
-    /// <see cref="YesNoUnsure.No"/> or <see cref="YesNoUnsure.Unsure"/> —
-    /// useful when treating any non-affirmative response as a single category.
+    /// <see cref="YesNoUnsure.No"/> or <see cref="YesNoUnsure.Unsure"/>. Use it to treat every
+    /// answer other than yes as one category.
     /// </summary>
     public static bool IsNoOrUnsure(this YesNoUnsure value)
     {

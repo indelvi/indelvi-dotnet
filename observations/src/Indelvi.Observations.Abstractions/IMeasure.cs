@@ -4,17 +4,18 @@
 namespace Indelvi.Observations;
 
 /// <summary>
-/// Defines a measure - the meaning of an observed value.
+/// Defines a measure, which gives an observed value its meaning.
 /// </summary>
 public interface IMeasure
 {
     /// <summary>
-    /// An identifier for the measure. This is generated from a predictable hash of the <see cref="Uri" />.
+    /// Gets the identifier of the measure. <see cref="MeasureId.FromUri(System.Uri)"/> derives it from the <see cref="Uri"/>,
+    /// unless the definition was created with another.
     /// </summary>
     MeasureId Id { get; }
 
     /// <summary>
-    /// A URI that uniquely identifies the measure.
+    /// Gets the URI that uniquely identifies the measure.
     /// </summary>
     Uri Uri { get; }
 

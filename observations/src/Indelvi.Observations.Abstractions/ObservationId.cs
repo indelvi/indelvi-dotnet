@@ -46,6 +46,8 @@ public readonly partial struct ObservationId
     /// Initializes a new <see cref="ObservationId"/> from the specified value.
     /// </summary>
     /// <param name="value">The underlying identifier value.</param>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="value"/> is less than
+    /// <see cref="MinIdValue"/> or greater than <see cref="MaxIdValue"/>.</exception>
     public ObservationId(ulong value) : this(value, false)
     {
     }
@@ -104,6 +106,7 @@ public readonly partial struct ObservationId
     /// <summary>
     /// Converts a <see cref="long"/> value to an <see cref="ObservationId"/>.
     /// </summary>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="value"/> is not a valid identifier.</exception>
     public static explicit operator ObservationId(long value)
     {
         return FromInt64(value);
@@ -124,7 +127,7 @@ public readonly partial struct ObservationId
     /// Supports published versions of <c>Indelvi.Observations</c>. Do not use it in other code.
     /// </summary>
     /// <remarks>
-    /// Versions 0.1.0 and 0.2.0-preview.1 call this method. Without it they fail with
+    /// Version 0.2.0-preview.1 calls this method. Without it that version fails with
     /// <see cref="MissingMethodException"/> once an application restores a later version of this package.
     /// </remarks>
     [Obsolete("Call ToInt64() on the identifier.")]

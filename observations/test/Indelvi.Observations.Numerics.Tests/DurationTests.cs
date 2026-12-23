@@ -149,6 +149,45 @@ public sealed class DurationTests
     }
 
     [Fact]
+    public void ATotalIsCompleteOnlyWhenSessionsFillTheWindowInAnyOrder()
+    {
+        static DurationSummary Summarize(AssessmentCohort<decimal> cohort, EffectiveTime window, EffectiveTime first, EffectiveTime? second)
+        {
+            return AssessmentSummary.TotalDuration(cohort,
+                new DurationCoverage("session-v1", window, (_, key) => key == "a" ? first : second));
+        }
+
+        var cohort = SessionsFor(["child"]);
+        Assert.Equal(CoverageStatus.Complete, Summarize(cohort, Window(0, 120), Window(30, 120), Window(0, 30)).Coverage);
+        Assert.Equal(CoverageStatus.Partial, Summarize(cohort, Window(0, 121), Window(0, 90), Window(90, 120)).Coverage);
+        _ = Assert.Throws<ArgumentException>("coverage", () => Summarize(cohort, Window(1, 120), Window(0, 90), Window(90, 120)));
+
+        // A missing result leaves the total partial even when the other sessions fill the window.
+        Assert.Equal(CoverageStatus.Partial,
+            Summarize(SessionsFor(["child"], missing: true), Window(0, 90), Window(0, 90), null).Coverage);
+        var none = Summarize(SessionsFor([]), Window(0, 90), Window(0, 90), null);
+        Assert.Equal((CoverageStatus.Partial, 0m), (none.Coverage, none.Total.Amount));
+    }
+
+    [Fact]
+    public void AReportedIntervalMustMatchItsCoverage()
+    {
+        var handle = Duration();
+        var context = new ObservationContext("child", "a", Window(0, 90), "timer1", procedureKey: "timer");
+        var batch = ObservationBatch.Create(handle.Variable, Shared.RecordStored(handle.Variable, context, 1m));
+        var cohort = AssessmentCohort.Select(handle, batch, new("timer", ["child"], _ => true));
+        DurationSummary Summarize(EffectiveTime covered)
+        {
+            return AssessmentSummary.TotalDuration(cohort, new DurationCoverage("session-v1", Window(0, 90), (_, _) => covered));
+        }
+
+        Assert.Equal(CoverageStatus.Complete, Summarize(Window(0, 90)).Coverage);
+        _ = Assert.Throws<ArgumentException>("coverage", () => Summarize(Window(0, 80)));
+        _ = Assert.Throws<ArgumentException>("exposure", () =>
+            AssessmentSummary.Rate(1, new DecimalQuantity(1, KnownUnits.Kilogram)));
+    }
+
+    [Fact]
     public void AValidTotalStillNeedsValidationAgainstTheDestinationMeasure()
     {
         var coverage = new DurationCoverage("session-v1", Window(0, 120),

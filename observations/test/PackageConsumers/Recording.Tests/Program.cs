@@ -5,6 +5,7 @@ using System;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Text.Json.Serialization.Metadata;
+using Axiotypic.Values.Units;
 using Indelvi.Observations;
 
 if (JsonSerializer.IsReflectionEnabledByDefault)
@@ -33,5 +34,13 @@ if (JsonSerializer.Deserialize(json, type) is not Observation<Amount> copy ||
     throw new InvalidOperationException("The recorded answer did not round-trip.");
 }
 
+var place = new GroundPoint(51.5, 0, Length.Zero);
+var placeJson = JsonSerializer.Serialize(place, CompactContext.Default.GroundPoint);
+if (JsonSerializer.Deserialize(placeJson, CompactContext.Default.GroundPoint) != place)
+{
+    throw new InvalidOperationException("The ground point did not round-trip.");
+}
+
 [JsonSerializable(typeof(Observation))]
+[JsonSerializable(typeof(GroundPoint))]
 internal sealed partial class CompactContext : JsonSerializerContext;

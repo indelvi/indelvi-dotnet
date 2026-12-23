@@ -72,6 +72,9 @@ public sealed class MigrationPreview
     /// <remarks>Supply empty destinations alongside the originals. Re-read both files before adopting them.
     /// Explicitly opt in to exporting a subset if there are rejected rows. The streams remain open.
     /// Discard both files if the operation fails or is canceled, because either may be incomplete.</remarks>
+    /// <exception cref="ArgumentException">The destinations are the same stream, or one is not writable or not empty.</exception>
+    /// <exception cref="InvalidOperationException">There are rejected rows and <paramref name="allowPartial"/> is
+    /// <see langword="false"/>.</exception>
     public Task WriteAsync(Stream datasetDestination, Stream manifestDestination, bool allowPartial = false,
         CancellationToken cancellationToken = default)
     {

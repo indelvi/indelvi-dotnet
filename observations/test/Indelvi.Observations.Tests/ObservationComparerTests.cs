@@ -117,6 +117,7 @@ public sealed class ObservationComparerTests
         var a2 = Observation.Create(TestMeasures.BinaryWithParameter, new TestParameter(1), true);
         var b1 = Observation.Create(TestMeasures.BinaryWithParameter, new TestParameter(2), true);
 
-        Assert.Equal(cmp.Compare(a1, b1), cmp.Compare(a2, b1));
+        Assert.True(cmp.Compare(a1, b1) < 0);
+        Assert.True(cmp.Compare(a2, b1) < 0);
     }
 }

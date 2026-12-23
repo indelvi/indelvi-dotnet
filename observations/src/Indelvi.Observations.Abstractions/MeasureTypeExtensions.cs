@@ -15,8 +15,8 @@ public static class MeasureTypeExtensions
     /// <param name="valueType">When this method returns <see langword="true"/>, the type of value
     /// observed; otherwise, the default value.</param>
     /// <returns>
-    /// <see langword="true"/> if <paramref name="measureType"/> is a declared observation shape;
-    /// <see langword="false"/> if it is <see cref="MeasureType.Unknown"/> or is not defined.
+    /// <see langword="true"/> if <paramref name="measureType"/> is a named type of observation;
+    /// <see langword="false"/> if it is <see cref="MeasureType.Unknown"/> or has no name.
     /// </returns>
     public static bool TryGetValueType(this MeasureType measureType, out MeasurementValueType valueType)
     {
