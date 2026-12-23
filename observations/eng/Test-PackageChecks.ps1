@@ -163,6 +163,13 @@ $pin.SetAttribute('BaselineCommit', $baselineCommit)
 Assert-Rejection { Get-BaselineCommit $pin } '*requires BaselineVersion*'
 $pin.SetAttribute('BaselineVersion', '0.0.0-unused')
 if ((Get-BaselineCommit $pin) -cne $baselineCommit) { throw 'Expected the pinned commit of an untagged release.' }
+# A tag decides the source of its release. Another commit could compare the code with itself.
+$releaseCommit = git rev-parse --verify 'refs/tags/v0.3.0-preview.2^{commit}'
+$pin.SetAttribute('BaselineVersion', '0.3.0-preview.2')
+Assert-Rejection { Get-BaselineCommit $pin } "*is not the commit of v0.3.0-preview.2, $releaseCommit*"
+$pin.SetAttribute('BaselineCommit', $releaseCommit)
+if ((Get-BaselineCommit $pin) -cne $releaseCommit) { throw 'Expected the commit of the release tag.' }
+$pin.SetAttribute('BaselineVersion', '0.0.0-unused')
 $pin.SetAttribute('BaselineCommit', 'HEAD')
 Assert-Rejection { Get-BaselineCommit $pin } '*full source commit*'
 # A full commit ID has 40 characters in a SHA-1 repository and 64 in a SHA-256 one.
@@ -174,6 +181,116 @@ $pin.RemoveAttribute('BaselineCommit')
 Assert-Rejection { Get-BaselineCommit $pin } '*Missing baseline refs/tags/v0.0.0-unused*'
 $pin.SetAttribute('BaselineVersion', '0.1.0')
 Assert-Rejection { Get-BaselineCommit $pin } '*Missing baseline refs/tags/v0.1.0*'
+
+# The last release is the baseline of every package that it includes. These cases read the pins in real release
+# tags. Indelvi.Speech was new in 0.3.0-preview.2, and Indelvi.Language in 0.3.0-preview.3.
+$family = @('observations/v0.1.0', 'observations/v0.2.0-preview.1', 'video/v0.2.0')
+$order = @(Get-RepositoryRelease '1.1.0' @(
+    'v1.1.0-preview.2', 'v1.1.0-preview.10', 'v1.1.0', 'v1.2.0', 'v1.0', 'other'))
+if (($order -join ' ') -cne '1.1.0 1.1.0-preview.10 1.1.0-preview.2') { throw "Unexpected releases $order." }
+if (@(Get-RepositoryRelease '1.1.0' $family) -or @(Get-RepositoryRelease '1.1.0' @())) {
+  throw 'Only a shared tag marks a release of every package.'
+}
+if (Compare-Object @(Get-ReleasedPackageId '0.3.0-preview.1') @(
+    $id, "$id.Abstractions", "$id.EntityFrameworkCore", "$id.Exchange", "$id.Numerics")) {
+  throw 'Unexpected packages in v0.3.0-preview.1.'
+}
+Assert-Rejection { Get-ReleasedPackageId '0.0.0-unused' 2>$null } '*Cannot read the package pins in v0.0.0-unused*'
+
+function Get-BaselineReport {
+  # Each pin is 'PackageId BaselineVersion', or only the package ID. Warnings join the output.
+  param([string] $Version, [string[]] $Tags, [string[]] $Pins)
+  $packages = foreach ($entry in $Pins) {
+    $name, $baseline = $entry.Split(' ')
+    $package = ([xml]"<PackageVersion Include='$name' />").DocumentElement
+    if ($baseline) { $package.SetAttribute('BaselineVersion', $baseline) }
+    $package
+  }
+  Assert-PackageBaseline -Packages $packages -Version $Version -Tags $Tags 3>&1
+}
+$shared = @('v0.3.0-preview.1', 'v0.3.0-preview.2', 'v0.3.0-preview.3')
+$old = @("$id 0.3.0-preview.2", 'Indelvi.Speech 0.3.0-preview.2')
+$moved = @("$id 0.3.0-preview.3", 'Indelvi.Speech 0.3.0-preview.3')
+$movedLanguage = 'Indelvi.Language 0.3.0-preview.3'
+$missing = 'Not compared: {0} has no baseline, because {1}.'
+$newLanguage = $missing -f 'Indelvi.Language', 'the release 0.3.0-preview.2 does not include it'
+$accepted = @(
+  # After the follow-up pull request, every released package is compared.
+  @{ Version = '0.3.0-preview.3'; Tags = $family + $shared; Pins = $moved + $movedLanguage; Report = @() }
+  @{
+    Version = '0.3.0-preview.4'; Tags = $shared; Pins = $moved + $movedLanguage + 'Indelvi.New'
+    Report = @($missing -f 'Indelvi.New', 'the release 0.3.0-preview.3 does not include it')
+  }
+  @{
+    Version = '0.3.0'; Tags = @(); Pins = @('Indelvi.New')
+    Report = @($missing -f 'Indelvi.New', 'no earlier release includes it')
+  }
+  # An old branch has the baselines of its own last release.
+  @{ Version = '0.3.0-preview.2'; Tags = $shared; Pins = $old; Report = @() }
+  # The publish workflow leaves out the tag that it is releasing. CI sees that tag, and warns about the same pins.
+  @{ Version = '0.3.0-preview.3'; Tags = $shared[0..1]; Pins = $old + 'Indelvi.Language'; Report = @($newLanguage) }
+  @{
+    Version = '0.3.0-preview.3'; Tags = $shared; Pins = $old + 'Indelvi.Language'
+    Report = @('WARNING: No baseline names the last release, 0.3.0-preview.3, yet.*', $newLanguage)
+  }
+  # A family tag was not a release of every package, so it does not make the first shared release's pins old.
+  @{
+    Version = '0.3.0-preview.1'; Tags = $family + $shared[0]; Pins = @("$id 0.1.0", "$id.Exchange")
+    Report = @('WARNING: No baseline names the last release, 0.3.0-preview.1, yet.*'
+               $missing -f "$id.Exchange", 'no earlier release includes it')
+  }
+)
+foreach ($case in $accepted) {
+  $expected = $case.Report
+  $case.Remove('Report')
+  $report = @(Get-BaselineReport @case | ForEach-Object {
+      if ($_ -is [System.Management.Automation.WarningRecord]) { "WARNING: $_" } else { $_ }
+    })
+  $same = $report.Count -eq $expected.Count
+  for ($line = 0; $same -and $line -lt $expected.Count; $line++) { $same = $report[$line] -clike $expected[$line] }
+  if (!$same) { throw "Expected '$($expected -join ' | ')' but found '$($report -join ' | ')'." }
+}
+
+$older = '*baseline of {0}, {1}, is older than the release {2}. Set its BaselineVersion to 0.3.0-preview.3.'
+$newer = '*baseline of {0}, {1}, is newer than the release {2}. Set its BaselineVersion to {2}.'
+$absent = '*{0} has no baseline, but the release {1} includes it. Set its BaselineVersion to 0.3.0-preview.3.'
+$rejected = @(
+  # The next release needs the follow-up pull request.
+  @{
+    Version = '0.3.0-preview.4'; Pins = $old + 'Indelvi.Language'
+    Message = $older -f $id, '0.3.0-preview.2', '0.3.0-preview.3'
+  }
+  # The follow-up pull request moves every pin, and gives each new package its first baseline.
+  @{
+    Version = '0.3.0-preview.3'; Pins = @($moved[0], $old[1])
+    Message = $older -f 'Indelvi.Speech', '0.3.0-preview.2', '0.3.0-preview.3'
+  }
+  @{
+    Version = '0.3.0-preview.3'; Pins = $moved + 'Indelvi.Language'
+    Message = $absent -f 'Indelvi.Language', '0.3.0-preview.3'
+  }
+  @{
+    Version = '0.3.0-preview.4'; Pins = $moved + 'Indelvi.Language'
+    Message = $absent -f 'Indelvi.Language', '0.3.0-preview.3'
+  }
+  # An old branch must not compare its packages with a later release.
+  @{
+    Version = '0.3.0-preview.2'; Pins = @($moved[0], $old[1])
+    Message = $newer -f $id, '0.3.0-preview.3', '0.3.0-preview.2'
+  }
+  # Waiting for the follow-up does not excuse a pin that was already wrong before the release.
+  @{
+    Version = '0.3.0-preview.3'; Pins = @("$id 0.3.0-preview.1", $old[1])
+    Message = $older -f $id, '0.3.0-preview.1', '0.3.0-preview.2'
+  }
+  @{ Version = '0.3.0-preview.3'; Pins = @($id, $old[1]); Message = $absent -f $id, '0.3.0-preview.2' }
+  @{ Version = '0.3.0-preview.4'; Pins = @("$id 0.3"); Message = '*canonical package version*' }
+)
+foreach ($case in $rejected) {
+  $message = $case.Message
+  $case.Remove('Message')
+  Assert-Rejection { $null = Get-BaselineReport -Tags $shared @case } $message
+}
 
 $repository = Get-RepositoryVersion
 Assert-RepositoryVersion $repository

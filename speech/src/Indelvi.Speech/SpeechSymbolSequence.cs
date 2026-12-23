@@ -657,6 +657,7 @@ public readonly struct SpeechSymbolSequence
             return result;
         }
 
+        // The text can be long or private, so leave it out of the message.
         ThrowHelper.ThrowFormatException($"Could not parse {nameof(SpeechSymbolSequence)}");
         return default; // unreachable
     }

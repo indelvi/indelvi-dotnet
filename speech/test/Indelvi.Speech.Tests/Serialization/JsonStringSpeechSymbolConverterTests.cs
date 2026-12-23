@@ -38,5 +38,31 @@ public sealed class JsonStringSpeechSymbolConverterTests
         _ = Assert.Throws<JsonException>(() => JsonSerializer.Deserialize<SpeechSymbol>(json));
     }
 
+    [Theory]
+    [InlineData("\\u0070", "p")]
+    [InlineData("\\u0283", "\u0283")]
+    public void AnEscapedSymbol_IsRead(string json, string expected)
+    {
+        Assert.Equal(expected, JsonSerializer.Deserialize<SpeechSymbol>($"\"{json}\"").ToString());
+    }
+
+    [Fact]
+    public void ALongString_IsRejectedWithoutABufferOfItsLength()
+    {
+        // The first use of the serializer allocates its metadata.
+        _ = Assert.Throws<JsonException>(() => JsonSerializer.Deserialize<SpeechSymbol>("\"pp\""));
+
+        // No other test reads a string of this length. A buffer that one returned to the pool would hide the cost.
+        var json = new byte[1 << 21];
+        json.AsSpan().Fill((byte)'p');
+        json[0] = json[^1] = (byte)'"';
+
+        var before = GC.GetAllocatedBytesForCurrentThread();
+        _ = Assert.Throws<JsonException>(() => JsonSerializer.Deserialize<SpeechSymbol>(json));
+        var allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+
+        Assert.InRange(allocated, 0, 100_000);
+    }
+
     private sealed record Symbols(SpeechSymbol First, SpeechSymbol[] Others, SpeechSymbol? Missing);
 }

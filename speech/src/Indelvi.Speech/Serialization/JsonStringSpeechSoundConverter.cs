@@ -16,7 +16,14 @@ public class JsonStringSpeechSoundConverter : SpanParsableCharWritingJsonConvert
     /// </summary>
     public static readonly JsonStringSpeechSoundConverter Default = new();
 
-    /// <inheritdoc/>
+    /// <summary>
+    /// Gets the maximum number of characters to read: two for each of the <see cref="SpeechSound.MaxLength"/>
+    /// symbols. A longer string is refused, and the limit also bounds the buffer.
+    /// </summary>
+    /// <remarks>
+    /// The symbol <c>ç</c> can be written as two characters, <c>c</c> and a combining cedilla (U+0327). Every
+    /// other character that is read gives at least one symbol.
+    /// </remarks>
     protected override int MaxCharCountToRead => SpeechSound.MaxCharCountToParse;
 
     /// <inheritdoc/>
