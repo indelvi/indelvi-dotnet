@@ -41,6 +41,8 @@ public readonly partial struct SentenceMeaningId
     /// Initializes a new <see cref="SentenceMeaningId"/> from the given <see cref="ulong"/>.
     /// </summary>
     /// <param name="value">The id value.</param>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="value"/> is
+    /// outside the valid range.</exception>
     public SentenceMeaningId(ulong value) : this(value, false)
     {
     }

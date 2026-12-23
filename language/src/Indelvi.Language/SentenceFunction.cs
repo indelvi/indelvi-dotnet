@@ -38,6 +38,8 @@ public readonly partial struct SentenceFunction
     /// Initializes a new <see cref="SentenceFunction"/> from a <see cref="string"/>.
     /// </summary>
     /// <param name="value">The sentence function label.</param>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="value"/> is not a defined label.</exception>
+    /// <exception cref="FormatException"><paramref name="value"/> has a character that is not ASCII.</exception>
     public SentenceFunction(string value) : this((AsciiString)value)
     {
     }
@@ -61,6 +63,8 @@ public readonly partial struct SentenceFunction
     /// <summary>
     /// Converts a <see cref="string"/> to a <see cref="SentenceFunction"/>.
     /// </summary>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="value"/> is not a defined label.</exception>
+    /// <exception cref="FormatException"><paramref name="value"/> has a character that is not ASCII.</exception>
     public static explicit operator SentenceFunction(string value)
 #pragma warning restore CA2225 // Operator overloads have named alternates
     {

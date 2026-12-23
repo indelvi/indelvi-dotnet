@@ -50,6 +50,8 @@ public readonly partial struct SignModality
     /// Initializes a new <see cref="SignModality"/> from a <see cref="string"/>.
     /// </summary>
     /// <param name="value">The sign modality label.</param>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="value"/> is not a defined label.</exception>
+    /// <exception cref="FormatException"><paramref name="value"/> has a character that is not ASCII.</exception>
     public SignModality(string value) : this((AsciiString)value)
     {
     }
@@ -62,6 +64,8 @@ public readonly partial struct SignModality
     /// <summary>
     /// Converts a <see cref="string"/> to a <see cref="SignModality"/>.
     /// </summary>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="value"/> is not a defined label.</exception>
+    /// <exception cref="FormatException"><paramref name="value"/> has a character that is not ASCII.</exception>
     public static explicit operator SignModality(string value)
 #pragma warning restore CA2225 // Operator overloads have named alternates
     {

@@ -46,6 +46,8 @@ public readonly partial struct SemanticRelation
     /// Initializes a new <see cref="SemanticRelation"/> from a <see cref="string"/>.
     /// </summary>
     /// <param name="value">The semantic relation label.</param>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="value"/> is not a defined label.</exception>
+    /// <exception cref="FormatException"><paramref name="value"/> has a character that is not ASCII.</exception>
     public SemanticRelation(string value) : this((AsciiString)value)
     {
     }
@@ -69,6 +71,8 @@ public readonly partial struct SemanticRelation
     /// <summary>
     /// Converts a <see cref="string"/> to a <see cref="SemanticRelation"/>.
     /// </summary>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="value"/> is not a defined label.</exception>
+    /// <exception cref="FormatException"><paramref name="value"/> has a character that is not ASCII.</exception>
     public static explicit operator SemanticRelation(string value)
 #pragma warning restore CA2225 // Operator overloads have named alternates
     {

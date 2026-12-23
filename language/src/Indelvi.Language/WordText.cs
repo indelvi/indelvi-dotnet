@@ -25,14 +25,16 @@ namespace Indelvi.Language;
 /// White space includes a line break, but <see cref="IsValidNewValue"/> refuses one.
 /// </para>
 /// <para>
-/// The limit counts <see cref="char"/> values. A combining mark is one, and a letter beyond U+FFFF, as in some Chinese
-/// and Japanese names, is two. The invisible characters that some Persian and Sinhala words need between letters,
+/// The limit counts <see cref="char"/> values. A letter or combining mark is one, or two if it is beyond U+FFFF, as in
+/// some Chinese and Japanese names. The invisible characters that some Persian and Sinhala words need between letters,
 /// U+200C and U+200D, are not valid.
 /// </para>
 /// <para>
 /// The characters are kept as they are. An accented letter can be one character, or a letter and a mark. The two look
 /// the same, but they make different words with different identifiers. <see cref="string.Normalize()"/> returns the
-/// form with one character where there is one, so call it on new text before you create a word.
+/// form with one character for most accented letters, so call it on new text before you create a word. It can also make
+/// text longer, so check the result with <see cref="IsValidNewValue"/>. In invariant globalization mode it does not
+/// join a letter and a mark.
 /// </para>
 /// <para>
 /// A template such as <c>{{ child_name }}</c> stands for a word that is filled in later, such as a name. Between
@@ -61,6 +63,7 @@ public readonly partial struct WordText
     /// Initializes a new <see cref="WordText"/> from a <see cref="string"/>.
     /// </summary>
     /// <param name="word">The characters of the word.</param>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="word"/> is not a valid word or template.</exception>
     public WordText(string word) : this((CharSequence)word)
     {
     }
@@ -70,6 +73,7 @@ public readonly partial struct WordText
     /// <see cref="ReadOnlyMemory{T}"/> of <see cref="char"/>.
     /// </summary>
     /// <param name="word">The characters of the word.</param>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="word"/> is not a valid word or template.</exception>
     public WordText(ReadOnlyMemory<char> word) : this(new CharSequence(word))
     {
     }
@@ -253,6 +257,7 @@ public readonly partial struct WordText
     /// <summary>
     /// Converts a <see cref="string"/> to a <see cref="WordText"/>.
     /// </summary>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="word"/> is not a valid word or template.</exception>
     public static explicit operator WordText(string word)
     {
         return new(word);
@@ -305,6 +310,7 @@ public readonly partial struct WordText
     /// <summary>
     /// Converts a <see cref="TokenText"/> to a <see cref="WordText"/>.
     /// </summary>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="token"/> is not a valid word or template.</exception>
     public static explicit operator WordText(TokenText token)
     {
         return FromValue(token.Value);

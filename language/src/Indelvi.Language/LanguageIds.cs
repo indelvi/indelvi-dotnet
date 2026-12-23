@@ -13,8 +13,7 @@ namespace Indelvi.Language;
 /// <see cref="TranscriptionId"/>.
 /// </summary>
 /// <remarks>
-/// Identifiers of different types can have the same number, so store the type with the number. Each type converts to
-/// a number, so C# also compares identifiers of different types, by their numbers.
+/// Identifiers of different types can have the same number, so store the type with the number.
 /// </remarks>
 public static class LanguageIds
 {

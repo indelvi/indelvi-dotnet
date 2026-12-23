@@ -54,6 +54,8 @@ public readonly partial struct WordId
     /// Initializes a new <see cref="WordId"/> from the given <see cref="ulong"/>.
     /// </summary>
     /// <param name="value">The id value.</param>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="value"/> is
+    /// outside the valid range.</exception>
     public WordId(ulong value) : this(value, false)
     {
     }
