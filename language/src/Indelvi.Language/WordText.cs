@@ -2,6 +2,7 @@
 // Indelvi licenses this file to you under the MIT license.
 
 using System.Runtime.InteropServices;
+using System.Text;
 using System.Text.Json.Serialization;
 using Axiotypic.Globalization;
 using Axiotypic.Language.Annotations;
@@ -18,13 +19,18 @@ namespace Indelvi.Language;
 /// <remarks>
 /// <para>
 /// A word has from 1 to 32 characters and starts with a letter. Letters and apostrophes (' or ’) can follow. A
-/// compound word can also have hyphens and white space, but not at the end. An abbreviation such as "Mr." can end
-/// with a period.
+/// combining mark, such as a separate accent or a vowel sign, can follow a letter or another mark. A compound word
+/// can also have hyphens and white space, but not at the end. An abbreviation such as "Mr." can end with a period.
 /// </para>
 /// <para>
-/// Each letter must be one <see cref="char"/>. Text with a separate accent or vowel sign is not valid, which excludes
-/// many Hindi and Thai words. Neither is a letter beyond U+FFFF, as in some Chinese and Japanese names. If a letter
-/// has a form that includes its accent, <see cref="string.Normalize()"/> returns it.
+/// The limit counts <see cref="char"/> values. A combining mark is one, and a letter beyond U+FFFF, as in some Chinese
+/// and Japanese names, is two. The invisible characters that some Persian and Sinhala words need between letters,
+/// U+200C and U+200D, are not valid.
+/// </para>
+/// <para>
+/// The characters are kept as they are. An accented letter can be one character, or a letter and a mark. The two look
+/// the same, but they make different words with different identifiers. <see cref="string.Normalize()"/> returns the
+/// form with one character where there is one, so call it on new text before you create a word.
 /// </para>
 /// <para>
 /// A template such as <c>{{ child_name }}</c> stands for a word that is filled in later, such as a name. Between
@@ -135,18 +141,33 @@ public readonly partial struct WordText
 
     private static bool IsValidWord(ReadOnlySpan<char> text)
     {
-        var last = text.Length - 1;
+        var canTakeMark = false;
+        int length;
 
-        for (var i = 0; i <= last; i++)
+        for (var i = 0; i < text.Length; i += length)
         {
-            var c = text[i];
+            // Most of a word is letters of one char, so test for them before the slower decoding.
+            if (char.IsLetter(text[i]))
+            {
+                length = 1;
+                canTakeMark = true;
+                continue;
+            }
 
-            var isAllowed = char.IsLetter(c)
-                || (char.IsWhiteSpace(c) && i > 0 && i < last)
-                || (c is '\'' or '’' && i > 0)
-                || (c == '-' && i > 0 && i < last)
+            // Half of a surrogate pair is read as U+FFFD, which is not a letter.
+            _ = Rune.DecodeFromUtf16(text[i..], out var rune, out length);
+            var isFirst = i == 0;
+            var isLast = i + length == text.Length;
+
+            // A mark belongs to the letter before it, and a letter can have several.
+            canTakeMark = Rune.IsLetter(rune) || (canTakeMark && IsCombiningMark(rune));
+
+            var isAllowed = canTakeMark
+                || (Rune.IsWhiteSpace(rune) && !isFirst && !isLast)
+                || (rune.Value is '\'' or '’' && !isFirst)
+                || (rune.Value == '-' && !isFirst && !isLast)
                 // The period that closes an abbreviation, as in "Mr.". "M.r" is not a word.
-                || (c == '.' && i > 0 && i == last);
+                || (rune.Value == '.' && !isFirst && isLast);
 
             if (!isAllowed)
             {
@@ -155,6 +176,13 @@ public readonly partial struct WordText
         }
 
         return true;
+    }
+
+    // The third kind of mark, which encloses a letter in a shape such as a circle, is not part of a word.
+    private static bool IsCombiningMark(Rune rune)
+    {
+        return Rune.GetUnicodeCategory(rune)
+            is UnicodeCategory.NonSpacingMark or UnicodeCategory.SpacingCombiningMark;
     }
 
     /// <summary>

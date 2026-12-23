@@ -27,6 +27,23 @@ public sealed class WordIdTests
         Assert.Equal(expectedId, actual.ToUInt64());
     }
 
+    // The characters are hashed as they are, so the two forms of an accented letter give different identifiers.
+    [Theory]
+    [InlineData("caf\u00E9", "fr", 257590206880ul)]
+    [InlineData("cafe\u0301", "fr", 769363790199ul)]
+    [InlineData("\u0939\u093F\u0928\u094D\u0926\u0940", "hi", 887167731881ul)]
+    [InlineData("\u0E17\u0E35\u0E48", "th", 288324176168ul)]
+    [InlineData("\U00020BB7", "ja", 969125481255ul)]
+    public void FromWord_does_not_normalize_the_word(string word, string languageTag, ulong expectedId)
+    {
+        var meaning = new WordMeaningId(100000000001ul);
+        var language = LanguageTag.FromString(languageTag);
+
+        Assert.Equal(expectedId, WordId.FromWord(meaning, new WordText(word), language).ToUInt64());
+        Assert.Equal(expectedId, WordId.FromWord(meaning, word, language).ToUInt64());
+        Assert.Equal(expectedId, WordId.FromWord(meaning, Encoding.UTF8.GetBytes(word), language).ToUInt64());
+    }
+
     [Theory]
     [InlineData(100000000001ul, "run", "en-GB")]
     [InlineData(500000000042ul, "correr", "es-ES")]
