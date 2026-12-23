@@ -228,23 +228,28 @@ public abstract class Measure : IMeasure, IEquatable<Measure>
 
     /// <inheritdoc/>
     [JsonPropertyName("id")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
     public MeasureId Id { get; }
 
     /// <inheritdoc/>
     [JsonPropertyName("uri")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
     public Uri Uri { get; }
 
     /// <inheritdoc/>
     [JsonPropertyName("level")]
     [JsonConverter(typeof(LegacyMeasurementLevelJsonConverter))]
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
     public MeasurementLevel MeasurementLevel { get; }
 
     /// <inheritdoc/>
     [JsonPropertyName("name")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
     public string Name { get; }
 
     /// <inheritdoc/>
     [JsonPropertyName("statement")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
     public string Statement { get; }
 
     /// <inheritdoc/>

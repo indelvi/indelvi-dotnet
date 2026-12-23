@@ -15,12 +15,14 @@ public interface IObservation
     /// Gets the identifier for this observation.
     /// </summary>
     [JsonPropertyName("i")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
     ObservationId Id { get; }
 
     /// <summary>
     /// Gets the identifier of the measure that defines the meaning of the observation.
     /// </summary>
     [JsonPropertyName("m")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
     MeasureId MeasureId { get; }
 
     /// <summary>
@@ -28,6 +30,7 @@ public interface IObservation
     /// </summary>
     [JsonPropertyName("t")]
     [JsonConverter(typeof(UnixTimeMillisecondsJsonConverter))]
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
     DateTimeOffset Time { get; }
 
     /// <summary>
@@ -49,6 +52,7 @@ public interface IObservation
     /// Gets the observed value.
     /// </summary>
     [JsonPropertyName("v")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
     object Value { get; }
 
     /// <summary>
@@ -76,12 +80,16 @@ public interface IObservation
 /// <remarks>
 /// For example, a <see cref="Binary"/> value can answer "[subject] can sit unsupported".
 /// </remarks>
+// The typed members take the JSON names of the untyped ones that they hide, so that each is written once.
 public interface IObservation<out TValue> : IObservation
     where TValue : struct, IEquatable<TValue>, IObservationValue
 {
     /// <summary>
     /// Gets the observed value.
     /// </summary>
+    [JsonPropertyName("v")]
+    [JsonPropertyOrder(1)]
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
     new TValue Value { get; }
 }
 
@@ -100,10 +108,16 @@ public interface IObservation<out TValue, out TParam> : IObservation
     /// <summary>
     /// Gets the parameter associated with the observation.
     /// </summary>
+    [JsonPropertyName("p")]
+    [JsonPropertyOrder(2)]
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
     new TParam Parameter { get; }
 
     /// <summary>
     /// Gets the observed value.
     /// </summary>
+    [JsonPropertyName("v")]
+    [JsonPropertyOrder(1)]
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
     new TValue Value { get; }
 }

@@ -6,6 +6,8 @@ using System.Text.Json.Serialization;
 namespace Indelvi.Observations;
 
 [JsonSerializable(typeof(IObservation))]
+[JsonSerializable(typeof(IObservation<Binary>))]
+[JsonSerializable(typeof(IObservation<Binary, TestParameter>))]
 [JsonSerializable(typeof(Measure))]
 [JsonSerializable(typeof(Measure<Amount>))]
 [JsonSerializable(typeof(Measure<BehaviorFrequency>))]

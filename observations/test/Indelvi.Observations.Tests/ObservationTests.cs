@@ -2,6 +2,7 @@
 // Indelvi licenses this file to you under the MIT license.
 
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using Microsoft.Extensions.Time.Testing;
 
 namespace Indelvi.Observations;
@@ -238,6 +239,51 @@ public sealed class ObservationTests
                                  /*lang=json,strict*/
                                  """{"i":3840829473618409,"m":203189995833,"t":1733011200000,"v":"1"}""",
             JsonSerializer.Serialize(Stored(Binary.True), JsonContext.Default.IObservation));
+    }
+
+    public static TheoryData<JsonSerializerOptions> InterfaceOptions { get; } =
+    [
+        new JsonSerializerOptions(),
+        new JsonSerializerOptions { TypeInfoResolver = JsonContext.Default },
+        new JsonSerializerOptions { DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingDefault },
+        new JsonSerializerOptions { IgnoreReadOnlyProperties = true },
+    ];
+
+    [Theory]
+    [MemberData(nameof(InterfaceOptions))]
+    public void WritesTheSameFormThroughATypedInterface(JsonSerializerOptions options)
+    {
+        // Zero is the default of both the value and the parameter.
+        IObservation<Binary> plain = Observation.CreateHistorical(TestMeasures.BinaryMeasure, Binary.False, s_time.AddDays(-7));
+        IObservation<Binary, TestParameter> targeted = Observation.CreateHistorical(
+            TestMeasures.BinaryWithParameter, new TestParameter(0), Binary.False, s_time.AddDays(-7));
+
+        AssertSameForm<IObservation<Binary>, Observation<Binary>>(plain, ["i", "m", "t", "r", "v"]);
+        AssertSameForm<IObservation<Binary, TestParameter>, Observation<Binary, TestParameter>>(
+            targeted, ["i", "m", "t", "r", "v", "p"]);
+
+        void AssertSameForm<TInterface, TObservation>(TInterface observation, string[] names)
+            where TInterface : IObservation
+        {
+            var json = JsonSerializer.Serialize(observation, options);
+
+            using var document = JsonDocument.Parse(json);
+            Assert.Equal(names, document.RootElement.EnumerateObject().Select(static property => property.Name));
+            Assert.Equal(json, JsonSerializer.Serialize<IObservation>(observation, options));
+            Assert.Equal<object?>(observation, JsonSerializer.Deserialize<TObservation>(json));
+        }
+    }
+
+    [Fact]
+    public void WritesEveryFieldWhenTheOptionsIgnoreReadOnlyProperties()
+    {
+        var options = new JsonSerializerOptions { IgnoreReadOnlyProperties = true };
+        var observation = Stored(Binary.True);
+
+        Assert.Equal(JsonSerializer.Serialize(observation), JsonSerializer.Serialize(observation, options));
+        Assert.Equal(
+            JsonSerializer.Serialize<Measure>(TestMeasures.AmountMeasure),
+            JsonSerializer.Serialize<Measure>(TestMeasures.AmountMeasure, options));
     }
 
     [Theory]

@@ -245,6 +245,7 @@ public abstract class Observation : IObservation, IEquatable<Observation>, IRepe
     /// </summary>
     [JsonPropertyName("i")]
     [JsonPropertyOrder(-91000)]
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
     public ObservationId Id { get; }
 
     /// <summary>
@@ -253,6 +254,7 @@ public abstract class Observation : IObservation, IEquatable<Observation>, IRepe
     [JsonPropertyName("t")]
     [JsonPropertyOrder(-89800)]
     [JsonConverter(typeof(UnixTimeMillisecondsJsonConverter))]
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
     public DateTimeOffset Time
     {
         get; private set => field = TruncateToMillisecond(value.ToUniversalTime());
@@ -277,6 +279,7 @@ public abstract class Observation : IObservation, IEquatable<Observation>, IRepe
     /// </summary>
     [JsonPropertyName("m")]
     [JsonPropertyOrder(-88000)]
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
     public MeasureId MeasureId { get; }
 
 #pragma warning disable CA1033 // Subclasses supply these boxed values through the protected Get*Core methods.
