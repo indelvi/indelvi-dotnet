@@ -102,7 +102,8 @@ public static class AssessmentSummary
             throw new ArgumentException("Expected distinct success and opportunity measures with the same trial rule.", nameof(coverage));
         }
 
-        var alignment = AssessmentAlignment.Create(successes, opportunities, coverage.Mapping);
+        var alignment = AssessmentAlignment.Create(successes, opportunities, coverage.Mapping,
+            nameof(successes), nameof(opportunities), nameof(coverage));
         if (!successes.Selection.CaseKeys.SetEquals(opportunities.Selection.CaseKeys) ||
             !successes.Selection.CaseKeys.SetEquals(coverage.Expected.Select(k => k.CaseKey)) ||
             coverage.Expected.Any(k => k.TargetKey != successes.Selection.TargetKey))

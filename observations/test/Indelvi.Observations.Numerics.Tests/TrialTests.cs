@@ -158,6 +158,36 @@ public sealed class TrialTests
         Assert.Equal(CoverageStatus.Partial, partial.Coverage);
     }
 
+    // Pooling aligns the counts itself, so it must not name the arguments of the alignment.
+    [Fact]
+    public void PoolingErrorsNameItsOwnArguments()
+    {
+        string[] cases = ["one"];
+        var successes = Counts(Hits, cases, ("one", "a", 1), ("one", "b", 1));
+        var opportunities = Counts(Trials, cases, ("one", "a", 2), ("one", "b", 2));
+        void Pool(string argument, AttemptMap mapping, AssessmentCohort<ulong>? left = null, AssessmentCohort<ulong>? right = null)
+        {
+            var coverage = new TrialCoverage("trials-v1", mapping, [new("one", null, "a"), new("one", null, "b")]);
+            _ = Assert.Throws<ArgumentException>(argument, () =>
+                AssessmentSummary.PoolTrials(left ?? successes, right ?? opportunities, coverage));
+        }
+
+        Pool("successes", s_mapping, left: Keyless(successes));
+        Pool("opportunities", s_mapping, right: Keyless(opportunities));
+        Pool("coverage", new AttemptMap(Hits, Trials, (_, id) => id, (_, _) => " "));
+        Pool("coverage", new AttemptMap(Hits, Trials, (_, _) => "same", (_, id) => id));
+        Pool("coverage", new AttemptMap(Trials, Hits, (_, id) => id, (_, id) => id));
+
+        static AssessmentCohort<ulong> Keyless(AssessmentCohort<ulong> cohort)
+        {
+            var (v, procedure) = (cohort.Source.Definition, cohort.Selection.ProcedureKey);
+            var binding = MeasureBinding.AbsoluteCount((Measure<Count>)cohort.Measure, v.Id, procedure).WithAggregation(cohort.Aggregation);
+            var handle = MeasureCatalog.Create(ObservationShapeRegistry.Default, binding).Resolve<Count, ulong>(binding.Measure.Id);
+            var row = Shared.RecordStored(v, new ObservationContext("one", procedureKey: procedure), 1UL);
+            return AssessmentCohort.Select(handle, ObservationBatch.Create(v, row), cohort.Selection);
+        }
+    }
+
     [Fact]
     public void AlignmentNeedsTheSamePopulation()
     {
