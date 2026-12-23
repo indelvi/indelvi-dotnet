@@ -591,6 +591,45 @@ public sealed class SpeechSymbolSequenceTests
         Assert.Equal(1, value.IndexOf(text, SpeechSymbolSequenceComparison.ConsonantsAndVowels));
     }
 
+    [Theory]
+    [InlineData("pˈpːpɑ", "ppɑ", 2)]
+    [InlineData("ˈpːpˌpɑ", "pɑ", 5)]
+    [InlineData("ˈpːpˌpɑ", "ˌpːɑ", 5)]
+    [InlineData("pɑpɑpɑt", "pɑpɑt", 2)]
+    [InlineData("tpɑːpɑːs", "pɑs", 4)]
+    [InlineData("ppp", "pppp", -1)]
+    [InlineData("pppː", "ppɑ", -1)]
+    [InlineData("pɑpɑ", "pɑs", -1)]
+    [InlineData("", "p", -1)]
+    public void IndexOf_ConsonantsAndVowels_AfterAPartialMatch_FindsTheFirstWholeMatch(
+        string sequence,
+        string text,
+        int expected)
+    {
+        var value = SpeechSymbolSequence.ParseInvariant(sequence);
+
+        Assert.Equal(expected, value.IndexOf(text, SpeechSymbolSequenceComparison.ConsonantsAndVowels));
+        Assert.Equal(expected >= 0, value.Contains(text, SpeechSymbolSequenceComparison.ConsonantsAndVowels));
+    }
+
+    [Theory]
+    [InlineData(100)]
+    [InlineData(5_000)]
+    public void IndexOf_ConsonantsAndVowels_OfLongTextThatRepeats_CountsTheMarksBeforeTheMatch(int count)
+    {
+        var repeated = string.Concat(Enumerable.Repeat("pːɑ", count));
+        var value = SpeechSymbolSequence.ParseInvariant("ˈ" + repeated + "t" + repeated);
+        var half = string.Concat(Enumerable.Repeat("pɑ", count / 2));
+
+        // The match ends at t, so it starts half of the repeats, of three symbols each, before t.
+        var expected = 1 + (3 * (count - (count / 2)));
+
+        Assert.Equal(expected, value.IndexOf(half + "t", SpeechSymbolSequenceComparison.ConsonantsAndVowels));
+        Assert.Equal(-1, value.IndexOf(half + "s", SpeechSymbolSequenceComparison.ConsonantsAndVowels));
+        Assert.Equal(-1, value.IndexOf(half + "s" + half, SpeechSymbolSequenceComparison.ConsonantsAndVowels));
+        Assert.Equal(-1, value.IndexOf(value + "t", SpeechSymbolSequenceComparison.ConsonantsAndVowels));
+    }
+
     [Fact]
     public void GetInitialSound_OfTheMaximumLength_CanBeFollowedByAnotherSound()
     {

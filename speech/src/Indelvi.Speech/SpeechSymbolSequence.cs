@@ -1,6 +1,7 @@
 // Licensed to Indelvi under one or more agreements.
 // Indelvi licenses this file to you under the MIT license.
 
+using System.Buffers;
 using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
 using System.Runtime.CompilerServices;
@@ -460,20 +461,68 @@ public readonly struct SpeechSymbolSequence
                 return 0;
             }
 
-            for (var start = 0; ; start++)
+            var start = value.IndexOf(chars[0]);
+
+            if (start < 0)
             {
-                var next = value[start..].IndexOf(chars[0]);
+                return -1;
+            }
 
-                if (next < 0)
+            value = value[start..];
+
+            if (StartsWithConsonantsAndVowels(value, chars, out var rest))
+            {
+                return start;
+            }
+
+            if (rest.IsEmpty)
+            {
+                // The value ended before chars did, so no later start has enough symbols.
+                return -1;
+            }
+
+            // Copy both without their marks and let .NET search. To compare from each later start in turn would
+            // compare the same symbols many times when the text repeats.
+            const int MaxStackLength = 256;
+
+            var length = value.Length + chars.Length;
+            var rented = length > MaxStackLength ? ArrayPool<char>.Shared.Rent(length) : null;
+            var buffer = rented ?? stackalloc char[MaxStackLength];
+
+            var letters = CopyWithoutMarks(value, buffer);
+            var index = letters.IndexOf(CopyWithoutMarks(chars, buffer[letters.Length..]));
+
+            if (rented is not null)
+            {
+                ArrayPool<char>.Shared.Return(rented);
+            }
+
+            return index < 0 ? -1 : start + GetPositionWithMarks(value, index);
+        }
+
+        static ReadOnlySpan<char> CopyWithoutMarks(ReadOnlySpan<char> chars, Span<char> destination)
+        {
+            var count = 0;
+
+            foreach (var c in chars)
+            {
+                if (!SpeechSymbol.IsMark(c))
                 {
-                    return -1;
+                    destination[count++] = c;
                 }
+            }
 
-                start += next;
+            return destination[..count];
+        }
 
-                if (StartsWithConsonantsAndVowels(value[start..], chars, out _))
+        // Returns the position in chars of the character that has the given index when marks are left out.
+        static int GetPositionWithMarks(ReadOnlySpan<char> chars, int index)
+        {
+            for (var position = 0; ; position++)
+            {
+                if (!SpeechSymbol.IsMark(chars[position]) && index-- == 0)
                 {
-                    return start;
+                    return position;
                 }
             }
         }
@@ -481,7 +530,7 @@ public readonly struct SpeechSymbolSequence
 
     // A comparison of consonants and vowels ignores marks, such as stress, length and diacritics, on both sides. It
     // cannot ignore a character that is not IPA, because text with one matches nothing. When the start matches,
-    // rest is the text after it.
+    // rest is the text after it. When it does not, rest is empty only if the value ended first.
     private static bool StartsWithConsonantsAndVowels(
         ReadOnlySpan<char> value,
         ReadOnlySpan<char> start,
