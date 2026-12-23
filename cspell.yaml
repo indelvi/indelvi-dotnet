@@ -33,6 +33,7 @@ words:
   - buildtransitive
   - configfile
   - contentfiles
+  - datalength
   - encryptor
   - failwith
   - feedz

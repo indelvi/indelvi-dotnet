@@ -133,11 +133,17 @@ and column.
 
 EF Core also converts the values in a query, so a query that compares with `SpeechSound.Empty` throws too. A row can
 still hold an empty sound, because an earlier version could save one and a migration that adds a required column puts
-`''` in every row. Find and change such rows with SQL:
+`''` in every row. Find and change such rows with SQL. This example is for SQLite:
 
 ```csharp
-context.Database.ExecuteSql($"UPDATE Words SET Initial = NULL WHERE Initial = ''");
+var replacement = "k"; // the sound that is right for these rows
+context.Database.ExecuteSql($"UPDATE Words SET Initial = {replacement} WHERE Initial = ''");
 ```
+
+Write `NULL` instead only where both the property and the column are nullable. On SQL Server, use
+`WHERE DATALENGTH(Initial) = 0`. SQL Server
+[ignores trailing spaces](https://learn.microsoft.com/sql/t-sql/language-elements/string-comparison-assignment#remarks)
+when it compares strings, so `Initial = ''` also finds a space, which is the valid sound `SpeechSymbol.WordBreak`.
 
 Parsing ignores spaces around a transcription. One without delimiters that starts or ends with a space, which only code
 can create, is therefore read back without that space.

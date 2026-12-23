@@ -75,14 +75,24 @@ public sealed class PersistenceTests
         context.Database.OpenConnection();
         _ = context.Database.EnsureCreated();
         _ = context.Database.ExecuteSql(
-            $"INSERT INTO Pronunciations (Id, Initial, Preferred, Alternatives) VALUES (1, '', '/k/', '[]')");
+            $"""
+            INSERT INTO Pronunciations (Id, Initial, Preferred, Alternatives)
+            VALUES (1, '', '/k/', '[]'), (2, ' ', '/k/', '[]')
+            """);
 
         // EF Core converts the value in the query with the same converter.
         _ = Assert.Throws<InvalidOperationException>(() =>
             context.Set<Pronunciation>().Count(row => row.Initial == SpeechSound.Empty));
 
-        Assert.Equal(1, context.Database.ExecuteSql($"UPDATE Pronunciations SET Initial = 'k' WHERE Initial = ''"));
-        Assert.Equal(SpeechSound.VoicelessVelarPlosive, context.Set<Pronunciation>().Single().Initial);
+        var replacement = "k";
+        Assert.Equal(
+            1,
+            context.Database.ExecuteSql($"UPDATE Pronunciations SET Initial = {replacement} WHERE Initial = ''"));
+
+        // A space is a valid sound, so the statement leaves it as it is.
+        Assert.Equal(
+            [SpeechSound.VoicelessVelarPlosive, SpeechSound.ParseInvariant(" ")],
+            context.Set<Pronunciation>().OrderBy(row => row.Id).Select(row => row.Initial));
     }
 
     [Theory]
