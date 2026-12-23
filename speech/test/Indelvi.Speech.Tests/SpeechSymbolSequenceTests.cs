@@ -753,4 +753,51 @@ public sealed class SpeechSymbolSequenceTests
         Assert.Equal("kætɪ", new string(chars, to, charCount));
         Assert.Equal("kætɪ", new SpeechSymbolSequence(symbols.AsSpan(to, symbolCount)).ToString());
     }
+
+    [Fact]
+    public void CopyConsonantsAndVowels_IntoAShortBuffer_Throws()
+    {
+        var word = SpeechSymbolSequence.ParseInvariant("ˈkæt");
+
+        _ = Assert.Throws<ArgumentException>(() =>
+            SpeechSymbolSequence.CopyConsonantsAndVowels(word.AsSpan(), new SpeechSymbol[2], out _));
+        _ = Assert.Throws<ArgumentException>(() =>
+            SpeechSymbolSequence.CopyConsonantsAndVowels(word.AsCharSpan(), new char[2], out _));
+    }
+
+    [Fact]
+    public void Addition_JoinsTheSymbols()
+    {
+        var joined = SpeechSymbolSequence.ParseInvariant("ˈkæ") + SpeechSymbolSequence.ParseInvariant("tɪ");
+
+        Assert.Equal("ˈkætɪ", joined.ToString());
+        Assert.Equal("t", (default(SpeechSymbolSequence) + SpeechSymbolSequence.ParseInvariant("t")).ToString());
+    }
+
+    [Fact]
+    public void ConversionFromAString_ParsesIt()
+    {
+        Assert.Equal(SpeechSymbolSequence.ParseInvariant("ˈkæt"), (SpeechSymbolSequence)"ˈkæt");
+        _ = Assert.Throws<FormatException>(() => (SpeechSymbolSequence)"cat!");
+    }
+
+    // Only CreateUnsafe shares memory with the caller.
+    [Fact]
+    public void Constructors_CopyTheSymbolsButCreateUnsafeDoesNot()
+    {
+        var symbols = SpeechSymbolSequence.ParseInvariant("kæt").AsMemory().ToArray();
+        SpeechSymbolSequence[] copies =
+        [
+            new(symbols.AsEnumerable()),
+            new(symbols.AsSpan()),
+            new(symbols.AsMemory()),
+            SpeechSymbolSequence.Create(symbols),
+        ];
+        var shared = SpeechSymbolSequence.CreateUnsafe(symbols);
+
+        symbols[0] = SpeechSymbol.VoicedBilabialPlosive;
+
+        Assert.All(copies, static copy => Assert.Equal("kæt", copy.ToString()));
+        Assert.Equal("bæt", shared.ToString());
+    }
 }

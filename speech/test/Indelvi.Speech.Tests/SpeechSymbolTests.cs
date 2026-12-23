@@ -89,6 +89,13 @@ public sealed class SpeechSymbolTests
         Assert.DoesNotContain(implosive, SpeechSymbol.PulmonicConsonants);
     }
 
+    // Applications store values computed from this hash, so it must not change.
+    [Fact]
+    public void GetRepeatableHashCode_IsPinned()
+    {
+        Assert.Equal(11980381120319634044ul, SpeechSymbol.VoicelessVelarPlosive.GetRepeatableHashCode());
+    }
+
     [Fact]
     public void EachSetHoldsItsSymbols()
     {
