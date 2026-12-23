@@ -64,7 +64,8 @@ zero, false or Never remains a present answer. Reuse the options from `CreateJso
 when reading archives. They reject duplicate properties and a missing discriminator with a
 `JsonException`, and allow omitted recording times and default measure sequence numbers.
 With your own options, set `AllowDuplicateProperties` to `false` to prevent a later value from
-overwriting an earlier one.
+overwriting an earlier one. Leave `RespectRequiredConstructorParameters` as `false`, because the
+compact form leaves out these optional values. `JsonSerializerOptions.Strict` sets it to `true`.
 
 A `GroundPoint` reads only from JSON that holds both coordinates. Version `0.3.0-preview.3` and
 earlier left out a zero coordinate when the options ignored default values, and read a missing one

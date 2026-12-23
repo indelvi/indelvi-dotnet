@@ -301,7 +301,9 @@ public abstract class Measure : IMeasure, IEquatable<Measure>
         return HashCode.Combine(Id);
     }
 
-    /// <inheritdoc/>
+    /// <summary>
+    /// Returns whether the other measure has the same <see cref="Id"/>. This does not compare anything else.
+    /// </summary>
     public bool Equals(Measure? other)
     {
         return other is not null && Id == other.Id;

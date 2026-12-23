@@ -89,6 +89,7 @@ public static class AssessmentSummary
     /// <summary>Pools complete pairs only, retaining incomplete groups and both original indices.</summary>
     /// <exception cref="ArgumentException">The bindings do not permit the protocol, the expected groups do not match the
     /// selections, or a group is unexpected or has more successes than opportunities.</exception>
+    /// <exception cref="OverflowException">A pooled count is too large for a <see cref="ulong"/>.</exception>
     public static TrialSummary PoolTrials(AssessmentCohort<ulong> successes, AssessmentCohort<ulong> opportunities,
         TrialCoverage coverage)
     {
@@ -154,6 +155,7 @@ public static class AssessmentSummary
 
     /// <summary>Returns events per unit of the supplied positive duration exposure.</summary>
     /// <exception cref="ArgumentException"><paramref name="exposure"/> is not a positive duration.</exception>
+    /// <exception cref="OverflowException">The rate is too large for a <see cref="decimal"/>.</exception>
     public static decimal Rate(ulong events, DecimalQuantity exposure)
     {
         ArgumentNullException.ThrowIfNull(exposure);

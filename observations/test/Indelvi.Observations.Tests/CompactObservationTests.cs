@@ -38,6 +38,26 @@ public sealed class CompactObservationTests
         _ = Assert.Throws<JsonException>(() => JsonSerializer.Deserialize(incomplete, JsonContext.Default.Observation));
     }
 
+    // The compact form leaves out a missing recording time and a zero sequence number.
+    [Fact]
+    public void StrictOptionsReadTheCompactFormOnlyWhenTheyAllowOmittedValues()
+    {
+        var first = new Measure<Binary>(new Uri("https://example.org/first"), MeasurementLevel.Nominal, "name", "statement");
+        var measure = JsonSerializer.Serialize<Measure>(first);
+        var observation = JsonSerializer.Serialize<Observation>(new Observation<Binary>(
+            ObservationId.FromInt64(1), Observation.MinimumObservationTime, null, first.Id, true));
+        Assert.DoesNotContain("\"r\":", observation, StringComparison.Ordinal);
+        Assert.DoesNotContain("\"sequence\":", measure, StringComparison.Ordinal);
+
+        _ = Assert.Throws<JsonException>(() =>
+            JsonSerializer.Deserialize<Observation>(observation, JsonSerializerOptions.Strict));
+        _ = Assert.Throws<JsonException>(() => JsonSerializer.Deserialize<Measure>(measure, JsonSerializerOptions.Strict));
+
+        var options = new JsonSerializerOptions(JsonSerializerOptions.Strict) { RespectRequiredConstructorParameters = false };
+        Assert.Null(JsonSerializer.Deserialize<Observation>(observation, options)!.Recorded);
+        Assert.Equal(first, JsonSerializer.Deserialize<Measure>(measure, options));
+    }
+
     [Theory]
     [InlineData(/*lang=json,strict*/ """{"i":1,"t":946684800000,"m":203189995833,"v":"0"}""")]
     [InlineData(/*lang=json,strict*/ """{"i":1,"t":946684800000,"m":203189995833,"p":{"Value":0}}""")]

@@ -28,7 +28,9 @@ internal static class ObservationsHashedId
     /// </summary>
     public static ulong FromUri(ReadOnlySpan<char> text, ulong minimum, ulong maximum)
     {
-        // Unix also parses a path with a leading slash. Keep it as written, so that every platform agrees.
+        // Unix parses a path with a leading slash as a URI, and Windows does not. Keep the path as written, so that
+        // both give the same identifier. White space before the slash still gives different ones, and applications
+        // store the results, so this rule must stay as it is.
         return text is not ['/', ..] && Uri.TryCreate(text.ToString(), UriKind.Absolute, out var uri)
             ? FromUri(uri, minimum, maximum)
             : FromText(text, minimum, maximum);

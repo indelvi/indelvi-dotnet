@@ -540,6 +540,8 @@ public abstract class Observation : IObservation, IEquatable<Observation>, IRepe
     /// <see cref="Recorded"/> and <see cref="MeasureId"/>. Derived types extend this to also
     /// include the value and any parameter.
     /// </summary>
+    /// <exception cref="InvalidOperationException">The type of the value or parameter does not support repeatable
+    /// hashing.</exception>
     public virtual ulong GetRepeatableHashCode()
     {
         var recordedHash = Recorded.HasValue
