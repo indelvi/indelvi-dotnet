@@ -290,6 +290,8 @@ public readonly partial struct WordText
     /// <see cref="WordMeaningId"/>, this <see cref="WordText"/> and the
     /// specified <see cref="LanguageTag"/>.
     /// </summary>
+    /// <exception cref="ArgumentOutOfRangeException">This word, <paramref name="meaningId"/> or
+    /// <paramref name="language"/> is uninitialized.</exception>
     public WordId GetId(WordMeaningId meaningId, LanguageTag language)
     {
         return WordId.FromWord(meaningId, this, language);

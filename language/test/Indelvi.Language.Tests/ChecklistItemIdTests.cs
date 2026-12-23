@@ -115,18 +115,19 @@ public sealed class ChecklistItemIdTests
     [Theory]
     [InlineData("")]
     [InlineData("   ")]
-    public void FromReference_throws_for_empty_reference(string reference)
+    public void FromReference_refuses_a_blank_reference(string reference)
     {
-        var value = reference;
-        _ = Assert.Throws<ArgumentOutOfRangeException>(
-            () => ChecklistItemId.FromReference(value.AsSpan()));
+        Assert.Equal("reference", Assert.Throws<ArgumentOutOfRangeException>(
+            () => ChecklistItemId.FromReference(reference)).ParamName);
+        Assert.Equal("referenceUtf8", Assert.Throws<ArgumentOutOfRangeException>(
+            () => ChecklistItemId.FromReferenceUtf8(Encoding.UTF8.GetBytes(reference))).ParamName);
     }
 
     [Fact]
-    public void FromReferenceUtf8_throws_for_empty_reference()
+    public void FromReference_refuses_an_uninitialized_reference()
     {
-        _ = Assert.Throws<ArgumentOutOfRangeException>(
-            () => ChecklistItemId.FromReferenceUtf8([]));
+        Assert.Equal("reference", Assert.Throws<ArgumentOutOfRangeException>(
+            () => ChecklistItemId.FromReference(default(Identifier))).ParamName);
     }
 
     [Fact]

@@ -35,6 +35,27 @@ public static class LanguageIds
     }
 
     /// <summary>
+    /// Returns <see langword="true"/> if the text is empty or only white space, as
+    /// <see cref="MemoryExtensions.IsWhiteSpace(ReadOnlySpan{char})"/> does for characters.
+    /// </summary>
+    internal static bool IsWhiteSpace(ReadOnlySpan<byte> utf8Text)
+    {
+        while (!utf8Text.IsEmpty)
+        {
+            _ = Rune.DecodeFromUtf8(utf8Text, out var rune, out var length);
+
+            if (!Rune.IsWhiteSpace(rune))
+            {
+                return false;
+            }
+
+            utf8Text = utf8Text[length..];
+        }
+
+        return true;
+    }
+
+    /// <summary>
     /// Derives an identifier from the parts, joined in the order of the parameters with no separators.
     /// </summary>
     /// <param name="first">The bytes before the text.</param>

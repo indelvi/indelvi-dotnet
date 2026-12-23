@@ -129,4 +129,48 @@ public sealed class WordIdTests
 
         Assert.True(WordId.IsValidValue((long)id));
     }
+
+    // \u3000 is the ideographic space, three bytes of UTF-8.
+    [Theory]
+    [InlineData("")]
+    [InlineData(" ")]
+    [InlineData("\t \u3000")]
+    public void FromWord_refuses_a_blank_word(string word)
+    {
+        var meaning = new WordMeaningId(100000000001ul);
+
+        Assert.Equal("word", Assert.Throws<ArgumentOutOfRangeException>(
+            () => WordId.FromWord(meaning, word, LanguageTag.EnglishUk)).ParamName);
+        Assert.Equal("wordUtf8", Assert.Throws<ArgumentOutOfRangeException>(
+            () => WordId.FromWord(meaning, Encoding.UTF8.GetBytes(word), LanguageTag.EnglishUk)).ParamName);
+    }
+
+    [Fact]
+    public void FromWord_refuses_an_uninitialized_argument()
+    {
+        var meaning = new WordMeaningId(100000000001ul);
+        var word = new WordText("run");
+
+        Assert.Equal("meaningId", Assert.Throws<ArgumentOutOfRangeException>(
+            () => WordId.FromWord(default, word, LanguageTag.EnglishUk)).ParamName);
+        Assert.Equal("meaningId", Assert.Throws<ArgumentOutOfRangeException>(
+            () => WordId.FromWord(default, "run"u8, LanguageTag.EnglishUk)).ParamName);
+        Assert.Equal("word", Assert.Throws<ArgumentOutOfRangeException>(
+            () => default(WordText).GetId(meaning, LanguageTag.EnglishUk)).ParamName);
+        Assert.Equal("language", Assert.Throws<ArgumentOutOfRangeException>(
+            () => word.GetId(meaning, default)).ParamName);
+    }
+
+    // The check for a blank word stops at the first character that is not a space, and a word that is not valid
+    // UTF-8 is hashed as it is.
+    [Theory]
+    [InlineData(new byte[] { 0x20, 0x61 })]
+    [InlineData(new byte[] { 0xFF })]
+    [InlineData(new byte[] { 0x20, 0xE3, 0x80 })]
+    public void FromWord_accepts_bytes_that_are_not_blank(byte[] word)
+    {
+        var id = WordId.FromWord(new WordMeaningId(100000000001ul), word, LanguageTag.EnglishUk);
+
+        Assert.True(WordId.IsValidValue(id.ToUInt64()));
+    }
 }

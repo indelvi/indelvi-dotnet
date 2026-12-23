@@ -135,9 +135,7 @@ public readonly partial struct WordId
         return (WordId)LanguageIds.GetRandomIdValue();
     }
 
-    /// <summary>
-    /// Gets an id for a word specified by the given meaning id, word and language.
-    /// </summary>
+    /// <inheritdoc cref="FromWord(WordMeaningId, ReadOnlySpan{char}, LanguageTag)"/>
     public static WordId FromWord(WordMeaningId meaningId, WordText word, LanguageTag language)
     {
         return FromWord(meaningId, word.Span, language);
@@ -150,14 +148,16 @@ public readonly partial struct WordId
     /// <param name="word">The characters of the word.</param>
     /// <param name="language">The language of the word.</param>
     /// <returns>A <see cref="WordId"/> derived from the inputs.</returns>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="word"/> is empty or white space, or
+    /// <paramref name="meaningId"/> or <paramref name="language"/> is uninitialized.</exception>
     public static WordId FromWord(WordMeaningId meaningId, ReadOnlySpan<char> word, LanguageTag language)
     {
-        // Applications store these identifiers, so the hashed bytes must not change:
-        // [meaning, 8 bytes little-endian][word, UTF-8][language, ASCII].
-        Span<byte> meaning = stackalloc byte[sizeof(ulong)];
-        BinaryPrimitives.WriteUInt64LittleEndian(meaning, meaningId.ToUInt64());
+        if (word.IsWhiteSpace())
+        {
+            ThrowHelper.ThrowArgumentOutOfRangeException(nameof(word), "A word must be provided.");
+        }
 
-        return new WordId(LanguageIds.GetHashedIdValue(meaning, word, ((AsciiString)language).AsBytes()));
+        return FromWordParts(meaningId, word, [], language);
     }
 
     /// <summary>
@@ -167,13 +167,41 @@ public readonly partial struct WordId
     /// <param name="wordUtf8">The UTF-8-encoded bytes of the word.</param>
     /// <param name="language">The language of the word.</param>
     /// <returns>A <see cref="WordId"/> derived from the inputs.</returns>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="wordUtf8"/> is empty or white space, or
+    /// <paramref name="meaningId"/> or <paramref name="language"/> is uninitialized.</exception>
     public static WordId FromWord(WordMeaningId meaningId, ReadOnlySpan<byte> wordUtf8, LanguageTag language)
     {
-        // The same bytes as the overload that takes characters.
+        if (LanguageIds.IsWhiteSpace(wordUtf8))
+        {
+            ThrowHelper.ThrowArgumentOutOfRangeException(nameof(wordUtf8), "A word must be provided.");
+        }
+
+        return FromWordParts(meaningId, [], wordUtf8, language);
+    }
+
+    // The word is in one of the two forms and the other is empty. Both forms give the same bytes.
+    private static WordId FromWordParts(
+        WordMeaningId meaningId,
+        ReadOnlySpan<char> word,
+        ReadOnlySpan<byte> wordUtf8,
+        LanguageTag language)
+    {
+        if (meaningId == default)
+        {
+            ThrowHelper.ThrowArgumentOutOfRangeException(nameof(meaningId), "A meaning must be provided.");
+        }
+
+        if (language == default)
+        {
+            ThrowHelper.ThrowArgumentOutOfRangeException(nameof(language), "A language must be provided.");
+        }
+
+        // Applications store these identifiers, so the hashed bytes must not change:
+        // [meaning, 8 bytes little-endian][word, UTF-8][language, ASCII].
         Span<byte> meaning = stackalloc byte[sizeof(ulong)];
         BinaryPrimitives.WriteUInt64LittleEndian(meaning, meaningId.ToUInt64());
 
-        return new WordId(LanguageIds.GetHashedIdValue(meaning, [], wordUtf8, ((AsciiString)language).AsBytes()));
+        return new WordId(LanguageIds.GetHashedIdValue(meaning, word, wordUtf8, ((AsciiString)language).AsBytes()));
     }
 
     /// <inheritdoc/>

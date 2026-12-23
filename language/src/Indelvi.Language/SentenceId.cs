@@ -141,12 +141,23 @@ public readonly partial struct SentenceId
     /// <param name="language">The language of the sentence.</param>
     /// <param name="sentence">The characters of the sentence.</param>
     /// <returns>A <see cref="SentenceId"/> derived from the inputs.</returns>
-    /// <exception cref="ArgumentOutOfRangeException"><paramref name="sentence"/> is empty or white space.</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="sentence"/> is empty or white space, or
+    /// <paramref name="meaningId"/> or <paramref name="language"/> is uninitialized.</exception>
     public static SentenceId FromSentence(SentenceMeaningId meaningId, LanguageTag language, ReadOnlySpan<char> sentence)
     {
-        if (sentence.IsEmpty || sentence.IsWhiteSpace())
+        if (sentence.IsWhiteSpace())
         {
             ThrowHelper.ThrowArgumentOutOfRangeException(nameof(sentence), "A sentence must be provided.");
+        }
+
+        if (meaningId == default)
+        {
+            ThrowHelper.ThrowArgumentOutOfRangeException(nameof(meaningId), "A meaning must be provided.");
+        }
+
+        if (language == default)
+        {
+            ThrowHelper.ThrowArgumentOutOfRangeException(nameof(language), "A language must be provided.");
         }
 
         // Applications store these identifiers, so the hashed bytes must not change:

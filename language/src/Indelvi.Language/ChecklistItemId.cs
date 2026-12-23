@@ -151,9 +151,14 @@ public readonly partial struct ChecklistItemId
     /// </summary>
     /// <param name="reference">The item's public reference.</param>
     /// <returns>A <see cref="ChecklistItemId"/> derived from the reference.</returns>
-    /// <exception cref="ArgumentOutOfRangeException"><paramref name="reference"/> is empty.</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="reference"/> is uninitialized.</exception>
     public static ChecklistItemId FromReference(Identifier reference)
     {
+        if (reference == default)
+        {
+            ThrowHelper.ThrowArgumentOutOfRangeException(nameof(reference), "A reference must be provided.");
+        }
+
         // An Identifier is ASCII, so its bytes are already its UTF-8 encoding and match what the
         // char overload produces for the same reference.
         return FromReferenceUtf8(reference.AsBytes());
@@ -168,7 +173,7 @@ public readonly partial struct ChecklistItemId
     /// white space.</exception>
     public static ChecklistItemId FromReference(ReadOnlySpan<char> reference)
     {
-        if (reference.IsEmpty || reference.IsWhiteSpace())
+        if (reference.IsWhiteSpace())
         {
             ThrowHelper.ThrowArgumentOutOfRangeException(nameof(reference), "A reference must be provided.");
         }
@@ -182,10 +187,11 @@ public readonly partial struct ChecklistItemId
     /// </summary>
     /// <param name="referenceUtf8">The UTF-8-encoded bytes of the item's public reference.</param>
     /// <returns>A <see cref="ChecklistItemId"/> derived from the reference.</returns>
-    /// <exception cref="ArgumentOutOfRangeException"><paramref name="referenceUtf8"/> is empty.</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="referenceUtf8"/> is empty or
+    /// white space.</exception>
     public static ChecklistItemId FromReferenceUtf8(ReadOnlySpan<byte> referenceUtf8)
     {
-        if (referenceUtf8.IsEmpty)
+        if (LanguageIds.IsWhiteSpace(referenceUtf8))
         {
             ThrowHelper.ThrowArgumentOutOfRangeException(nameof(referenceUtf8), "A reference must be provided.");
         }

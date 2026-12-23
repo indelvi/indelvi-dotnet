@@ -77,4 +77,13 @@ public sealed class WordMeaningIdTests
         var b = WordMeaningId.FromWordMeaning("abc".AsSpan(), (AsciiString)"d", null);
         Assert.Equal(a, b);
     }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData(" ")]
+    public void FromWordMeaning_refuses_a_blank_label(string label)
+    {
+        Assert.Equal("label", Assert.Throws<ArgumentOutOfRangeException>(
+            () => WordMeaningId.FromWordMeaning(label, (AsciiString)"VERB", null)).ParamName);
+    }
 }

@@ -56,4 +56,13 @@ public sealed class SentenceMeaningIdTests
         var actual = SentenceMeaningId.FromDefinition(definition.AsSpan());
         Assert.Equal(expectedId, actual.ToUInt64());
     }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData(" ")]
+    public void FromDefinition_refuses_a_blank_definition(string definition)
+    {
+        Assert.Equal("definition", Assert.Throws<ArgumentOutOfRangeException>(
+            () => SentenceMeaningId.FromDefinition(definition)).ParamName);
+    }
 }

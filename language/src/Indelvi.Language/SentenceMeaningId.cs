@@ -140,9 +140,10 @@ public readonly partial struct SentenceMeaningId
     /// <param name="definition">A definition of the sentence meaning. A different wording or spelling gives a
     /// different identifier.</param>
     /// <returns>An identifier derived from the definition.</returns>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="definition"/> is empty or white space.</exception>
     public static SentenceMeaningId FromDefinition(ReadOnlySpan<char> definition)
     {
-        if (definition.IsEmpty || definition.IsWhiteSpace())
+        if (definition.IsWhiteSpace())
         {
             ThrowHelper.ThrowArgumentOutOfRangeException(nameof(definition), "A definition must be provided.");
         }

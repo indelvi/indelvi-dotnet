@@ -60,4 +60,23 @@ public sealed class SentenceIdTests
 
         Assert.Equal(expectedId, actual.ToUInt64());
     }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData(" ")]
+    public void FromSentence_refuses_a_blank_sentence(string sentence)
+    {
+        Assert.Equal("sentence", Assert.Throws<ArgumentOutOfRangeException>(
+            () => SentenceId.FromSentence(new SentenceMeaningId(100000000001ul), LanguageTag.EnglishUk, sentence))
+            .ParamName);
+    }
+
+    [Fact]
+    public void FromSentence_refuses_an_uninitialized_argument()
+    {
+        Assert.Equal("meaningId", Assert.Throws<ArgumentOutOfRangeException>(
+            () => SentenceId.FromSentence(default, LanguageTag.EnglishUk, "Run.")).ParamName);
+        Assert.Equal("language", Assert.Throws<ArgumentOutOfRangeException>(
+            () => SentenceId.FromSentence(new SentenceMeaningId(100000000001ul), default, "Run.")).ParamName);
+    }
 }
