@@ -541,10 +541,10 @@ public abstract class Observation : IObservation, IEquatable<Observation>, IRepe
             : 0ul;
 
         return RepeatableHash64Provider.Default.CombineHashCodes(
-            RepeatableHash64Provider.Default.GetRepeatableHashCode(Id),
+            RepeatableHash64Provider.Default.GetRepeatableHashCode(Id.ToInt64()),
             RepeatableHash64Provider.Default.GetRepeatableHashCode(Time),
             recordedHash,
-            RepeatableHash64Provider.Default.GetRepeatableHashCode(MeasureId));
+            RepeatableHash64Provider.Default.GetRepeatableHashCode(MeasureId.ToInt64()));
     }
 
     private protected static ulong GetComponentHashCode<T>(T component)

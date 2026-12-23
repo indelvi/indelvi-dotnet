@@ -14,7 +14,7 @@ namespace Indelvi.Observations;
 /// <summary>
 /// A value used to identify an <see cref="IObservation"/>.
 /// </summary>
-[EquatableValue(RejectDefault = true)]
+[EquatableValue(RejectDefault = true, ImplicitDowncast = false)]
 [JsonConverter(typeof(JsonUInt64ValueConverter<ObservationId>))]
 [StructLayout(LayoutKind.Sequential)]
 public readonly partial struct ObservationId
@@ -140,7 +140,7 @@ public readonly partial struct ObservationId
     /// <summary>
     /// Converts an <see cref="ObservationId"/> to a <see cref="long"/>.
     /// </summary>
-    public static implicit operator long(ObservationId value)
+    public static explicit operator long(ObservationId value)
     {
         return value.ToInt64();
     }

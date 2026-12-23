@@ -13,7 +13,7 @@ namespace Indelvi.Observations;
 /// <summary>
 /// A value used to identify a Measure.
 /// </summary>
-[EquatableValue(RejectDefault = true)]
+[EquatableValue(RejectDefault = true, ImplicitDowncast = false)]
 [JsonConverter(typeof(JsonUInt64ValueConverter<MeasureId>))]
 [StructLayout(LayoutKind.Sequential)]
 public readonly partial struct MeasureId
@@ -133,7 +133,7 @@ public readonly partial struct MeasureId
     /// <summary>
     /// Converts a <see cref="MeasureId"/> to a <see cref="long"/>.
     /// </summary>
-    public static implicit operator long(MeasureId value)
+    public static explicit operator long(MeasureId value)
     {
         return (long)value._value;
     }
