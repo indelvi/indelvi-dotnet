@@ -274,8 +274,18 @@ try {
   if ($remaining.Count -ne 1 -or $remaining[0].Id -cne "$id.Numerics") {
     throw 'Retry must skip only the same contents.'
   }
+  if ((Format-UploadPlan $remaining 2) -cne "Packages to publish: 1 of 2, in this order: $id.Numerics") {
+    throw 'Incorrect summary of a partial release.'
+  }
   Wait-FeedPackage $feed $packages[0] $next -DelaySeconds 0
   Assert-Rejection { Wait-FeedPackage $feed $packages[1] $next -DelaySeconds 0 } '*did not appear on the feed*'
+  # A rerun after every package was pushed still has to reach the symbols.
+  $responses['indelvi.observations.numerics/index.json'] = $responses[$index]
+  $responses["indelvi.observations.numerics/$next/indelvi.observations.numerics.$next.nupkg"] = $responses[$file]
+  $remaining = @(& $plan)
+  if ($remaining.Count -or (Format-UploadPlan $remaining 2) -cne 'Packages to publish: 0 of 2') {
+    throw 'Retry must accept a release that is already complete.'
+  }
 } finally {
   Remove-Item -LiteralPath $local
 }

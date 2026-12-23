@@ -51,6 +51,14 @@ function Get-UploadPlan {
   return $pending
 }
 
+function Format-UploadPlan {
+  param([array] $Pending, [int] $Total)
+  # Nothing is pending when an earlier attempt pushed every package but not every symbol. Strict mode then rejects
+  # $Pending.Id.
+  $order = $Pending.Count ? ", in this order: $($Pending.Id -join ', ')" : ''
+  return "Packages to publish: $($Pending.Count) of $Total$order"
+}
+
 function Wait-FeedPackage {
   param([hashtable] $Feed, $Package, [string] $Version, [int] $DelaySeconds = 10)
   # The version list and the package can become visible at different times after a push.
