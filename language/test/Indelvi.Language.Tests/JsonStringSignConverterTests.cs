@@ -3,6 +3,7 @@
 
 using System.Text;
 using System.Text.Json;
+using Indelvi.Language.Serialization;
 
 namespace Indelvi.Language;
 
@@ -58,6 +59,14 @@ public sealed class JsonStringSignConverterTests
         Assert.InRange(allocated, 0, 100_000);
     }
 
+    // Without the limit, the reader copies the string into a pooled buffer. The test above passes if an earlier test
+    // left a large enough buffer in the pool, so this one checks the limit itself.
+    [Fact]
+    public void Reads_no_more_characters_than_the_longest_sign_has()
+    {
+        Assert.Equal(Sign.MaxSerializedCharLength, new ExposedConverter().Limit);
+    }
+
     [Fact]
     public void Empty_is_stored_as_an_empty_json_string()
     {
@@ -65,5 +74,10 @@ public sealed class JsonStringSignConverterTests
         Assert.Equal("\"\"", json);
         var actual = JsonSerializer.Deserialize<Sign>(json);
         Assert.Equal(Sign.Empty, actual);
+    }
+
+    private sealed class ExposedConverter : JsonStringSignConverter
+    {
+        public int Limit => MaxCharCountToRead;
     }
 }
