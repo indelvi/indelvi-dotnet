@@ -50,12 +50,16 @@ Console.WriteLine(item); // 965675051366
 
 - **The content is exact.** A change of case, spelling, language or meaning gives another identifier. Only the case of
   the language tag makes no difference: `en-GB` and `en-gb` give the same identifier, but `en` gives another.
-- **Two items can share an identifier.** The chance that this happens somewhere in a collection is about 0.006% for
-  10,000 items, 0.6% for 100,000 and 43% for a million. Check for it when you add an item.
+- **Two items can share an identifier.** Check for it when you add an item. The chance that it happens by accident
+  somewhere in a collection is about 0.006% for 10,000 items, 0.6% for 100,000 and 43% for a million.
+- **Some pairs always share an identifier.** The library joins the parts of an item with nothing between them, so "cats"
+  in `en` and "cat" in `sen` become the same characters. If they have the same meaning, they always share an
+  identifier. The chances above do not include such pairs.
 - **Different kinds can share a number.** A word and a sentence can both be 334926270592, so store the kind of item too.
   C# compares a `WordId` with a `SentenceId` by number, without a warning.
 
-Applications store these identifiers, so later versions will derive them in the same way.
+Applications store these identifiers, so later versions will derive them in the same way. There is one exception, for
+identifiers that [version 0.3.0-preview.3](#upgrade-from-030-preview3) derived.
 
 ## Record an observation of a word
 
@@ -110,3 +114,23 @@ An uninitialized identifier, word or label, such as `default(WordId)`, has no te
 
 A `WordText` has at most 32 characters. It does not accept a word with separate accents or vowel signs, which excludes
 many Hindi and Thai words. The type's documentation has the full rule.
+
+## Upgrade from 0.3.0-preview.3
+
+Version 0.3.0-preview.3 used the characters of a language tag as they were. A word or sentence now has a different
+identifier if its tag was not in the standard form, such as `en-gb` rather than `en-GB`. An observation with the old
+identifier still reads without an error, but a search for the new identifier misses it.
+
+`LanguageTag.ToStringFormatted` returns the standard form. If all your stored tags already match it exactly, including
+case, nothing changes. Otherwise, update the stored identifiers:
+
+1. **Map each old identifier to its new one.** Start from your stored words and sentences, because the number alone does
+   not say what it came from. Derive each new identifier from the item's meaning, text and language. Keep one map for
+   words and another for sentences.
+2. **Look for old identifiers that map to the same new one.** This is right for a word that you stored under both `en-GB`
+   and `en-gb`. Make sure that it does not join two different words.
+3. **Update the items and everything that refers to them together.** Replace each old number once, because a new
+   identifier can equal another item's old one.
+4. **In stored observations, check the measure type first.** Change the parameter, `p`, only where the measure type, `d`,
+   is in `LanguageObservationShapes.Registry.ForParameter<WordId>()` for words, or `ForParameter<SentenceId>()` for
+   sentences. The same number with another measure type can be a checklist item.
