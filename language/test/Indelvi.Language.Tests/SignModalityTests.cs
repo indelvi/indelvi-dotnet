@@ -7,6 +7,7 @@ namespace Indelvi.Language;
 
 public class SignModalityTests
 {
+    // Applications store these labels, so none may change.
     public static TheoryData<SignModality, string> KnownModalities { get; } = new()
     {
         { SignModality.Pictured, "pictured" },
@@ -47,13 +48,15 @@ public class SignModalityTests
     }
 
     [Fact]
-    public void All_ContainsAllKnownModalities()
+    public void All_HasEveryModalityInOrder()
     {
-        Assert.Contains(SignModality.Pictured, SignModality.All);
-        Assert.Contains(SignModality.Spoken, SignModality.All);
-        Assert.Contains(SignModality.Gestured, SignModality.All);
-        Assert.Contains(SignModality.Written, SignModality.All);
-        Assert.Equal(4, SignModality.All.Count);
+        Assert.Equal(KnownModalities.Select(row => row.Data.Item1), SignModality.All);
+    }
+
+    [Fact]
+    public void ExplicitFromString_Succeeds()
+    {
+        Assert.Equal(SignModality.Spoken, (SignModality)"spoken");
     }
 
     [Fact]

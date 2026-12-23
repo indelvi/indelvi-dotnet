@@ -19,6 +19,7 @@ namespace Indelvi.Language;
 [JsonConverter(typeof(JsonUtf8SpanSerializableValueConverter<SentenceFunction, AsciiString>))]
 public readonly partial struct SentenceFunction
     : IEquatableValue<SentenceFunction, AsciiString>,
+      IEnumeratedValue<SentenceFunction>,
       IUtf8SpanSerializable<SentenceFunction>
 {
     /// <summary>
@@ -87,16 +88,15 @@ public readonly partial struct SentenceFunction
     public static readonly SentenceFunction Exclamatory = new("exclamatory", true);
 
     /// <summary>
-    /// The set of all defined <see cref="SentenceFunction"/> values.
+    /// Every defined <see cref="SentenceFunction"/> value, in the order in which the values are declared.
     /// </summary>
-    public static IReadOnlySet<SentenceFunction> All { get; } = FrozenSet.ToFrozenSet(
+    public static IReadOnlyCollection<SentenceFunction> All { get; } =
     [
         Declarative,
         Interrogative,
         Imperative,
         Exclamatory,
-    ]);
+    ];
 
-    private static readonly FrozenSet<AsciiString> s_validValues =
-        FrozenSet.ToFrozenSet(All.Select(x => x._value));
+    private static readonly FrozenSet<AsciiString> s_validValues = All.Select(x => x._value).ToFrozenSet();
 }

@@ -22,29 +22,29 @@ public class SemanticRelationTests
     }
 
     [Fact]
-    public void All_HasEveryLabel()
+    public void All_HasEveryLabelInOrder()
     {
-        Assert.Equal(Tags.Select(row => row.Data).Order(), SemanticRelation.All.Select(tag => tag.ToString()).Order());
+        Assert.Equal(Tags.Select(row => row.Data), SemanticRelation.All.Select(tag => tag.ToString()));
     }
 
     // Applications store these labels, so none may change.
     public static readonly TheoryData<string> Tags =
     [
-        "action-location",
-        "action-object",
-        "action-object-location",
         "agent-action",
-        "agent-action-location",
-        "agent-action-object",
+        "action-object",
         "agent-object",
+        "possessor-possession",
         "attribute-entity",
+        "action-location",
+        "entity-location",
+        "temporal",
+        "quantitative",
         "conjunctive",
         "demonstrative-entity",
-        "entity-location",
-        "non-existence",
-        "possessor-possession",
-        "quantitative",
         "recurrence",
-        "temporal",
+        "non-existence",
+        "agent-action-object",
+        "agent-action-location",
+        "action-object-location",
     ];
 }

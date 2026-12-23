@@ -23,6 +23,13 @@ public class SentenceStructureTests
         AssertJson.Roundtrip(tag);
     }
 
+    [Fact]
+    public void All_HasEveryLabelInOrder()
+    {
+        Assert.Equal(Tags.Select(row => row.Data), SentenceStructure.All.Select(tag => tag.ToString()));
+    }
+
+    // Applications store these labels, so none may change.
     public static readonly TheoryData<string> Tags =
     [
         "simple",

@@ -25,6 +25,7 @@ namespace Indelvi.Language;
 [JsonConverter(typeof(JsonUtf8SpanSerializableValueConverter<SemanticRelation, AsciiString>))]
 public readonly partial struct SemanticRelation
     : IEquatableValue<SemanticRelation, AsciiString>,
+      IEnumeratedValue<SemanticRelation>,
       IUtf8SpanSerializable<SemanticRelation>
 {
     /// <summary>
@@ -175,28 +176,27 @@ public readonly partial struct SemanticRelation
     public static readonly SemanticRelation ActionObjectLocation = new("action-object-location", true);
 
     /// <summary>
-    /// The set of all defined <see cref="SemanticRelation"/> values.
+    /// Every defined <see cref="SemanticRelation"/> value, in the order in which the values are declared.
     /// </summary>
-    public static IReadOnlySet<SemanticRelation> All { get; } = FrozenSet.ToFrozenSet(
+    public static IReadOnlyCollection<SemanticRelation> All { get; } =
     [
-        ActionLocation,
-        ActionObject,
         AgentAction,
-        AgentActionLocation,
-        AgentActionObject,
+        ActionObject,
         AgentObject,
-        ActionObjectLocation,
+        PossessorPossession,
         AttributeEntity,
+        ActionLocation,
+        EntityLocation,
+        Temporal,
+        Quantitative,
         Conjunctive,
         DemonstrativeEntity,
-        EntityLocation,
-        NonExistence,
-        PossessorPossession,
-        Quantitative,
         Recurrence,
-        Temporal,
-    ]);
+        NonExistence,
+        AgentActionObject,
+        AgentActionLocation,
+        ActionObjectLocation,
+    ];
 
-    private static readonly FrozenSet<AsciiString> s_validValues =
-        FrozenSet.ToFrozenSet(All.Select(x => x._value));
+    private static readonly FrozenSet<AsciiString> s_validValues = All.Select(x => x._value).ToFrozenSet();
 }
