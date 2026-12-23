@@ -693,7 +693,7 @@ public readonly struct SpeechSymbolSequence
             return result;
         }
 
-        ThrowHelper.ThrowFormatException($"Could not parse speech symbol sequence: [{s}]");
+        ThrowHelper.ThrowFormatException($"Could not parse {nameof(SpeechSymbolSequence)}");
         return default; // unreachable
     }
 
@@ -747,21 +747,13 @@ public readonly struct SpeechSymbolSequence
             return true;
         }
 
-        // string.Normalize throws for ill-formed UTF-16 (e.g. a lone surrogate). No
-        // strict-IPA symbol is represented by a surrogate pair either, since every
-        // strict-IPA code point fits in a single UTF-16 char, so such input can never
-        // become parseable via normalization: fail fast instead of throwing. The same goes
-        // for a noncharacter such as U+FFFE. Which ones throw depends on the platform.
-        if (ContainsSurrogateOrNoncharacter(s))
+        if (!CanNormalize(s))
         {
-            result = default;
             return false;
         }
 
-        // Some previously-stored transcriptions use a precomposed character (e.g. U+0129
-        // 'ĩ') where strict-IPA expects the decomposed base character plus combining
-        // diacritic (U+0069 'i' + U+0303 combining tilde). Retry against the
-        // canonical-decomposed (NFD) form so such values remain parseable.
+        // Some stored transcriptions use a precomposed character, such as U+0129 'ĩ', where strict IPA has a letter
+        // and a combining mark (U+0069 'i' and U+0303). Try again with those characters split (NFD).
 
         var normalized = s.ToString().Normalize(NormalizationForm.FormD);
 
@@ -808,36 +800,46 @@ public readonly struct SpeechSymbolSequence
 
         static bool TryParseExact(ReadOnlySpan<char> s, out SpeechSymbolSequence result)
         {
-            var value = new SpeechSymbol[s.Length];
-
-            for (var i = 0; i < s.Length; i++)
+            if (!IsValidValue(s))
             {
-                var c = s[i];
-
-                if (!SpeechSymbol.TryCreate(c, out var symbol))
-                {
-                    result = default;
-                    return false;
-                }
-
-                value[i] = symbol;
+                result = default;
+                return false;
             }
 
-            result = new(value, copy: false);
+            result = new(SpeechValuesMarshal.AsSymbols(s));
             return true;
         }
 
-        static bool ContainsSurrogateOrNoncharacter(ReadOnlySpan<char> s)
+        static bool CanNormalize(ReadOnlySpan<char> s)
         {
+            // Normalizing sorts each run of combining marks, in time that grows with the square of the run's
+            // length. 30 is the limit of Unicode's Stream-Safe Text Format (UAX #15), and no sound needs as many.
+            const int maxCombiningMarks = 30;
+
+            var marks = 0;
+
             foreach (var c in s)
             {
+                // string.Normalize throws for a lone surrogate and, on some platforms, for a noncharacter such as
+                // U+FFFE. No strict-IPA symbol needs a surrogate pair, so text with either is never IPA.
                 if (char.IsSurrogate(c) || c is (>= '\uFDD0' and <= '\uFDEF') or '\uFFFE' or '\uFFFF')
                 {
-                    return true;
+                    return false;
+                }
+
+                var isMark = char.GetUnicodeCategory(c) is UnicodeCategory.NonSpacingMark
+                    or UnicodeCategory.SpacingCombiningMark
+                    or UnicodeCategory.EnclosingMark;
+
+                marks = isMark ? marks + 1 : 0;
+
+                if (marks > maxCombiningMarks)
+                {
+                    return false;
                 }
             }
 
-            return false;
+            return true;
         }
     }
 

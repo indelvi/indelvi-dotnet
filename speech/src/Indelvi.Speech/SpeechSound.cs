@@ -187,7 +187,9 @@ public readonly partial struct SpeechSound
         IFormatProvider? provider,
         out SpeechSound result)
     {
-        if (SpeechSymbolSequence.TryParse(s, provider, out var symbols)
+        // Parsing joins at most two characters, c and a cedilla, into one symbol, so longer text is never a sound.
+        if (s.Length <= 2 * MaxLength
+            && SpeechSymbolSequence.TryParse(s, provider, out var symbols)
             && IsValidValue(symbols))
         {
             result = new(symbols, true);

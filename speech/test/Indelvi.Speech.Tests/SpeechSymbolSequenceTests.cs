@@ -410,6 +410,36 @@ public sealed class SpeechSymbolSequenceTests
     }
 
     [Fact]
+    public void TryParse_WithALongRunOfCombiningMarks_ReturnsFalseBeforeItNormalizes()
+    {
+        // Two marks with different combining classes, in an order that normalization must change.
+        const string pair = "\u0303\u0325";
+        var longest = "\u0129" + string.Concat(Enumerable.Repeat(pair, 15));
+
+        Assert.True(SpeechSymbolSequence.TryParse(longest, out var result));
+        Assert.Equal(longest.Length + 1, result.Length);
+        Assert.False(SpeechSymbolSequence.TryParse(longest + "\u0303", out _));
+        Assert.True(SpeechSymbolSequence.TryParse(longest + "i" + pair, out _));
+
+        // Normalization copies the text, so rejecting it without a copy shows that it was not normalized.
+        var hostile = "\u0129" + string.Concat(Enumerable.Repeat(pair, 1000));
+        var allocated = GC.GetAllocatedBytesForCurrentThread();
+        Assert.False(SpeechSymbolSequence.TryParse(hostile, out _));
+        Assert.True(GC.GetAllocatedBytesForCurrentThread() - allocated < hostile.Length);
+
+        // Text that is already strict IPA needs no normalization, so it has no limit.
+        Assert.True(SpeechSymbolSequence.TryParse("i" + string.Concat(Enumerable.Repeat(pair, 100)), out _));
+    }
+
+    [Fact]
+    public void Parse_OfInvalidText_DoesNotRepeatItInTheMessage()
+    {
+        var exception = Assert.Throws<FormatException>(() => SpeechSymbolSequence.ParseInvariant("k1234"));
+
+        Assert.DoesNotContain("1234", exception.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void TryParse_WithLoneSurrogate_ReturnsFalseInsteadOfThrowing()
     {
         // string.Normalize throws for text that is not valid UTF-16.
