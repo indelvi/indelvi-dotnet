@@ -52,6 +52,16 @@ public sealed class PhonemesTests
         }
     }
 
+    [Fact]
+    public void EachRColoredVowelMatchesItsOwnPhoneme()
+    {
+        var nurse = SpeechSound.ParseInvariant("ɜ˞");
+        var start = SpeechSound.ParseInvariant("ɑ˞");
+
+        Assert.Equal([English.ur], English.All.Where(p => p.IsMatch(nurse)));
+        Assert.Equal([English.ar], English.All.Where(p => p.IsMatch(start)));
+    }
+
     [Theory]
     [InlineData("ˈælɪɡˌeɪtɐ")]
     [InlineData("ˈænɪməlz")]

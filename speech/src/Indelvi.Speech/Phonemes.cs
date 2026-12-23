@@ -616,6 +616,7 @@ public static class Phonemes
             [
                 SpeechSound.ParseInvariant("ɜr"),
                 SpeechSound.ParseInvariant("ɜːr"),
+                SpeechSound.ParseInvariant("ɜ˞"),
             ]
         };
 
@@ -633,7 +634,7 @@ public static class Phonemes
             [
                 SpeechSound.ParseInvariant("ɑr"),
                 SpeechSound.ParseInvariant("ɑː"),
-                SpeechSound.ParseInvariant("ɜ˞"),
+                SpeechSound.ParseInvariant("ɑ˞"),
             ]
         };
 
