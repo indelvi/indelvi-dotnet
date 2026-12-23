@@ -124,10 +124,15 @@ In version 0.3.0-preview.3, C# converted an identifier to a `long` or `ulong` wh
 such as `long number = id` or `id == 819665079228` does not compile. Use `id.ToInt64()`, or compare with another
 identifier of the same type.
 
-The compiler does not find two kinds of call. Look for them yourself, and pass `id.ToInt64()` instead:
+The compiler does not find every case. A method that accepts any `object` as well as a number still compiles, but it now
+receives the identifier and not its number. Look for calls such as these, and pass `id.ToInt64()` instead:
 
 - `Convert.ToInt64(id)`, and the other methods of `Convert` that return a number, throw `InvalidCastException`.
 - `number.Equals(id)` is always false.
+- `number.CompareTo(id)` throws `ArgumentException`.
+- `Array.IndexOf(numbers, id)` always returns -1.
+- `StringBuilder.Append(id)` throws `InvalidOperationException` for an uninitialized identifier. It appended `0` before.
+  An initialized identifier gives the same text as before.
 
 ### Language tags
 
