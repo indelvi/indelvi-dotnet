@@ -1,6 +1,7 @@
 // Licensed to Indelvi under one or more agreements.
 // Indelvi licenses this file to you under the MIT license.
 
+using System.Buffers;
 using System.Text;
 using System.Text.Json;
 
@@ -64,11 +65,33 @@ public sealed class JsonStringSpeechSoundConverterTests
         // A copy of the string would take at least two million bytes.
         var json = Encoding.UTF8.GetBytes($"\"{Repeat(character, 1_000_000)}\"");
 
+        AssertThrowsWithoutALargeAllocation(() => JsonSerializer.Deserialize<SpeechSound>(json));
+    }
+
+    [Theory]
+    [InlineData("a")]
+    [InlineData("\\u0061")]
+    public void Deserialize_WithAnOverLongStringAcrossTwoBuffers_ThrowsWithoutALargeAllocation(string character)
+    {
+        var json = Encoding.UTF8.GetBytes($"\"{Repeat(character, 1_000_000)}\"");
+        var first = new BufferSegment(json.AsMemory(0, json.Length / 2));
+        var last = first.Append(json.AsMemory(json.Length / 2));
+        var sequence = new ReadOnlySequence<byte>(first, 0, last, last.Memory.Length);
+
+        AssertThrowsWithoutALargeAllocation(() =>
+        {
+            var reader = new Utf8JsonReader(sequence);
+            return JsonSerializer.Deserialize<SpeechSound>(ref reader);
+        });
+    }
+
+    private static void AssertThrowsWithoutALargeAllocation(Func<SpeechSound> read)
+    {
         // The first use of the serializer allocates its metadata.
         Assert.Equal(SpeechSound.OpenFrontUnroundedVowel, JsonSerializer.Deserialize<SpeechSound>("\"a\""u8));
 
         var before = GC.GetAllocatedBytesForCurrentThread();
-        _ = Assert.Throws<JsonException>(() => JsonSerializer.Deserialize<SpeechSound>(json));
+        _ = Assert.Throws<JsonException>(() => _ = read());
         var allocated = GC.GetAllocatedBytesForCurrentThread() - before;
 
         Assert.InRange(allocated, 0, 100_000);
@@ -82,5 +105,20 @@ public sealed class JsonStringSpeechSoundConverterTests
     private static string Escape(string text)
     {
         return string.Concat(text.Select(c => $"\\u{(int)c:X4}"));
+    }
+
+    private sealed class BufferSegment : ReadOnlySequenceSegment<byte>
+    {
+        public BufferSegment(ReadOnlyMemory<byte> memory)
+        {
+            Memory = memory;
+        }
+
+        public BufferSegment Append(ReadOnlyMemory<byte> memory)
+        {
+            var next = new BufferSegment(memory) { RunningIndex = RunningIndex + Memory.Length };
+            Next = next;
+            return next;
+        }
     }
 }
