@@ -158,6 +158,40 @@ public sealed class BatchExchangeTests
         Assert.Equal(3, Assert.Single(report.Rows, r => r.Imported is not null).RowIndex);
     }
 
+    // Another case's row can claim a trusted record key. It must fail alone, and for its scope.
+    [Fact]
+    public void ARowOutsideItsScopeCannotInvalidateAnotherRow()
+    {
+        var catalog = Catalog();
+        var handle = catalog.Resolve<SpeechClarity, byte>(s_independent.Id);
+        var v = handle.Variable;
+        var intruder = new Shared.ObservationContext("another-child", "1", Shared.EffectiveTime.At(s_time),
+            s_expected.SourceKey, procedureKey: "independent");
+        var elsewhere = new Shared.ObservationContext(s_expected.CaseKey, "3", Shared.EffectiveTime.At(s_time),
+            "other", procedureKey: "independent");
+        var batch = Shared.ObservationBatch.Create(v,
+            Shared.Observation.RecordStored(v, Context("1"), (byte)10),
+            Shared.Observation.RecordStored(v, intruder, (byte)90),
+            Shared.Observation.RecordStored(v, Context("2"), (byte)10),
+            Shared.Observation.RecordStored(v, Context("2"), (byte)90),
+            Shared.Observation.RecordStored(v, new("another-child", "2", intruder.Effective, s_expected.SourceKey,
+                procedureKey: "independent"), (byte)10),
+            Shared.Observation.RecordStored(v, elsewhere, (byte)10));
+        string?[] expected =
+        [
+            null, AssessmentIssueCodes.ScopeMismatch, AssessmentIssueCodes.RecordConflict, AssessmentIssueCodes.RecordConflict,
+            AssessmentIssueCodes.ScopeMismatch, AssessmentIssueCodes.ScopeMismatch,
+        ];
+
+        Assert.Equal(expected, ObservationExchange.ImportBatch(handle, batch, _ => s_expected).Rows.Select(r => r.Issue?.Code));
+
+        // The manifest covers one source, so a dataset row from another fails even if the application expects it.
+        var dataset = Shared.ObservationDataset.Create(catalog.Variables, batch);
+        var report = ObservationExchange.ImportDataset(BindingManifest.Create(catalog, s_expected.SourceKey, 1), dataset,
+            (_, i) => i == 5 ? new ExchangeScope(s_expected.CaseKey, "other") : s_expected);
+        Assert.Equal(expected, report.Rows.Select(r => r.Issue?.Code));
+    }
+
     // A file has its own instance of each definition. Comparing it for every row caused most of the allocation.
     [Fact]
     public void ImportComparesTheDefinitionOfAFileOnce()
@@ -324,10 +358,14 @@ public sealed class BatchExchangeTests
     {
         var duration = new Measure<Amount>(new Uri("https://example.org/practice"), MeasurementLevel.Ratio,
             "Practice", "How long?", unit: "min", isExtensive: true);
-        var catalog = MeasureCatalog.Create(s_shapes,
-            MeasureBinding.SpeechClarity(s_word, s_rating, "single", TargetCodec.Integer("word-v1", id => new TestParameter(id))),
+        var item = new Measure<Completeness, TextParameter>(new Uri("https://example.org/item"), MeasurementLevel.Ordinal,
+            "Completeness", "Complete?");
+        var shapes = s_shapes.WithShapes([ObservationShape.Create<Completeness, TextParameter>(MeasureType.CompletenessWord)]);
+        var catalog = MeasureCatalog.Create(shapes,
+            MeasureBinding.Completeness(item, new DefinitionId("complete", 1), "single", TargetCodec.Text("item-v1", id => new TextParameter(id))),
             MeasureBinding.Duration(duration, new DefinitionId("practice", 2), "timer", 240m)
-                .WithAggregation(AggregationRule.DisjointDurations("session-v1")));
+                .WithAggregation(AggregationRule.DisjointDurations("session-v1")),
+            MeasureBinding.SpeechClarity(s_word, s_rating, "single", TargetCodec.Integer("word-v1", id => new TestParameter(id))));
         using var stream = new MemoryStream();
         await BindingManifest.Create(catalog, "clinic", 7).WriteAsync(stream, Cancellation);
 
@@ -337,6 +375,10 @@ public sealed class BatchExchangeTests
             "definitionKey":"clarity","definitionRevision":1,"procedureKey":"single",
             "extensive":false,"aggregation":"descriptive",
             "targetScheme":"word-v1","targetType":"integer","codecRevision":1},
+            {"measureId":485725788073,"uri":"https://example.org/item","discriminator":4012,
+            "definitionKey":"complete","definitionRevision":1,"procedureKey":"single",
+            "extensive":false,"aggregation":"descriptive",
+            "targetScheme":"item-v1","targetType":"text","codecRevision":1},
             {"measureId":940291229418,"uri":"https://example.org/practice","discriminator":2010,
             "definitionKey":"practice","definitionRevision":2,"procedureKey":"timer",
             "extensive":true,"aggregation":"disjointDurations","aggregationProtocol":"session-v1"}]}

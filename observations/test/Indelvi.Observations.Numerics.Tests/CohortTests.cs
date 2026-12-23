@@ -28,13 +28,14 @@ public sealed class CohortTests
         }
     }
 
-    private static RegisteredMeasure<SpeechClarity, Word, byte> Clarity(string scheme = "word")
+    private static RegisteredMeasure<SpeechClarity, Word, byte> Clarity(string scheme = "word", string procedure = "speech",
+        string path = "clarity")
     {
-        var measure = new Measure<SpeechClarity, Word>(new Uri("https://example.org/clarity"), MeasurementLevel.Ordinal,
+        var measure = new Measure<SpeechClarity, Word>(new Uri("https://example.org/" + path), MeasurementLevel.Ordinal,
             "Clarity", "How clear was the word?");
         var shapes = ObservationShapeRegistry.Default.WithShapes(
             [ObservationShape.Create<SpeechClarity, Word>(MeasureType.SpeechClarityWord)]);
-        var binding = MeasureBinding.SpeechClarity(measure, new DefinitionId("clarity", 1), "speech",
+        var binding = MeasureBinding.SpeechClarity(measure, new DefinitionId("clarity", 1), procedure,
             TargetCodec.Integer(scheme, id => new Word(id)));
         return MeasureCatalog.Create(shapes, binding).Resolve<SpeechClarity, Word, byte>(measure.Id);
     }
@@ -116,6 +117,47 @@ public sealed class CohortTests
         Assert.True(words.SetEquals(["word:1", "word:2"]));
         var other = AssessmentCohort.Select(Clarity("other"), batch, new("speech", ["child"], _ => true, "other:1"));
         _ = Assert.Throws<ArgumentException>(() => AssessmentSummary.DistinctTargets([first, other], _ => true));
+    }
+
+    [Fact]
+    public void DistinctTargetsNeedTheSameMeasureProcedurePopulationAndCases()
+    {
+        var handle = Clarity();
+        var batch = ObservationBatch.Create(handle.Variable);
+        static AssessmentSelection Selection(string[] cases, string procedure = "speech", string? population = null)
+        {
+            return new(procedure, cases, _ => true, "word:1", population);
+        }
+
+        var first = AssessmentCohort.Select(handle, batch, Selection(["child"]));
+        Assert.Empty(AssessmentSummary.DistinctTargets([first, first], _ => true));
+        AssessmentCohort<byte>[] others =
+        [
+            AssessmentCohort.Select(Clarity(path: "other"), batch, Selection(["child"])),
+            AssessmentCohort.Select(Clarity(procedure: "other"), batch, Selection(["child"], "other")),
+            AssessmentCohort.Select(handle, batch, Selection(["child"], population: "school-age")),
+            AssessmentCohort.Select(handle, batch, Selection(["child", "other"])),
+        ];
+        Assert.All(others, other => Assert.Throws<ArgumentException>("cohorts", () =>
+            AssessmentSummary.DistinctTargets([first, other], _ => true)));
+    }
+
+    [Fact]
+    public void ACopyWithAnotherValueOrContextConflicts()
+    {
+        var handle = Clarity();
+        var v = handle.Variable;
+        var first = Shared.RecordStored(v, Context("a"), (byte)90);
+        Axiotypic.Observations.Observation<byte>[] changes =
+        [
+            Shared.RecordStored(v, Context("a"), (byte)10),
+            Shared.RecordStored(v, Context("a", "word:2"), (byte)90),
+            Shared.Missing(v, Context("a"), MissingReason.Declined),
+        ];
+        Assert.All(changes, changed => Assert.Throws<ArgumentException>("batch", () =>
+            AssessmentCohort.Select(handle, ObservationBatch.Create(v, first, changed), new("speech", ["child"], _ => true, "word:1"))));
+        var copied = AssessmentCohort.Select(handle, ObservationBatch.Create(v, first, first), new("speech", ["child"], _ => true, "word:1"));
+        Assert.Equal(AssessmentExclusion.Retransmission, copied.ExclusionAt(1));
     }
 
     [Fact]
