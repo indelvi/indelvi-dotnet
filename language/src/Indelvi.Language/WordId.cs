@@ -30,7 +30,7 @@ namespace Indelvi.Language;
 /// <c>sen</c> always do if they have the same meaning.
 /// </para>
 /// </remarks>
-[EquatableValue(RejectDefault = true)]
+[EquatableValue(RejectDefault = true, ImplicitDowncast = false)]
 [JsonConverter(typeof(JsonUInt64ValueConverter<WordId>))]
 [StructLayout(LayoutKind.Sequential)]
 public readonly partial struct WordId
@@ -137,7 +137,7 @@ public readonly partial struct WordId
     /// <summary>
     /// Converts a <see cref="WordId"/> to a <see cref="long"/>, or an uninitialized id to zero.
     /// </summary>
-    public static implicit operator long(WordId value)
+    public static explicit operator long(WordId value)
     {
         return value.ToInt64();
     }

@@ -26,7 +26,7 @@ namespace Indelvi.Language;
 /// Two references can give the same identifier. Check that identifiers are unique when you publish a checklist.
 /// </para>
 /// </remarks>
-[EquatableValue(RejectDefault = true)]
+[EquatableValue(RejectDefault = true, ImplicitDowncast = false)]
 [JsonConverter(typeof(JsonUInt64ValueConverter<ChecklistItemId>))]
 [StructLayout(LayoutKind.Sequential)]
 public readonly partial struct ChecklistItemId
@@ -133,7 +133,7 @@ public readonly partial struct ChecklistItemId
     /// <summary>
     /// Converts a <see cref="ChecklistItemId"/> to a <see cref="long"/>, or an uninitialized id to zero.
     /// </summary>
-    public static implicit operator long(ChecklistItemId value)
+    public static explicit operator long(ChecklistItemId value)
     {
         return value.ToInt64();
     }

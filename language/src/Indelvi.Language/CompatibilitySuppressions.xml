@@ -3,6 +3,20 @@
 <Suppressions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
   <Suppression>
     <DiagnosticId>CP0002</DiagnosticId>
+    <Target>M:Indelvi.Language.ChecklistItemId.op_Implicit(Indelvi.Language.ChecklistItemId)~System.Int64</Target>
+    <Left>lib/net11.0/Indelvi.Language.dll</Left>
+    <Right>lib/net11.0/Indelvi.Language.dll</Right>
+    <IsBaselineSuppression>true</IsBaselineSuppression>
+  </Suppression>
+  <Suppression>
+    <DiagnosticId>CP0002</DiagnosticId>
+    <Target>M:Indelvi.Language.ChecklistItemId.op_Implicit(Indelvi.Language.ChecklistItemId)~System.UInt64</Target>
+    <Left>lib/net11.0/Indelvi.Language.dll</Left>
+    <Right>lib/net11.0/Indelvi.Language.dll</Right>
+    <IsBaselineSuppression>true</IsBaselineSuppression>
+  </Suppression>
+  <Suppression>
+    <DiagnosticId>CP0002</DiagnosticId>
     <Target>M:Indelvi.Language.SemanticRelation.get_All</Target>
     <Left>lib/net11.0/Indelvi.Language.dll</Left>
     <Right>lib/net11.0/Indelvi.Language.dll</Right>
@@ -11,6 +25,34 @@
   <Suppression>
     <DiagnosticId>CP0002</DiagnosticId>
     <Target>M:Indelvi.Language.SentenceFunction.get_All</Target>
+    <Left>lib/net11.0/Indelvi.Language.dll</Left>
+    <Right>lib/net11.0/Indelvi.Language.dll</Right>
+    <IsBaselineSuppression>true</IsBaselineSuppression>
+  </Suppression>
+  <Suppression>
+    <DiagnosticId>CP0002</DiagnosticId>
+    <Target>M:Indelvi.Language.SentenceId.op_Implicit(Indelvi.Language.SentenceId)~System.Int64</Target>
+    <Left>lib/net11.0/Indelvi.Language.dll</Left>
+    <Right>lib/net11.0/Indelvi.Language.dll</Right>
+    <IsBaselineSuppression>true</IsBaselineSuppression>
+  </Suppression>
+  <Suppression>
+    <DiagnosticId>CP0002</DiagnosticId>
+    <Target>M:Indelvi.Language.SentenceId.op_Implicit(Indelvi.Language.SentenceId)~System.UInt64</Target>
+    <Left>lib/net11.0/Indelvi.Language.dll</Left>
+    <Right>lib/net11.0/Indelvi.Language.dll</Right>
+    <IsBaselineSuppression>true</IsBaselineSuppression>
+  </Suppression>
+  <Suppression>
+    <DiagnosticId>CP0002</DiagnosticId>
+    <Target>M:Indelvi.Language.SentenceMeaningId.op_Implicit(Indelvi.Language.SentenceMeaningId)~System.Int64</Target>
+    <Left>lib/net11.0/Indelvi.Language.dll</Left>
+    <Right>lib/net11.0/Indelvi.Language.dll</Right>
+    <IsBaselineSuppression>true</IsBaselineSuppression>
+  </Suppression>
+  <Suppression>
+    <DiagnosticId>CP0002</DiagnosticId>
+    <Target>M:Indelvi.Language.SentenceMeaningId.op_Implicit(Indelvi.Language.SentenceMeaningId)~System.UInt64</Target>
     <Left>lib/net11.0/Indelvi.Language.dll</Left>
     <Right>lib/net11.0/Indelvi.Language.dll</Right>
     <IsBaselineSuppression>true</IsBaselineSuppression>
@@ -39,6 +81,48 @@
   <Suppression>
     <DiagnosticId>CP0002</DiagnosticId>
     <Target>M:Indelvi.Language.SignModality.get_All</Target>
+    <Left>lib/net11.0/Indelvi.Language.dll</Left>
+    <Right>lib/net11.0/Indelvi.Language.dll</Right>
+    <IsBaselineSuppression>true</IsBaselineSuppression>
+  </Suppression>
+  <Suppression>
+    <DiagnosticId>CP0002</DiagnosticId>
+    <Target>M:Indelvi.Language.TranscriptionId.op_Implicit(Indelvi.Language.TranscriptionId)~System.Int64</Target>
+    <Left>lib/net11.0/Indelvi.Language.dll</Left>
+    <Right>lib/net11.0/Indelvi.Language.dll</Right>
+    <IsBaselineSuppression>true</IsBaselineSuppression>
+  </Suppression>
+  <Suppression>
+    <DiagnosticId>CP0002</DiagnosticId>
+    <Target>M:Indelvi.Language.TranscriptionId.op_Implicit(Indelvi.Language.TranscriptionId)~System.UInt64</Target>
+    <Left>lib/net11.0/Indelvi.Language.dll</Left>
+    <Right>lib/net11.0/Indelvi.Language.dll</Right>
+    <IsBaselineSuppression>true</IsBaselineSuppression>
+  </Suppression>
+  <Suppression>
+    <DiagnosticId>CP0002</DiagnosticId>
+    <Target>M:Indelvi.Language.WordId.op_Implicit(Indelvi.Language.WordId)~System.Int64</Target>
+    <Left>lib/net11.0/Indelvi.Language.dll</Left>
+    <Right>lib/net11.0/Indelvi.Language.dll</Right>
+    <IsBaselineSuppression>true</IsBaselineSuppression>
+  </Suppression>
+  <Suppression>
+    <DiagnosticId>CP0002</DiagnosticId>
+    <Target>M:Indelvi.Language.WordId.op_Implicit(Indelvi.Language.WordId)~System.UInt64</Target>
+    <Left>lib/net11.0/Indelvi.Language.dll</Left>
+    <Right>lib/net11.0/Indelvi.Language.dll</Right>
+    <IsBaselineSuppression>true</IsBaselineSuppression>
+  </Suppression>
+  <Suppression>
+    <DiagnosticId>CP0002</DiagnosticId>
+    <Target>M:Indelvi.Language.WordMeaningId.op_Implicit(Indelvi.Language.WordMeaningId)~System.Int64</Target>
+    <Left>lib/net11.0/Indelvi.Language.dll</Left>
+    <Right>lib/net11.0/Indelvi.Language.dll</Right>
+    <IsBaselineSuppression>true</IsBaselineSuppression>
+  </Suppression>
+  <Suppression>
+    <DiagnosticId>CP0002</DiagnosticId>
+    <Target>M:Indelvi.Language.WordMeaningId.op_Implicit(Indelvi.Language.WordMeaningId)~System.UInt64</Target>
     <Left>lib/net11.0/Indelvi.Language.dll</Left>
     <Right>lib/net11.0/Indelvi.Language.dll</Right>
     <IsBaselineSuppression>true</IsBaselineSuppression>

@@ -28,7 +28,7 @@ namespace Indelvi.Language;
 /// <c>ena</c> always do if they have the same meaning.
 /// </para>
 /// </remarks>
-[EquatableValue(RejectDefault = true)]
+[EquatableValue(RejectDefault = true, ImplicitDowncast = false)]
 [JsonConverter(typeof(JsonUInt64ValueConverter<SentenceId>))]
 [StructLayout(LayoutKind.Sequential)]
 public readonly partial struct SentenceId
@@ -135,7 +135,7 @@ public readonly partial struct SentenceId
     /// <summary>
     /// Converts a <see cref="SentenceId"/> to a <see cref="long"/>, or an uninitialized id to zero.
     /// </summary>
-    public static implicit operator long(SentenceId value)
+    public static explicit operator long(SentenceId value)
     {
         return value.ToInt64();
     }

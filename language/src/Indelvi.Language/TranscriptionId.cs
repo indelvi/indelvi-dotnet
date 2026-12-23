@@ -13,7 +13,7 @@ namespace Indelvi.Language;
 /// <summary>
 /// Identifies a transcription by a number that the application chooses.
 /// </summary>
-[EquatableValue(RejectDefault = true)]
+[EquatableValue(RejectDefault = true, ImplicitDowncast = false)]
 [JsonConverter(typeof(JsonUInt64ValueConverter<TranscriptionId>))]
 [StructLayout(LayoutKind.Sequential)]
 public readonly partial struct TranscriptionId
@@ -108,7 +108,7 @@ public readonly partial struct TranscriptionId
     /// <summary>
     /// Converts a <see cref="TranscriptionId"/> to a <see cref="long"/>, or an uninitialized id to zero.
     /// </summary>
-    public static implicit operator long(TranscriptionId value)
+    public static explicit operator long(TranscriptionId value)
     {
         return value.ToInt64();
     }

@@ -23,7 +23,7 @@ namespace Indelvi.Language;
 /// the label "run" with the tag <c>VERB</c> always do.
 /// </para>
 /// </remarks>
-[EquatableValue(RejectDefault = true)]
+[EquatableValue(RejectDefault = true, ImplicitDowncast = false)]
 [JsonConverter(typeof(JsonUInt64ValueConverter<WordMeaningId>))]
 [StructLayout(LayoutKind.Sequential)]
 public readonly partial struct WordMeaningId
@@ -130,7 +130,7 @@ public readonly partial struct WordMeaningId
     /// <summary>
     /// Converts a <see cref="WordMeaningId"/> to a <see cref="long"/>, or an uninitialized id to zero.
     /// </summary>
-    public static implicit operator long(WordMeaningId value)
+    public static explicit operator long(WordMeaningId value)
     {
         return value.ToInt64();
     }

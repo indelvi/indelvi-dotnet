@@ -17,7 +17,7 @@ namespace Indelvi.Language;
 /// <see cref="FromDefinition"/> derives the identifier from a definition of the meaning. Two definitions can give
 /// the same identifier, so check that identifiers are unique when you add a meaning to a collection.
 /// </remarks>
-[EquatableValue(RejectDefault = true)]
+[EquatableValue(RejectDefault = true, ImplicitDowncast = false)]
 [JsonConverter(typeof(JsonUInt64ValueConverter<SentenceMeaningId>))]
 [StructLayout(LayoutKind.Sequential)]
 public readonly partial struct SentenceMeaningId
@@ -124,7 +124,7 @@ public readonly partial struct SentenceMeaningId
     /// <summary>
     /// Converts a <see cref="SentenceMeaningId"/> to a <see cref="long"/>, or an uninitialized id to zero.
     /// </summary>
-    public static implicit operator long(SentenceMeaningId value)
+    public static explicit operator long(SentenceMeaningId value)
     {
         return value.ToInt64();
     }
