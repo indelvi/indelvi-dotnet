@@ -172,6 +172,9 @@ public sealed class MeasureCatalogTests
         Assert.Equal(original, text.Decode("item:00:Ab"));
         _ = Assert.Throws<ArgumentException>(() => text.Decode("item:"));
         _ = Assert.Throws<ArgumentException>(() => text.Decode("item:12345678901234567"));
+        _ = Assert.Throws<ArgumentException>("parameter", () => text.Encode(new TextParameter("a\uD800")));
+        _ = Assert.Throws<ArgumentException>("key", () => text.Decode("item:\uDC00a"));
+        Assert.Equal("item:\U0001F600", text.Encode(new TextParameter("\U0001F600")));
         var lossy = TargetCodec.Integer("word", id => new TestParameter(id % 10));
         _ = Assert.Throws<ArgumentException>(() => lossy.Encode(new TestParameter(17)));
         _ = Assert.Throws<ArgumentException>(() => TargetCodec.Text("bad:key", id => new TextParameter(id)));

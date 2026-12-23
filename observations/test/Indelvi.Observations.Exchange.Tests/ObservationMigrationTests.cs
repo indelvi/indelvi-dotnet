@@ -156,6 +156,34 @@ public sealed class ObservationMigrationTests
         Assert.Equal([ObservationId.FromInt64(2), ObservationId.FromInt64(3)], report.Rows.Select(r => r.Local!.Id));
     }
 
+    // JSON cannot hold half of a surrogate pair. The dry run must find it, because the write would name no row.
+    [Fact]
+    public async Task TextThatJsonCannotHoldIsRejectedBeforeTheWrite()
+    {
+        var item = new Measure<Completeness, TextParameter>(new Uri("https://example.org/item"), MeasurementLevel.Ordinal,
+            "Item", "Item completion");
+        var shapes = s_shapes.WithShapes([ObservationShape.Create<Completeness, TextParameter>(MeasureType.CompletenessWord)]);
+        var manifest = BindingManifest.Create(MeasureCatalog.Create(shapes, MeasureBinding.Completeness(item,
+            new DefinitionId("complete", 1), "single", TargetCodec.Text("item-v1", id => new TextParameter(id)))), s_scope.SourceKey, 1);
+        Observation Answer(long id, string text)
+        {
+            return new Observation<Completeness, TextParameter>(ObservationId.FromInt64(id), s_time, null, item.Id,
+                new TextParameter(text), Completeness.Complete);
+        }
+
+        var preview = ObservationMigration.Inspect(manifest, 1, [item])
+            .DryRun([Answer(1, "a\uD800"), Answer(2, "a\U0001F600")], _ => s_scope);
+        Assert.Equal(AssessmentIssueCodes.InvalidTarget, preview.Rows[0].Issue!.Code);
+        Assert.Equal(1, preview.AcceptedCount);
+        using var data = new MemoryStream();
+        using var metadata = new MemoryStream();
+        await preview.WriteAsync(data, metadata, allowPartial: true, Cancellation);
+        Assert.NotEqual(0, data.Length);
+
+        _ = Assert.Throws<ArgumentException>("caseKey", () => new ExchangeScope("child\uD800", "clinic"));
+        _ = Assert.Throws<ArgumentException>("sourceKey", () => new ExchangeScope("child", "\uDC00clinic"));
+    }
+
     [Fact]
     public void AConflictingTimeOrCaseBlocksTheIdentifierButAnUntrustedCopyDoesNot()
     {

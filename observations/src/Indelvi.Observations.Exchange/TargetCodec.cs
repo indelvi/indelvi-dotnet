@@ -58,7 +58,9 @@ public sealed class TargetCodec<TParam> where TParam : struct, IEquatable<TParam
     internal object Identity => (Scheme, _integer, _text);
 
     /// <summary>Encodes a target and verifies that the decoder reconstructs it.</summary>
-    /// <exception cref="ArgumentException">The target has another type of identifier or does not round-trip.</exception>
+    /// <remarks>An exception from the decoder is not caught.</remarks>
+    /// <exception cref="ArgumentException">The target has another type of identifier, does not round-trip, or has text
+    /// that JSON cannot hold.</exception>
     /// <exception cref="ParameterTypeMismatchException">The target has no identifier.</exception>
     public string Encode(TParam parameter)
     {
@@ -72,6 +74,7 @@ public sealed class TargetCodec<TParam> where TParam : struct, IEquatable<TParam
     }
 
     /// <summary>Decodes a canonical key for this scheme and verifies its spelling.</summary>
+    /// <remarks>An exception from the decoder is not caught.</remarks>
     /// <exception cref="ArgumentException">The key has another scheme or is not canonical.</exception>
     public TParam Decode(string key)
     {
@@ -172,5 +175,7 @@ public sealed class TargetCodec<TParam> where TParam : struct, IEquatable<TParam
         {
             throw new ArgumentException("Invalid target text length.", argument);
         }
+
+        ExchangeText.ThrowIfUnpairedSurrogate(text, argument);
     }
 }

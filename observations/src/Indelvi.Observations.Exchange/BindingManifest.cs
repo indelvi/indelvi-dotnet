@@ -1,8 +1,6 @@
 // Licensed to Indelvi under one or more agreements.
 // Indelvi licenses this file to you under the MIT license.
 
-using System.Buffers;
-using System.Text;
 using System.Text.Json;
 using Axiotypic.Measurements;
 using Shared = Axiotypic.Observations;
@@ -56,29 +54,15 @@ public sealed class BindingManifest
         ArgumentException.ThrowIfNullOrWhiteSpace(sourceKey);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(catalogRevision);
         CatalogueJson.CheckPortable(catalog.Variables);
-        CheckText(sourceKey, nameof(sourceKey));
+        ExchangeText.ThrowIfUnpairedSurrogate(sourceKey, nameof(sourceKey));
         foreach (var binding in catalog.Registrations)
         {
-            CheckText(binding.ProcedureKey, nameof(catalog));
-            CheckText(binding.TargetScheme, nameof(catalog));
-            CheckText(binding.Aggregation.ProtocolKey, nameof(catalog));
+            ExchangeText.ThrowIfUnpairedSurrogate(binding.ProcedureKey, nameof(catalog));
+            ExchangeText.ThrowIfUnpairedSurrogate(binding.TargetScheme, nameof(catalog));
+            ExchangeText.ThrowIfUnpairedSurrogate(binding.Aggregation.ProtocolKey, nameof(catalog));
         }
 
         return new(catalog, sourceKey, catalogRevision);
-    }
-
-    // The JSON writer replaces an unpaired surrogate, which would give different keys the same manifest.
-    private static void CheckText(ReadOnlySpan<char> text, string argument)
-    {
-        while (!text.IsEmpty)
-        {
-            if (Rune.DecodeFromUtf16(text, out _, out var length) != OperationStatus.Done)
-            {
-                throw new ArgumentException("A key in the binding manifest contains an unpaired UTF-16 surrogate.", argument);
-            }
-
-            text = text[length..];
-        }
     }
 
     /// <summary>Writes a separate format 1 manifest in measure identifier order, leaving the stream open.</summary>
