@@ -118,5 +118,23 @@ public sealed class PhonemesTests
         Assert.Equal(English.ch, Assert.Single(English.All, p => p.IsMatch(initialSound)));
     }
 
+    [Fact]
+    public void AnInitialPlosiveMatchesItsPhonemeWithAndWithoutAspiration()
+    {
+        AssertInitialPhoneme(English.p, "ˈpʰɪn", "ˈpɪn");
+        AssertInitialPhoneme(English.t, "ˈtʰɒp", "ˈtɒp");
+        AssertInitialPhoneme(English.k, "ˈkʰɪtən", "ˈkɪtən");
+
+        static void AssertInitialPhoneme(Phoneme expected, params string[] words)
+        {
+            foreach (var word in words)
+            {
+                var initialSound = SpeechSymbolSequence.ParseInvariant(word).GetInitialSound();
+
+                Assert.Equal(expected, Assert.Single(English.All, p => p.IsMatch(initialSound)));
+            }
+        }
+    }
+
     public static TheoryData<string> WordTranscriptions => TranscriptionData.Words;
 }

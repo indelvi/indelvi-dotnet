@@ -142,7 +142,11 @@ public static class Phonemes
         {
             Language = LanguageCode2.English,
             Abstraction = SpeechSound.VoicelessAlveolarPlosive,
-            Allophones = []
+            Allophones =
+            [
+                // ⟨top⟩
+                SpeechSound.ParseInvariant("tʰ"),
+            ]
         };
 
         /// <summary>
@@ -311,7 +315,11 @@ public static class Phonemes
         {
             Language = LanguageCode2.English,
             Abstraction = SpeechSound.VoicelessVelarPlosive,
-            Allophones = []
+            Allophones =
+            [
+                // ⟨kick⟩
+                SpeechSound.ParseInvariant("kʰ"),
+            ]
         };
 
         /// <summary>
