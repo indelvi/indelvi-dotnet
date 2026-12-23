@@ -248,7 +248,7 @@ combining separate imports must enforce the same rule across stored records.
   `UnknownScope`. Keep `Source` and use `IssueCounts` to review failures.
 * For several variables, `ObservationDataset.Create` combines a variable catalog
   with batches. `ObservationJson.WriteDataset` and `ReadDataset` use a format 1 root.
-  Use `CatalogueJson` for a standalone shared catalog. An Indelvi receiver also needs
+  Use `CatalogJson` for a standalone shared catalog. An Indelvi receiver also needs
   the local mappings described by the [binding manifest](measurement-plan.md#binding-manifest).
 * For incoming files, use `ObservationExchange.ImportDatasetAsync`.
   It verifies the manifest, bounds the dataset and checks every supplied definition,

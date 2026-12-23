@@ -204,7 +204,7 @@ public sealed class BatchExchangeTests
         using var stream = new MemoryStream();
         Shared.ObservationJson.WriteBatch(stream, original);
         stream.Position = 0;
-        var restored = Shared.ObservationJson.ReadBatch<byte>(stream, VariableCatalogue.Create(Catalog().Variables.Resolve<byte>(s_rating)),
+        var restored = Shared.ObservationJson.ReadBatch<byte>(stream, VariableCatalog.Create(Catalog().Variables.Resolve<byte>(s_rating)),
             new Shared.ObservationJsonLimits((int)stream.Length, 12, count));
         Assert.NotSame(original.Definition, restored.Definition);
 
@@ -348,7 +348,7 @@ public sealed class BatchExchangeTests
         }));
         Assert.Equal(0, calls);
         var wrongType = Variable.Numeric(s_rating, MeasurementScale.Absolute, new NumericDomain<int>(0, 100));
-        var incompatible = Shared.ObservationDataset.Create(VariableCatalogue.Create(wrongType));
+        var incompatible = Shared.ObservationDataset.Create(VariableCatalog.Create(wrongType));
         _ = Assert.Throws<ArgumentException>(() => ObservationExchange.ImportDataset(manifest, incompatible, (_, _) => s_expected));
     }
 
@@ -491,7 +491,7 @@ public sealed class BatchExchangeTests
         _ = await Assert.ThrowsAsync<ArgumentOutOfRangeException>("maxManifestDepth", () => Import(Stream.Null, 1, 0));
 
         var other = Variable.Numeric(new DefinitionId("unknown", 1), MeasurementScale.Absolute, new NumericDomain<int>(0, 100));
-        var dataset = Shared.ObservationDataset.Create(VariableCatalogue.Create(other));
+        var dataset = Shared.ObservationDataset.Create(VariableCatalog.Create(other));
         _ = Assert.Throws<ArgumentException>("dataset", () => ObservationExchange.ImportDataset(manifest, dataset, (_, _) => s_expected));
     }
 

@@ -7,7 +7,7 @@
 
   <ItemGroup>
     <ProjectReference Include="../Indelvi.Observations.Abstractions/Indelvi.Observations.Abstractions.csproj" />
-    <PackageReference Include="Axiotypic.Values.Primitives" />
+    <PackageReference Include="Axiotypic.Core" />
     <PackageReference Include="CommunityToolkit.Diagnostics" />
     <Using Include="CommunityToolkit.Diagnostics" />
     <Compile Include="../Shared/ObservationValueNumber.cs" LinkBase="Shared" />

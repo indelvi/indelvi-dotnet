@@ -2,8 +2,8 @@
 // Indelvi licenses this file to you under the MIT license.
 
 using System.Text;
+using Axiotypic;
 using Axiotypic.Globalization;
-using Axiotypic.Values.Primitives;
 
 namespace Indelvi.Language;
 

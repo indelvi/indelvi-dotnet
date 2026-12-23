@@ -3,7 +3,7 @@
 
 using System.Diagnostics.CodeAnalysis;
 using System.Text.Json;
-using Axiotypic.Values.Primitives.Text.Json.Serialization;
+using Axiotypic.Text.Json.Serialization;
 
 namespace Indelvi.Speech.Serialization;
 

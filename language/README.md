@@ -36,7 +36,7 @@ library does not derive one, so the application chooses the number.
 ```csharp
 using System;
 using Axiotypic.Globalization;
-using Axiotypic.Values.Primitives;
+using Axiotypic;
 using Indelvi.Language;
 
 var meaning = WordMeaningId.FromWordMeaning("run", (AsciiString)"VERB", null);
@@ -139,6 +139,9 @@ Upgrade every Indelvi package at the same time. If you upgrade only `Indelvi.Lan
 `Indelvi.Observations.EntityFrameworkCore` at version 0.3.0-preview.3 call conversions that the abstractions no longer
 have. Your code still compiles, but `GetRepeatableHashCode` on an observation and the EF Core converters of observation
 and measure identifiers throw `MissingMethodException`.
+
+The packages now need Axiotypic 0.21.0. `AsciiString` and `CharSequence` moved to the `Axiotypic` namespace, in the
+`Axiotypic.Core` package. The [observations README](../observations/README.md#axiotypic-0210) says more.
 
 ### Conversions to a number
 

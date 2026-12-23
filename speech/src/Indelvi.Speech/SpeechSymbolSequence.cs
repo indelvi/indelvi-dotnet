@@ -8,8 +8,8 @@ using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using System.Text;
 using System.Text.Json.Serialization;
-using Axiotypic.Values.Primitives;
-using Axiotypic.Values.Primitives.Hashing;
+using Axiotypic;
+using Axiotypic.Hashing;
 using Indelvi.Speech.Serialization;
 
 namespace Indelvi.Speech;

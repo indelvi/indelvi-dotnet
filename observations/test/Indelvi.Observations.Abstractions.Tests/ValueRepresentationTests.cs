@@ -2,7 +2,7 @@
 // Indelvi licenses this file to you under the MIT license.
 
 using System.Text.Json;
-using Axiotypic.Values.Primitives.Hashing;
+using Axiotypic.Hashing;
 using Axiotypic.Values.Units;
 
 namespace Indelvi.Observations;
@@ -25,7 +25,7 @@ public sealed class ValueRepresentationTests
         var origin = new GroundPoint(0, 0, Length.Zero);
         AssertSameHash(origin, new GroundPoint(-0.0, 0, Length.Zero));
         AssertSameHash(origin, new GroundPoint(0, -0.0, Length.Zero));
-        AssertSameHash(origin, new GroundPoint(0, 0, Length.FromMetres(-0.0)));
+        AssertSameHash(origin, new GroundPoint(0, 0, Length.FromMeters(-0.0)));
     }
 
     [Fact]

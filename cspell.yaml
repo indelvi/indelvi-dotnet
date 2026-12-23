@@ -92,8 +92,6 @@ ignoreWords:
 ignoreRegExpList:
   # A character escape and the rest of its word, such as \u006eominal.
   - /\\u[0-9a-f]{4}\w*/gi
-  # Axiotypic's public names.
-  - /\b(VariableCatalogue|UnitCatalogue|CatalogueJson|dataset\.Catalogue|FromMetres)\b/g
   # A field of the format 1 binding manifest, which sources have already stored.
   - /\bcatalogueRevision\b/g
   # A GitHub Actions function.

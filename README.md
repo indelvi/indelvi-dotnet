@@ -101,9 +101,9 @@ pnpm lint
 `pnpm fix:markdown` and `pnpm fix:yaml` correct what they can. The first PowerShell run downloads the pinned
 analyzer to `artifacts/tools`.
 
-Use US English in code, comments and documentation. Keep another package's own spelling in its names, such as
-Axiotypic's `VariableCatalogue`. Add a correctly spelled name or domain term to `spelling.dic`, which Visual
-Studio reads too. Add a keyword, tool name or file type to `cspell.yaml`.
+Use US English in code, comments and documentation. Keep another package's own spelling in its names. Add a
+correctly spelled name or domain term to `spelling.dic`, which Visual Studio reads too. Add a keyword, tool name or
+file type to `cspell.yaml`.
 
 ## Rules
 
