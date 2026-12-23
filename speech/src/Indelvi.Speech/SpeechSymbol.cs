@@ -287,6 +287,12 @@ public readonly partial struct SpeechSymbol
         return Contains(s_consonantsAndVowels, symbol, comparison);
     }
 
+    // The keyboard letter g is valid IPA and stands for a consonant, but the set of consonants holds only strict IPA.
+    internal static bool StandsForConsonant(SpeechSymbol symbol)
+    {
+        return IsConsonant(symbol) || symbol == VoicedVelarPlosiveAlt;
+    }
+
     private static bool Contains(FrozenSet<uint> symbols, char c, SpeechSymbolComparison comparison)
     {
         return symbols.Contains(c)

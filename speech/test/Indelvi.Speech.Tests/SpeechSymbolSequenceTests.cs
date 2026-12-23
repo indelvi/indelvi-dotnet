@@ -72,6 +72,27 @@ public sealed class SpeechSymbolSequenceTests
         Assert.Equal(sequence[..3], initialSound);
     }
 
+    // Only the named symbol gives the keyboard letter g, because the parser and the constructor refuse it.
+    [Theory]
+    [InlineData("ga", "g")]
+    [InlineData("ˈgɹa", "g")]
+    [InlineData("gʰa", "gʰ")]
+    [InlineData("g\u0361ba", "g\u0361b")]
+    [InlineData("n\u0361ga", "n\u0361g")]
+    [InlineData("ng", "n")]
+    [InlineData("ag", "a")]
+    public void GetInitialSound_TreatsTheKeyboardLetterAsAConsonant(string symbols, string expected)
+    {
+        var sequence = new SpeechSymbolSequence(symbols.Select(
+            static c => c == 'g' ? SpeechSymbol.VoicedVelarPlosiveAlt : new SpeechSymbol(c)));
+
+        var initialSound = sequence.GetInitialSound();
+
+        Assert.Equal(expected, initialSound.ToString());
+        Assert.Equal(expected is not ['a', ..], SpeechSound.IsConsonant(initialSound));
+        Assert.Equal(expected is ['a', ..], SpeechSound.IsVowel(initialSound));
+    }
+
     [Theory]
     [InlineData("dɹˈɛs", "d")]
     [InlineData("tsuː", "t")]

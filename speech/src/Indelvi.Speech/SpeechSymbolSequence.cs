@@ -182,7 +182,7 @@ public readonly struct SpeechSymbolSequence
         {
             if (type is null)
             {
-                if (SpeechSymbol.IsConsonant(s))
+                if (SpeechSymbol.StandsForConsonant(s))
                 {
                     type = SpeechSoundType.Consonant;
                 }
@@ -220,7 +220,7 @@ public readonly struct SpeechSymbolSequence
                 }
                 else if ((s == 'ʃ' && buffer[i - 1] == 't')
                     || (s == 'ʒ' && buffer[i - 1] == 'd')
-                    || (openTieBar is not null && SpeechSymbol.IsConsonant(s)))
+                    || (openTieBar is not null && SpeechSymbol.StandsForConsonant(s)))
                 {
                     Append(buffer, ref i, s);
                     openTieBar = null;
