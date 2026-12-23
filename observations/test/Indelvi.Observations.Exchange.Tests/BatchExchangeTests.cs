@@ -328,6 +328,8 @@ public sealed class BatchExchangeTests
     [InlineData("\"clinic\"", "\"\\uD800\"")]
     [InlineData("\"format\":1", "\"\\uD800\":1,\"format\":1")]
     [InlineData("\"procedureKey\":", "\"\\uD800\":")]
+    // It also allows an exponent too large for the comparison of two numbers.
+    [InlineData("\"catalogueRevision\":7", "\"catalogueRevision\":1e99999999999")]
     public async Task ManifestMismatchRejectsBeforeReadingDataset(string original, string replacement)
     {
         var manifest = BindingManifest.Create(Catalog(), "clinic", 7);

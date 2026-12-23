@@ -153,10 +153,10 @@ public sealed class BindingManifest
                 throw new JsonException("The binding manifest differs from the trusted mapping.", "$", null, null);
             }
         }
-        catch (InvalidOperationException exception)
+        catch (Exception exception) when (exception is InvalidOperationException or ArgumentOutOfRangeException)
         {
-            // The parser accepts an escaped lone surrogate, then fails when that text is read.
-            throw new JsonException("The binding manifest contains invalid text.", exception);
+            // The parser accepts an escaped lone surrogate and a number with a huge exponent. Comparing them then fails.
+            throw new JsonException("The binding manifest contains invalid text or an invalid number.", exception);
         }
     }
 
