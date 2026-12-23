@@ -126,6 +126,12 @@ stored words as they are.
 
 ## Upgrade from 0.3.0-preview.3
 
+Upgrade every Indelvi package at the same time. If you upgrade only `Indelvi.Language`, NuGet upgrades
+`Indelvi.Observations.Abstractions` too, but leaves the other packages as they are. `Indelvi.Observations` and
+`Indelvi.Observations.EntityFrameworkCore` at version 0.3.0-preview.3 call conversions that the abstractions no longer
+have. Your code still compiles, but `GetRepeatableHashCode` on an observation and the EF Core converters of observation
+and measure identifiers throw `MissingMethodException`.
+
 ### Conversions to a number
 
 In version 0.3.0-preview.3, C# converted an identifier to a `long` or `ulong` wherever a number was expected. Now code
