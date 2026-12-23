@@ -74,32 +74,16 @@ function Assert-VersionAdvance {
   }
 }
 
+# The commit of the release that a package is compared with, or nothing for a package without a baseline.
 function Get-BaselineCommit {
   param([System.Xml.XmlElement] $Package)
   $version = $Package.GetAttribute('BaselineVersion')
-  $commit = $Package.GetAttribute('BaselineCommit')
-  if (!$version) {
-    if ($commit) { throw "BaselineCommit requires BaselineVersion for $($Package.Include)." }
-    return
-  }
+  if (!$version) { return }
 
   Assert-CanonicalVersion $version
-  $tag = Get-ReleaseTag $version
-  $ref = "refs/tags/$tag"
-  if ($commit) {
-    if ($commit -cnotmatch '^([0-9a-f]{40}|[0-9a-f]{64})$') {
-      throw "Use a full source commit for $($Package.Include)."
-    }
-    # The version stays the same between releases, so another commit can build a package with the release's name and
-    # hide a break from it. Only a release without a tag needs the commit.
-    $source = git rev-parse --verify --quiet "$ref^{commit}"
-    if ($source -and $source -cne $commit) {
-      throw "The BaselineCommit of $($Package.Include) is not the commit of $tag, $source. Remove BaselineCommit."
-    }
-    $ref = $commit
-  }
+  $ref = "refs/tags/$(Get-ReleaseTag $version)"
   $revision = git rev-parse --verify --quiet "$ref^{commit}"
-  if ($LASTEXITCODE -or !$revision -or ($commit -and $revision -cne $commit)) {
+  if ($LASTEXITCODE -or !$revision) {
     throw "Missing baseline $ref for $($Package.Include). Fetch the release tags and their full history."
   }
   return $revision

@@ -69,7 +69,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          # Baselines use release tags, or the recorded source commit for an untagged release.
+          # The baseline packages are built from release tags.
           fetch-depth: 0
           persist-credentials: false
 

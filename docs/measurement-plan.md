@@ -226,8 +226,8 @@ breaking change unless the project's `CompatibilitySuppressions.xml` accepts it.
 entry, describe the change in the GitHub release, and regenerate the file by packing with
 `-p:ApiCompatGenerateSuppressionFile=true` and the validator's baseline options.
 
-Each package's baseline is the previous release, `0.3.0-preview.3`, built from its
-`v<version>` tag. The [pins](../observations/test/PackageConsumers/Directory.Packages.props)
+Each package's baseline is the previous release, built from its `v<version>` tag. The
+[pins](../observations/test/PackageConsumers/Directory.Packages.props)
 name it as `BaselineVersion`. After each release, a follow-up pull request moves every
 baseline to the new version, as [versioning and releases](versioning.md#publish-a-release)
 describes. The validator also checks each current package's version,
@@ -238,8 +238,6 @@ Before it builds anything, the validator reads the last release from the `v<vers
 up to the repository version. It fails when a baseline is not that release, or when a package
 has no baseline although the pins in the release's tag include it. A package that no release
 includes yet has no baseline, and the validator prints a line to say that it is not compared.
-A release without a tag needs its source commit as `BaselineCommit`. When the release has a
-tag, the validator rejects any other commit.
 
 Between a release and its follow-up pull request, the new tag exists but no pin names it.
 CI also checks `main` and other pull requests in that time, so the validator prints a warning

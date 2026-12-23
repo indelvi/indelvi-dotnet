@@ -159,32 +159,17 @@ foreach ($tag in @("v$next", 'observations/v1.1.0', 'v1.1.0-rc.1', 'v2.0.0-previ
 }
 if ((Get-ReleaseTag $next) -cne "v$next") { throw 'Expected one release tag for the repository.' }
 Assert-Rejection { Assert-ReleaseTag '0.1.0' 'not-a-commit' } '*must point to*'
-$baselineCommit = git rev-parse --verify 'refs/tags/observations/v0.1.0^{commit}'
+$familyCommit = git rev-parse --verify 'refs/tags/observations/v0.1.0^{commit}'
 if ($LASTEXITCODE) { throw 'Fetch the release tags before testing the release rules.' }
-Assert-TagCommit 'observations/v0.1.0' $baselineCommit
+Assert-TagCommit 'observations/v0.1.0' $familyCommit
 # A family tag from before the packages shared a version is not a release tag.
-Assert-Rejection { Assert-ReleaseTag '0.1.0' $baselineCommit } '*Tag v0.1.0 must point to*'
+Assert-Rejection { Assert-ReleaseTag '0.1.0' $familyCommit } '*Tag v0.1.0 must point to*'
 $pin = ([xml]'<PackageVersion Include="Fixture" />').DocumentElement
 if (Get-BaselineCommit $pin) { throw 'A new package has no baseline.' }
-$pin.SetAttribute('BaselineCommit', $baselineCommit)
-Assert-Rejection { Get-BaselineCommit $pin } '*requires BaselineVersion*'
-$pin.SetAttribute('BaselineVersion', '0.0.0-unused')
-if ((Get-BaselineCommit $pin) -cne $baselineCommit) { throw 'Expected the pinned commit of an untagged release.' }
-# A tag decides the source of its release. Another commit could compare the code with itself.
-$releaseCommit = git rev-parse --verify 'refs/tags/v0.3.0-preview.2^{commit}'
 $pin.SetAttribute('BaselineVersion', '0.3.0-preview.2')
-Assert-Rejection { Get-BaselineCommit $pin } "*is not the commit of v0.3.0-preview.2, $releaseCommit*"
-$pin.SetAttribute('BaselineCommit', $releaseCommit)
+$releaseCommit = git rev-parse --verify 'refs/tags/v0.3.0-preview.2^{commit}'
 if ((Get-BaselineCommit $pin) -cne $releaseCommit) { throw 'Expected the commit of the release tag.' }
 $pin.SetAttribute('BaselineVersion', '0.0.0-unused')
-$pin.SetAttribute('BaselineCommit', 'HEAD')
-Assert-Rejection { Get-BaselineCommit $pin } '*full source commit*'
-# A full commit ID has 40 characters in a SHA-1 repository and 64 in a SHA-256 one.
-foreach ($length in 40, 64) {
-  $pin.SetAttribute('BaselineCommit', ('0' * $length))
-  Assert-Rejection { Get-BaselineCommit $pin } '*Missing baseline*'
-}
-$pin.RemoveAttribute('BaselineCommit')
 Assert-Rejection { Get-BaselineCommit $pin } '*Missing baseline refs/tags/v0.0.0-unused*'
 $pin.SetAttribute('BaselineVersion', '0.1.0')
 Assert-Rejection { Get-BaselineCommit $pin } '*Missing baseline refs/tags/v0.1.0*'
