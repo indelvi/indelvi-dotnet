@@ -1659,16 +1659,14 @@ public readonly partial struct SpeechSymbol
     /// </summary>
     public static IReadOnlySet<uint> ValidIpa => s_validIpa;
 
-    // All valid IPA except the consonants, the vowels and the keyboard letter g, which stands for a consonant.
-    private static readonly FrozenSet<uint> s_marks = s_strictIpa
-        .Union(s_validIpa)
-        .Except([.. s_consonantsAndVowels, VoicedVelarPlosiveAlt])
-        .ToFrozenSet();
-
-    // These search a whole span faster than a set lookup for each character.
+    // Search values find a character faster than a set of integers does, one at a time or in a whole span.
     private static readonly SearchValues<char> s_strictIpaChars = ToSearchValues(s_strictIpa);
     private static readonly SearchValues<char> s_validIpaChars = ToSearchValues(s_strictIpa.Union(s_validIpa));
     private static readonly SearchValues<char> s_consonantAndVowelChars = ToSearchValues(s_consonantsAndVowels);
+
+    // All valid IPA except the consonants, the vowels and the keyboard letter g, which stands for a consonant.
+    private static readonly SearchValues<char> s_marks = ToSearchValues(
+        s_strictIpa.Union(s_validIpa).Except([.. s_consonantsAndVowels, VoicedVelarPlosiveAlt]));
 
     private static SearchValues<char> ToSearchValues(IEnumerable<uint> values)
     {
