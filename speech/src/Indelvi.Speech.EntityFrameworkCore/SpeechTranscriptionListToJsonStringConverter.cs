@@ -36,6 +36,8 @@ public sealed class SpeechTranscriptionListToJsonStringConverter : ValueConverte
     /// Converts a list of <see cref="SpeechTranscription"/> values to a JSON array for storage.
     /// </summary>
     /// <remarks>Kept public for EF Core model compilation.</remarks>
+    /// <exception cref="JsonException">A transcription has more than
+    /// <see cref="SpeechSymbolSequence.MaxJsonLength"/> symbols.</exception>
     public static string ConvertTo(IList<SpeechTranscription> value)
     {
         ArgumentNullException.ThrowIfNull(value);
@@ -48,7 +50,8 @@ public sealed class SpeechTranscriptionListToJsonStringConverter : ValueConverte
     /// </summary>
     /// <remarks>Kept public for EF Core model compilation.</remarks>
     /// <exception cref="InvalidOperationException">The stored text is not a JSON array of valid
-    /// <see cref="SpeechTranscription"/> values.</exception>
+    /// <see cref="SpeechTranscription"/> values, or one has more than
+    /// <see cref="SpeechSymbolSequence.MaxJsonLength"/> symbols.</exception>
     public static IList<SpeechTranscription> ConvertFrom(string value)
     {
         ArgumentNullException.ThrowIfNull(value);

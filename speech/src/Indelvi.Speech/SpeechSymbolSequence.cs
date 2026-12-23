@@ -37,6 +37,16 @@ public readonly struct SpeechSymbolSequence
     private readonly ReadOnlyMemory<SpeechSymbol> _value;
 
     /// <summary>
+    /// The maximum number of <see cref="SpeechSymbol"/> values in a <see cref="SpeechSymbolSequence"/> or a
+    /// <see cref="SpeechTranscription"/> that is read from or written to JSON.
+    /// </summary>
+    /// <remarks>
+    /// Reading or writing a longer value throws <see cref="System.Text.Json.JsonException"/>. The limit does not
+    /// apply to values themselves, or to <see cref="Parse(string)"/> and <see cref="ToString()"/>.
+    /// </remarks>
+    public static int MaxJsonLength => 16_384;
+
+    /// <summary>
     /// Initializes a new <see cref="SpeechSymbolSequence"/> by copying the symbols
     /// from <paramref name="value"/>.
     /// </summary>

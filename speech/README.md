@@ -75,6 +75,9 @@ var json = JsonSerializer.Serialize(Phonemes.English.p);
 
 `SpeechSymbol` has no JSON converter. Serialize a sequence or a sound instead.
 
+In JSON, a sequence or transcription can have up to 16,384 symbols, which is `SpeechSymbolSequence.MaxJsonLength`.
+Reading or writing a longer one throws `JsonException`. `Parse` and `ToString` have no limit.
+
 ## Store with EF Core
 
 `Indelvi.Speech.EntityFrameworkCore` has a converter for each kind of column. Use each one's `Default` instance.
@@ -120,6 +123,9 @@ internal sealed class PronunciationContext(DbContextOptions<PronunciationContext
 A list needs the value comparer. Without one, EF Core compares the list by reference and does not save a change made
 inside it. The converters throw `InvalidOperationException` for stored text that is not valid. For a missing sound or
 transcription, use a nullable property and column.
+
+A list is stored as JSON, so each transcription in it can have up to 16,384 symbols. Saving a longer one throws
+`JsonException`, and reading one throws `InvalidOperationException`. The text of a single transcription has no limit.
 
 The text holds characters outside ASCII, so the column must hold Unicode, as EF Core's string columns do by default.
 
