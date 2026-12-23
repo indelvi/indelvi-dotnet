@@ -147,6 +147,7 @@ public sealed class IdentifierTests
             Assert.Equal(json, id.ToString());
             Assert.Equal(json, JsonSerializer.Serialize(id));
             Assert.Equal(id, JsonSerializer.Deserialize<TId>(json));
+            AssertJson.IsKey(id, json);
         }
 
         foreach (var number in s_invalid)

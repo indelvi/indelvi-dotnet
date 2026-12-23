@@ -386,4 +386,46 @@ public class WordTextTests
         Assert.True(word != null!);
         Assert.False(default(WordText) == null!);
     }
+
+    [Fact]
+    public void Equals_WithAComparison_FollowsIt()
+    {
+        var word = (WordText)"cat";
+
+        Assert.True(word.Equals("CAT", StringComparison.OrdinalIgnoreCase));
+        Assert.False(word.Equals("CAT", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void Words_SortByTheirCharacters()
+    {
+        WordText[] words = [(WordText)"cat", (WordText)"b", (WordText)"Cat", (WordText)"ca"];
+
+        Array.Sort(words);
+
+        Assert.Equal(["Cat", "b", "ca", "cat"], words.Select(static word => word.ToString()));
+        Assert.True((WordText)"b" < (WordText)"cat");
+    }
+
+    [Fact]
+    public void Constructor_CopiesTheMemory()
+    {
+        var characters = "cat".ToCharArray();
+        var word = new WordText(characters.AsMemory());
+
+        characters[0] = 'b';
+
+        Assert.Equal("cat", word.ToString());
+    }
+
+    // The README tells applications to normalize new text first and then check it.
+    [Fact]
+    public void IsValidNewValue_RefusesTextThatNormalizingMakesTooLong()
+    {
+        var text = new string('\u0958', 17);
+
+        Assert.True(WordText.IsValidNewValue(text));
+        Assert.Equal(34, text.Normalize().Length);
+        Assert.False(WordText.IsValidNewValue(text.Normalize()));
+    }
 }
