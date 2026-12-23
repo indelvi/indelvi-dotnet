@@ -81,11 +81,15 @@ public readonly partial struct SpeechSymbol
             return false;
         }
 
-        if (s_equivalenceMappings.TryGetValue(value, out symbol))
+        value = ToStrictIpa(value);
+
+        if (IsValidValue(value))
         {
+            symbol = new(value, true);
             return true;
         }
 
+        symbol = default;
         return false;
     }
 
@@ -237,17 +241,8 @@ public readonly partial struct SpeechSymbol
     /// </summary>
     public bool Equals(char c, SpeechSymbolComparison comparison = SpeechSymbolComparison.Exact)
     {
-        if (_value == c)
-        {
-            return true;
-        }
-
-        if (comparison == SpeechSymbolComparison.Exact)
-        {
-            return false;
-        }
-
-        return s_equivalenceMappings.TryGetValue(c, out var symbol) && symbol._value == _value;
+        return _value == c
+            || (comparison != SpeechSymbolComparison.Exact && ToStrictIpa(_value) == ToStrictIpa(c));
     }
 
     /// <summary>
@@ -339,17 +334,20 @@ public readonly partial struct SpeechSymbol
 
     private static bool Contains(FrozenSet<uint> symbols, char c, SpeechSymbolComparison comparison)
     {
-        if (symbols.Contains(c))
-        {
-            return true;
-        }
+        return symbols.Contains(c)
+            || (comparison != SpeechSymbolComparison.Exact && symbols.Contains(ToStrictIpa(c)));
+    }
 
-        if (comparison == SpeechSymbolComparison.Exact)
+    // Maps a keyboard character to the strict-IPA character it stands for in a permissive comparison.
+    private static char ToStrictIpa(char c)
+    {
+        return c switch
         {
-            return false;
-        }
-
-        return s_equivalenceMappings.TryGetValue(c, out var symbol) && symbols.Contains(symbol._value);
+            'g' => '\u0261',  // voiced velar plosive
+            '\'' => '\u02BC', // ejective
+            '!' => '\u01C3',  // voiceless postalveolar click
+            _ => c,
+        };
     }
 
     /// <inheritdoc/>
@@ -1272,14 +1270,6 @@ public readonly partial struct SpeechSymbol
     /// The Unicode 'combining double breve below' <c>◌͜</c> character, used to represent tie bar (below).
     /// </summary>
     public static readonly SpeechSymbol TieBarBelow = new((char)0x035C, true);
-
-    private static readonly FrozenDictionary<char, SpeechSymbol> s_equivalenceMappings = new Dictionary<char, SpeechSymbol>()
-    {
-        { 'g', VoicedVelarPlosive },            // Latin g (U+0067) to voiced velar plosive (U+0261)
-        { '\'', Ejective },                     // Apostrophe (U+0027) to modifier letter apostrophe (U+02BC)
-        { '!', VoicelessPostalveolarClick }     // Exclamation mark (U+0021) to voiceless postalveolar click (U+01C3)
-    }
-    .ToFrozenDictionary();
 
     /// <summary>
     /// Characters allowed for strict IPA.

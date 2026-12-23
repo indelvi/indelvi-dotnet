@@ -65,6 +65,17 @@ public sealed class SpeechTranscriptionTests
     }
 
     [Theory]
+    [InlineData((TranscriptionNotation)(-1))]
+    [InlineData((TranscriptionNotation)6)]
+    public void AnUndefinedNotationIsRejected(TranscriptionNotation notation)
+    {
+        _ = Assert.Throws<ArgumentOutOfRangeException>(
+            () => new SpeechTranscription(SpeechSymbol.VoicelessVelarPlosive, notation));
+        _ = Assert.Throws<ArgumentOutOfRangeException>(
+            () => new SpeechTranscription(SpeechSymbolSequence.ParseInvariant("k\u00E6t"), notation));
+    }
+
+    [Theory]
     [MemberData(nameof(WordTranscriptions))]
     public void CanCreateWordTranscriptions(string example)
     {

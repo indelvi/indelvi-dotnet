@@ -117,18 +117,24 @@ public readonly record struct SpeechTranscription
     /// Initializes a new <see cref="SpeechTranscription"/> from a single <see cref="SpeechSymbol"/>
     /// and the specified <paramref name="notation"/>.
     /// </summary>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="notation"/> is not a defined value.</exception>
     public SpeechTranscription(SpeechSymbol transcription, TranscriptionNotation notation)
+        : this([transcription], notation)
     {
-        _transcription = [transcription];
-        _notation = notation;
     }
 
     /// <summary>
     /// Initializes a new <see cref="SpeechTranscription"/> from a <see cref="SpeechSymbolSequence"/>
     /// and the specified <paramref name="notation"/>.
     /// </summary>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="notation"/> is not a defined value.</exception>
     public SpeechTranscription(SpeechSymbolSequence transcription, TranscriptionNotation notation)
     {
+        if (!Enum.IsDefined(notation))
+        {
+            ThrowHelper.ThrowArgumentOutOfRangeException(nameof(notation));
+        }
+
         _transcription = transcription;
         _notation = notation;
     }

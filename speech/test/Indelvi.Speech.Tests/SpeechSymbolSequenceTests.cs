@@ -1,6 +1,7 @@
 // Licensed to Indelvi under one or more agreements.
 // Indelvi licenses this file to you under the MIT license.
 
+using System.Reflection;
 using System.Text.Json;
 
 namespace Indelvi.Speech;
@@ -84,6 +85,99 @@ public sealed class SpeechSymbolSequenceTests
         var initialSound = SpeechSymbolSequence.ParseInvariant(sequence).GetInitialSound();
 
         Assert.Equal(SpeechSound.ParseInvariant(expected), initialSound);
+    }
+
+    [Fact]
+    public void GetInitialSound_JoinsEveryPlosiveAndFricativeThatATieBarJoins()
+    {
+        var symbols = typeof(SpeechSymbol)
+            .GetFields(BindingFlags.Public | BindingFlags.Static)
+            .Where(field => field.FieldType == typeof(SpeechSymbol))
+            .Select(field => (field.Name, Symbol: (SpeechSymbol)field.GetValue(null)!))
+            .ToArray();
+        var plosives = symbols.Where(symbol => symbol.Name.EndsWith("Plosive", StringComparison.Ordinal)).ToArray();
+        var fricatives = symbols.Where(symbol => symbol.Name.EndsWith("Fricative", StringComparison.Ordinal)).ToArray();
+
+        Assert.Equal(14, plosives.Length);
+        Assert.Equal(30, fricatives.Length);
+
+        foreach (var (plosiveName, plosive) in plosives)
+        {
+            foreach (var (fricativeName, fricative) in fricatives)
+            {
+                SpeechSymbolSequence word = [plosive, SpeechSymbol.TieBar, fricative, SpeechSymbol.OpenFrontUnrounded];
+
+                Assert.True(word[..3] == word.GetInitialSound(), $"{plosiveName} and {fricativeName}");
+            }
+        }
+    }
+
+    [Theory]
+    [InlineData("k\u02BCa", "k\u02BC")]
+    [InlineData("k\u02B7\u02BCa", "k\u02B7\u02BC")]
+    [InlineData("t\u0361s\u02BCa", "t\u0361s\u02BC")]
+    [InlineData("t\u0283\u02BCa", "t\u0283\u02BC")]
+    [InlineData("a\u02BCk", "a")]
+    public void GetInitialSound_OfAnEjective_KeepsItsMark(string sequence, string expected)
+    {
+        var initialSound = SpeechSymbolSequence.ParseInvariant(sequence).GetInitialSound();
+
+        Assert.Equal(SpeechSound.ParseInvariant(expected), initialSound);
+    }
+
+    [Fact]
+    public void GetInitialSound_WithAlternateMarks_KeepsThem()
+    {
+        // The parser does not accept these marks, so the sequences are built from symbols.
+        SpeechSymbol[] marks =
+        [
+            SpeechSymbol.VoicelessAlt,
+            SpeechSymbol.ExtraHighToneAlt,
+            SpeechSymbol.HighToneAlt,
+            SpeechSymbol.MidToneAlt,
+            SpeechSymbol.LowToneAlt,
+            SpeechSymbol.ExtraLowToneAlt,
+            SpeechSymbol.Falling,
+            SpeechSymbol.Rising,
+            SpeechSymbol.HighRising,
+            SpeechSymbol.LowRising,
+            SpeechSymbol.LowFalling,
+            SpeechSymbol.HighFalling,
+            SpeechSymbol.RisingFalling,
+            SpeechSymbol.FallingRising,
+        ];
+
+        foreach (var mark in marks)
+        {
+            SpeechSymbolSequence word =
+            [
+                SpeechSymbol.OpenFrontUnrounded,
+                mark,
+                SpeechSymbol.LaxCloseFrontUnrounded,
+                SpeechSymbol.VoicedAlveolarNasal,
+                mark,
+                SpeechSymbol.OpenFrontUnrounded,
+            ];
+
+            Assert.Equal(word[..3], word.GetInitialSound());
+            Assert.Equal(word[3..5], word[3..].GetInitialSound());
+        }
+    }
+
+    [Fact]
+    public void GetInitialSound_BeforeTheAlternateLetterG_StopsAtTheConsonant()
+    {
+        SpeechSymbolSequence sequence = [SpeechSymbol.OpenFrontUnrounded, SpeechSymbol.VoicedVelarPlosiveAlt];
+
+        Assert.Equal(sequence[..1], sequence.GetInitialSound());
+    }
+
+    [Fact]
+    public void Equals_WithNullText_IsFalse()
+    {
+        Assert.False(default(SpeechSymbolSequence).Equals((string)null!));
+        Assert.False(SpeechSymbolSequence.ParseInvariant("k").Equals((string)null!));
+        Assert.True(default(SpeechSymbolSequence).Equals(""));
     }
 
     [Fact]

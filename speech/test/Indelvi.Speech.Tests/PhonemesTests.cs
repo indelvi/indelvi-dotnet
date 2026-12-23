@@ -32,6 +32,7 @@ public sealed class PhonemesTests
         foreach (var p in English.Consonants)
         {
             Assert.True(p.IsConsonant, $"{p.Abstraction} not classified as consonant");
+            Assert.False(p.IsVowel, $"{p.Abstraction} classified as vowel");
         }
     }
 
@@ -47,6 +48,7 @@ public sealed class PhonemesTests
         foreach (var p in English.Vowels)
         {
             Assert.True(p.IsVowel, $"{p.Abstraction} not classified as vowel");
+            Assert.False(p.IsConsonant, $"{p.Abstraction} classified as consonant");
         }
     }
 

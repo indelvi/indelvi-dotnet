@@ -1,6 +1,7 @@
 // Licensed to Indelvi under one or more agreements.
 // Indelvi licenses this file to you under the MIT license.
 
+using System.Reflection;
 using System.Text.Json;
 
 namespace Indelvi.Speech;
@@ -140,6 +141,53 @@ public sealed class SpeechSoundTests
     {
         Assert.False(SpeechSound.IsConsonant("ˈ"));
         Assert.False(SpeechSound.IsVowel("ˈ"));
+    }
+
+    [Fact]
+    public void EverySymbolIsClassifiedAsItsSoundIs()
+    {
+        foreach (var value in SpeechSymbol.StrictIpa)
+        {
+            var symbol = new SpeechSymbol((char)value);
+
+            foreach (var suffix in new[] { "", "\u02D0" })
+            {
+                var sound = SpeechSound.ParseInvariant(symbol + suffix);
+
+                // A stress mark alone has no first symbol to classify.
+                Assert.Equal(SpeechSymbol.IsConsonant(symbol), SpeechSound.IsConsonant(sound));
+                Assert.Equal(SpeechSymbol.IsVowel(symbol), SpeechSound.IsVowel(sound));
+            }
+        }
+    }
+
+    [Theory]
+    [InlineData("ju")]
+    [InlineData("ju\u02D0")]
+    [InlineData("\u02C8ju\u02D0")]
+    public void YooIsAVowel(string sound)
+    {
+        Assert.True(SpeechSound.IsVowel(sound));
+        Assert.False(SpeechSound.IsConsonant(sound));
+    }
+
+    [Fact]
+    public void EveryNamedSoundIsInOneOfTheSets()
+    {
+        var named = typeof(SpeechSound)
+            .GetFields(BindingFlags.Public | BindingFlags.Static)
+            .Where(field => field.Name != nameof(SpeechSound.Empty))
+            .Select(field => (field.Name, Sound: (SpeechSound)field.GetValue(null)!));
+
+        foreach (var (name, sound) in named)
+        {
+            Assert.True(SpeechSound.Consonants.Contains(sound) != SpeechSound.Vowels.Contains(sound), name);
+        }
+
+        Assert.All(SpeechSound.Consonants, sound => Assert.True(SpeechSound.IsConsonant(sound)));
+        Assert.All(SpeechSound.Vowels, sound => Assert.True(SpeechSound.IsVowel(sound)));
+        Assert.Contains(SpeechSound.VoicedVelarLateralApproximant, SpeechSound.Velars);
+        Assert.Contains(SpeechSound.VoicedPostalveolarApproximant, SpeechSound.PostAlveolars);
     }
 
     [Theory]

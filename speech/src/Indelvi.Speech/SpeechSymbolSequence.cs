@@ -146,8 +146,9 @@ public readonly struct SpeechSymbolSequence
     /// </summary>
     /// <remarks>
     /// Two vowels in a row are one sound, a diphthong. Consonants are separate sounds, except for affricates:
-    /// <c>tʃ</c> and <c>dʒ</c>, and any plosive that a tie bar joins to a fricative, such as <c>t͡s</c>. The result
-    /// keeps the spelling of the sequence, so <c>dʒ</c> and <c>d͡ʒ</c> give different values.
+    /// <c>tʃ</c> and <c>dʒ</c>, and any plosive that a tie bar joins to a fricative, such as <c>t͡s</c>. Diacritics,
+    /// length, tones and the ejective mark, as in <c>kʼ</c>, stay with their sound. The result keeps the spelling
+    /// of the sequence, so <c>dʒ</c> and <c>d͡ʒ</c> give different values.
     /// </remarks>
     /// <exception cref="InvalidOperationException">The initial sound has more than
     /// <see cref="SpeechSound.MaxLength"/> symbols.</exception>
@@ -198,7 +199,7 @@ public readonly struct SpeechSymbolSequence
             else if (type == SpeechSoundType.Consonant)
             {
                 // do not join consonants, except in an affricate
-                if (ModifiesPrecedingConsonantVowel(s))
+                if (ModifiesPrecedingConsonantVowel(s) || s == SpeechSymbol.Ejective)
                 {
                     Append(buffer, ref i, s);
                 }
@@ -258,7 +259,9 @@ public readonly struct SpeechSymbolSequence
 
         static bool ModifiesPrecedingConsonantVowel(SpeechSymbol s)
         {
+            // Every alternate symbol except the letter g is a combining mark.
             return SpeechSymbol.IsDiacritic(s)
+                || (s != SpeechSymbol.VoicedVelarPlosiveAlt && SpeechSymbol.ValidIpa.Contains(s))
                 || s == SpeechSymbol.Long
                 || s == SpeechSymbol.HalfLong
                 || s == SpeechSymbol.ExtraShort
@@ -267,8 +270,7 @@ public readonly struct SpeechSymbolSequence
                 || s == SpeechSymbol.MidTone
                 || s == SpeechSymbol.LowTone
                 || s == SpeechSymbol.ExtraLowTone
-                || s == SpeechSymbol.TieBar
-                || s == SpeechSymbol.TieBarBelow;
+                || s == SpeechSymbol.TieBar;
         }
 
         static bool IsPlosive(SpeechSymbol s)
@@ -281,7 +283,7 @@ public readonly struct SpeechSymbolSequence
         {
             return s.Value is 'ɸ' or 'β' or 'f' or 'v' or 'θ' or 'ð' or 's' or 'z' or 'ɬ' or 'ɮ' or 'ʃ' or 'ʒ'
                 or 'ʂ' or 'ʐ' or 'ɕ' or 'ʑ' or '\u00E7' or 'ʝ' or 'x' or 'ɣ' or 'χ' or 'ʁ' or 'ħ' or 'ʕ' or 'ʜ' or 'ʢ'
-                or 'h' or 'ɦ';
+                or 'h' or 'ɦ' or 'ʍ' or 'ɧ';
         }
     }
 
@@ -319,7 +321,7 @@ public readonly struct SpeechSymbolSequence
         string value,
         SpeechSymbolSequenceComparison comparison = SpeechSymbolSequenceComparison.Exact)
     {
-        return Equals(value.AsSpan(), comparison);
+        return value is not null && Equals(value.AsSpan(), comparison);
     }
 
     /// <summary>
