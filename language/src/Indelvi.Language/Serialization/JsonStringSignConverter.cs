@@ -19,6 +19,9 @@ public class JsonStringSignConverter : SpanParsableCharWritingJsonConverter<Sign
     public static readonly JsonStringSignConverter Default = new();
 
     /// <inheritdoc/>
+    protected override int MaxCharCountToRead => Sign.MaxSerializedCharLength;
+
+    /// <inheritdoc/>
     protected override int GetMaxCharCountToWrite(Sign value)
     {
         return Sign.MaxSerializedCharLength;

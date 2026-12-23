@@ -76,7 +76,7 @@ public readonly record struct Sign
     {
         if (!TryParse(s, provider, out var result))
         {
-            ThrowHelper.ThrowFormatException($"Invalid sign format: '{s}'");
+            ThrowHelper.ThrowFormatException("The input is not a sign.");
         }
 
         return result;
@@ -101,7 +101,7 @@ public readonly record struct Sign
 
         if (!TryParse(s, provider, out var result))
         {
-            ThrowHelper.ThrowFormatException($"Invalid sign format: '{s}'");
+            ThrowHelper.ThrowFormatException("The input is not a sign.");
         }
 
         return result;
@@ -199,7 +199,7 @@ public readonly record struct Sign
             throw new InvalidOperationException("Cannot format a partially initialized Sign.");
         }
 
-        Span<char> buffer = stackalloc char[SignModality.MaxSerializedCharLength + 2 + WordText.MaxSerializedCharLength];
+        Span<char> buffer = stackalloc char[MaxSerializedCharLength];
 
         if (TryFormat(buffer, out var charsWritten, format, formatProvider))
         {

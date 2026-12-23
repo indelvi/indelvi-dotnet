@@ -50,6 +50,25 @@ public class SignTests
         Assert.False(Sign.TryParse(null, CultureInfo.InvariantCulture, out _));
     }
 
+    // The input can be long or private, so the message leaves it out.
+    [Theory]
+    [InlineData("ball")]
+    [InlineData(":ball")]
+    [InlineData("spoken:")]
+    [InlineData("signed:ball")]
+    [InlineData("spoken:ball:bat")]
+    public void Parse_OfAnInvalidSign_ThrowsWithoutTheInput(string value)
+    {
+        Assert.False(Sign.TryParse(value, CultureInfo.InvariantCulture, out var sign));
+        Assert.Equal(default, sign);
+
+        var fromString = Assert.Throws<FormatException>(() => Sign.Parse(value, CultureInfo.InvariantCulture));
+        var fromSpan = Assert.Throws<FormatException>(() => Sign.Parse(value.AsSpan(), null));
+
+        Assert.DoesNotContain(value, fromString.Message, StringComparison.Ordinal);
+        Assert.DoesNotContain(value, fromSpan.Message, StringComparison.Ordinal);
+    }
+
     [Fact]
     public void Constructor_WithMixedDefaultAndNonDefault_ThrowsArgumentException()
     {
