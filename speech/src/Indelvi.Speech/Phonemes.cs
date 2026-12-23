@@ -24,71 +24,46 @@ public static class Phonemes
         /// <summary>
         /// The English phoneme /m/ as in ⟨mouse⟩ and ⟨him⟩.
         /// </summary>
-        public static readonly Phoneme m = new()
-        {
-            Language = LanguageCode2.English,
-            Abstraction = SpeechSound.VoicedBilabialNasal,
-            Allophones =
-            [
-                // ⟨symphony⟩
-                SpeechSound.VoicedLabiodentalNasal,
-            ]
-        };
+        public static readonly Phoneme m = Create(SpeechSound.VoicedBilabialNasal,
+        [
+            // ⟨symphony⟩
+            SpeechSound.VoicedLabiodentalNasal,
+        ]);
 
         /// <summary>
         /// The English phoneme /p/ as in ⟨pin⟩ and ⟨spin⟩.
         /// </summary>
-        public static readonly Phoneme p = new()
-        {
-            Language = LanguageCode2.English,
-            Abstraction = SpeechSound.VoicelessBilabialPlosive,
-            Allophones =
-            [
-                // ⟨pin⟩
-                SpeechSound.ParseInvariant("pʰ"),
-            ]
-        };
+        public static readonly Phoneme p = Create(SpeechSound.VoicelessBilabialPlosive,
+        [
+            // ⟨pin⟩
+            SpeechSound.ParseInvariant("pʰ"),
+        ]);
 
         /// <summary>
         /// The English phoneme /b/ as in ⟨bin⟩ and ⟨bit⟩.
         /// </summary>
-        public static readonly Phoneme b = new()
-        {
-            Language = LanguageCode2.English,
-            Abstraction = SpeechSound.VoicedBilabialPlosive,
-            Allophones =
-            [
-                // ⟨web⟩
-                SpeechSound.ParseInvariant("b̥"),
-            ]
-        };
+        public static readonly Phoneme b = Create(SpeechSound.VoicedBilabialPlosive,
+        [
+            // ⟨web⟩
+            SpeechSound.ParseInvariant("b̥"),
+        ]);
 
         /// <summary>
         /// The English phoneme /f/ as in ⟨find⟩ and ⟨fad⟩.
         /// </summary>
-        public static readonly Phoneme f = new()
-        {
-            Language = LanguageCode2.English,
-            Abstraction = SpeechSound.VoicelessLabiodentalFricative,
-            Allophones =
-            [
-                SpeechSound.VoicelessBilabialFricative,
-            ]
-        };
+        public static readonly Phoneme f = Create(SpeechSound.VoicelessLabiodentalFricative,
+        [
+            SpeechSound.VoicelessBilabialFricative,
+        ]);
 
         /// <summary>
         /// The English phoneme /v/ as in ⟨van⟩ and ⟨vase⟩.
         /// </summary>
-        public static readonly Phoneme v = new()
-        {
-            Language = LanguageCode2.English,
-            Abstraction = SpeechSound.VoicedLabiodentalFricative,
-            Allophones =
-            [
-                SpeechSound.VoicedBilabialFricative,
-                SpeechSound.ParseInvariant("v̥"),
-            ]
-        };
+        public static readonly Phoneme v = Create(SpeechSound.VoicedLabiodentalFricative,
+        [
+            SpeechSound.VoicedBilabialFricative,
+            SpeechSound.ParseInvariant("v̥"),
+        ]);
 
         // ---------------------------------------------------------------------
         // Dental consonants
@@ -99,15 +74,10 @@ public static class Phonemes
         /// <remarks>
         /// For a contrast with <see cref="dh"/>, consider ⟨thigh⟩ and ⟨thy⟩.
         /// </remarks>
-        public static readonly Phoneme th = new()
-        {
-            Language = LanguageCode2.English,
-            Abstraction = SpeechSound.VoicelessDentalFricative,
-            Allophones =
-            [
-                SpeechSound.ParseInvariant("t̪ʰ"),
-            ]
-        };
+        public static readonly Phoneme th = Create(SpeechSound.VoicelessDentalFricative,
+        [
+            SpeechSound.ParseInvariant("t̪ʰ"),
+        ]);
 
         /// <summary>
         /// The English phoneme /ð/ (also respelled <u>th</u>) as in ⟨feather⟩ and ⟨this⟩.
@@ -115,12 +85,7 @@ public static class Phonemes
         /// <remarks>
         /// For a contrast with <see cref="th"/>, consider ⟨thigh⟩ and ⟨thy⟩.
         /// </remarks>
-        public static readonly Phoneme dh = new()
-        {
-            Language = LanguageCode2.English,
-            Abstraction = SpeechSound.VoicedDentalFricative,
-            Allophones = []
-        };
+        public static readonly Phoneme dh = Create(SpeechSound.VoicedDentalFricative);
 
         // ---------------------------------------------------------------------
         // Alveolar consonants
@@ -128,73 +93,43 @@ public static class Phonemes
         /// <summary>
         /// The English phoneme /n/ as in ⟨nod⟩.
         /// </summary>
-        public static readonly Phoneme n = new()
-        {
-            Language = LanguageCode2.English,
-            Abstraction = SpeechSound.VoicedAlveolarNasal,
-            Allophones = []
-        };
+        public static readonly Phoneme n = Create(SpeechSound.VoicedAlveolarNasal);
 
         /// <summary>
         /// The English phoneme /t/ as in ⟨top⟩ or ⟨tin⟩.
         /// </summary>
-        public static readonly Phoneme t = new()
-        {
-            Language = LanguageCode2.English,
-            Abstraction = SpeechSound.VoicelessAlveolarPlosive,
-            Allophones =
-            [
-                // ⟨top⟩
-                SpeechSound.ParseInvariant("tʰ"),
-            ]
-        };
+        public static readonly Phoneme t = Create(SpeechSound.VoicelessAlveolarPlosive,
+        [
+            // ⟨top⟩
+            SpeechSound.ParseInvariant("tʰ"),
+        ]);
 
         /// <summary>
         /// The English phoneme /d/ as in ⟨dog⟩ or ⟨din⟩.
         /// </summary>
-        public static readonly Phoneme d = new()
-        {
-            Language = LanguageCode2.English,
-            Abstraction = SpeechSound.VoicedAlveolarPlosive,
-            Allophones =
-            [
-                SpeechSound.VoicedAlveolarTap,
-                SpeechSound.ParseInvariant("d̥"),
-            ]
-        };
+        public static readonly Phoneme d = Create(SpeechSound.VoicedAlveolarPlosive,
+        [
+            SpeechSound.VoicedAlveolarTap,
+            SpeechSound.ParseInvariant("d̥"),
+        ]);
 
         /// <summary>
         /// The English phoneme /s/ as in ⟨sing⟩.
         /// </summary>
-        public static readonly Phoneme s = new()
-        {
-            Language = LanguageCode2.English,
-            Abstraction = SpeechSound.VoicelessAlveolarFricative,
-            Allophones = []
-        };
+        public static readonly Phoneme s = Create(SpeechSound.VoicelessAlveolarFricative);
 
         /// <summary>
         /// The English phoneme /z/ as in ⟨zoo⟩.
         /// </summary>
-        public static readonly Phoneme z = new()
-        {
-            Language = LanguageCode2.English,
-            Abstraction = SpeechSound.VoicedAlveolarFricative,
-            Allophones = []
-        };
+        public static readonly Phoneme z = Create(SpeechSound.VoicedAlveolarFricative);
 
         /// <summary>
         /// The English phoneme /l/ as in ⟨long⟩.
         /// </summary>
-        public static readonly Phoneme l = new()
-        {
-            Language = LanguageCode2.English,
-            Abstraction = SpeechSound.VoicedAlveolarLateralApproximant,
-            Allophones =
-            [
-                SpeechSound.VoicelessAlveolarLateralFricative,  // ɬ
-            ]
-        };
+        public static readonly Phoneme l = Create(SpeechSound.VoicedAlveolarLateralApproximant,
+        [
+            SpeechSound.VoicelessAlveolarLateralFricative,  // ɬ
+        ]);
 
         // ---------------------------------------------------------------------
         // Post-alveolar consonants
@@ -202,56 +137,36 @@ public static class Phonemes
         /// <summary>
         /// The English phoneme /t͡ʃ/ as in ⟨church⟩.
         /// </summary>
-        public static readonly Phoneme ch = new()
-        {
-            Language = LanguageCode2.English,
-            Abstraction = SpeechSound.VoicelessPostalveolarAffricate,
-            Allophones =
+        public static readonly Phoneme ch = Create(SpeechSound.VoicelessPostalveolarAffricate,
+        [
+            new(
             [
-                new(
-                [
-                    SpeechSymbol.VoicelessAlveolarPlosive,
-                    SpeechSymbol.VoicelessPostalveolarFricative
-                ]),
-            ]
-        };
+                SpeechSymbol.VoicelessAlveolarPlosive,
+                SpeechSymbol.VoicelessPostalveolarFricative
+            ]),
+        ]);
 
         /// <summary>
         /// The English phoneme /d͡ʒ/ as in ⟨judge⟩.
         /// </summary>
-        public static readonly Phoneme j = new()
-        {
-            Language = LanguageCode2.English,
-            Abstraction = SpeechSound.VoicedPostalveolarAffricate,
-            Allophones =
+        public static readonly Phoneme j = Create(SpeechSound.VoicedPostalveolarAffricate,
+        [
+            new(
             [
-                new(
-                [
-                    SpeechSymbol.VoicedAlveolarPlosive,
-                    SpeechSymbol.VoicedPostalveolarFricative
-                ]),
-            ]
-        };
+                SpeechSymbol.VoicedAlveolarPlosive,
+                SpeechSymbol.VoicedPostalveolarFricative
+            ]),
+        ]);
 
         /// <summary>
         /// The English phoneme /ʃ/ as in ⟨ship⟩.
         /// </summary>
-        public static readonly Phoneme sh = new()
-        {
-            Language = LanguageCode2.English,
-            Abstraction = SpeechSound.VoicelessPostalveolarFricative,
-            Allophones = []
-        };
+        public static readonly Phoneme sh = Create(SpeechSound.VoicelessPostalveolarFricative);
 
         /// <summary>
         /// The English phoneme /ʒ/ as in ⟨vision⟩.
         /// </summary>
-        public static readonly Phoneme zh = new()
-        {
-            Language = LanguageCode2.English,
-            Abstraction = SpeechSound.VoicedPostalveolarFricative,
-            Allophones = []
-        };
+        public static readonly Phoneme zh = Create(SpeechSound.VoicedPostalveolarFricative);
 
         /// <summary>
         /// The English phoneme /ɹ̠/ as in ⟨run⟩.
@@ -260,27 +175,22 @@ public static class Phonemes
         /// The abstraction is the <see cref="SpeechSound.VoicedPostalveolarApproximant"/>,
         /// the most common pronunciation of /r/ in English.
         /// </remarks>
-        public static readonly Phoneme r = new()
-        {
-            Language = LanguageCode2.English,
-            Abstraction = SpeechSound.VoicedPostalveolarApproximant,
-            Allophones =
-            [
-                SpeechSound.VoicedAlveolarApproximant,
+        public static readonly Phoneme r = Create(SpeechSound.VoicedPostalveolarApproximant,
+        [
+            SpeechSound.VoicedAlveolarApproximant,
 
-                // Retroflex, in some North American, West Country and Irish accents.
-                SpeechSound.VoicedRetroflexApproximant,
+            // Retroflex, in some North American, West Country and Irish accents.
+            SpeechSound.VoicedRetroflexApproximant,
 
-                // Tapped, in many Scottish accents and in some Welsh, Indian and South African ones.
-                SpeechSound.VoicedAlveolarTap,
+            // Tapped, in many Scottish accents and in some Welsh, Indian and South African ones.
+            SpeechSound.VoicedAlveolarTap,
 
-                // Trilled, or rolled, in some Scottish accents.
-                SpeechSound.VoicedAlveolarTrill,
+            // Trilled, or rolled, in some Scottish accents.
+            SpeechSound.VoicedAlveolarTrill,
 
-                // Uvular, in some Northumbrian accents.
-                SpeechSound.VoicedUvularFricative,
-            ]
-        };
+            // Uvular, in some Northumbrian accents.
+            SpeechSound.VoicedUvularFricative,
+        ]);
 
         // ---------------------------------------------------------------------
         // Palatal consonant
@@ -288,12 +198,7 @@ public static class Phonemes
         /// <summary>
         /// The English phoneme /j/ as in ⟨yes⟩.
         /// </summary>
-        public static readonly Phoneme y = new()
-        {
-            Language = LanguageCode2.English,
-            Abstraction = SpeechSound.VoicedPalatalApproximant,
-            Allophones = []
-        };
+        public static readonly Phoneme y = Create(SpeechSound.VoicedPalatalApproximant);
 
         // ---------------------------------------------------------------------
         // Velar consonants
@@ -301,46 +206,26 @@ public static class Phonemes
         /// <summary>
         /// The English phoneme /ŋ/ as in ⟨sing⟩.
         /// </summary>
-        public static readonly Phoneme ng = new()
-        {
-            Language = LanguageCode2.English,
-            Abstraction = SpeechSound.VoicedVelarNasal,
-            Allophones = []
-        };
+        public static readonly Phoneme ng = Create(SpeechSound.VoicedVelarNasal);
 
         /// <summary>
         /// The English phoneme /k/ as in ⟨kick⟩.
         /// </summary>
-        public static readonly Phoneme k = new()
-        {
-            Language = LanguageCode2.English,
-            Abstraction = SpeechSound.VoicelessVelarPlosive,
-            Allophones =
-            [
-                // ⟨kick⟩
-                SpeechSound.ParseInvariant("kʰ"),
-            ]
-        };
+        public static readonly Phoneme k = Create(SpeechSound.VoicelessVelarPlosive,
+        [
+            // ⟨kick⟩
+            SpeechSound.ParseInvariant("kʰ"),
+        ]);
 
         /// <summary>
         /// The English phoneme /ɡ/ as in ⟨gate⟩.
         /// </summary>
-        public static readonly Phoneme g = new()
-        {
-            Language = LanguageCode2.English,
-            Abstraction = SpeechSound.VoicedVelarPlosive,
-            Allophones = []
-        };
+        public static readonly Phoneme g = Create(SpeechSound.VoicedVelarPlosive);
 
         /// <summary>
         /// The English phoneme /x/ as in ⟨loch⟩.
         /// </summary>
-        public static readonly Phoneme k͟h = new()
-        {
-            Language = LanguageCode2.English,
-            Abstraction = SpeechSound.VoicelessVelarFricative,
-            Allophones = []
-        };
+        public static readonly Phoneme k͟h = Create(SpeechSound.VoicelessVelarFricative);
 
         /// <summary>
         /// The English phoneme /w/ as in ⟨wine⟩ and ⟨swim⟩.
@@ -349,16 +234,11 @@ public static class Phonemes
         /// Speakers with the <see href="https://en.wikipedia.org/wiki/Wine%E2%80%93whine_merger">wine–whine merger</see>
         /// pronounce ⟨wine⟩ and ⟨whine⟩ the same. See also <see cref="hw"/>.
         /// </remarks>
-        public static readonly Phoneme w = new()
-        {
-            Language = LanguageCode2.English,
-            Abstraction = SpeechSound.VoicedLabialVelarApproximant,
-            Allophones =
-            [
-                SpeechSound.VoicelessLabialVelarFricative,
-                SpeechSound.ParseInvariant("hw"),
-            ]
-        };
+        public static readonly Phoneme w = Create(SpeechSound.VoicedLabialVelarApproximant,
+        [
+            SpeechSound.VoicelessLabialVelarFricative,
+            SpeechSound.ParseInvariant("hw"),
+        ]);
 
         /// <summary>
         /// The English phoneme /ʍ/ as in ⟨which⟩.
@@ -367,15 +247,10 @@ public static class Phonemes
         /// Speakers with the <see href="https://en.wikipedia.org/wiki/Wine%E2%80%93whine_merger">wine–whine merger</see>
         /// pronounce ⟨wine⟩ and ⟨whine⟩ the same. See also <see cref="w"/>.
         /// </remarks>
-        public static readonly Phoneme hw = new()
-        {
-            Language = LanguageCode2.English,
-            Abstraction = SpeechSound.VoicelessLabialVelarFricative,
-            Allophones =
-            [
-                SpeechSound.ParseInvariant("hw"),
-            ]
-        };
+        public static readonly Phoneme hw = Create(SpeechSound.VoicelessLabialVelarFricative,
+        [
+            SpeechSound.ParseInvariant("hw"),
+        ]);
 
         // ---------------------------------------------------------------------
         // Glottal consonant
@@ -383,12 +258,7 @@ public static class Phonemes
         /// <summary>
         /// The English phoneme /h/ as in ⟨hat⟩ and ⟨ham⟩.
         /// </summary>
-        public static readonly Phoneme h = new()
-        {
-            Language = LanguageCode2.English,
-            Abstraction = SpeechSound.VoicelessGlottalFricative,
-            Allophones = []
-        };
+        public static readonly Phoneme h = Create(SpeechSound.VoicelessGlottalFricative);
 
         // ---------------------------------------------------------------------
         // Vowels - front
@@ -396,52 +266,32 @@ public static class Phonemes
         /// <summary>
         /// The English phoneme /ɪ/ as in ⟨bit⟩.
         /// </summary>
-        public static readonly Phoneme i = new()
-        {
-            Language = LanguageCode2.English,
-            Abstraction = SpeechSound.NearCloseNearFrontUnrounded,
-            Allophones = []
-        };
+        public static readonly Phoneme i = Create(SpeechSound.NearCloseNearFrontUnrounded);
 
         /// <summary>
         /// The English phoneme /ɛ/ as in ⟨let⟩.
         /// </summary>
-        public static readonly Phoneme e = new()
-        {
-            Language = LanguageCode2.English,
-            Abstraction = SpeechSound.OpenMidFrontUnroundedVowel,
-            Allophones =
-            [
-                SpeechSound.ParseInvariant("ɛː")
-            ]
-        };
+        public static readonly Phoneme e = Create(SpeechSound.OpenMidFrontUnroundedVowel,
+        [
+            SpeechSound.ParseInvariant("ɛː")
+        ]);
 
         /// <summary>
         /// The English phoneme /æ/ as in ⟨cat⟩, ⟨trap⟩ and ⟨ham⟩.
         /// </summary>
-        public static readonly Phoneme a = new()
-        {
-            Language = LanguageCode2.English,
-            Abstraction = SpeechSound.NearOpenFrontUnroundedVowel,
-            Allophones =
-            [
-                SpeechSound.OpenFrontUnroundedVowel,
-                // See also https://en.wikipedia.org/wiki/Open_central_unrounded_vowel
-            ]
-        };
+        public static readonly Phoneme a = Create(SpeechSound.NearOpenFrontUnroundedVowel,
+        [
+            SpeechSound.OpenFrontUnroundedVowel,
+            // See also https://en.wikipedia.org/wiki/Open_central_unrounded_vowel
+        ]);
 
         /// <summary>
         /// The English phoneme /iː/ as in ⟨see⟩.
         /// </summary>
-        public static readonly Phoneme ee = new()
-        {
-            Language = LanguageCode2.English,
-            Abstraction = SpeechSound.ParseInvariant("iː"),
-            Allophones =
-            [
-                SpeechSound.CloseFrontUnroundedVowel
-            ]
-        };
+        public static readonly Phoneme ee = Create(SpeechSound.ParseInvariant("iː"),
+        [
+            SpeechSound.CloseFrontUnroundedVowel
+        ]);
 
         // ---------------------------------------------------------------------
         // Vowels - central
@@ -449,16 +299,11 @@ public static class Phonemes
         /// <summary>
         /// The English phoneme /ə/ as in ⟨about⟩, ⟨comma⟩ and ⟨letter⟩.
         /// </summary>
-        public static readonly Phoneme uh = new()
-        {
-            Language = LanguageCode2.English,
-            Abstraction = SpeechSound.MidCentralVowel,
-            Allophones =
-            [
-                SpeechSound.ParseInvariant("ər"),
-                SpeechSound.ParseInvariant("ɐ"),   // [ɐbˈaʊt] ⟨about⟩
-            ]
-        };
+        public static readonly Phoneme uh = Create(SpeechSound.MidCentralVowel,
+        [
+            SpeechSound.ParseInvariant("ər"),
+            SpeechSound.ParseInvariant("ɐ"),   // [ɐbˈaʊt] ⟨about⟩
+        ]);
 
         // ---------------------------------------------------------------------
         // Vowels - back
@@ -466,32 +311,17 @@ public static class Phonemes
         /// <summary>
         /// The English phoneme /ʊ/ as in ⟨took⟩.
         /// </summary>
-        public static readonly Phoneme uu = new()
-        {
-            Language = LanguageCode2.English,
-            Abstraction = SpeechSound.NearCloseNearBackRoundedVowel,
-            Allophones = []
-        };
+        public static readonly Phoneme uu = Create(SpeechSound.NearCloseNearBackRoundedVowel);
 
         /// <summary>
         /// The English phoneme /ʌ/ as in ⟨cut⟩.
         /// </summary>
-        public static readonly Phoneme u = new()
-        {
-            Language = LanguageCode2.English,
-            Abstraction = SpeechSound.OpenMidBackUnroundedVowel,
-            Allophones = []
-        };
+        public static readonly Phoneme u = Create(SpeechSound.OpenMidBackUnroundedVowel);
 
         /// <summary>
         /// The English phoneme /uː/ as in ⟨soon⟩.
         /// </summary>
-        public static readonly Phoneme oo = new()
-        {
-            Language = LanguageCode2.English,
-            Abstraction = SpeechSound.ParseInvariant("uː"),
-            Allophones = []
-        };
+        public static readonly Phoneme oo = Create(SpeechSound.ParseInvariant("uː"));
 
         /// <summary>
         /// The English phoneme /ɔː/ as in ⟨caught⟩.
@@ -501,16 +331,11 @@ public static class Phonemes
         /// and the father–bother merger pronounce the vowels of ⟨palm⟩, ⟨pot⟩ and ⟨thought⟩ the same.
         /// <para>Also see <see cref="or"/>.</para>
         /// </remarks>
-        public static readonly Phoneme aw = new()
-        {
-            Language = LanguageCode2.English,
-            Abstraction = SpeechSound.ParseInvariant("ɔː"),
-            Allophones =
-            [
-                SpeechSound.OpenMidBackRoundedVowel,    // cot-caught merger
-                SpeechSound.OpenBackUnroundedVowel,
-            ]
-        };
+        public static readonly Phoneme aw = Create(SpeechSound.ParseInvariant("ɔː"),
+        [
+            SpeechSound.OpenMidBackRoundedVowel,    // cot-caught merger
+            SpeechSound.OpenBackUnroundedVowel,
+        ]);
 
         /// <summary>
         /// The English phoneme /ɒ/ as in ⟨pot⟩.
@@ -519,12 +344,7 @@ public static class Phonemes
         /// Speakers with both the <see href="https://en.wikipedia.org/wiki/Cot%E2%80%93caught_merger">cot–caught merger</see>
         /// and the father–bother merger pronounce the vowels of ⟨palm⟩, ⟨pot⟩ and ⟨thought⟩ the same.
         /// </remarks>
-        public static readonly Phoneme o = new()
-        {
-            Language = LanguageCode2.English,
-            Abstraction = SpeechSound.OpenBackRoundedVowel,
-            Allophones = []
-        };
+        public static readonly Phoneme o = Create(SpeechSound.OpenBackRoundedVowel);
 
         /// <summary>
         /// The English phoneme /ɑː/ as in ⟨father⟩. (See also <see cref="ar"/>.)
@@ -538,15 +358,10 @@ public static class Phonemes
         /// and the father–bother merger pronounce the vowels of ⟨palm⟩, ⟨pot⟩ and ⟨thought⟩ the same.
         /// </para>
         /// </remarks>
-        public static readonly Phoneme ah = new()
-        {
-            Language = LanguageCode2.English,
-            Abstraction = SpeechSound.ParseInvariant("ɑː"),
-            Allophones =
-            [
-                SpeechSound.NearOpenFrontUnroundedVowel, // bath like trap
-            ]
-        };
+        public static readonly Phoneme ah = Create(SpeechSound.ParseInvariant("ɑː"),
+        [
+            SpeechSound.NearOpenFrontUnroundedVowel, // bath like trap
+        ]);
 
         // ---------------------------------------------------------------------
         // Vowels - diphthongs
@@ -554,61 +369,36 @@ public static class Phonemes
         /// <summary>
         /// The English phoneme /eɪ/ as in ⟨day⟩.
         /// </summary>
-        public static readonly Phoneme ay = new()
-        {
-            Language = LanguageCode2.English,
-            Abstraction = SpeechSound.ParseInvariant("eɪ"),
-            Allophones = []
-        };
+        public static readonly Phoneme ay = Create(SpeechSound.ParseInvariant("eɪ"));
 
         /// <summary>
         /// The English phoneme /aɪ/ as in ⟨by⟩ or ⟨high⟩.
         /// </summary>
-        public static readonly Phoneme igh = new()
-        {
-            Language = LanguageCode2.English,
-            Abstraction = SpeechSound.ParseInvariant("aɪ"),
-            Allophones =
-            [
-                SpeechSound.OpenFrontUnroundedVowel,
-                SpeechSound.ParseInvariant("aɪ"),
-                SpeechSound.ParseInvariant("ɐɪ"),
-                SpeechSound.ParseInvariant("ɑɪ"),
-            ]
-        };
+        public static readonly Phoneme igh = Create(SpeechSound.ParseInvariant("aɪ"),
+        [
+            SpeechSound.OpenFrontUnroundedVowel,
+            SpeechSound.ParseInvariant("aɪ"),
+            SpeechSound.ParseInvariant("ɐɪ"),
+            SpeechSound.ParseInvariant("ɑɪ"),
+        ]);
 
         /// <summary>
         /// The English phoneme /oʊ/ as in ⟨no⟩ and ⟨goat⟩.
         /// </summary>
-        public static readonly Phoneme oh = new()
-        {
-            Language = LanguageCode2.English,
-            Abstraction = SpeechSound.ParseInvariant("oʊ"),
-            Allophones =
-            [
-                SpeechSound.ParseInvariant("əʊ"),
-            ]
-        };
+        public static readonly Phoneme oh = Create(SpeechSound.ParseInvariant("oʊ"),
+        [
+            SpeechSound.ParseInvariant("əʊ"),
+        ]);
 
         /// <summary>
         /// The English phoneme /ɔɪ/ as in ⟨noise⟩.
         /// </summary>
-        public static readonly Phoneme oy = new()
-        {
-            Language = LanguageCode2.English,
-            Abstraction = SpeechSound.ParseInvariant("ɔɪ"),
-            Allophones = []
-        };
+        public static readonly Phoneme oy = Create(SpeechSound.ParseInvariant("ɔɪ"));
 
         /// <summary>
         /// The English phoneme /aʊ/ as in ⟨out⟩.
         /// </summary>
-        public static readonly Phoneme ow = new()
-        {
-            Language = LanguageCode2.English,
-            Abstraction = SpeechSound.ParseInvariant("aʊ"),
-            Allophones = []
-        };
+        public static readonly Phoneme ow = Create(SpeechSound.ParseInvariant("aʊ"));
 
         // ---------------------------------------------------------------------
         // Vowels - r-controlled
@@ -616,17 +406,12 @@ public static class Phonemes
         /// <summary>
         /// The English phoneme /ɜː/ as in ⟨word⟩ and ⟨nurse⟩.
         /// </summary>
-        public static readonly Phoneme ur = new()
-        {
-            Language = LanguageCode2.English,
-            Abstraction = SpeechSound.ParseInvariant("ɜː"),
-            Allophones =
-            [
-                SpeechSound.ParseInvariant("ɜr"),
-                SpeechSound.ParseInvariant("ɜːr"),
-                SpeechSound.ParseInvariant("ɜ˞"),
-            ]
-        };
+        public static readonly Phoneme ur = Create(SpeechSound.ParseInvariant("ɜː"),
+        [
+            SpeechSound.ParseInvariant("ɜr"),
+            SpeechSound.ParseInvariant("ɜːr"),
+            SpeechSound.ParseInvariant("ɜ˞"),
+        ]);
 
         /// <summary>
         /// The English phoneme /ɑːr/ as in ⟨arm⟩. (See also <see cref="ah"/>.)
@@ -634,86 +419,56 @@ public static class Phonemes
         /// <remarks>
         /// The distinction between /ɑːr/ and /ɑː/ is subtle.
         /// </remarks>
-        public static readonly Phoneme ar = new()
-        {
-            Language = LanguageCode2.English,
-            Abstraction = SpeechSound.ParseInvariant("ɑːr"), // distinguish from ah
-            Allophones =
-            [
-                SpeechSound.ParseInvariant("ɑr"),
-                SpeechSound.ParseInvariant("ɑː"),
-                SpeechSound.ParseInvariant("ɑ˞"),
-            ]
-        };
+        public static readonly Phoneme ar = Create(SpeechSound.ParseInvariant("ɑːr"), // distinguish from ah,
+        [
+            SpeechSound.ParseInvariant("ɑr"),
+            SpeechSound.ParseInvariant("ɑː"),
+            SpeechSound.ParseInvariant("ɑ˞"),
+        ]);
 
         /// <summary>
         /// The English phoneme /ɔːr/ as in ⟨north⟩ and ⟨force⟩.
         /// </summary>
-        public static readonly Phoneme or = new()
-        {
-            Language = LanguageCode2.English,
-            Abstraction = SpeechSound.ParseInvariant("ɔːr"), // distinguish from aw
-            Allophones =
-            [
-                SpeechSound.ParseInvariant("oʊr"),
-            ]
-        };
+        public static readonly Phoneme or = Create(SpeechSound.ParseInvariant("ɔːr"), // distinguish from aw,
+        [
+            SpeechSound.ParseInvariant("oʊr"),
+        ]);
 
         /// <summary>
         /// The English phoneme /ɛː/ as in ⟨hair⟩ and ⟨square⟩.
         /// </summary>
-        public static readonly Phoneme air = new()
-        {
-            Language = LanguageCode2.English,
-            Abstraction = SpeechSound.ParseInvariant("ɛː"),
-            Allophones =
-            [
-                SpeechSound.ParseInvariant("ɛr"),
-                SpeechSound.ParseInvariant("ɛːr"),
-                SpeechSound.ParseInvariant("ɛə"),
-                SpeechSound.ParseInvariant("ɛəɹ"),
-                SpeechSound.ParseInvariant("eɹ"),
-                SpeechSound.ParseInvariant("ɛɹ"),
-                SpeechSound.ParseInvariant("eə"),
-                SpeechSound.ParseInvariant("eəɹ"),
-            ]
-        };
+        public static readonly Phoneme air = Create(SpeechSound.ParseInvariant("ɛː"),
+        [
+            SpeechSound.ParseInvariant("ɛr"),
+            SpeechSound.ParseInvariant("ɛːr"),
+            SpeechSound.ParseInvariant("ɛə"),
+            SpeechSound.ParseInvariant("ɛəɹ"),
+            SpeechSound.ParseInvariant("eɹ"),
+            SpeechSound.ParseInvariant("ɛɹ"),
+            SpeechSound.ParseInvariant("eə"),
+            SpeechSound.ParseInvariant("eəɹ"),
+        ]);
 
         /// <summary>
         /// The English phoneme /ɪə/ (also respelled ear) as in ⟨here⟩ or ⟨ear⟩.
         /// </summary>
-        public static readonly Phoneme eer = new()
-        {
-            Language = LanguageCode2.English,
-            Abstraction = SpeechSound.ParseInvariant("ɪə"),
-            Allophones =
-            [
-                SpeechSound.ParseInvariant("iə"),
-                SpeechSound.ParseInvariant("ɪər"),
-                SpeechSound.ParseInvariant("ɪr"),
-                SpeechSound.ParseInvariant("iɹ"),
-            ]
-        };
+        public static readonly Phoneme eer = Create(SpeechSound.ParseInvariant("ɪə"),
+        [
+            SpeechSound.ParseInvariant("iə"),
+            SpeechSound.ParseInvariant("ɪər"),
+            SpeechSound.ParseInvariant("ɪr"),
+            SpeechSound.ParseInvariant("iɹ"),
+        ]);
 
         /// <summary>
         /// The English phoneme /ʊər/ as in ⟨tour⟩.
         /// </summary>
-        public static readonly Phoneme oor = new()
-        {
-            Language = LanguageCode2.English,
-            Abstraction = SpeechSound.ParseInvariant("ʊər"),
-            Allophones = []
-        };
+        public static readonly Phoneme oor = Create(SpeechSound.ParseInvariant("ʊər"));
 
         /// <summary>
         /// The English phoneme /ər/ as in ⟨butter⟩.
         /// </summary>
-        public static readonly Phoneme er = new()
-        {
-            Language = LanguageCode2.English,
-            Abstraction = SpeechSound.ParseInvariant("ər"),
-            Allophones = []
-        };
+        public static readonly Phoneme er = Create(SpeechSound.ParseInvariant("ər"));
 
         // ---------------------------------------------------------------------
         // Vowels - other
@@ -721,12 +476,7 @@ public static class Phonemes
         /// <summary>
         /// The English phoneme /juː/ as in ⟨view⟩.
         /// </summary>
-        public static readonly Phoneme yoo = new()
-        {
-            Language = LanguageCode2.English,
-            Abstraction = SpeechSound.ParseInvariant("juː"),
-            Allophones = []
-        };
+        public static readonly Phoneme yoo = Create(SpeechSound.ParseInvariant("juː"));
 
         // ---------------------------------------------------------------------
 
@@ -798,5 +548,15 @@ public static class Phonemes
         /// The set of all English phonemes (the union of <see cref="Consonants"/> and <see cref="Vowels"/>).
         /// </summary>
         public static IReadOnlySet<Phoneme> All { get; } = FrozenSet.ToFrozenSet(Consonants.Union(Vowels));
+
+        private static Phoneme Create(SpeechSound abstraction, ReadOnlySpan<SpeechSound> allophones = default)
+        {
+            return new()
+            {
+                Language = LanguageCode2.English,
+                Abstraction = abstraction,
+                Allophones = [.. allophones],
+            };
+        }
     }
 }
