@@ -84,7 +84,7 @@ To publish to the feed, follow the [release steps](docs/versioning.md#publish-a-
 ## Spelling and lint
 
 CI also checks spelling, Markdown, YAML and PowerShell. You need Node.js 22.18 or later, [pnpm](https://pnpm.io)
-and PowerShell 7.4 or later.
+and PowerShell 7.4.6 or later.
 
 ```shell
 pnpm install

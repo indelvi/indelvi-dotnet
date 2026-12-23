@@ -197,14 +197,14 @@ retain their individual archive positions.
 ## Release checks
 
 Use the SDK in [global.json](../global.json). From the repository root run the solution
-checks and the Release build of the family.
+checks in both configurations.
 
 ```shell
 dotnet format Indelvi.slnx --verify-no-changes
 dotnet build Indelvi.slnx
 dotnet test --solution Indelvi.slnx
-dotnet build observations/observations.slnf -c Release
-dotnet test --solution observations/observations.slnf -c Release --no-build
+dotnet build Indelvi.slnx -c Release
+dotnet test --solution Indelvi.slnx -c Release --no-build
 ```
 
 ### Validate the packages

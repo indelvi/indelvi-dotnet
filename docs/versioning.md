@@ -70,8 +70,8 @@ followed by one of two labels.
 
 ## Publish a release
 
-1. Open a pull request titled `chore: release <version>`. In it, set `IndelviVersion` in `eng/Version.props`. Merge
-   it into `main`.
+1. Open a pull request titled `chore: release <version>`. In it, set `IndelviVersion` in `eng/Version.props`. Run
+   the two checks that [CI does not make](measurement-plan.md#release-the-packages), then merge it into `main`.
 2. Optionally, rehearse the release. In Actions, run **Publish** from `main`. The run makes every check, validates
    and stages every package and compares them with the feed, but pushes nothing.
 3. Tag the merge commit `v<version>` and push the tag:
