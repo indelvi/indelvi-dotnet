@@ -59,6 +59,44 @@ public sealed class ObservationTests
     }
 
     [Fact]
+    public void AParameterWithNoIdentifier_IsRejected()
+    {
+        var measure = new Measure<Binary, NamedParameter>(
+            new Uri("https://example.test/named"), MeasurementLevel.Nominal, "Named", "Names it");
+
+        _ = Assert.Throws<ArgumentException>("parameter", () => Observation.Create(measure, default, true));
+        _ = Assert.Throws<ArgumentException>("parameter", () =>
+            Observation.CreateHistorical(measure, default, true, Observation.MinimumObservationTime));
+        _ = Assert.Throws<ArgumentException>("parameter", () => new Observation<Binary, NamedParameter>(
+            s_id, s_time, measure.Id, default, true, new FakeTimeProvider(s_now)));
+        _ = Assert.Throws<ArgumentException>("parameter", () =>
+            new Observation<Binary, NamedParameter>(measure, new NamedParameter("a"), true, TimeProvider.System)
+            {
+                Parameter = default,
+            });
+        _ = Assert.Throws<JsonException>(() => new Observation<Binary, NamedParameter>(
+            s_id, s_time, recorded: null, measure.Id, default, true));
+
+        Assert.Equal("a", Observation.Create(measure, new NamedParameter("a"), true).Parameter.Name);
+    }
+
+    // The default has no text, so it has no identifier. Zero is a valid identifier for TestParameter.
+    private readonly record struct NamedParameter(string Name) : IObservationParameter
+    {
+        public MeasurementParameterType ParameterType => MeasurementParameterType.Text;
+
+        public ulong GetIntegerId()
+        {
+            return IObservationParameter.ThrowParameterMismatchException<ulong>();
+        }
+
+        public ReadOnlySpan<char> GetTextId()
+        {
+            return Name;
+        }
+    }
+
+    [Fact]
     public void ValueTypesThatNoMeasureTypeCarries_FailWhenCreated()
     {
         var uri = new Uri("https://example.test/present");

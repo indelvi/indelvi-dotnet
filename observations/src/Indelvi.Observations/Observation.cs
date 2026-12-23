@@ -193,6 +193,41 @@ public abstract class Observation : IObservation, IEquatable<Observation>, IRepe
         return value;
     }
 
+    // An uninitialized identifier writes to JSON, but its converter then refuses to read it.
+    private protected static TParam ValidateParameter<TParam>(TParam parameter, bool fromJson = false)
+        where TParam : struct, IEquatable<TParam>
+    {
+        if (parameter.Equals(default) && typeof(TParam).IsAssignableTo(typeof(IObservationParameter))
+            && !HasIdentifier((IObservationParameter)parameter))
+        {
+            if (fromJson)
+            {
+                throw new JsonException($"An observation requires a valid {typeof(TParam).Name} parameter ('p').");
+            }
+
+            throw new ArgumentException($"An uninitialized {typeof(TParam).Name} cannot identify what was observed.", nameof(parameter));
+        }
+
+        return parameter;
+    }
+
+    private static bool HasIdentifier(IObservationParameter parameter)
+    {
+        try
+        {
+            return parameter.ParameterType switch
+            {
+                MeasurementParameterType.Integer => parameter.GetIntegerId() <= IObservationParameter.MaxIntegerId,
+                MeasurementParameterType.Text => !parameter.GetTextId().IsEmpty,
+                _ => false,
+            };
+        }
+        catch (ParameterTypeMismatchException)
+        {
+            return false;
+        }
+    }
+
     /// <summary>
     /// The record identifier within its source. New observations use a randomly generated identifier.
     /// Reuse it only for retransmissions of the same answer, including the original times.
@@ -685,7 +720,7 @@ public sealed class Observation<TValue, TParam>
     /// <summary>
     /// Initializes a new observation instance when deserializing.
     /// </summary>
-    /// <exception cref="JsonException">The identifiers, timestamps or value are invalid.</exception>
+    /// <exception cref="JsonException">The identifiers, timestamps, parameter or value are invalid.</exception>
     [JsonConstructor]
     [EditorBrowsable(EditorBrowsableState.Never)]
     public Observation(
@@ -697,7 +732,7 @@ public sealed class Observation<TValue, TParam>
         TValue value)
         : base(id, time, recorded, measureId)
     {
-        Parameter = parameter;
+        Parameter = ValidateParameter(parameter, fromJson: true);
         Value = ValidateValue(value, hasParameter: true, fromJson: true);
     }
 
@@ -754,7 +789,7 @@ public sealed class Observation<TValue, TParam>
     [JsonPropertyOrder(-100)]
     [JsonRequired]
     [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
-    public TParam Parameter { get; init; }
+    public TParam Parameter { get; init => field = ValidateParameter(value); }
 
     /// <inheritdoc/>
     [JsonPropertyName("v")]

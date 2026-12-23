@@ -68,6 +68,8 @@ An observation needs a valid measure identifier and a time on or after 1 January
 Use a named value for `Completeness`, `SpeechClarity` and `YesNo`. Their default is invalid.
 If you define a value type whose default cannot be recorded, implement
 `IObservationValue.IsDefaultValid` to return `false`.
+An observation also refuses an uninitialized parameter that has no identifier, such as a default
+`WordId` from `Indelvi.Language`, because its JSON could not be read back.
 
 ## Add a parameter
 
