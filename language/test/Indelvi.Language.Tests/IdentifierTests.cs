@@ -27,7 +27,7 @@ public sealed class IdentifierTests
             ChecklistItemId.IsValidValue, ChecklistItemId.IsValidValue,
             ChecklistItemId.FromInt64, ChecklistItemId.FromUInt64, ChecklistItemId.TryFromInt64,
             static value => (ChecklistItemId)value,
-            static id => id.ToInt64(), static id => id.ToUInt64(), static id => id);
+            static id => id.ToInt64(), static id => id.ToUInt64(), static id => (long)id, static id => (ulong)id);
     }
 
     [Fact]
@@ -37,7 +37,7 @@ public sealed class IdentifierTests
             SentenceId.IsValidValue, SentenceId.IsValidValue,
             SentenceId.FromInt64, SentenceId.FromUInt64, SentenceId.TryFromInt64,
             static value => (SentenceId)value,
-            static id => id.ToInt64(), static id => id.ToUInt64(), static id => id);
+            static id => id.ToInt64(), static id => id.ToUInt64(), static id => (long)id, static id => (ulong)id);
     }
 
     [Fact]
@@ -47,7 +47,7 @@ public sealed class IdentifierTests
             SentenceMeaningId.IsValidValue, SentenceMeaningId.IsValidValue,
             SentenceMeaningId.FromInt64, SentenceMeaningId.FromUInt64, SentenceMeaningId.TryFromInt64,
             static value => (SentenceMeaningId)value,
-            static id => id.ToInt64(), static id => id.ToUInt64(), static id => id);
+            static id => id.ToInt64(), static id => id.ToUInt64(), static id => (long)id, static id => (ulong)id);
     }
 
     [Fact]
@@ -57,7 +57,7 @@ public sealed class IdentifierTests
             TranscriptionId.IsValidValue, TranscriptionId.IsValidValue,
             TranscriptionId.FromInt64, TranscriptionId.FromUInt64, TranscriptionId.TryFromInt64,
             static value => (TranscriptionId)value,
-            static id => id.ToInt64(), static id => id.ToUInt64(), static id => id);
+            static id => id.ToInt64(), static id => id.ToUInt64(), static id => (long)id, static id => (ulong)id);
     }
 
     [Fact]
@@ -67,7 +67,7 @@ public sealed class IdentifierTests
             WordId.IsValidValue, WordId.IsValidValue,
             WordId.FromInt64, WordId.FromUInt64, WordId.TryFromInt64,
             static value => (WordId)value,
-            static id => id.ToInt64(), static id => id.ToUInt64(), static id => id);
+            static id => id.ToInt64(), static id => id.ToUInt64(), static id => (long)id, static id => (ulong)id);
     }
 
     [Fact]
@@ -77,7 +77,7 @@ public sealed class IdentifierTests
             WordMeaningId.IsValidValue, WordMeaningId.IsValidValue,
             WordMeaningId.FromInt64, WordMeaningId.FromUInt64, WordMeaningId.TryFromInt64,
             static value => (WordMeaningId)value,
-            static id => id.ToInt64(), static id => id.ToUInt64(), static id => id);
+            static id => id.ToInt64(), static id => id.ToUInt64(), static id => (long)id, static id => (ulong)id);
     }
 
     [Fact]
@@ -119,9 +119,13 @@ public sealed class IdentifierTests
         Func<long, TId> castFromInt64,
         Func<TId, long> toInt64,
         Func<TId, ulong> toUInt64,
-        Func<TId, long> castToInt64)
+        Func<TId, long> castToInt64,
+        Func<TId, ulong> castToUInt64)
         where TId : struct, IEquatableValue<TId, ulong>
     {
+        // If two kinds of identifier converted to a number implicitly, C# would compare one with the other.
+        Assert.DoesNotContain(typeof(TId).GetMethods(), static method => method.Name == "op_Implicit");
+
         foreach (var number in s_valid)
         {
             var id = fromInt64(number);
@@ -138,6 +142,7 @@ public sealed class IdentifierTests
             Assert.Equal(number, toInt64(id));
             Assert.Equal((ulong)number, toUInt64(id));
             Assert.Equal(number, castToInt64(id));
+            Assert.Equal((ulong)number, castToUInt64(id));
 
             Assert.Equal(json, id.ToString());
             Assert.Equal(json, JsonSerializer.Serialize(id));

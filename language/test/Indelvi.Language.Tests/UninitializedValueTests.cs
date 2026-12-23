@@ -32,17 +32,17 @@ public sealed class UninitializedValueTests
     public void AnUninitializedIdentifier_ConvertsToZero()
     {
         AssertZero<ChecklistItemId>(
-            static id => id.ToInt64(), static id => id.ToUInt64(), static id => id, static id => id);
+            static id => id.ToInt64(), static id => id.ToUInt64(), static id => (long)id, static id => (ulong)id);
         AssertZero<SentenceId>(
-            static id => id.ToInt64(), static id => id.ToUInt64(), static id => id, static id => id);
+            static id => id.ToInt64(), static id => id.ToUInt64(), static id => (long)id, static id => (ulong)id);
         AssertZero<SentenceMeaningId>(
-            static id => id.ToInt64(), static id => id.ToUInt64(), static id => id, static id => id);
+            static id => id.ToInt64(), static id => id.ToUInt64(), static id => (long)id, static id => (ulong)id);
         AssertZero<TranscriptionId>(
-            static id => id.ToInt64(), static id => id.ToUInt64(), static id => id, static id => id);
+            static id => id.ToInt64(), static id => id.ToUInt64(), static id => (long)id, static id => (ulong)id);
         AssertZero<WordId>(
-            static id => id.ToInt64(), static id => id.ToUInt64(), static id => id, static id => id);
+            static id => id.ToInt64(), static id => id.ToUInt64(), static id => (long)id, static id => (ulong)id);
         AssertZero<WordMeaningId>(
-            static id => id.ToInt64(), static id => id.ToUInt64(), static id => id, static id => id);
+            static id => id.ToInt64(), static id => id.ToUInt64(), static id => (long)id, static id => (ulong)id);
     }
 
     private static void AssertZero<TId>(

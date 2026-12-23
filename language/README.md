@@ -56,10 +56,10 @@ Console.WriteLine(item); // 965675051366
   in `en` and "cat" in `sen` become the same characters. If they have the same meaning, they always share an
   identifier. The chances above do not include such pairs.
 - **Different kinds can share a number.** A word and a sentence can both be 334926270592, so store the kind of item too.
-  C# compares a `WordId` with a `SentenceId` by number, without a warning.
+  C# does not compile `==` between a `WordId` and a `SentenceId`.
 
 Applications store these identifiers, so later versions will derive them in the same way. There is one exception, for
-identifiers that [version 0.3.0-preview.3](#upgrade-from-030-preview3) derived.
+identifiers that [version 0.3.0-preview.3](#language-tags) derived.
 
 ## Record an observation of a word
 
@@ -107,7 +107,8 @@ item.
 ## Store and serialize
 
 Identifiers are JSON numbers. Words, signs and labels are JSON strings. `ToString` returns the same text without
-JSON's quotation marks and escapes. For an integer column, use `ToInt64` and `FromInt64`.
+JSON's quotation marks and escapes. For an integer column, use `ToInt64` and `FromInt64`. An identifier does not become
+a number unless you ask for it, with `ToInt64`, `ToUInt64` or a cast.
 
 An uninitialized identifier, word or label, such as `default(WordId)`, has no text. Writing one throws
 `InvalidOperationException`. `ToInt64` returns zero for it, and `FromInt64` refuses zero.
@@ -116,6 +117,24 @@ A `WordText` has at most 32 characters. It does not accept a word with separate 
 many Hindi and Thai words. The type's documentation has the full rule.
 
 ## Upgrade from 0.3.0-preview.3
+
+### Conversions to a number
+
+In version 0.3.0-preview.3, C# converted an identifier to a `long` or `ulong` wherever a number was expected. Now code
+such as `long number = id` or `id == 819665079228` does not compile. Use `id.ToInt64()`, or compare with another
+identifier of the same type.
+
+The compiler does not find every case. A method that accepts any `object` as well as a number still compiles, but it now
+receives the identifier and not its number. Look for calls such as these, and pass `id.ToInt64()` instead:
+
+- `Convert.ToInt64(id)`, and the other methods of `Convert` that return a number, throw `InvalidCastException`.
+- `number.Equals(id)` is always false.
+- `number.CompareTo(id)` throws `ArgumentException`.
+- `Array.IndexOf(numbers, id)` always returns -1.
+- `StringBuilder.Append(id)` throws `InvalidOperationException` for an uninitialized identifier. It appended `0` before.
+  An initialized identifier gives the same text as before.
+
+### Language tags
 
 Version 0.3.0-preview.3 used the characters of a language tag as they were. A word or sentence now has a different
 identifier if its tag was not in the standard form, such as `en-gb` rather than `en-GB`. An observation with the old
