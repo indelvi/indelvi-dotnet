@@ -26,8 +26,20 @@ public sealed class SpeechSoundToStringConverter : ValueConverter<SpeechSound, s
     /// Converts a <see cref="SpeechSound"/> to its text for storage.
     /// </summary>
     /// <remarks>Kept public for EF Core model compilation.</remarks>
+    /// <exception cref="InvalidOperationException">The value is <see cref="SpeechSound.Empty"/> or has a symbol
+    /// outside <see cref="SpeechSymbol.StrictIpa"/>, so <see cref="ConvertFrom"/> could not read its text.</exception>
     public static string ConvertTo(SpeechSound value)
     {
+        if (value.IsEmpty)
+        {
+            throw new InvalidOperationException("Cannot store an empty SpeechSound.");
+        }
+
+        if (!SpeechSymbolSequence.IsValidValue(value.AsCharSpan()))
+        {
+            throw new InvalidOperationException("Cannot store a SpeechSound with a symbol outside strict IPA.");
+        }
+
         return value.ToStringInvariant();
     }
 

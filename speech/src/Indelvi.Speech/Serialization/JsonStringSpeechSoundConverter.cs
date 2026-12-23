@@ -24,7 +24,7 @@ public class JsonStringSpeechSoundConverter : SpanParsableCharWritingJsonConvert
     /// The symbol <c>ç</c> can be written as two characters, <c>c</c> and a combining cedilla (U+0327). Every
     /// other character that is read gives at least one symbol.
     /// </remarks>
-    protected override int MaxCharCountToRead => 2 * SpeechSound.MaxLength;
+    protected override int MaxCharCountToRead => SpeechSound.MaxCharCountToParse;
 
     /// <inheritdoc/>
     protected override int GetMaxCharCountToWrite(SpeechSound value)

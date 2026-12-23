@@ -10,7 +10,7 @@ namespace Indelvi.Speech;
 /// <summary>
 /// Defines commonly recognized phonemes.
 /// </summary>
-[SuppressMessage("Design", "CA1034:Nested types should not be visible", Justification = "Required")]
+[SuppressMessage("Design", "CA1034:Nested types should not be visible", Justification = "Groups the phonemes by language, as in Phonemes.English.k.")]
 public static class Phonemes
 {
     /// <summary>
@@ -94,7 +94,7 @@ public static class Phonemes
         // Dental consonants
 
         /// <summary>
-        /// The English phoneme /th/ as in ⟨think⟩ and ⟨bath⟩.
+        /// The English phoneme /θ/ as in ⟨think⟩ and ⟨bath⟩.
         /// </summary>
         /// <remarks>
         /// For a contrast with <see cref="dh"/>, consider ⟨thigh⟩ and ⟨thy⟩.
@@ -110,7 +110,7 @@ public static class Phonemes
         };
 
         /// <summary>
-        /// The English phoneme /dh/ (or /<u>th</u>/) as in ⟨feather⟩ and ⟨this⟩.
+        /// The English phoneme /ð/ (also respelled <u>th</u>) as in ⟨feather⟩ and ⟨this⟩.
         /// </summary>
         /// <remarks>
         /// For a contrast with <see cref="th"/>, consider ⟨thigh⟩ and ⟨thy⟩.
@@ -142,7 +142,11 @@ public static class Phonemes
         {
             Language = LanguageCode2.English,
             Abstraction = SpeechSound.VoicelessAlveolarPlosive,
-            Allophones = []
+            Allophones =
+            [
+                // ⟨top⟩
+                SpeechSound.ParseInvariant("tʰ"),
+            ]
         };
 
         /// <summary>
@@ -196,7 +200,7 @@ public static class Phonemes
         // Post-alveolar consonants
 
         /// <summary>
-        /// The English phoneme /ch/ as in ⟨church⟩.
+        /// The English phoneme /t͡ʃ/ as in ⟨church⟩.
         /// </summary>
         public static readonly Phoneme ch = new()
         {
@@ -213,7 +217,7 @@ public static class Phonemes
         };
 
         /// <summary>
-        /// The English phoneme /j/ as in ⟨judge⟩.
+        /// The English phoneme /d͡ʒ/ as in ⟨judge⟩.
         /// </summary>
         public static readonly Phoneme j = new()
         {
@@ -230,7 +234,7 @@ public static class Phonemes
         };
 
         /// <summary>
-        /// The English phoneme /sh/ as in ⟨ship⟩.
+        /// The English phoneme /ʃ/ as in ⟨ship⟩.
         /// </summary>
         public static readonly Phoneme sh = new()
         {
@@ -240,7 +244,7 @@ public static class Phonemes
         };
 
         /// <summary>
-        /// The English phoneme /zh/ as in ⟨vision⟩.
+        /// The English phoneme /ʒ/ as in ⟨vision⟩.
         /// </summary>
         public static readonly Phoneme zh = new()
         {
@@ -250,7 +254,7 @@ public static class Phonemes
         };
 
         /// <summary>
-        /// The English phoneme /r/ as in ⟨run⟩.
+        /// The English phoneme /ɹ̠/ as in ⟨run⟩.
         /// </summary>
         /// <remarks>
         /// The abstraction is the <see cref="SpeechSound.VoicedPostalveolarApproximant"/>,
@@ -282,7 +286,7 @@ public static class Phonemes
         // Palatal consonant
 
         /// <summary>
-        /// The English phoneme /y/ as in ⟨yes⟩.
+        /// The English phoneme /j/ as in ⟨yes⟩.
         /// </summary>
         public static readonly Phoneme y = new()
         {
@@ -295,7 +299,7 @@ public static class Phonemes
         // Velar consonants
 
         /// <summary>
-        /// The English phoneme /ng/ as in ⟨sing⟩.
+        /// The English phoneme /ŋ/ as in ⟨sing⟩.
         /// </summary>
         public static readonly Phoneme ng = new()
         {
@@ -311,11 +315,15 @@ public static class Phonemes
         {
             Language = LanguageCode2.English,
             Abstraction = SpeechSound.VoicelessVelarPlosive,
-            Allophones = []
+            Allophones =
+            [
+                // ⟨kick⟩
+                SpeechSound.ParseInvariant("kʰ"),
+            ]
         };
 
         /// <summary>
-        /// The English phoneme /g/ as in ⟨gate⟩.
+        /// The English phoneme /ɡ/ as in ⟨gate⟩.
         /// </summary>
         public static readonly Phoneme g = new()
         {
@@ -353,7 +361,7 @@ public static class Phonemes
         };
 
         /// <summary>
-        /// The English phoneme /hw/ as in ⟨which⟩.
+        /// The English phoneme /ʍ/ as in ⟨which⟩.
         /// </summary>
         /// <remarks>
         /// Speakers with the <see href="https://en.wikipedia.org/wiki/Wine%E2%80%93whine_merger">wine–whine merger</see>
@@ -386,7 +394,7 @@ public static class Phonemes
         // Vowels - front
 
         /// <summary>
-        /// The English phoneme /i/ as in ⟨bit⟩.
+        /// The English phoneme /ɪ/ as in ⟨bit⟩.
         /// </summary>
         public static readonly Phoneme i = new()
         {
@@ -396,7 +404,7 @@ public static class Phonemes
         };
 
         /// <summary>
-        /// The English phoneme /e/ as in ⟨let⟩.
+        /// The English phoneme /ɛ/ as in ⟨let⟩.
         /// </summary>
         public static readonly Phoneme e = new()
         {
@@ -409,7 +417,7 @@ public static class Phonemes
         };
 
         /// <summary>
-        /// The English phoneme /a/ as in ⟨cat⟩, ⟨trap⟩ and ⟨ham⟩.
+        /// The English phoneme /æ/ as in ⟨cat⟩, ⟨trap⟩ and ⟨ham⟩.
         /// </summary>
         public static readonly Phoneme a = new()
         {
@@ -423,7 +431,7 @@ public static class Phonemes
         };
 
         /// <summary>
-        /// The English phoneme /ee/ as in ⟨see⟩.
+        /// The English phoneme /iː/ as in ⟨see⟩.
         /// </summary>
         public static readonly Phoneme ee = new()
         {
@@ -439,27 +447,7 @@ public static class Phonemes
         // Vowels - central
 
         /// <summary>
-        /// The English phoneme /uu/ as in ⟨took⟩.
-        /// </summary>
-        public static readonly Phoneme uu = new()
-        {
-            Language = LanguageCode2.English,
-            Abstraction = SpeechSound.NearCloseNearBackRoundedVowel,
-            Allophones = []
-        };
-
-        /// <summary>
-        /// The English phoneme /u/ as in ⟨cut⟩.
-        /// </summary>
-        public static readonly Phoneme u = new()
-        {
-            Language = LanguageCode2.English,
-            Abstraction = SpeechSound.OpenMidBackUnroundedVowel,
-            Allophones = []
-        };
-
-        /// <summary>
-        /// The English phoneme /uh/ as in ⟨about⟩, ⟨comma⟩ and ⟨letter⟩.
+        /// The English phoneme /ə/ as in ⟨about⟩, ⟨comma⟩ and ⟨letter⟩.
         /// </summary>
         public static readonly Phoneme uh = new()
         {
@@ -472,8 +460,31 @@ public static class Phonemes
             ]
         };
 
+        // ---------------------------------------------------------------------
+        // Vowels - back
+
         /// <summary>
-        /// The English phoneme /oo/ as in ⟨soon⟩.
+        /// The English phoneme /ʊ/ as in ⟨took⟩.
+        /// </summary>
+        public static readonly Phoneme uu = new()
+        {
+            Language = LanguageCode2.English,
+            Abstraction = SpeechSound.NearCloseNearBackRoundedVowel,
+            Allophones = []
+        };
+
+        /// <summary>
+        /// The English phoneme /ʌ/ as in ⟨cut⟩.
+        /// </summary>
+        public static readonly Phoneme u = new()
+        {
+            Language = LanguageCode2.English,
+            Abstraction = SpeechSound.OpenMidBackUnroundedVowel,
+            Allophones = []
+        };
+
+        /// <summary>
+        /// The English phoneme /uː/ as in ⟨soon⟩.
         /// </summary>
         public static readonly Phoneme oo = new()
         {
@@ -482,11 +493,8 @@ public static class Phonemes
             Allophones = []
         };
 
-        // ---------------------------------------------------------------------
-        // Vowels - back
-
         /// <summary>
-        /// The English phoneme /aw/ as in ⟨caught⟩.
+        /// The English phoneme /ɔː/ as in ⟨caught⟩.
         /// </summary>
         /// <remarks>
         /// Speakers with both the <see href="https://en.wikipedia.org/wiki/Cot%E2%80%93caught_merger">cot–caught merger</see>
@@ -505,7 +513,7 @@ public static class Phonemes
         };
 
         /// <summary>
-        /// The English phoneme /o/ as in ⟨pot⟩.
+        /// The English phoneme /ɒ/ as in ⟨pot⟩.
         /// </summary>
         /// <remarks>
         /// Speakers with both the <see href="https://en.wikipedia.org/wiki/Cot%E2%80%93caught_merger">cot–caught merger</see>
@@ -519,11 +527,11 @@ public static class Phonemes
         };
 
         /// <summary>
-        /// The English phoneme /ah/ as in ⟨father⟩. (See also <see cref="ar"/>.)
+        /// The English phoneme /ɑː/ as in ⟨father⟩. (See also <see cref="ar"/>.)
         /// </summary>
         /// <remarks>
         /// <para>
-        /// The distinction between /ar/ ([ɑːr]) and /ah/ ([ɑː]) is subtle.
+        /// The distinction between /ɑːr/ and /ɑː/ is subtle.
         /// </para>
         /// <para>
         /// Speakers with both the <see href="https://en.wikipedia.org/wiki/Cot%E2%80%93caught_merger">cot–caught merger</see>
@@ -544,7 +552,7 @@ public static class Phonemes
         // Vowels - diphthongs
 
         /// <summary>
-        /// The English phoneme /ay/ as in ⟨day⟩.
+        /// The English phoneme /eɪ/ as in ⟨day⟩.
         /// </summary>
         public static readonly Phoneme ay = new()
         {
@@ -554,7 +562,7 @@ public static class Phonemes
         };
 
         /// <summary>
-        /// The English phoneme /igh/ as in ⟨by⟩ or ⟨high⟩.
+        /// The English phoneme /aɪ/ as in ⟨by⟩ or ⟨high⟩.
         /// </summary>
         public static readonly Phoneme igh = new()
         {
@@ -570,7 +578,7 @@ public static class Phonemes
         };
 
         /// <summary>
-        /// The English phoneme /oh/ as in ⟨no⟩ and ⟨goat⟩.
+        /// The English phoneme /oʊ/ as in ⟨no⟩ and ⟨goat⟩.
         /// </summary>
         public static readonly Phoneme oh = new()
         {
@@ -583,7 +591,7 @@ public static class Phonemes
         };
 
         /// <summary>
-        /// The English phoneme /oy/ as in ⟨noise⟩.
+        /// The English phoneme /ɔɪ/ as in ⟨noise⟩.
         /// </summary>
         public static readonly Phoneme oy = new()
         {
@@ -593,7 +601,7 @@ public static class Phonemes
         };
 
         /// <summary>
-        /// The English phoneme /ow/ as in ⟨out⟩.
+        /// The English phoneme /aʊ/ as in ⟨out⟩.
         /// </summary>
         public static readonly Phoneme ow = new()
         {
@@ -606,7 +614,7 @@ public static class Phonemes
         // Vowels - r-controlled
 
         /// <summary>
-        /// The English phoneme /ur/ as in ⟨word⟩ and ⟨nurse⟩.
+        /// The English phoneme /ɜː/ as in ⟨word⟩ and ⟨nurse⟩.
         /// </summary>
         public static readonly Phoneme ur = new()
         {
@@ -616,34 +624,35 @@ public static class Phonemes
             [
                 SpeechSound.ParseInvariant("ɜr"),
                 SpeechSound.ParseInvariant("ɜːr"),
-            ]
-        };
-
-        /// <summary>
-        /// The English phoneme /ar/ as in ⟨arm⟩. (See also <see cref="ah"/>.)
-        /// </summary>
-        /// <remarks>
-        /// The distinction between /ar/ ([ɑːr]) and /ah/ ([ɑː]) is subtle.
-        /// </remarks>
-        public static readonly Phoneme ar = new()
-        {
-            Language = LanguageCode2.English,
-            Abstraction = SpeechSound.ParseInvariant("ɑːr"), // distinguish from /ah/
-            Allophones =
-            [
-                SpeechSound.ParseInvariant("ɑr"),
-                SpeechSound.ParseInvariant("ɑː"),
                 SpeechSound.ParseInvariant("ɜ˞"),
             ]
         };
 
         /// <summary>
-        /// The English phoneme /or/ as in ⟨north⟩ and ⟨force⟩.
+        /// The English phoneme /ɑːr/ as in ⟨arm⟩. (See also <see cref="ah"/>.)
+        /// </summary>
+        /// <remarks>
+        /// The distinction between /ɑːr/ and /ɑː/ is subtle.
+        /// </remarks>
+        public static readonly Phoneme ar = new()
+        {
+            Language = LanguageCode2.English,
+            Abstraction = SpeechSound.ParseInvariant("ɑːr"), // distinguish from ah
+            Allophones =
+            [
+                SpeechSound.ParseInvariant("ɑr"),
+                SpeechSound.ParseInvariant("ɑː"),
+                SpeechSound.ParseInvariant("ɑ˞"),
+            ]
+        };
+
+        /// <summary>
+        /// The English phoneme /ɔːr/ as in ⟨north⟩ and ⟨force⟩.
         /// </summary>
         public static readonly Phoneme or = new()
         {
             Language = LanguageCode2.English,
-            Abstraction = SpeechSound.ParseInvariant("ɔːr"), // distinguish from /aw/
+            Abstraction = SpeechSound.ParseInvariant("ɔːr"), // distinguish from aw
             Allophones =
             [
                 SpeechSound.ParseInvariant("oʊr"),
@@ -651,7 +660,7 @@ public static class Phonemes
         };
 
         /// <summary>
-        /// The English phoneme /air/ as in ⟨hair⟩ and ⟨square⟩.
+        /// The English phoneme /ɛː/ as in ⟨hair⟩ and ⟨square⟩.
         /// </summary>
         public static readonly Phoneme air = new()
         {
@@ -671,7 +680,7 @@ public static class Phonemes
         };
 
         /// <summary>
-        /// The English phoneme /eer/ (or /ear/) as in ⟨here⟩ or ⟨ear⟩.
+        /// The English phoneme /ɪə/ (also respelled ear) as in ⟨here⟩ or ⟨ear⟩.
         /// </summary>
         public static readonly Phoneme eer = new()
         {
@@ -681,14 +690,13 @@ public static class Phonemes
             [
                 SpeechSound.ParseInvariant("iə"),
                 SpeechSound.ParseInvariant("ɪər"),
-                SpeechSound.ParseInvariant("ɪər"),
                 SpeechSound.ParseInvariant("ɪr"),
                 SpeechSound.ParseInvariant("iɹ"),
             ]
         };
 
         /// <summary>
-        /// The English phoneme /oor/ as in ⟨tour⟩.
+        /// The English phoneme /ʊər/ as in ⟨tour⟩.
         /// </summary>
         public static readonly Phoneme oor = new()
         {
@@ -698,7 +706,7 @@ public static class Phonemes
         };
 
         /// <summary>
-        /// The English phoneme /er/ as in ⟨butter⟩.
+        /// The English phoneme /ər/ as in ⟨butter⟩.
         /// </summary>
         public static readonly Phoneme er = new()
         {
@@ -711,7 +719,7 @@ public static class Phonemes
         // Vowels - other
 
         /// <summary>
-        /// The English phoneme /yoo/ as in ⟨view⟩.
+        /// The English phoneme /juː/ as in ⟨view⟩.
         /// </summary>
         public static readonly Phoneme yoo = new()
         {

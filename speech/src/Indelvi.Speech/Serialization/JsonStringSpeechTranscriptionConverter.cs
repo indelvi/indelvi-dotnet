@@ -1,7 +1,6 @@
 // Licensed to Indelvi under one or more agreements.
 // Indelvi licenses this file to you under the MIT license.
 
-using Axiotypic.Values.Primitives;
 using Axiotypic.Values.Primitives.Text.Json.Serialization;
 
 namespace Indelvi.Speech.Serialization;
@@ -20,6 +19,6 @@ public class JsonStringSpeechTranscriptionConverter : SpanParsableCharWritingJso
     /// <inheritdoc/>
     protected override int GetMaxCharCountToWrite(SpeechTranscription value)
     {
-        return ((ISpanFormattableCharCountProvider)value).GetCharCount(null, null);
+        return value.CharCount;
     }
 }

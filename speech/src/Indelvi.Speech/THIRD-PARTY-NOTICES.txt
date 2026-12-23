@@ -20,5 +20,4 @@ Licensed under the Creative Commons Attribution 4.0 International License:
 https://creativecommons.org/licenses/by/4.0/
 
 Changes: the strict and valid IPA character sets, and the names and descriptions of their characters,
-were rewritten as C# constants, sets and documentation. The strict set also has alternative arrows
-for global rise and global fall.
+were rewritten as C# constants, sets and documentation.

@@ -43,13 +43,13 @@ var ignoreMarks = SpeechSymbolSequenceComparison.ConsonantsAndVowels;
 Console.WriteLine(kitten.Symbols.Equals("kɪtən", ignoreMarks)); // True
 ```
 
-`GetInitialSound` joins two vowels into a diphthong. It joins consonants only in an affricate: `tʃ`, `dʒ`, or a
-plosive and a fricative with a tie bar, such as `t͡s`.
+`GetInitialSound` joins two vowels into a diphthong. It joins consonants only in `tʃ` and `dʒ`, or when a tie bar joins
+them, as in `t͡s` and `k͡p`.
 
 ## Accepted characters
 
-The types accept the 161 characters in `SpeechSymbol.StrictIpa`, which gives each symbol one encoding.
-Two rules can surprise you:
+Parsing accepts the 161 characters in `SpeechSymbol.StrictIpa`. The set gives each symbol one encoding, except that
+global rise and global fall have two arrows each. Three rules can surprise you:
 
 - **The letter g.** IPA uses `ɡ` (U+0261), not the `g` on a keyboard (U+0067), so parsing `g` fails.
   To accept `g`, `'` and `!` from a keyboard, convert each character with `SpeechSymbol.TryCreate` and
@@ -58,11 +58,13 @@ Two rules can surprise you:
   and a combining tilde, and is written that way. .NET cannot split characters in
   [invariant globalization mode](https://learn.microsoft.com/dotnet/core/runtime-config/globalization#invariant-mode),
   which its Alpine container images turn on, so parsing `ĩ` fails there. Text that is already split works
-  everywhere.
+  everywhere. `é` fails everywhere, because the set writes a high tone as `˦` and not as an accent.
+- **Characters that join two symbols.** `ɚ`, `ɝ`, `ɫ`, `ʧ` and `ʤ` are not in the set. Write `ə˞`, `ɜ˞`, `l̴`, `t͡ʃ`
+  and `d͡ʒ`.
 
 ## Store and serialize
 
-Sequences, sounds and transcriptions are JSON strings. `ToString` returns the same text, for a database
+Symbols, sequences, sounds and transcriptions are JSON strings. `ToString` returns the same text, for a database
 column. Applications store this text, so later versions will keep it the same.
 
 ```csharp
@@ -73,7 +75,11 @@ var json = JsonSerializer.Serialize(Phonemes.English.p);
 // {"language":"en","abstraction":"p","allophones":["p\u02B0"]}
 ```
 
-`SpeechSymbol` has no JSON converter. Serialize a sequence or a sound instead.
+Do not serialize these values, because they do not come back from JSON:
+
+- **An empty `SpeechSymbol` or `SpeechSound`, or a symbol outside `SpeechSymbol.StrictIpa`.** Reading its text throws a
+  `JsonException`.
+- **A transcription without delimiters that starts or ends with a space.** It reads back without that space.
 
 ## Store with EF Core
 
@@ -118,8 +124,42 @@ internal sealed class PronunciationContext(DbContextOptions<PronunciationContext
 ```
 
 A list needs the value comparer. Without one, EF Core compares the list by reference and does not save a change made
-inside it. The converters throw `InvalidOperationException` for stored text that is not valid. For a missing sound or
-transcription, use a nullable property and column.
+inside it.
+
+The converters throw `InvalidOperationException` for stored text that is not valid. They also throw it for a value whose
+text they could not read again: an empty sound, or a symbol outside `SpeechSymbol.StrictIpa`. `SaveChanges` then throws
+a `DbUpdateException` that holds it, and saves nothing. For a missing sound or transcription, use a nullable property
+and column.
+
+EF Core also converts the values in a query, so a query that compares with `SpeechSound.Empty` throws too. A row can
+still hold an empty sound, because an earlier version could save one and a migration that adds a required column puts
+`''` in every row. Find and change such rows with SQL. This example is for SQLite:
+
+```csharp
+var replacement = "k"; // the sound that is right for these rows
+context.Database.ExecuteSql($"UPDATE Words SET Initial = {replacement} WHERE Initial = ''");
+```
+
+Write `NULL` instead only where both the property and the column are nullable. On SQL Server, use
+`WHERE DATALENGTH(Initial) = 0`. SQL Server
+[ignores trailing spaces](https://learn.microsoft.com/sql/t-sql/language-elements/string-comparison-assignment#remarks)
+when it compares strings, so `Initial = ''` also finds a space, which is the valid sound `SpeechSymbol.WordBreak`.
+
+Parsing ignores spaces around a transcription. One without delimiters that starts or ends with a space, which only code
+can create, is therefore read back without that space.
+
+A [compiled model](https://learn.microsoft.com/ef/core/performance/advanced-performance-topics#compiled-models) needs
+one more setting. EF Core converts each property's sentinel (the value it treats as unset) when it generates the model,
+and the sentinel of a `SpeechSound` property is the empty sound. For a property that is not nullable and that the
+application always writes, choose any other sound:
+
+```csharp
+word.Property(w => w.Initial).HasConversion(SpeechSoundToStringConverter.Default)
+    .HasSentinel(SpeechSound.VoicelessBilabialPlosive);
+```
+
+Do this only when the database does not generate a default for the column. Otherwise EF Core could omit a real sound
+that equals the sentinel.
 
 The text holds characters outside ASCII, so the column must hold Unicode, as EF Core's string columns do by default.
 

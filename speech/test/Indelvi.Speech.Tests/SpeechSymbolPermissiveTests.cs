@@ -62,5 +62,23 @@ public sealed class SpeechSymbolPermissiveTests
 
         Assert.True(SpeechSymbol.TryCreate('!', SpeechSymbolComparison.Permissive, out var click));
         Assert.Equal(SpeechSymbol.VoicelessPostalveolarClick, click);
+
+        Assert.False(SpeechSymbol.TryCreate('?', SpeechSymbolComparison.Permissive, out var unknown));
+        Assert.Equal(default, unknown);
+    }
+
+    [Fact]
+    public void Equals_EquivalentCharacters_IsSymmetricForPermissive()
+    {
+        var strict = SpeechSymbol.VoicedVelarPlosive;
+        var alternate = SpeechSymbol.VoicedVelarPlosiveAlt;
+
+        Assert.True(strict.Equals(alternate.Value, SpeechSymbolComparison.Permissive));
+        Assert.True(alternate.Equals(strict.Value, SpeechSymbolComparison.Permissive));
+        Assert.False(strict.Equals(alternate.Value));
+        Assert.False(alternate.Equals(strict.Value));
+        Assert.True(SpeechSymbol.Ejective.Equals('\'', SpeechSymbolComparison.Permissive));
+        Assert.True(SpeechSymbol.VoicelessPostalveolarClick.Equals('!', SpeechSymbolComparison.Permissive));
+        Assert.False(strict.Equals('k', SpeechSymbolComparison.Permissive));
     }
 }
