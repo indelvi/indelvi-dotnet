@@ -138,8 +138,9 @@ public sealed class ObservationTests
             new Measure<YesNo>(uri, MeasurementLevel.Nominal, "Present", "Is present"));
         _ = Assert.Throws<NotSupportedException>(() =>
             new Measure<Proportion>(MeasureId.FromUri(uri), uri, MeasurementLevel.Ratio, "Share", "Share", 0, "1"));
-        _ = Assert.Throws<NotSupportedException>(() =>
+        var parameterized = Assert.Throws<NotSupportedException>(() =>
             new Measure<Count, TestParameter>(uri, MeasurementLevel.Absolute, "Count", "Counted"));
+        Assert.EndsWith(" Use one of Binary, BehaviorFrequency, SpeechClarity, Completeness.", parameterized.Message, StringComparison.Ordinal);
         _ = Assert.Throws<NotSupportedException>(() => new Observation<YesNo>(
             ObservationId.FromInt64(1), s_time, null, MeasureId.FromUri(uri), YesNo.Yes));
         _ = Assert.Throws<NotSupportedException>(() => new Observation<Count, TestParameter>(
