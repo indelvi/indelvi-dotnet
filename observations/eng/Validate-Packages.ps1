@@ -95,6 +95,7 @@ try {
       Assert-CandidateVersion -Id $id -Version $version -Baseline $baseline -Tags $tags -Published $Published
     }
   }
+  Assert-PackageBaseline -Packages $packages -Version $version -Tags $tags
 
   # Isolate each run so an earlier build cannot supply a missing package.
   $work = Join-Path $root "artifacts/observations/$([IO.Path]::GetRandomFileName())"
@@ -119,6 +120,7 @@ try {
   foreach ($package in $packages) {
     $id = $package.Include
     $revision = Get-BaselineCommit $package
+    # Assert-PackageBaseline has reported each package without a baseline.
     if (!$revision) { continue }
     $baseline = $package.GetAttribute('BaselineVersion')
     if (!$sources.ContainsKey($revision)) {
