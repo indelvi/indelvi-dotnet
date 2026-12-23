@@ -66,6 +66,13 @@ Assert-Rejection {
   Assert-CandidateVersion -Id $id -Version '1.1' -Baseline '1.1.0.0+published'
 } '*must advance*'
 
+$consumers = @(Get-Item "$PSScriptRoot/../test/PackageConsumers/*/*.*proj").BaseName
+Assert-ConsumerSet $consumers
+foreach ($name in $consumers) {
+  Assert-Rejection { Assert-ConsumerSet @($consumers -ne $name) } "*missing $name.*"
+}
+Assert-Rejection { Assert-ConsumerSet ($consumers + 'Other.Tests') } '*unknown Other.Tests.*'
+
 $versions = @{ $id = $next; "$id.Abstractions" = $prior }
 $libraries = @{ "$id/$next" = @{ type = 'package' }; "$id.Abstractions/$prior" = @{ type = 'package' } }
 $recording = { Assert-ConsumerGraph -Libraries $libraries -Consumer 'Recording.Tests' -Versions $versions }

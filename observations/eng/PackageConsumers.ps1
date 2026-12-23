@@ -25,8 +25,7 @@ function Restore-Project {
   Invoke-DotNet restore $Project --configfile $ConfigFile --verbosity quiet @Options
 }
 
-# Every release includes every package, so each run exercises all the consumers. Assert-ConsumerGraph rejects one
-# that has no dependency contract.
+# Every release includes every package, so each run exercises all the consumers.
 function Invoke-ConsumerTest {
   param(
     [string] $Work, [string] $ConfigFile,
@@ -35,7 +34,10 @@ function Invoke-ConsumerTest {
   $build = Join-Path $work 'consumers'
   $consumers = Join-Path $PSScriptRoot '../test/PackageConsumers'
   $verified = @{}
-  foreach ($file in Get-Item "$consumers/*/*.*proj") {
+  $files = @(Get-Item "$consumers/*/*.*proj")
+  Assert-ConsumerSet $files.BaseName
+  $contracts = Get-ConsumerContract
+  foreach ($file in $files) {
     $app = $file.BaseName
     $project = $file.FullName
     Restore-Project -Project $project -ConfigFile $ConfigFile -Options @(
@@ -59,7 +61,7 @@ function Invoke-ConsumerTest {
     $publish = @('publish', $project, '-c', 'Release', '--no-restore', '--artifacts-path', $build,
                  '-o', $output, '--verbosity', 'quiet')
     Invoke-DotNet @publish
-    if ($app -in @('Recording.Tests', 'Exchange.Tests', 'Speech.Tests', 'Language.Tests')) {
+    if ($contracts[$app].Trimmed) {
       $executable = if ($IsWindows) { "$output/$app.exe" } else { "$output/$app" }
       & $executable
       if ($LASTEXITCODE) { throw "Trimmed consumer $app failed." }
