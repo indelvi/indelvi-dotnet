@@ -1,4 +1,10 @@
 <Solution>
+  <Folder Name="/Language/">
+    <Project Path="language/src/Indelvi.Language.Observations/Indelvi.Language.Observations.csproj" />
+    <Project Path="language/src/Indelvi.Language/Indelvi.Language.csproj" />
+    <Project Path="language/test/Indelvi.Language.Observations.Tests/Indelvi.Language.Observations.Tests.csproj" />
+    <Project Path="language/test/Indelvi.Language.Tests/Indelvi.Language.Tests.csproj" />
+  </Folder>
   <Folder Name="/Observations/">
     <Project Path="observations/src/Indelvi.Observations.Abstractions/Indelvi.Observations.Abstractions.csproj" />
     <Project Path="observations/src/Indelvi.Observations.EntityFrameworkCore/Indelvi.Observations.EntityFrameworkCore.csproj" />
@@ -13,7 +19,9 @@
     <Project Path="observations/test/Indelvi.Observations.Tests/Indelvi.Observations.Tests.csproj" />
   </Folder>
   <Folder Name="/Speech/">
+    <Project Path="speech/src/Indelvi.Speech.EntityFrameworkCore/Indelvi.Speech.EntityFrameworkCore.csproj" />
     <Project Path="speech/src/Indelvi.Speech/Indelvi.Speech.csproj" />
+    <Project Path="speech/test/Indelvi.Speech.EntityFrameworkCore.Tests/Indelvi.Speech.EntityFrameworkCore.Tests.csproj" />
     <Project Path="speech/test/Indelvi.Speech.Tests/Indelvi.Speech.Tests.csproj" />
   </Folder>
 </Solution>

@@ -79,9 +79,11 @@ another value type, such as `YesNo` or `Proportion`, throws `NotSupportedExcepti
 To distinguish individual items within a measure, implement `IObservationParameter` and use
 `ObservationShape.Create<TValue, TParam>` with the measure type that names the value and the
 kind of item, such as `MeasureType.SpeechClarityWord`. Ratings and binary answers each have
-one for a speech sound, a word, a sentence and a checklist item. `MeasureType` is a closed
-set, because stored JSON holds its number. `Create` rejects a number without a name, and a
-measure type for another value or for no parameter. Add the shape with `WithShapes`.
+one for a speech sound, a word, a sentence and a checklist item.
+[`Indelvi.Language.Observations`](https://github.com/indelvi/indelvi-dotnet/blob/main/language/README.md)
+has a ready-made shape for each. `MeasureType` is a closed set, because stored JSON holds its
+number. `Create` rejects a number without a name, and a measure type for another value or for
+no parameter. Add the shape with `WithShapes`.
 Call `CreateJsonOptions` on the resulting registry with your resolver. If you generate
 JSON metadata at build time, include both derived types in the context, pass that context
 to `CreateJsonOptions` and serialize through the returned options.

@@ -172,11 +172,15 @@ function Assert-ConsumerGraph {
       $forbidden = '^Microsoft\.EntityFrameworkCore'
     }
     'Persistence.Tests' {
-      $expected += 'Indelvi.Observations.EntityFrameworkCore'
+      $expected += 'Indelvi.Observations.EntityFrameworkCore', 'Indelvi.Speech', 'Indelvi.Speech.EntityFrameworkCore'
       $forbidden = '^(FSharp\.Core|Axiotypic\.(Observations|Measurements|Numerics))'
     }
     'Speech.Tests' {
       $expected += 'Indelvi.Speech'
+      $forbidden = '^(FSharp\.Core|Microsoft\.EntityFrameworkCore|Axiotypic\.(Observations|Measurements|Numerics))'
+    }
+    'Language.Tests' {
+      $expected += 'Indelvi.Observations', 'Indelvi.Speech', 'Indelvi.Language', 'Indelvi.Language.Observations'
       $forbidden = '^(FSharp\.Core|Microsoft\.EntityFrameworkCore|Axiotypic\.(Observations|Measurements|Numerics))'
     }
     default { throw "Unknown consumer $Consumer." }

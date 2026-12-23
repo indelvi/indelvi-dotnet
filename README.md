@@ -10,7 +10,8 @@ Indelvi licenses the code under the [MIT license](LICENSE).
 | Directory | Family |
 | --- | --- |
 | [Observations](observations/README.md) | Measures, observation values, identifiers, JSON support, Axiotypic exchange and optional Numerics and EF Core adapters |
-| [Speech](speech/README.md) | International Phonetic Alphabet symbols, speech sounds, transcriptions and English phonemes |
+| [Speech](speech/README.md) | International Phonetic Alphabet symbols, speech sounds, transcriptions, English phonemes and an optional EF Core adapter |
+| [Language](language/README.md) | Identifiers and labels for words, sentences, checklist items and signs, and shapes for observations about them |
 
 See the [Observations packages](docs/measurement-plan.md#package-decisions)
 for their dependencies. The [API guide](docs/observations.md)

@@ -1,0 +1,108 @@
+// Licensed to Indelvi under one or more agreements.
+// Indelvi licenses this file to you under the MIT license.
+
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.ChangeTracking;
+
+namespace Indelvi.Speech.EntityFrameworkCore.Tests;
+
+public sealed class PersistenceTests
+{
+    [Fact]
+    public void ReadsTheStoredValuesAndQueriesByThem()
+    {
+        using var context = new PronunciationContext();
+        context.Database.OpenConnection();
+        _ = context.Database.EnsureCreated();
+
+        var kitten = Parse("/\u02C8k\u026At\u0259n/");
+        _ = context.Add(new Pronunciation
+        {
+            Id = 1,
+            Initial = SpeechSound.VoicelessVelarPlosive,
+            Preferred = kitten,
+            Alternatives = [Parse("[\u02C8k\u02B0\u026At\u0259n]")]
+        });
+        _ = context.SaveChanges();
+        context.ChangeTracker.Clear();
+
+        var stored = context.Set<Pronunciation>().Single(row =>
+            row.Initial == SpeechSound.VoicelessVelarPlosive && row.Preferred == kitten);
+        Assert.Equal([Parse("[\u02C8k\u02B0\u026At\u0259n]")], stored.Alternatives);
+
+        var columns = context.Database.SqlQuery<string>(
+            $"SELECT Initial || ' ' || Preferred || ' ' || Alternatives AS Value FROM Pronunciations").Single();
+        Assert.Equal("k /\u02C8k\u026At\u0259n/ [\"[\u02C8k\u02B0\u026At\u0259n]\"]", columns);
+    }
+
+    [Fact]
+    public void SavesAChangeInsideAListThatHasAComparer()
+    {
+        using var context = new PronunciationContext();
+        context.Database.OpenConnection();
+        _ = context.Database.EnsureCreated();
+
+        var row = new Pronunciation { Id = 1, Initial = SpeechSound.VoicelessVelarPlosive, Preferred = Parse("/k/") };
+        _ = context.Add(row);
+        _ = context.SaveChanges();
+
+        row.Alternatives.Add(Parse("[k]"));
+        _ = context.SaveChanges();
+        context.ChangeTracker.Clear();
+
+        Assert.Equal([Parse("[k]")], context.Set<Pronunciation>().Single().Alternatives);
+    }
+
+    [Theory]
+    [InlineData("g", "/k/", "[]", nameof(SpeechSound))]
+    [InlineData("k", "/g/", "[]", nameof(SpeechTranscription))]
+    [InlineData("k", "/k/", "[\"/g/\"]", "JSON array")]
+    public void RejectsInvalidRows(string initial, string preferred, string alternatives, string message)
+    {
+        using var context = new PronunciationContext();
+        context.Database.OpenConnection();
+        _ = context.Database.EnsureCreated();
+        _ = context.Database.ExecuteSql($"""
+            INSERT INTO Pronunciations (Id, Initial, Preferred, Alternatives)
+            VALUES (1, {initial}, {preferred}, {alternatives})
+            """);
+
+        var error = Assert.Throws<InvalidOperationException>(() => context.Set<Pronunciation>().Single());
+        Assert.Contains(message, error.Message, StringComparison.Ordinal);
+    }
+
+    private static SpeechTranscription Parse(string text)
+    {
+        return SpeechTranscription.Parse(text, CultureInfo.InvariantCulture);
+    }
+
+    private sealed class Pronunciation
+    {
+        public int Id { get; init; }
+        public SpeechSound Initial { get; init; }
+        public SpeechTranscription Preferred { get; init; }
+        public IList<SpeechTranscription> Alternatives { get; init; } = [];
+    }
+
+    private sealed class PronunciationContext : DbContext
+    {
+        protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
+        {
+            _ = optionsBuilder.UseSqlite("Data Source=:memory:");
+        }
+
+        protected override void OnModelCreating(ModelBuilder modelBuilder)
+        {
+            var pronunciation = modelBuilder.Entity<Pronunciation>();
+            _ = pronunciation.ToTable("Pronunciations");
+            _ = pronunciation.Property(p => p.Initial).HasConversion(SpeechSoundToStringConverter.Default);
+            _ = pronunciation.Property(p => p.Preferred).HasConversion(SpeechTranscriptionToStringConverter.Default);
+            _ = pronunciation.Property(p => p.Alternatives).HasConversion(
+                SpeechTranscriptionListToJsonStringConverter.Default,
+                new ValueComparer<IList<SpeechTranscription>>(
+                    (left, right) => left == right || (left != null && right != null && left.SequenceEqual(right)),
+                    list => list.Aggregate(0, (hash, value) => HashCode.Combine(hash, value)),
+                    list => list.ToList()));
+        }
+    }
+}

@@ -49,6 +49,7 @@ try {
   $values = @('Axiotypic.Values', 'Axiotypic.Values.Primitives', 'CommunityToolkit.Diagnostics',
               'CommunityToolkit.HighPerformance', 'System.IO.Hashing')
   $exchange = @('Axiotypic.Measurements', 'Axiotypic.Observations')
+  $text = @('Axiotypic.Collections', 'Axiotypic.Globalization')
   $dependencies = @{
     "$core.Abstractions" = $values
     $core = $values + "$core.Abstractions"
@@ -56,9 +57,13 @@ try {
     "$core.EntityFrameworkCore" = $values + "$core.Abstractions" + 'Microsoft.EntityFrameworkCore'
     "$core.Numerics" = $values + $exchange + "$core.Exchange" + 'Axiotypic.Measurements.Numerics' +
                         'Axiotypic.Numerics' + 'Axiotypic.Collections' + 'System.Numerics.Tensors'
-    'Indelvi.Speech' = $values + "$core.Abstractions" + 'Axiotypic.Collections' + 'Axiotypic.Globalization'
+    'Indelvi.Speech' = $values + $text + "$core.Abstractions"
+    'Indelvi.Speech.EntityFrameworkCore' = $values + $text + 'Indelvi.Speech' + 'Microsoft.EntityFrameworkCore'
+    'Indelvi.Language' = $values + $text + "$core.Abstractions" + 'Axiotypic.Language.Annotations'
+    'Indelvi.Language.Observations' = $values + $text + $core + 'Indelvi.Speech' + 'Indelvi.Language' +
+                                      'Axiotypic.Language.Annotations'
   }
-  $families = @('observations', 'speech')
+  $families = @('observations', 'speech', 'language')
   $projects = @{}
   foreach ($family in $families) {
     foreach ($file in Get-ChildItem "$family/src/*/*.csproj") {

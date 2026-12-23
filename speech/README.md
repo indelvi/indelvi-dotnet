@@ -2,11 +2,17 @@
 
 Symbols, sounds and transcriptions in the International Phonetic Alphabet (IPA), and the phonemes of English.
 
-`Indelvi.Speech` targets .NET 11. It has the same version as Indelvi's other packages and is released with them to
+Both packages target .NET 11. They have the same version as Indelvi's other packages and are released with them to
 Indelvi's public feed, `https://f.feedz.io/indelvi/indelvi-dotnet/nuget/index.json`, which needs no
-credentials. Its Axiotypic dependencies come from Axiotypic's public feed,
-`https://f.feedz.io/axiotypic/axiotypic-dotnet/nuget/index.json`. It also depends on
-`Indelvi.Observations.Abstractions`, so that an observation can record a sound.
+credentials. Their Axiotypic dependencies come from Axiotypic's public feed,
+`https://f.feedz.io/axiotypic/axiotypic-dotnet/nuget/index.json`.
+
+| Package | When to use it |
+| --- | --- |
+| `Indelvi.Speech` | Read, compare and store sounds and transcriptions. Depends on `Indelvi.Observations.Abstractions`, so that an observation can record a sound. |
+| `Indelvi.Speech.EntityFrameworkCore` | Map sounds and transcriptions to database columns with EF Core. |
+
+`Indelvi.Speech` has these types:
 
 | Type | What it holds |
 | --- | --- |
@@ -68,6 +74,54 @@ var json = JsonSerializer.Serialize(Phonemes.English.p);
 ```
 
 `SpeechSymbol` has no JSON converter. Serialize a sequence or a sound instead.
+
+## Store with EF Core
+
+`Indelvi.Speech.EntityFrameworkCore` has a converter for each kind of column. Use each one's `Default` instance.
+
+| Converter | Column |
+| --- | --- |
+| `SpeechSoundToStringConverter` | The sound's text, such as `t͡ʃ` |
+| `SpeechTranscriptionToStringConverter` | The transcription with its delimiters, such as `/ˈkɪtən/` |
+| `SpeechTranscriptionListToJsonStringConverter` | A JSON array of transcriptions, such as `["/ˈkɪtən/","[ˈkʰɪtən]"]` |
+
+```csharp
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Indelvi.Speech;
+using Indelvi.Speech.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.ChangeTracking;
+
+internal sealed class Pronunciation
+{
+    public int Id { get; init; }
+    public SpeechTranscription Preferred { get; set; }
+    public IList<SpeechTranscription> Alternatives { get; init; } = [];
+}
+
+internal sealed class PronunciationContext(DbContextOptions<PronunciationContext> options) : DbContext(options)
+{
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        var pronunciation = modelBuilder.Entity<Pronunciation>();
+        pronunciation.Property(p => p.Preferred).HasConversion(SpeechTranscriptionToStringConverter.Default);
+        pronunciation.Property(p => p.Alternatives).HasConversion(
+            SpeechTranscriptionListToJsonStringConverter.Default,
+            new ValueComparer<IList<SpeechTranscription>>(
+                (left, right) => left == right || (left != null && right != null && left.SequenceEqual(right)),
+                list => list.Aggregate(0, (hash, value) => HashCode.Combine(hash, value)),
+                list => list.ToList()));
+    }
+}
+```
+
+A list needs the value comparer. Without one, EF Core compares the list by reference and does not save a change made
+inside it. The converters throw `InvalidOperationException` for stored text that is not valid. For a missing sound or
+transcription, use a nullable property and column.
+
+The text holds characters outside ASCII, so the column must hold Unicode, as EF Core's string columns do by default.
 
 ## Record an observation of a sound
 

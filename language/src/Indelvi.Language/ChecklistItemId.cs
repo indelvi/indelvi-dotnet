@@ -1,0 +1,244 @@
+// Licensed to Indelvi under one or more agreements.
+// Indelvi licenses this file to you under the MIT license.
+
+using System.Buffers;
+using System.Runtime.InteropServices;
+using System.Text;
+using System.Text.Json.Serialization;
+using Axiotypic.Values;
+using Axiotypic.Values.Primitives;
+using Axiotypic.Values.Primitives.Hashing;
+using Axiotypic.Values.Text.Json.Serialization;
+
+namespace Indelvi.Language;
+
+/// <summary>
+/// Identifies an item of a vocabulary checklist.
+/// </summary>
+/// <remarks>
+/// <para>
+/// <see cref="FromReference(Identifier)"/> derives the identifier from the item's public reference, so a program
+/// that has the reference needs no lookup.
+/// </para>
+/// <para>
+/// Keep an item's reference when its words or meanings are reorganized, because recorded observations hold the
+/// identifier. If the question itself changes, add a new item with its own reference.
+/// </para>
+/// <para>
+/// Two references can give the same identifier. Check that identifiers are unique when you publish a checklist.
+/// </para>
+/// </remarks>
+[EquatableValue]
+[JsonConverter(typeof(JsonUInt64ValueConverter<ChecklistItemId>))]
+[StructLayout(LayoutKind.Sequential)]
+public readonly partial struct ChecklistItemId
+    : IEquatableValue<ChecklistItemId, ulong>,
+      IUtf8SpanSerializable<ChecklistItemId>,
+      IRepeatableHash64
+{
+    /// <summary>
+    /// The maximum number of characters used to serialize a
+    /// <see cref="ChecklistItemId"/> value.
+    /// </summary>
+    public static int MaxSerializedCharLength => 16;
+
+    /// <summary>
+    /// The maximum number of bytes used to serialize a
+    /// <see cref="ChecklistItemId"/> value in UTF-8.
+    /// </summary>
+    public static int MaxSerializedByteLength => 16;
+
+    /// <summary>
+    /// Initializes a new <see cref="ChecklistItemId"/> from the given <see cref="ulong"/>.
+    /// </summary>
+    /// <param name="value">The id value.</param>
+    public ChecklistItemId(ulong value) : this(value, false)
+    {
+    }
+
+    /// <summary>
+    /// Returns <see langword="true"/> if <paramref name="value"/> is within the
+    /// range of valid <see cref="ChecklistItemId"/> values.
+    /// </summary>
+    public static bool IsValidValue(ulong value)
+    {
+        return value is <= LanguageIds.MaxIdValue and >= LanguageIds.MinIdValue;
+    }
+
+    /// <summary>
+    /// Returns <see langword="true"/> if <paramref name="value"/> is within the
+    /// range of valid <see cref="ChecklistItemId"/> values.
+    /// </summary>
+    public static bool IsValidValue(long value)
+    {
+        return value is <= ((long)LanguageIds.MaxIdValue) and >= ((long)LanguageIds.MinIdValue);
+    }
+
+    /// <summary>
+    /// Attempts to create a <see cref="ChecklistItemId"/> from a <see cref="long"/>.
+    /// </summary>
+    /// <param name="value">The id value.</param>
+    /// <param name="id">When this method returns, contains the resulting
+    /// <see cref="ChecklistItemId"/> if the conversion succeeded; otherwise the default value.</param>
+    /// <returns><see langword="true"/> if the value was within the valid range; otherwise <see langword="false"/>.</returns>
+    public static bool TryFromInt64(long value, out ChecklistItemId id)
+    {
+        if (IsValidValue(value))
+        {
+            id = new ChecklistItemId((ulong)value);
+            return true;
+        }
+        else
+        {
+            id = default;
+            return false;
+        }
+    }
+
+    /// <summary>
+    /// Creates a <see cref="ChecklistItemId"/> from a <see cref="long"/>.
+    /// </summary>
+    /// <param name="value">The id value.</param>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="value"/> is
+    /// outside the range of valid <see cref="ChecklistItemId"/> values.</exception>
+    public static ChecklistItemId FromInt64(long value)
+    {
+        if (!IsValidValue(value))
+        {
+            ThrowHelper.ThrowArgumentOutOfRangeException(nameof(value));
+        }
+
+        return new ChecklistItemId((ulong)value);
+    }
+
+    /// <summary>
+    /// Creates a <see cref="ChecklistItemId"/> from a <see cref="ulong"/>.
+    /// </summary>
+    /// <param name="value">The id value.</param>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="value"/> is
+    /// outside the range of valid <see cref="ChecklistItemId"/> values.</exception>
+    public static ChecklistItemId FromUInt64(ulong value)
+    {
+        if (!IsValidValue(value))
+        {
+            ThrowHelper.ThrowArgumentOutOfRangeException(nameof(value));
+        }
+
+        return new ChecklistItemId(value);
+    }
+
+    /// <summary>
+    /// Converts a <see cref="long"/> to a <see cref="ChecklistItemId"/>.
+    /// </summary>
+    public static explicit operator ChecklistItemId(long value)
+    {
+        return FromInt64(value);
+    }
+
+    /// <summary>
+    /// Returns the <see cref="long"/> representation of this id.
+    /// </summary>
+    public long ToInt64()
+    {
+        unchecked
+        {
+            return (long)_value;
+        }
+    }
+
+    /// <summary>
+    /// Returns the <see cref="ulong"/> representation of this id.
+    /// </summary>
+    public ulong ToUInt64()
+    {
+        return _value;
+    }
+
+    /// <summary>
+    /// Converts a <see cref="ChecklistItemId"/> to a <see cref="long"/>.
+    /// </summary>
+    public static implicit operator long(ChecklistItemId value)
+    {
+        return value.ToInt64();
+    }
+
+    /// <summary>
+    /// Returns a randomly-generated <see cref="ChecklistItemId"/>.
+    /// </summary>
+    public static ChecklistItemId GetRandomId()
+    {
+        return (ChecklistItemId)LanguageIds.GetRandomIdValue();
+    }
+
+    /// <summary>
+    /// Derives the id of the checklist item with the given public reference.
+    /// </summary>
+    /// <param name="reference">The item's public reference.</param>
+    /// <returns>A <see cref="ChecklistItemId"/> derived from the reference.</returns>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="reference"/> is empty.</exception>
+    public static ChecklistItemId FromReference(Identifier reference)
+    {
+        // An Identifier is ASCII, so its bytes are already its UTF-8 encoding and match what the
+        // char overload produces for the same reference.
+        return FromReferenceUtf8(reference.AsBytes());
+    }
+
+    /// <summary>
+    /// Derives the id of the checklist item with the given public reference.
+    /// </summary>
+    /// <param name="reference">The characters of the item's public reference.</param>
+    /// <returns>A <see cref="ChecklistItemId"/> derived from the reference.</returns>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="reference"/> is empty or
+    /// white space.</exception>
+    public static ChecklistItemId FromReference(ReadOnlySpan<char> reference)
+    {
+        if (reference.IsEmpty || reference.IsWhiteSpace())
+        {
+            ThrowHelper.ThrowArgumentOutOfRangeException(nameof(reference), "A reference must be provided.");
+        }
+
+        var length = Encoding.UTF8.GetByteCount(reference);
+
+        byte[]? rented = null;
+
+        try
+        {
+            var buffer = length > 256
+                ? (rented = ArrayPool<byte>.Shared.Rent(length))
+                : stackalloc byte[length];
+
+            var bytesWritten = Encoding.UTF8.GetBytes(reference, buffer);
+
+            return new ChecklistItemId(LanguageIds.GetHashedIdValue(buffer[..bytesWritten]));
+        }
+        finally
+        {
+            if (rented is not null)
+            {
+                ArrayPool<byte>.Shared.Return(rented);
+            }
+        }
+    }
+
+    /// <summary>
+    /// Derives the id of the checklist item with the given UTF-8-encoded public reference.
+    /// </summary>
+    /// <param name="referenceUtf8">The UTF-8-encoded bytes of the item's public reference.</param>
+    /// <returns>A <see cref="ChecklistItemId"/> derived from the reference.</returns>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="referenceUtf8"/> is empty.</exception>
+    public static ChecklistItemId FromReferenceUtf8(ReadOnlySpan<byte> referenceUtf8)
+    {
+        if (referenceUtf8.IsEmpty)
+        {
+            ThrowHelper.ThrowArgumentOutOfRangeException(nameof(referenceUtf8), "A reference must be provided.");
+        }
+
+        return new ChecklistItemId(LanguageIds.GetHashedIdValue(referenceUtf8));
+    }
+
+    /// <inheritdoc/>
+    public ulong GetRepeatableHashCode()
+    {
+        return RepeatableHash64Provider.Default.GetRepeatableHashCode(_value);
+    }
+}

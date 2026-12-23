@@ -232,7 +232,7 @@ name it as `BaselineVersion`. After each release, a follow-up pull request moves
 baseline to the new version, as [versioning and releases](versioning.md#publish-a-release)
 describes. The validator also checks each current package's version,
 dependencies, target framework, assembly, XML documentation, license, README,
-symbols and repository commit.
+symbols and repository commit. A package that no release includes yet has no baseline.
 
 The [consumer projects](../observations/test/PackageConsumers) first run against the
 current packages. When the version still matches a baseline, between a release and
@@ -246,7 +246,9 @@ package files with the selected builds before running the consumers.
 | Recording | Fully trimmed C# executable with reflection-based JSON disabled, a legacy zero and a recorded answer, without the Axiotypic measurement and observation packages, Numerics, F# or EF Core |
 | Exchange | Fully trimmed C# executable with reflection-based JSON disabled, exact conversion and exchange of a legacy zero, without Numerics, F# or EF Core |
 | Analysis | F# measured input and mean, cohort selection and retransmission handling through the Numerics package |
-| Persistence | EF Core converters with in-memory SQLite, without the recording or Numerics packages |
+| Persistence | EF Core converters for observations and speech with in-memory SQLite, without the recording or Numerics packages |
+| Speech | Fully trimmed C# executable with reflection-based JSON disabled, transcriptions and stored sounds, without the recording package or EF Core |
+| Language | Fully trimmed C# executable with reflection-based JSON disabled, a derived word identifier and observations of a sound, word, sentence and checklist item, without Numerics or EF Core |
 
 For a disconnected rehearsal, run `./observations/eng/Validate-Packages.ps1 -Offline`.
 The local NuGet cache must already contain the third-party dependencies of every
