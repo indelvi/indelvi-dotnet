@@ -43,8 +43,8 @@ var ignoreMarks = SpeechSymbolSequenceComparison.ConsonantsAndVowels;
 Console.WriteLine(kitten.Symbols.Equals("kɪtən", ignoreMarks)); // True
 ```
 
-`GetInitialSound` joins two vowels into a diphthong. It joins consonants only in an affricate: `tʃ`, `dʒ`, or a
-plosive and a fricative with a tie bar, such as `t͡s`.
+`GetInitialSound` joins two vowels into a diphthong. It joins consonants only in `tʃ` and `dʒ`, or when a tie bar joins
+them, as in `t͡s` and `k͡p`.
 
 ## Accepted characters
 

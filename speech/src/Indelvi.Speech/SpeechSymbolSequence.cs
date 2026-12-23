@@ -143,10 +143,11 @@ public readonly struct SpeechSymbolSequence
     /// Returns the initial sound of this <see cref="SpeechSymbolSequence"/>.
     /// </summary>
     /// <remarks>
-    /// Two vowels in a row are one sound, a diphthong. Consonants are separate sounds, except for affricates:
-    /// <c>tʃ</c> and <c>dʒ</c>, and any plosive that a tie bar joins to a fricative, such as <c>t͡s</c>. Diacritics,
+    /// Two vowels in a row are one sound, a diphthong. Consonants are separate sounds, except for the affricates
+    /// <c>tʃ</c> and <c>dʒ</c>, and consonants that a tie bar joins, such as <c>t͡s</c> and <c>k͡p</c>. Diacritics,
     /// length, tones and the ejective mark, as in <c>kʼ</c>, stay with their sound. The result keeps the spelling
-    /// of the sequence, so <c>dʒ</c> and <c>d͡ʒ</c> give different values.
+    /// of the sequence, so <c>dʒ</c> and <c>d͡ʒ</c> give different values. It leaves out a tie bar that joins the
+    /// sound to nothing.
     /// </remarks>
     /// <exception cref="InvalidOperationException">The initial sound has more than
     /// <see cref="SpeechSound.MaxLength"/> symbols.</exception>
@@ -161,8 +162,7 @@ public readonly struct SpeechSymbolSequence
 
         Span<SpeechSymbol> buffer = stackalloc SpeechSymbol[SpeechSound.MaxLength];
         SpeechSoundType? type = null;
-        SpeechSymbol consonant = default;
-        var tied = false;
+        int? openTieBar = null; // where the buffer has a tie bar that has not joined a second letter yet
         var i = 0;
         var v = 0;
 
@@ -173,7 +173,6 @@ public readonly struct SpeechSymbolSequence
                 if (SpeechSymbol.IsConsonant(s))
                 {
                     type = SpeechSoundType.Consonant;
-                    consonant = s;
                 }
                 else if (SpeechSymbol.IsVowel(s))
                 {
@@ -191,22 +190,28 @@ public readonly struct SpeechSymbolSequence
             // consonant or vowel followed by tie-bar
             else if (s == SpeechSymbol.TieBar || s == SpeechSymbol.TieBarBelow)
             {
+                // a second tie bar in a row has no letter to join
+                if (openTieBar is not null)
+                {
+                    break;
+                }
+
+                openTieBar = i;
                 Append(buffer, ref i, s);
-                tied = true;
             }
             else if (type == SpeechSoundType.Consonant)
             {
-                // do not join consonants, except in an affricate
+                // do not join consonants, except with a tie bar or in tʃ and dʒ
                 if (ModifiesPrecedingConsonantVowel(s) || s == SpeechSymbol.Ejective)
                 {
                     Append(buffer, ref i, s);
                 }
                 else if ((s == 'ʃ' && buffer[i - 1] == 't')
                     || (s == 'ʒ' && buffer[i - 1] == 'd')
-                    || (tied && IsPlosive(consonant) && IsFricative(s)))
+                    || (openTieBar is not null && SpeechSymbol.IsConsonant(s)))
                 {
                     Append(buffer, ref i, s);
-                    consonant = s;
+                    openTieBar = null;
                 }
                 else
                 {
@@ -224,6 +229,7 @@ public readonly struct SpeechSymbolSequence
                     }
 
                     Append(buffer, ref i, s);
+                    openTieBar = null;
                     v++;
                 }
                 else if (ModifiesPrecedingConsonantVowel(s))
@@ -240,6 +246,12 @@ public readonly struct SpeechSymbolSequence
         if (type is null)
         {
             return SpeechSound.Empty;
+        }
+
+        if (openTieBar is int position)
+        {
+            buffer[(position + 1)..i].CopyTo(buffer[position..]);
+            i--;
         }
 
         return new(buffer[..i]);
@@ -267,21 +279,7 @@ public readonly struct SpeechSymbolSequence
                 || s == SpeechSymbol.HighTone
                 || s == SpeechSymbol.MidTone
                 || s == SpeechSymbol.LowTone
-                || s == SpeechSymbol.ExtraLowTone
-                || s == SpeechSymbol.TieBar;
-        }
-
-        static bool IsPlosive(SpeechSymbol s)
-        {
-            return s.Value is 'p' or 'b' or 't' or 'd' or 'ʈ' or 'ɖ' or 'c' or 'ɟ'
-                or 'k' or '\u0261' or 'q' or 'ɢ' or 'ʡ' or 'ʔ';
-        }
-
-        static bool IsFricative(SpeechSymbol s)
-        {
-            return s.Value is 'ɸ' or 'β' or 'f' or 'v' or 'θ' or 'ð' or 's' or 'z' or 'ɬ' or 'ɮ' or 'ʃ' or 'ʒ'
-                or 'ʂ' or 'ʐ' or 'ɕ' or 'ʑ' or '\u00E7' or 'ʝ' or 'x' or 'ɣ' or 'χ' or 'ʁ' or 'ħ' or 'ʕ' or 'ʜ' or 'ʢ'
-                or 'h' or 'ɦ' or 'ʍ' or 'ɧ';
+                || s == SpeechSymbol.ExtraLowTone;
         }
     }
 

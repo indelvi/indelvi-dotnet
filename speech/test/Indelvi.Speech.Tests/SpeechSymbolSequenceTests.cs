@@ -1,7 +1,6 @@
 // Licensed to Indelvi under one or more agreements.
 // Indelvi licenses this file to you under the MIT license.
 
-using System.Reflection;
 using System.Text.Json;
 
 namespace Indelvi.Speech;
@@ -79,7 +78,7 @@ public sealed class SpeechSymbolSequenceTests
     [InlineData("dzeɪ", "d")]
     [InlineData("t\u0361ʃɹiː", "t\u0361ʃ")]
     [InlineData("tʃʒiː", "tʃ")]
-    [InlineData("k\u0361pa", "k\u0361")]
+    [InlineData("kpa", "k")]
     public void GetInitialSound_OfOtherConsonants_IsTheFirst(string sequence, string expected)
     {
         var initialSound = SpeechSymbolSequence.ParseInvariant(sequence).GetInitialSound();
@@ -87,27 +86,51 @@ public sealed class SpeechSymbolSequenceTests
         Assert.Equal(SpeechSound.ParseInvariant(expected), initialSound);
     }
 
-    [Fact]
-    public void GetInitialSound_JoinsEveryPlosiveAndFricativeThatATieBarJoins()
+    [Theory]
+    [InlineData("k\u0361pa", "k\u0361p")]
+    [InlineData("k\u0361p\u02B0a", "k\u0361p\u02B0")]
+    [InlineData("\u0261\u0361bta", "\u0261\u0361b")]
+    [InlineData("\u014B\u0361ma", "\u014B\u0361m")]
+    [InlineData("m\u0361ba", "m\u0361b")]
+    [InlineData("\u014B\u0361m\u0361\u0261\u0361ba", "\u014B\u0361m\u0361\u0261\u0361b")]
+    [InlineData("k\u0361pt\u0361sa", "k\u0361p")]
+    [InlineData("k\u0361\u0325p\u0325a", "k\u0361\u0325p\u0325")]
+    [InlineData("a\u0361\u026At", "a\u0361\u026A")]
+    public void GetInitialSound_OfTiedLetters_JoinsThem(string sequence, string expected)
     {
-        var symbols = typeof(SpeechSymbol)
-            .GetFields(BindingFlags.Public | BindingFlags.Static)
-            .Where(field => field.FieldType == typeof(SpeechSymbol))
-            .Select(field => (field.Name, Symbol: (SpeechSymbol)field.GetValue(null)!))
-            .ToArray();
-        var plosives = symbols.Where(symbol => symbol.Name.EndsWith("Plosive", StringComparison.Ordinal)).ToArray();
-        var fricatives = symbols.Where(symbol => symbol.Name.EndsWith("Fricative", StringComparison.Ordinal)).ToArray();
+        var initialSound = SpeechSymbolSequence.ParseInvariant(sequence).GetInitialSound();
 
-        Assert.Equal(14, plosives.Length);
-        Assert.Equal(30, fricatives.Length);
+        Assert.Equal(SpeechSound.ParseInvariant(expected), initialSound);
+    }
 
-        foreach (var (plosiveName, plosive) in plosives)
+    [Theory]
+    [InlineData("k\u0361", "k")]
+    [InlineData("n\u0361a", "n")]
+    [InlineData("a\u0361n", "a")]
+    [InlineData("k\u0361\u02B0", "k\u02B0")]
+    [InlineData("k\u0361\u0361p", "k")]
+    [InlineData("k\u0361p\u0361a", "k\u0361p")]
+    [InlineData("a\u0361\u026A\u0361\u0259", "a\u0361\u026A")]
+    public void GetInitialSound_WithATieBarThatJoinsNothing_LeavesItOut(string sequence, string expected)
+    {
+        var initialSound = SpeechSymbolSequence.ParseInvariant(sequence).GetInitialSound();
+
+        Assert.Equal(SpeechSound.ParseInvariant(expected), initialSound);
+    }
+
+    [Fact]
+    public void GetInitialSound_JoinsEveryPairOfConsonantsThatATieBarJoins()
+    {
+        SpeechSymbol[] consonants = [.. SpeechSymbolSequence.ParseInvariant(
+            string.Concat(SpeechSymbol.Consonants.Select(consonant => (char)consonant)))];
+
+        foreach (var first in consonants)
         {
-            foreach (var (fricativeName, fricative) in fricatives)
+            foreach (var second in consonants)
             {
-                SpeechSymbolSequence word = [plosive, SpeechSymbol.TieBar, fricative, SpeechSymbol.OpenFrontUnrounded];
+                SpeechSymbolSequence word = [first, SpeechSymbol.TieBar, second, SpeechSymbol.OpenFrontUnrounded];
 
-                Assert.True(word[..3] == word.GetInitialSound(), $"{plosiveName} and {fricativeName}");
+                Assert.True(word[..3] == word.GetInitialSound(), $"{first} and {second}");
             }
         }
     }
