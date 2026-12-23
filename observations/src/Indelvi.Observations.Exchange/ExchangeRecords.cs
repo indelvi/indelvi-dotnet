@@ -33,9 +33,7 @@ internal sealed class ExchangeRecords
             return true;
         }
 
-        if (_first[key] is Shared.Observation<T> original && original.Definition.Id == row.Definition.Id &&
-            original.Context == context && original.Reason == row.Reason &&
-            (!row.HasValue || row.Value.Equals(original.Value)))
+        if (_first[key] is Shared.Observation<T> original && RecordedAnswer.IsSame(original, row))
         {
             return true;
         }

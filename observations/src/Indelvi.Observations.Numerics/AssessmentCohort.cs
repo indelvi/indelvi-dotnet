@@ -89,9 +89,7 @@ public sealed class AssessmentCohort<T> where T : notnull, IEquatable<T>
             if (context.SourceKey is { } source && context.RecordKey is { } record &&
                 !records.TryAdd((source, record), i))
             {
-                var previous = batch[records[(source, record)]];
-                if (previous.Context != context || previous.Reason != row.Reason ||
-                    (row.HasValue && !row.Value.Equals(previous.Value)))
+                if (!RecordedAnswer.IsSame(batch[records[(source, record)]], row))
                 {
                     throw new ArgumentException($"Conflicting retransmission at row {i}. Resolve it before analysis.", nameof(batch));
                 }
