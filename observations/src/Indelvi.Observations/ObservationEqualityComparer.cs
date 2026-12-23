@@ -33,13 +33,17 @@ public abstract class ObservationEqualityComparer<T> : EqualityComparer<T>
             }
 
             return x.MeasureId == y.MeasureId
-                && Equals(x.Parameter, y.Parameter);
+                && (x is Observation first && y is Observation second
+                    ? first.HasSameParameter(second)
+                    : Equals(x.Parameter, y.Parameter));
         }
 
         public override int GetHashCode(T obj)
         {
             ArgumentNullException.ThrowIfNull(obj);
-            return HashCode.Combine(obj.MeasureId, obj.Parameter);
+            return obj is Observation observation
+                ? observation.GetMeasurementKeyHashCode()
+                : HashCode.Combine(obj.MeasureId, obj.Parameter);
         }
     }
 }
