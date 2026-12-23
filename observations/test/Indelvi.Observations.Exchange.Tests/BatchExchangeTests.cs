@@ -99,6 +99,22 @@ public sealed class BatchExchangeTests
     }
 
     [Fact]
+    public void ExportNamesTheRowOfAnAnswerThatCannotBeExported()
+    {
+        var plain = Catalog().Resolve<SpeechClarity, byte>(s_independent.Id);
+        var targeted = Catalog().Resolve<SpeechClarity, TestParameter, byte>(s_word.Id);
+        var mismatch = Assert.Throws<AssessmentIssueException>(() => ObservationExchange.ExportBatch(plain,
+            [s_independent.CreateObservation(SpeechClarity.Clear), s_prompted.CreateObservation(SpeechClarity.Clear)], _ => s_expected));
+        Assert.Equal(AssessmentIssueCodes.MeasureMismatch, mismatch.Issue.Code);
+        Assert.EndsWith("at row 1.", mismatch.Issue.Message, StringComparison.Ordinal);
+
+        var target = Assert.Throws<AssessmentIssueException>(() => ObservationExchange.ExportBatch(targeted,
+            [s_word.CreateObservation(new TestParameter(ulong.MaxValue), SpeechClarity.Clear)], _ => s_expected));
+        Assert.Equal(AssessmentIssueCodes.InvalidTarget, target.Issue.Code);
+        Assert.EndsWith("at row 0.", target.Issue.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void TargetedBatchRejectsEveryCopyWhenTheSameRecordNamesDifferentTargets()
     {
         var handle = Catalog().Resolve<SpeechClarity, TestParameter, byte>(s_word.Id);

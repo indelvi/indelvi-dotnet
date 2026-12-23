@@ -10,7 +10,7 @@ public static partial class ObservationExchange
 {
     /// <summary>Exports a sequence of plain answers in order. The scope function receives the original index.</summary>
     /// <exception cref="AssessmentIssueException">An answer cannot be exported, or a source reuses a record key for
-    /// different answers (<see cref="AssessmentIssueCodes.RecordConflict"/>).</exception>
+    /// different answers (<see cref="AssessmentIssueCodes.RecordConflict"/>). The message names the row.</exception>
     public static Shared.ObservationBatch<TStored> ExportBatch<TValue, TStored>(
         RegisteredMeasure<TValue, TStored> handle, IEnumerable<Observation<TValue>> rows,
         Func<int, ExchangeScope> scopeForRow)
@@ -19,12 +19,13 @@ public static partial class ObservationExchange
         ArgumentNullException.ThrowIfNull(handle);
         ArgumentNullException.ThrowIfNull(rows);
         ArgumentNullException.ThrowIfNull(scopeForRow);
-        return ExportRows(handle.Variable, rows.Select((row, i) => Export(handle, row, scopeForRow(i))));
+        return ExportRows(handle.Variable, rows.Select((row, i) =>
+            TryExport(handle, row, scopeForRow(i), out var result, out var issue) ? result : throw AtRow(issue, i)));
     }
 
     /// <summary>Exports targeted answers without merging repeated attempts or changing their order.</summary>
     /// <exception cref="AssessmentIssueException">An answer cannot be exported, or a source reuses a record key for
-    /// different answers (<see cref="AssessmentIssueCodes.RecordConflict"/>).</exception>
+    /// different answers (<see cref="AssessmentIssueCodes.RecordConflict"/>). The message names the row.</exception>
     public static Shared.ObservationBatch<TStored> ExportBatch<TValue, TParam, TStored>(
         RegisteredMeasure<TValue, TParam, TStored> handle, IEnumerable<Observation<TValue, TParam>> rows,
         Func<int, ExchangeScope> scopeForRow)
@@ -34,7 +35,8 @@ public static partial class ObservationExchange
         ArgumentNullException.ThrowIfNull(handle);
         ArgumentNullException.ThrowIfNull(rows);
         ArgumentNullException.ThrowIfNull(scopeForRow);
-        return ExportRows(handle.Variable, rows.Select((row, i) => Export(handle, row, scopeForRow(i))));
+        return ExportRows(handle.Variable, rows.Select((row, i) =>
+            TryExport(handle, row, scopeForRow(i), out var result, out var issue) ? result : throw AtRow(issue, i)));
     }
 
     private static Shared.ObservationBatch<T> ExportRows<T>(VariableDefinition<T> variable,
@@ -46,12 +48,16 @@ public static partial class ObservationExchange
         {
             if (!records.TryAdd(batch[i]))
             {
-                var conflict = ExchangeRecords.Conflict();
-                throw new AssessmentIssueException(conflict with { Message = $"{conflict.Message} The conflict is at row {i}." });
+                throw AtRow(ExchangeRecords.Conflict(), i);
             }
         }
 
         return batch;
+    }
+
+    private static AssessmentIssueException AtRow(AssessmentIssue issue, int row)
+    {
+        return (issue with { Message = $"{issue.Message} The answer is at row {row}." }).ToException();
     }
 
     /// <summary>Checks a plain batch against an independent list of expected cases and sources.</summary>

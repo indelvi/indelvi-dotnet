@@ -224,9 +224,9 @@ original in `Validation`. For example, keep an interval (`UnrepresentableTime`) 
 response (`MissingResult`) in its original form. Investigate `ScopeMismatch`,
 `DefinitionConflict`, `ProcedureMismatch` or `InvalidTarget` before retrying.
 `Resolve`, `RecordQuantity`, `Export`, `Import` and `ExportBatch` throw
-`AssessmentIssueException` instead, an `ArgumentException` whose `Issue` is the issue
-that the `Try` method would report. Invalid registrations, such as a duration without a known duration
-unit, fail during setup.
+`AssessmentIssueException` instead, an `ArgumentException` whose `Issue` describes the
+fault. When `ExportBatch` rejects an answer, the message also names its row. Invalid
+registrations, such as a duration without a known duration unit, fail during setup.
 
 ### Batch and dataset exchange
 
