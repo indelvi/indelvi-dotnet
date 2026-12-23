@@ -66,6 +66,10 @@ when reading archives. They reject duplicate properties and a missing discrimina
 With your own options, set `AllowDuplicateProperties` to `false` to prevent a later value from
 overwriting an earlier one.
 
+A `GroundPoint` reads only from JSON that holds both coordinates. Version `0.3.0-preview.3` and
+earlier left out a zero coordinate when the options ignored default values, and read a missing one
+as zero. If you stored points with such options, add the missing zeros before you read them.
+
 An observation needs a valid measure identifier and a time on or after 1 January 2000 UTC.
 Use a named value for `Completeness` and `SpeechClarity`. Their default is invalid. An
 observation also refuses an uninitialized parameter that has no identifier, such as a default

@@ -2,10 +2,13 @@
   <PropertyGroup>
     <TargetFramework>$(LibraryTargetFrameworks)</TargetFramework>
     <GenerateProgramFile>false</GenerateProgramFile>
+    <!-- Test the language that a consumer gets. The preview version accepts calls that it rejects. -->
+    <LangVersion>latest</LangVersion>
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="BindingTests.fs" />
     <Compile Include="NumericsTests.fs" />
+    <Compile Include="ValueTests.fs" />
     <ProjectReference Include="../../src/Indelvi.Observations.Numerics/Indelvi.Observations.Numerics.csproj" />
     <PackageReference Include="Axiotypic.Numerics.FSharp" />
     <ProjectReference Include="../../src/Indelvi.Observations/Indelvi.Observations.csproj" />
