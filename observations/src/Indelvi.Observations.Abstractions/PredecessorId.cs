@@ -139,16 +139,14 @@ public readonly partial struct PredecessorId
         return (long)value._value;
     }
 
-#pragma warning disable CA5394 // This identifier is a lookup key. It grants no access.
     /// <summary>
     /// Returns a randomly generated <see cref="PredecessorId"/> in the inclusive range
     /// <see cref="MinIdValue"/> to <see cref="MaxIdValue"/>.
     /// </summary>
     public static PredecessorId GetRandomId()
     {
-        return (PredecessorId)(ulong)Random.Shared.NextInt64((long)MinIdValue, (long)MaxIdValue + 1);
+        return (PredecessorId)IdentifierValue.GetRandom(MinIdValue, MaxIdValue);
     }
-#pragma warning restore CA5394 // Do not use insecure randomness
 
     /// <summary>
     /// Derives a <see cref="PredecessorId"/> from the specified URI.
@@ -194,7 +192,7 @@ public readonly partial struct PredecessorId
         Span<byte> b = stackalloc byte[16];
         BinaryPrimitives.WriteUInt64LittleEndian(b, head.ToUInt64());
         BinaryPrimitives.WriteUInt64LittleEndian(b[8..], tail.ToUInt64());
-        return (PredecessorId)ObservationsHashedId.FromBytes(b, MinIdValue, MaxIdValue);
+        return (PredecessorId)IdentifierValue.FromBytes(MinIdValue, MaxIdValue, b);
     }
 
     private static void EnsureInitialized(MeasureId id, string argument)

@@ -1,13 +1,8 @@
 // Licensed to Indelvi under one or more agreements.
 // Indelvi licenses this file to you under the MIT license.
 
-using System.Buffers;
-using System.Buffers.Binary;
-using System.IO.Hashing;
-using System.Security.Cryptography;
 using System.Text;
 using Axiotypic.Globalization;
-using Axiotypic.Values.Primitives.Runtime.Helpers;
 using Indelvi.Observations;
 
 namespace Indelvi.Language;
@@ -84,45 +79,15 @@ public static class LanguageIds
         ReadOnlySpan<byte> second = default,
         ReadOnlySpan<byte> third = default)
     {
-        var length = checked(first.Length + Encoding.UTF8.GetByteCount(text) + second.Length + third.Length);
-
-        byte[]? rented = null;
-        var buffer = MemoryThresholds.CanStackalloc<byte>(length)
-            ? stackalloc byte[length]
-            : (rented = ArrayPool<byte>.Shared.Rent(length));
-
-        try
-        {
-            first.CopyTo(buffer);
-            var written = first.Length + Encoding.UTF8.GetBytes(text, buffer[first.Length..]);
-
-            second.CopyTo(buffer[written..]);
-            written += second.Length;
-
-            third.CopyTo(buffer[written..]);
-            written += third.Length;
-
-            return GetHashedIdValue(buffer[..written]);
-        }
-        finally
-        {
-            if (rented is not null)
-            {
-                ArrayPool<byte>.Shared.Return(rented);
-            }
-        }
+        return IdentifierValue.FromParts(MinIdValue, MaxIdValue, first, text, second, third);
     }
 
     /// <summary>
-    /// Hashes the bytes and scales the 64-bit result to the range of identifiers.
+    /// Derives an identifier from the bytes.
     /// </summary>
-    /// <remarks>
-    /// Applications store the identifiers derived here, and other programs repeat the calculation, so it must
-    /// not change. The range is much smaller than the hash, so two inputs can give the same identifier.
-    /// </remarks>
     internal static ulong GetHashedIdValue(ReadOnlySpan<byte> bytes)
     {
-        return MinIdValue + (ulong)(XxHash3.HashToUInt64(bytes) / (decimal)ulong.MaxValue * MaxRange);
+        return IdentifierValue.FromBytes(MinIdValue, MaxIdValue, bytes);
     }
 
     /// <summary>
@@ -142,19 +107,6 @@ public static class LanguageIds
 
     internal static ulong GetRandomIdValue()
     {
-        const ulong range = MaxRange + 1;
-        var limit = ulong.MaxValue - (ulong.MaxValue % range);
-
-        Span<byte> bytes = stackalloc byte[sizeof(ulong)];
-        ulong value;
-
-        do
-        {
-            RandomNumberGenerator.Fill(bytes);
-            value = BinaryPrimitives.ReadUInt64LittleEndian(bytes);
-        }
-        while (value >= limit);
-
-        return MinIdValue + (value % range);
+        return IdentifierValue.GetRandom(MinIdValue, MaxIdValue);
     }
 }
