@@ -178,7 +178,7 @@ jobs:
 
   release:
     name: Create the GitHub release
-    needs: [version, publish]
+    needs: [version, publish, verify]
     runs-on: ubuntu-latest
     permissions:
       contents: write
