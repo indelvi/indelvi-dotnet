@@ -158,6 +158,35 @@ public sealed class BatchExchangeTests
         Assert.Equal(3, Assert.Single(report.Rows, r => r.Imported is not null).RowIndex);
     }
 
+    // A file has its own instance of each definition. Comparing it for every row caused most of the allocation.
+    [Fact]
+    public void ImportComparesTheDefinitionOfAFileOnce()
+    {
+        const int count = 1000;
+        var catalog = Catalog();
+        var handle = catalog.Resolve<SpeechClarity, byte>(s_independent.Id);
+        var original = Shared.ObservationBatch.Create(handle.Variable, Enumerable.Range(1, count).Select(i =>
+            Shared.Observation.RecordStored(handle.Variable, Context(i.ToString(CultureInfo.InvariantCulture)), (byte)90)));
+        using var stream = new MemoryStream();
+        Shared.ObservationJson.WriteBatch(stream, original);
+        stream.Position = 0;
+        var restored = Shared.ObservationJson.ReadBatch<byte>(stream, VariableCatalogue.Create(Catalog().Variables.Resolve<byte>(s_rating)),
+            new Shared.ObservationJsonLimits((int)stream.Length, 12, count));
+        Assert.NotSame(original.Definition, restored.Definition);
+
+        long Allocated(Shared.ObservationBatch<byte> batch)
+        {
+            var before = GC.GetAllocatedBytesForCurrentThread();
+            var report = ObservationExchange.ImportBatch(handle, batch, _ => s_expected);
+            var bytes = GC.GetAllocatedBytesForCurrentThread() - before;
+            Assert.Equal(count, report.ImportedCount);
+            return bytes;
+        }
+
+        _ = Allocated(original);
+        Assert.InRange(Allocated(restored) - Allocated(original), long.MinValue, 100 * count);
+    }
+
     [Fact]
     public void DatasetChecksRecordIdentityAcrossDefinitionsAndBatchesAfterScopeValidation()
     {

@@ -92,7 +92,7 @@ public static partial class ObservationExchange
     {
         ArgumentNullException.ThrowIfNull(handle);
         result = null;
-        issue = Check(shared, expected, handle.Variable, handle.ProcedureKey, out var id);
+        issue = Check(shared, expected, handle.Definitions, handle.ProcedureKey, out var id);
         if (issue is not null)
         {
             return false;
@@ -120,7 +120,7 @@ public static partial class ObservationExchange
     {
         ArgumentNullException.ThrowIfNull(handle);
         result = null;
-        issue = Check(shared, expected, handle.Variable, handle.ProcedureKey, out var id);
+        issue = Check(shared, expected, handle.Definitions, handle.ProcedureKey, out var id);
         if (issue is not null)
         {
             return false;
@@ -195,13 +195,12 @@ public static partial class ObservationExchange
     }
 
     private static AssessmentIssue? Check<T>(Shared.Observation<T> shared, ExchangeScope expected,
-        VariableDefinition<T> variable, string procedureKey, out ObservationId id) where T : notnull
+        DefinitionMatcher<T> definitions, string procedureKey, out ObservationId id) where T : notnull
     {
         ArgumentNullException.ThrowIfNull(shared);
         ArgumentNullException.ThrowIfNull(expected);
         id = default;
-        var match = DefinitionCompatibility.Compare(variable, shared.Definition);
-        if (!match.HasSameId || !match.HasSameRepresentation)
+        if (!definitions.Matches(shared.Definition))
         {
             return new(AssessmentIssueCodes.DefinitionConflict, "definition", "The definition or its revision differs from the binding.");
         }
