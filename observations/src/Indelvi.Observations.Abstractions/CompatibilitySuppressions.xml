@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- https://learn.microsoft.com/dotnet/fundamentals/package-validation/diagnostic-ids -->
+<Suppressions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <Suppression>
+    <DiagnosticId>CP0002</DiagnosticId>
+    <Target>M:Indelvi.Observations.MeasureId.op_Implicit(Indelvi.Observations.MeasureId)~System.Int64</Target>
+    <Left>lib/net11.0/Indelvi.Observations.Abstractions.dll</Left>
+    <Right>lib/net11.0/Indelvi.Observations.Abstractions.dll</Right>
+    <IsBaselineSuppression>true</IsBaselineSuppression>
+  </Suppression>
+  <Suppression>
+    <DiagnosticId>CP0002</DiagnosticId>
+    <Target>M:Indelvi.Observations.MeasureId.op_Implicit(Indelvi.Observations.MeasureId)~System.UInt64</Target>
+    <Left>lib/net11.0/Indelvi.Observations.Abstractions.dll</Left>
+    <Right>lib/net11.0/Indelvi.Observations.Abstractions.dll</Right>
+    <IsBaselineSuppression>true</IsBaselineSuppression>
+  </Suppression>
+  <Suppression>
+    <DiagnosticId>CP0002</DiagnosticId>
+    <Target>M:Indelvi.Observations.ObservationId.op_Implicit(Indelvi.Observations.ObservationId)~System.Int64</Target>
+    <Left>lib/net11.0/Indelvi.Observations.Abstractions.dll</Left>
+    <Right>lib/net11.0/Indelvi.Observations.Abstractions.dll</Right>
+    <IsBaselineSuppression>true</IsBaselineSuppression>
+  </Suppression>
+  <Suppression>
+    <DiagnosticId>CP0002</DiagnosticId>
+    <Target>M:Indelvi.Observations.ObservationId.op_Implicit(Indelvi.Observations.ObservationId)~System.UInt64</Target>
+    <Left>lib/net11.0/Indelvi.Observations.Abstractions.dll</Left>
+    <Right>lib/net11.0/Indelvi.Observations.Abstractions.dll</Right>
+    <IsBaselineSuppression>true</IsBaselineSuppression>
+  </Suppression>
+  <Suppression>
+    <DiagnosticId>CP0002</DiagnosticId>
+    <Target>M:Indelvi.Observations.PredecessorId.op_Implicit(Indelvi.Observations.PredecessorId)~System.Int64</Target>
+    <Left>lib/net11.0/Indelvi.Observations.Abstractions.dll</Left>
+    <Right>lib/net11.0/Indelvi.Observations.Abstractions.dll</Right>
+    <IsBaselineSuppression>true</IsBaselineSuppression>
+  </Suppression>
+  <Suppression>
+    <DiagnosticId>CP0002</DiagnosticId>
+    <Target>M:Indelvi.Observations.PredecessorId.op_Implicit(Indelvi.Observations.PredecessorId)~System.UInt64</Target>
+    <Left>lib/net11.0/Indelvi.Observations.Abstractions.dll</Left>
+    <Right>lib/net11.0/Indelvi.Observations.Abstractions.dll</Right>
+    <IsBaselineSuppression>true</IsBaselineSuppression>
+  </Suppression>
+</Suppressions>

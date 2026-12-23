@@ -363,6 +363,33 @@ Use this pattern only when the database does not generate a default for the prop
 Otherwise EF Core could omit a real answer that equals the sentinel. A nullable property
 can use null as its sentinel.
 
+## Upgrade from 0.3.0-preview.3
+
+Upgrade every Indelvi package at the same time. The recording and EF Core packages at `0.3.0-preview.3`
+call conversions that `Indelvi.Observations.Abstractions` no longer has. If you upgrade the abstractions
+alone, the EF Core identifier converters and `GetRepeatableHashCode` on an observation throw
+`MissingMethodException`.
+
+### Conversions of an identifier to a number
+
+In version `0.3.0-preview.3` and earlier, C# converted a `MeasureId`, `ObservationId` or `PredecessorId`
+to a `long` or `ulong` wherever a number was expected. It also compared two kinds of identifier by
+number, so a measure's identifier could equal an observation's. Now code such as `long number = id` or
+`measureId == observationId` does not compile. Use `id.ToInt64()` or a cast, or compare with another
+identifier of the same type. The identifiers and stored data do not change.
+
+The compiler does not find every case. A method that accepts any `object` as well as a number still
+compiles, but it now receives the identifier and not its number. Look for calls such as these, and pass
+`id.ToInt64()` instead:
+
+- `Convert.ToInt64(id)`, and the other methods of `Convert` that return a number, throw
+  `InvalidCastException`.
+- `number.Equals(id)` is always false.
+- `number.CompareTo(id)` throws `ArgumentException`.
+- `Array.IndexOf(numbers, id)` always returns -1.
+- `StringBuilder.Append(id)` throws `InvalidOperationException` for an uninitialized identifier. It
+  appended `0` before. An initialized identifier gives the same text as before.
+
 ## Build and test
 
 Run these commands from the repository root.

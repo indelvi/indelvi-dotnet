@@ -14,7 +14,7 @@ namespace Indelvi.Observations;
 /// <summary>
 /// Identifies a directed link between two measures.
 /// </summary>
-[EquatableValue(RejectDefault = true)]
+[EquatableValue(RejectDefault = true, ImplicitDowncast = false)]
 [JsonConverter(typeof(JsonUInt64ValueConverter<PredecessorId>))]
 [StructLayout(LayoutKind.Sequential)]
 public readonly partial struct PredecessorId
@@ -134,7 +134,7 @@ public readonly partial struct PredecessorId
     /// <summary>
     /// Converts a <see cref="PredecessorId"/> to a <see cref="long"/>.
     /// </summary>
-    public static implicit operator long(PredecessorId value)
+    public static explicit operator long(PredecessorId value)
     {
         return (long)value._value;
     }
