@@ -11,9 +11,11 @@
 using System.Buffers;
 using System.Collections.Frozen;
 using System.Runtime.InteropServices;
+using System.Text.Json.Serialization;
 using Axiotypic.Values;
 using Axiotypic.Values.Primitives;
 using Axiotypic.Values.Primitives.Hashing;
+using Indelvi.Speech.Serialization;
 
 namespace Indelvi.Speech;
 
@@ -21,6 +23,7 @@ namespace Indelvi.Speech;
 /// A symbol used to represent the sounds of language.
 /// </summary>
 [ComparableValue]
+[JsonConverter(typeof(JsonStringSpeechSymbolConverter))]
 [StructLayout(LayoutKind.Sequential)]
 public readonly partial struct SpeechSymbol
     : IComparableValue<SpeechSymbol, char>,

@@ -64,7 +64,7 @@ global rise and global fall have two arrows each. Three rules can surprise you:
 
 ## Store and serialize
 
-Sequences, sounds and transcriptions are JSON strings. `ToString` returns the same text, for a database
+Symbols, sequences, sounds and transcriptions are JSON strings. `ToString` returns the same text, for a database
 column. Applications store this text, so later versions will keep it the same.
 
 ```csharp
@@ -77,9 +77,8 @@ var json = JsonSerializer.Serialize(Phonemes.English.p);
 
 Do not serialize these values, because they do not come back from JSON:
 
-- **A `SpeechSymbol`.** It has no JSON converter, so it reads back as an empty symbol, without an error. Serialize a
-  sequence or a sound instead.
-- **An empty `SpeechSound`, or a symbol outside `SpeechSymbol.StrictIpa`.** Reading its text throws a `JsonException`.
+- **An empty `SpeechSymbol` or `SpeechSound`, or a symbol outside `SpeechSymbol.StrictIpa`.** Reading its text throws a
+  `JsonException`.
 - **A transcription without delimiters that starts or ends with a space.** It reads back without that space.
 
 ## Store with EF Core
