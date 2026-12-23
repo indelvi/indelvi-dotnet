@@ -79,6 +79,30 @@ public sealed class CompactObservationTests
             """{"d":2010,"i":1,"t":946684800000,"m":203189995833,"v":90,"\u0076":90}""", options));
     }
 
+    // System.Text.Json throws NotSupportedException here, which a web application reports as its own fault.
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void CompactOptionsRejectADocumentWithoutALeadingDiscriminator(bool generated)
+    {
+        IJsonTypeInfoResolver resolver = generated ? JsonContext.Default : new DefaultJsonTypeInfoResolver();
+        var options = ObservationShapeRegistry.Default.CreateJsonOptions(resolver);
+
+        foreach (var json in new[]
+        {
+            "{}",
+            /*lang=json,strict*/ """{"i":1,"t":946684800000,"m":203189995833,"v":0}""",
+            /*lang=json,strict*/ """{"i":1,"t":946684800000,"m":203189995833,"v":0,"d":2001}""",
+        })
+        {
+            var error = Assert.Throws<JsonException>(() => JsonSerializer.Deserialize<Observation>(json, options));
+            Assert.Contains("('d')", error.Message, StringComparison.Ordinal);
+        }
+
+        var missing = Assert.Throws<JsonException>(() => JsonSerializer.Deserialize<Measure>("{}", options));
+        Assert.Contains("('type')", missing.Message, StringComparison.Ordinal);
+    }
+
     [Fact]
     public void ADefaultValueAndParameterRemainExplicitEvenWhenIgnoringDefaults()
     {

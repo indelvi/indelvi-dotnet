@@ -209,6 +209,28 @@ public sealed class ObservationMigrationTests
     }
 
     [Fact]
+    public void AMappedDurationMustKeepItsLevelAndWhetherItAdds()
+    {
+        static Measure<Amount> Practice(Uri uri, string unit, MeasurementLevel level, bool isExtensive = false)
+        {
+            return new(uri, level, "Practice", "Duration", unit: unit, isExtensive: isExtensive);
+        }
+
+        var destination = Practice(s_minutes.Uri, "min", MeasurementLevel.Ratio);
+        var manifest = BindingManifest.Create(MeasureCatalog.Create(s_shapes,
+            MeasureBinding.Duration(destination, new DefinitionId("practice", 2), "timer", 240m)), s_scope.SourceKey, 2);
+        MigrationStatus Status(MeasurementLevel level, bool isExtensive = false)
+        {
+            var original = Practice(s_seconds.Uri, "s", level, isExtensive);
+            return Assert.Single(ObservationMigration.Inspect(manifest, 1, [original], Mappings()).Inventory).Status;
+        }
+
+        Assert.Equal(MigrationStatus.Convertible, Status(MeasurementLevel.Ratio));
+        Assert.Equal(MigrationStatus.Conflicting, Status(MeasurementLevel.Ratio, isExtensive: true));
+        Assert.Equal(MigrationStatus.Conflicting, Status(MeasurementLevel.Interval));
+    }
+
+    [Fact]
     public void RejectsUnresolvedOrUntrustedScopesAndWrongShapesAtTheirOriginalPositions()
     {
         var plan = ObservationMigration.Inspect(Manifest(), 1, [s_seconds], Mappings());
@@ -230,6 +252,9 @@ public sealed class ObservationMigrationTests
         _ = await Assert.ThrowsAsync<ArgumentException>(() => preview.WriteAsync(empty, empty, cancellationToken: Cancellation));
         _ = await Assert.ThrowsAsync<ArgumentException>(() => preview.WriteAsync(empty, archive, cancellationToken: Cancellation));
         _ = await Assert.ThrowsAsync<ArgumentException>(() => preview.WriteAsync(archive, empty, cancellationToken: Cancellation));
+        using var readOnly = new MemoryStream([], writable: false);
+        _ = await Assert.ThrowsAsync<ArgumentException>(() => preview.WriteAsync(empty, readOnly, cancellationToken: Cancellation));
+        _ = await Assert.ThrowsAsync<ArgumentException>(() => preview.WriteAsync(readOnly, empty, cancellationToken: Cancellation));
         Assert.Equal(0, empty.Length);
         Assert.Equal("original"u8.ToArray(), archive.ToArray());
     }

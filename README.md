@@ -36,7 +36,7 @@ FHIR and xAPI mappings remain future work.
   [repository version](#versions).
 - **Target frameworks.** Libraries target `$(LibraryTargetFrameworks)` unless the family sets its own.
 - **Shared source.** Code that two packages need, but should not publish, goes in `src/Shared` and is
-  compiled into each. A consumer can update one package without the others, so one must not use another's
+  compiled into each. NuGet can restore different versions of two packages, so one must not use another's
   internal members.
 - **Tests.** Projects named `*.Tests` are test projects. `Directory.Build.targets` sets them up with xUnit v3
   on Microsoft.Testing.Platform. The standalone consumers in `test/PackageConsumers` are plain programs that
@@ -67,8 +67,8 @@ dotnet build Indelvi.slnx
 dotnet test --solution Indelvi.slnx
 ```
 
-CI also [validates the Observations packages](docs/measurement-plan.md#release-checks)
-against each package's published API and runs standalone consumers, including a trimmed application.
+CI also [validates every package](docs/measurement-plan.md#release-checks) against its last release and runs
+standalone consumers, most of them trimmed.
 Use a checkout with full history, the release tags and PowerShell 7.2 or later.
 
 ```powershell
@@ -106,10 +106,9 @@ Studio reads too. Add a keyword, tool name or file type to `cspell.yaml`.
 
 ## Rules
 
-- **Public inputs only,** apart from the interim feed above while the repository is private. Packages come
-  from nuget.org, and the lint tools from the npm registry and the PowerShell Gallery. Actions are public
-  and pinned by commit. The SDK is a public release. Add no other private feed, package, workflow, URL or
-  internal identifier.
+- **Public inputs only.** Packages come from nuget.org and Axiotypic's public feed, and the lint tools from
+  the npm registry and the PowerShell Gallery. Actions are public and pinned by commit. The SDK is a public
+  release. Add no private feed, package, workflow, URL or internal identifier.
 - **Warnings are errors.** All .NET analyzers are on, with the severities in `eng/analyzers.globalconfig`.
   The code-style rules in `.editorconfig` are warnings too, so the build fails on a missing brace, a badly
   named field or a missing license header. Public APIs need XML documentation.

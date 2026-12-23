@@ -34,15 +34,20 @@ public sealed class AttemptMap
     /// <summary>The right procedure, or the opportunity procedure for paired counts.</summary>
     public string RightProcedure { get; }
 
-    internal AttemptKey Resolve(ObservationContext context, bool left)
+    // Reports a failure against the argument of the public method that was called.
+    internal AttemptKey Resolve(ObservationContext context, int row, bool left, string cohortArgument, string mappingArgument)
     {
         if (context.SourceKey is not { } source || context.RecordKey is not { } record)
         {
-            throw new ArgumentException("Alignment requires a source and record key for every eligible row.", nameof(context));
+            throw new ArgumentException($"Alignment requires a source and record key at source row {row}.", cohortArgument);
         }
 
         var attempt = (left ? _left : _right)(source, record);
-        ArgumentException.ThrowIfNullOrWhiteSpace(attempt);
+        if (string.IsNullOrWhiteSpace(attempt))
+        {
+            throw new ArgumentException($"The mapping names no attempt for source row {row}.", mappingArgument);
+        }
+
         return new(context.CaseKey, context.TargetKey, attempt);
     }
 }

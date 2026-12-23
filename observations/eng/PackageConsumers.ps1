@@ -29,15 +29,17 @@ function Restore-Project {
 function Invoke-ConsumerTest {
   param(
     [string] $Work, [string] $ConfigFile,
-    [hashtable] $Versions, [hashtable] $ExpectedFiles,
-    [string[]] $Apps = @('Recording.Tests', 'Exchange.Tests', 'Analysis.Tests', 'Persistence.Tests', 'Speech.Tests',
-                         'Language.Tests')
+    [hashtable] $Versions, [hashtable] $ExpectedFiles
   )
   $build = Join-Path $work 'consumers'
   $consumers = Join-Path $PSScriptRoot '../test/PackageConsumers'
   $verified = @{}
-  foreach ($app in $apps) {
-    $project = (Get-Item "$consumers/$app/$app.*proj").FullName
+  $files = @(Get-Item "$consumers/*/*.*proj")
+  Assert-ConsumerSet $files.BaseName
+  $contracts = Get-ConsumerContract
+  foreach ($file in $files) {
+    $app = $file.BaseName
+    $project = $file.FullName
     Restore-Project -Project $project -ConfigFile $ConfigFile -Options @(
       '--no-http-cache', '--packages', "$work/cache", '--artifacts-path', $build)
     $assets = Get-Content "$build/obj/$app/project.assets.json" -Raw | ConvertFrom-Json -AsHashtable
@@ -59,7 +61,7 @@ function Invoke-ConsumerTest {
     $publish = @('publish', $project, '-c', 'Release', '--no-restore', '--artifacts-path', $build,
                  '-o', $output, '--verbosity', 'quiet')
     Invoke-DotNet @publish
-    if ($app -in @('Recording.Tests', 'Exchange.Tests', 'Speech.Tests', 'Language.Tests')) {
+    if ($contracts[$app].Trimmed) {
       $executable = if ($IsWindows) { "$output/$app.exe" } else { "$output/$app" }
       & $executable
       if ($LASTEXITCODE) { throw "Trimmed consumer $app failed." }

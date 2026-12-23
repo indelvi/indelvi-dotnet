@@ -6,9 +6,12 @@ using System.Diagnostics.CodeAnalysis;
 namespace Indelvi.Observations;
 
 /// <summary>
-/// Represents a parameter associated with an observation, identifying the subject of the
-/// observation in addition to its measure.
+/// A parameter that identifies the item an observation is about, such as a word, in addition to its measure.
 /// </summary>
+/// <remarks>
+/// If the default value of the type is not a valid identifier, throw <see cref="ParameterTypeMismatchException"/>
+/// from the identifier method for that value. An observation then refuses it as its parameter.
+/// </remarks>
 public interface IObservationParameter
 {
     /// <summary>

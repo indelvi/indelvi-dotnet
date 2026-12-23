@@ -27,8 +27,8 @@ public readonly partial struct Count
       IObservationValue
 {
     /// <summary>
-    /// The largest number that a <see cref="Count"/> can hold, the largest integer that a JSON number
-    /// represents exactly.
+    /// The largest number that a <see cref="Count"/> can hold, 2^53 - 1. A JSON reader that uses doubles
+    /// keeps every integer up to it exact.
     /// </summary>
     public const ulong MaxCountValue = ObservationsNumberHelper.MaxJsonSafeInteger;
 

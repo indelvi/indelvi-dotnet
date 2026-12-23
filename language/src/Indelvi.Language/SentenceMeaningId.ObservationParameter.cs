@@ -12,7 +12,7 @@ public readonly partial struct SentenceMeaningId : IObservationParameter
 
     ulong IObservationParameter.GetIntegerId()
     {
-        return (ulong)this;
+        return LanguageIds.GetParameterId(ToUInt64());
     }
 
     ReadOnlySpan<char> IObservationParameter.GetTextId()
