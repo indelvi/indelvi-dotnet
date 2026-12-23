@@ -4,8 +4,8 @@
 namespace Indelvi.Observations;
 
 /// <summary>
-/// The exception that a method throws for the <see cref="AssessmentIssue"/> that its <c>Try</c> counterpart
-/// would report.
+/// The exception that a method throws for an <see cref="AssessmentIssue"/>. A <c>Try</c> counterpart, where
+/// there is one, reports the same issue.
 /// </summary>
 /// <remarks>
 /// <para>

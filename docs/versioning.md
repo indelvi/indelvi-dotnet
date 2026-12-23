@@ -89,9 +89,10 @@ followed by one of two labels.
    consumers again. Last, it creates a GitHub release with generated notes, marked as a pre-release for a
    pre-release version. Every package's release notes link to that page.
 5. Edit the GitHub release to describe breaking changes and how to upgrade.
-6. In a follow-up pull request, set every `BaselineVersion` in the
-   [consumer pins](../observations/test/PackageConsumers/Directory.Packages.props) to the new version, remove each
-   `BaselineCommit` and delete each `CompatibilitySuppressions.xml`.
+6. In a follow-up pull request, set the `BaselineVersion` of every package in the
+   [consumer pins](../observations/test/PackageConsumers/Directory.Packages.props) to the new version, and add one to
+   a package that this release was the first to include. Remove each `BaselineCommit` and delete each
+   `CompatibilitySuppressions.xml`.
 
 The follow-up pull request must cover every package, including one that was new in the release and has no
 `BaselineVersion` yet. Until it merges, CI warns that packages are compared with an older API or not at all. The

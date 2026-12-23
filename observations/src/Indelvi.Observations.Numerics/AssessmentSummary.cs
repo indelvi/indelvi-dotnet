@@ -16,6 +16,8 @@ public static class AssessmentSummary
     /// <remarks>Adjacent intervals are disjoint. Gaps or missing cases yield a subtotal. Unknown,
     /// overlapping and out-of-window sessions are rejected. A value must fit its interval to the nearest
     /// 100 nanoseconds.</remarks>
+    /// <exception cref="ArgumentException">The binding does not permit the protocol, or a session is unknown, overlaps
+    /// another, falls outside the window or is shorter than its value.</exception>
     public static DurationSummary TotalDuration(AssessmentCohort<decimal> cohort, DurationCoverage coverage)
     {
         ArgumentNullException.ThrowIfNull(cohort);
@@ -85,6 +87,8 @@ public static class AssessmentSummary
     }
 
     /// <summary>Pools complete pairs only, retaining incomplete groups and both original indices.</summary>
+    /// <exception cref="ArgumentException">The bindings do not permit the protocol, the expected groups do not match the
+    /// selections, or a group is unexpected or has more successes than opportunities.</exception>
     public static TrialSummary PoolTrials(AssessmentCohort<ulong> successes, AssessmentCohort<ulong> opportunities,
         TrialCoverage coverage)
     {
@@ -98,7 +102,8 @@ public static class AssessmentSummary
             throw new ArgumentException("Expected distinct success and opportunity measures with the same trial rule.", nameof(coverage));
         }
 
-        var alignment = AssessmentAlignment.Create(successes, opportunities, coverage.Mapping);
+        var alignment = AssessmentAlignment.Create(successes, opportunities, coverage.Mapping,
+            nameof(successes), nameof(opportunities), nameof(coverage));
         if (!successes.Selection.CaseKeys.SetEquals(opportunities.Selection.CaseKeys) ||
             !successes.Selection.CaseKeys.SetEquals(coverage.Expected.Select(k => k.CaseKey)) ||
             coverage.Expected.Any(k => k.TargetKey != successes.Selection.TargetKey))
@@ -148,6 +153,7 @@ public static class AssessmentSummary
     }
 
     /// <summary>Returns events per unit of the supplied positive duration exposure.</summary>
+    /// <exception cref="ArgumentException"><paramref name="exposure"/> is not a positive duration.</exception>
     public static decimal Rate(ulong events, DecimalQuantity exposure)
     {
         ArgumentNullException.ThrowIfNull(exposure);
@@ -160,6 +166,8 @@ public static class AssessmentSummary
     }
 
     /// <summary>Unions canonical targets over present qualifying answers for one measure and population.</summary>
+    /// <exception cref="ArgumentException">A cohort has no target, or differs from the first in its measure, definition,
+    /// procedure, population or cases.</exception>
     public static IReadOnlySet<string> DistinctTargets<T>(IEnumerable<AssessmentCohort<T>> cohorts, Func<T, bool> qualifies)
         where T : notnull, IEquatable<T>
     {

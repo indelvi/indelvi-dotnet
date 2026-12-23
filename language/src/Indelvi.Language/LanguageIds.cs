@@ -4,6 +4,7 @@
 using System.Buffers.Binary;
 using System.IO.Hashing;
 using System.Security.Cryptography;
+using Indelvi.Observations;
 
 namespace Indelvi.Language;
 
@@ -36,6 +37,21 @@ public static class LanguageIds
     internal static ulong GetHashedIdValue(ReadOnlySpan<byte> bytes)
     {
         return MinIdValue + (ulong)(XxHash3.HashToUInt64(bytes) / (decimal)ulong.MaxValue * MaxRange);
+    }
+
+    /// <summary>
+    /// Returns the value of an identifier that an observation takes as its parameter.
+    /// </summary>
+    /// <exception cref="ParameterTypeMismatchException">The identifier is uninitialized.</exception>
+    /// <remarks>
+    /// The JSON converters write an uninitialized identifier as zero and then refuse to read it, so an observation
+    /// that used one could be stored but not read back.
+    /// </remarks>
+    internal static ulong GetParameterId(ulong value)
+    {
+        return value != 0
+            ? value
+            : throw new ParameterTypeMismatchException("An uninitialized identifier does not identify anything.");
     }
 
     internal static ulong GetRandomIdValue()

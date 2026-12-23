@@ -7,12 +7,12 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Compile Include="../Shared/RecordedAnswer.cs" LinkBase="Shared" />
     <ProjectReference Include="../Indelvi.Observations/Indelvi.Observations.csproj" />
     <PackageReference Include="Axiotypic.Measurements" />
     <PackageReference Include="Axiotypic.Observations" />
     <PackageReference Include="Axiotypic.Values" />
     <PackageReference Include="CommunityToolkit.Diagnostics" />
     <Using Include="CommunityToolkit.Diagnostics" />
-    <InternalsVisibleTo Include="Indelvi.Observations.Exchange.Tests" />
   </ItemGroup>
 </Project>

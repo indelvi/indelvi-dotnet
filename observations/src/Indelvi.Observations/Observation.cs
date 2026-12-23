@@ -11,12 +11,12 @@ namespace Indelvi.Observations;
 
 /// <summary>
 /// An observation records a value observed and the time of the observation, the meaning of which
-/// is defined by a measure and, optionally, one or two parameters.
+/// is defined by a measure and, optionally, a parameter.
 /// </summary>
 /// <remarks>
 /// An observation reads and writes as JSON with its <see cref="MeasureType"/> as the discriminator,
 /// <c>d</c>. The shapes without a parameter are declared here. A shape with a parameter reads and writes
-/// once its library's <see cref="ObservationShapeRegistry"/> modifies the JSON type info.
+/// once an <see cref="ObservationShapeRegistry"/> that includes it modifies the JSON type info.
 /// Use <see cref="ObservationShapeRegistry.CreateJsonOptions"/> to reject duplicate properties.
 /// Every answer must include <c>v</c> and a parameterized answer must also include <c>p</c>,
 /// even when the value or parameter is zero.
@@ -65,7 +65,7 @@ public abstract class Observation : IObservation, IEquatable<Observation>, IRepe
         Id = ObservationId.GetRandomId();
         Time = now;
         MeasureId = measure.Id;
-        Guard.IsNotDefault(MeasureId, nameof(measure));
+        EnsureInitialized(MeasureId, nameof(measure));
     }
 
     /// <summary>
@@ -84,11 +84,12 @@ public abstract class Observation : IObservation, IEquatable<Observation>, IRepe
         Time = time;
         Recorded = now;
         MeasureId = measure.Id;
-        Guard.IsNotDefault(MeasureId, nameof(measure));
+        EnsureInitialized(MeasureId, nameof(measure));
     }
 
     /// <summary>
-    /// Initializes a new observation instance when deserializing.
+    /// Initializes an observation from recorded data, checking its times against each other and against
+    /// <paramref name="timeProvider"/>.
     /// </summary>
     protected Observation(
         ObservationId id,
@@ -97,8 +98,8 @@ public abstract class Observation : IObservation, IEquatable<Observation>, IRepe
         MeasureId measureId,
         TimeProvider timeProvider)
     {
-        Guard.IsNotDefault(id);
-        Guard.IsNotDefault(measureId);
+        EnsureInitialized(id, nameof(id));
+        EnsureInitialized(measureId, nameof(measureId));
         ArgumentNullException.ThrowIfNull(timeProvider);
         ValidateTime(time, timeProvider.GetUtcNow());
 
@@ -153,6 +154,16 @@ public abstract class Observation : IObservation, IEquatable<Observation>, IRepe
         }
     }
 
+    // Guard.IsNotDefault puts the value in its message, and an uninitialized identifier throws when formatted.
+    private static void EnsureInitialized<TId>(TId id, string argument)
+        where TId : struct, IEquatable<TId>
+    {
+        if (id.Equals(default))
+        {
+            throw new ArgumentException($"An observation requires an initialized {typeof(TId).Name}.", argument);
+        }
+    }
+
     // Subtract rather than add, which overflows near the latest representable time.
     internal static bool ExceedsTolerance(DateTimeOffset time, DateTimeOffset recorded)
     {
@@ -191,6 +202,41 @@ public abstract class Observation : IObservation, IEquatable<Observation>, IRepe
         }
 
         return value;
+    }
+
+    // An uninitialized identifier writes to JSON, but its converter then refuses to read it.
+    private protected static TParam ValidateParameter<TParam>(TParam parameter, bool fromJson = false)
+        where TParam : struct, IEquatable<TParam>
+    {
+        if (parameter.Equals(default) && typeof(TParam).IsAssignableTo(typeof(IObservationParameter))
+            && !HasIdentifier((IObservationParameter)parameter))
+        {
+            if (fromJson)
+            {
+                throw new JsonException($"An observation requires a valid {typeof(TParam).Name} parameter ('p').");
+            }
+
+            throw new ArgumentException($"An uninitialized {typeof(TParam).Name} cannot identify what was observed.", nameof(parameter));
+        }
+
+        return parameter;
+    }
+
+    private static bool HasIdentifier(IObservationParameter parameter)
+    {
+        try
+        {
+            return parameter.ParameterType switch
+            {
+                MeasurementParameterType.Integer => parameter.GetIntegerId() <= IObservationParameter.MaxIntegerId,
+                MeasurementParameterType.Text => !parameter.GetTextId().IsEmpty,
+                _ => false,
+            };
+        }
+        catch (ParameterTypeMismatchException)
+        {
+            return false;
+        }
     }
 
     /// <summary>
@@ -262,7 +308,7 @@ public abstract class Observation : IObservation, IEquatable<Observation>, IRepe
     protected abstract object GetValueCore();
 
     /// <summary>
-    /// When overridden in a derived class, returns the boxed first parameter used to implement
+    /// When overridden in a derived class, returns the boxed parameter used to implement
     /// <see cref="IObservation.Parameter"/>, or <see langword="null"/> if the observation has no parameter.
     /// </summary>
     protected abstract object? GetParameterCore();
@@ -276,10 +322,10 @@ public abstract class Observation : IObservation, IEquatable<Observation>, IRepe
     /// <summary>
     /// Gets a hash code for the measurement within the current process.
     /// </summary>
-    /// <returns>A hash code for the measure and any parameters.</returns>
+    /// <returns>A hash code for the measure and any parameter.</returns>
     /// <remarks>
-    /// Observations without parameters hash the <see cref="MeasureId"/>. Derived types with parameters
-    /// include those parameters. Hash collisions do not establish measurement equality.
+    /// An observation without a parameter hashes the <see cref="MeasureId"/>. A derived type with a parameter
+    /// includes it. Hash collisions do not establish measurement equality.
     /// </remarks>
     public int GetMeasurementHashCode()
     {
@@ -291,16 +337,29 @@ public abstract class Observation : IObservation, IEquatable<Observation>, IRepe
     /// When overridden in a derived class, computes the value returned by <see cref="GetMeasurementHashCode"/>.
     /// The default implementation hashes only the <see cref="MeasureId"/>.
     /// </summary>
-    /// <returns>A hash code that identifies the measurement (measure plus any parameters).</returns>
+    /// <returns>A hash code that identifies the measurement (the measure and any parameter).</returns>
     protected virtual int GetMeasurementHashCodeCore()
     {
         return HashCode.Combine(MeasureId);
     }
 
+    // The measurement comparer groups observations with these. A type with a parameter overrides them to avoid
+    // boxing it. The results match those from the boxed IObservation.Parameter, so that other implementations
+    // of IObservation can share a set.
+    internal virtual bool HasSameParameter(Observation other)
+    {
+        return Equals(GetParameterCore(), other.GetParameterCore());
+    }
+
+    internal virtual int GetMeasurementKeyHashCode()
+    {
+        return HashCode.Combine(MeasureId, GetParameterCore());
+    }
+
     /// <inheritdoc/>
     /// <remarks>
     /// This compares the type, identifier, times and measure. Derived types also compare their value and
-    /// any parameters.
+    /// any parameter.
     /// </remarks>
     public virtual bool Equals([NotNullWhen(true)] Observation? other)
     {
@@ -333,6 +392,7 @@ public abstract class Observation : IObservation, IEquatable<Observation>, IRepe
     /// <summary>
     /// Creates an observation with a single measurement value.
     /// </summary>
+    /// <exception cref="ArgumentException">The measure identifier or value is uninitialized, or a time is out of range.</exception>
     public static Observation<TValue> Create<TValue>(
         IMeasure<TValue> measure,
         TValue value)
@@ -344,6 +404,7 @@ public abstract class Observation : IObservation, IEquatable<Observation>, IRepe
     /// <summary>
     /// Creates an observation with a single measurement value.
     /// </summary>
+    /// <exception cref="ArgumentException">The measure identifier or value is uninitialized, or a time is out of range.</exception>
     public static Observation<TValue> Create<TValue>(
         IMeasure<TValue> measure,
         TValue value,
@@ -354,14 +415,14 @@ public abstract class Observation : IObservation, IEquatable<Observation>, IRepe
     }
 
     /// <summary>
-    /// Creates an observation with a single measurement value recorded at a historical
-    /// <paramref name="time"/>; the <see cref="Recorded"/> timestamp is set from
+    /// Creates an observation that was made at an earlier <paramref name="time"/> and is recorded now, by
     /// <see cref="TimeProvider.System"/>.
     /// </summary>
     /// <typeparam name="TValue">The type of the observed value.</typeparam>
     /// <param name="measure">The measure the observation is for.</param>
     /// <param name="value">The observed value.</param>
     /// <param name="time">The time at which the observation was originally made.</param>
+    /// <exception cref="ArgumentException">The measure identifier or value is uninitialized, or a time is out of range.</exception>
     public static Observation<TValue> CreateHistorical<TValue>(
         IMeasure<TValue> measure,
         TValue value,
@@ -372,8 +433,7 @@ public abstract class Observation : IObservation, IEquatable<Observation>, IRepe
     }
 
     /// <summary>
-    /// Creates an observation with a single measurement value recorded at a historical
-    /// <paramref name="time"/>; the <see cref="Recorded"/> timestamp is obtained from
+    /// Creates an observation that was made at an earlier <paramref name="time"/> and is recorded now, by
     /// <paramref name="timeProvider"/>.
     /// </summary>
     /// <typeparam name="TValue">The type of the observed value.</typeparam>
@@ -381,6 +441,7 @@ public abstract class Observation : IObservation, IEquatable<Observation>, IRepe
     /// <param name="value">The observed value.</param>
     /// <param name="time">The time at which the observation was originally made.</param>
     /// <param name="timeProvider">The time provider used to obtain the recorded time.</param>
+    /// <exception cref="ArgumentException">The measure identifier or value is uninitialized, or a time is out of range.</exception>
     public static Observation<TValue> CreateHistorical<TValue>(
         IMeasure<TValue> measure,
         TValue value,
@@ -394,6 +455,7 @@ public abstract class Observation : IObservation, IEquatable<Observation>, IRepe
     /// <summary>
     /// Creates an observation with a single measurement value and a single parameter.
     /// </summary>
+    /// <exception cref="ArgumentException">The measure identifier, parameter or value is uninitialized, or a time is out of range.</exception>
     public static Observation<TValue, TParam> Create<TValue, TParam>(
         IMeasure<TValue, TParam> measure,
         TParam parameter,
@@ -407,6 +469,7 @@ public abstract class Observation : IObservation, IEquatable<Observation>, IRepe
     /// <summary>
     /// Creates an observation with a single measurement value and a single parameter.
     /// </summary>
+    /// <exception cref="ArgumentException">The measure identifier, parameter or value is uninitialized, or a time is out of range.</exception>
     public static Observation<TValue, TParam> Create<TValue, TParam>(
         IMeasure<TValue, TParam> measure,
         TParam parameter,
@@ -419,9 +482,8 @@ public abstract class Observation : IObservation, IEquatable<Observation>, IRepe
     }
 
     /// <summary>
-    /// Creates an observation with a single measurement value and a single parameter, recorded
-    /// at a historical <paramref name="time"/>; the <see cref="Recorded"/> timestamp is set from
-    /// <see cref="TimeProvider.System"/>.
+    /// Creates an observation with a parameter that was made at an earlier <paramref name="time"/> and is
+    /// recorded now, by <see cref="TimeProvider.System"/>.
     /// </summary>
     /// <typeparam name="TValue">The type of the observed value.</typeparam>
     /// <typeparam name="TParam">The type of the parameter.</typeparam>
@@ -429,6 +491,7 @@ public abstract class Observation : IObservation, IEquatable<Observation>, IRepe
     /// <param name="parameter">The parameter qualifying the observation.</param>
     /// <param name="value">The observed value.</param>
     /// <param name="time">The time at which the observation was originally made.</param>
+    /// <exception cref="ArgumentException">The measure identifier, parameter or value is uninitialized, or a time is out of range.</exception>
     public static Observation<TValue, TParam> CreateHistorical<TValue, TParam>(
         IMeasure<TValue, TParam> measure,
         TParam parameter,
@@ -441,9 +504,8 @@ public abstract class Observation : IObservation, IEquatable<Observation>, IRepe
     }
 
     /// <summary>
-    /// Creates an observation with a single measurement value and a single parameter, recorded
-    /// at a historical <paramref name="time"/>; the <see cref="Recorded"/> timestamp is obtained
-    /// from <paramref name="timeProvider"/>.
+    /// Creates an observation with a parameter that was made at an earlier <paramref name="time"/> and is
+    /// recorded now, by <paramref name="timeProvider"/>.
     /// </summary>
     /// <typeparam name="TValue">The type of the observed value.</typeparam>
     /// <typeparam name="TParam">The type of the parameter.</typeparam>
@@ -452,6 +514,7 @@ public abstract class Observation : IObservation, IEquatable<Observation>, IRepe
     /// <param name="value">The observed value.</param>
     /// <param name="time">The time at which the observation was originally made.</param>
     /// <param name="timeProvider">The time provider used to obtain the recorded time.</param>
+    /// <exception cref="ArgumentException">The measure identifier, parameter or value is uninitialized, or a time is out of range.</exception>
     public static Observation<TValue, TParam> CreateHistorical<TValue, TParam>(
         IMeasure<TValue, TParam> measure,
         TParam parameter,
@@ -467,7 +530,7 @@ public abstract class Observation : IObservation, IEquatable<Observation>, IRepe
     /// <summary>
     /// Returns a repeatable 64-bit hash that incorporates <see cref="Id"/>, <see cref="Time"/>,
     /// <see cref="Recorded"/> and <see cref="MeasureId"/>. Derived types extend this to also
-    /// include the value and any parameters.
+    /// include the value and any parameter.
     /// </summary>
     public virtual ulong GetRepeatableHashCode()
     {
@@ -499,7 +562,7 @@ public abstract class Observation : IObservation, IEquatable<Observation>, IRepe
 /// is defined by a measure.
 /// </summary>
 /// <remarks>
-/// An example of this type of measure is a yes/no measure of "[subject] can sit unsupported".
+/// For example, a <see cref="Binary"/> value can answer "[subject] can sit unsupported".
 /// </remarks>
 public sealed class Observation<TValue>
     : Observation,
@@ -514,6 +577,7 @@ public sealed class Observation<TValue>
     /// <param name="measure">The measure the observation is for.</param>
     /// <param name="value">The observed value.</param>
     /// <param name="timeProvider">The time provider used to obtain the observation time.</param>
+    /// <exception cref="ArgumentException">The measure identifier or value is uninitialized, or a time is out of range.</exception>
     public Observation(IMeasure<TValue> measure, TValue value, TimeProvider timeProvider)
         : base(measure, timeProvider)
     {
@@ -529,6 +593,7 @@ public sealed class Observation<TValue>
     /// <param name="value">The observed value.</param>
     /// <param name="time">The time at which the observation was originally made.</param>
     /// <param name="timeProvider">The time provider used to obtain the recorded time.</param>
+    /// <exception cref="ArgumentException">The measure identifier or value is uninitialized, or a time is out of range.</exception>
     public Observation(IMeasure<TValue> measure, TValue value, DateTimeOffset time, TimeProvider timeProvider)
         : base(measure, time, timeProvider)
     {
@@ -631,8 +696,8 @@ public sealed class Observation<TValue>
 /// is defined by a measure and a single parameter.
 /// </summary>
 /// <remarks>
-/// An example of this type of measure is a yes/no measure of "[subject] can say [word] independently"
-/// (where [word] is the parameter value).
+/// For example, a <see cref="Binary"/> value can answer "[subject] can say [word] independently", where
+/// [word] is the parameter.
 /// </remarks>
 public sealed class Observation<TValue, TParam>
     : Observation,
@@ -649,6 +714,7 @@ public sealed class Observation<TValue, TParam>
     /// <param name="parameter">The parameter qualifying the observation.</param>
     /// <param name="value">The observed value.</param>
     /// <param name="timeProvider">The time provider used to obtain the observation time.</param>
+    /// <exception cref="ArgumentException">The measure identifier, parameter or value is uninitialized, or a time is out of range.</exception>
     public Observation(
         IMeasure<TValue, TParam> measure,
         TParam parameter,
@@ -670,6 +736,7 @@ public sealed class Observation<TValue, TParam>
     /// <param name="value">The observed value.</param>
     /// <param name="time">The time at which the observation was originally made.</param>
     /// <param name="timeProvider">The time provider used to obtain the recorded time.</param>
+    /// <exception cref="ArgumentException">The measure identifier, parameter or value is uninitialized, or a time is out of range.</exception>
     public Observation(
         IMeasure<TValue, TParam> measure,
         TParam parameter,
@@ -685,7 +752,7 @@ public sealed class Observation<TValue, TParam>
     /// <summary>
     /// Initializes a new observation instance when deserializing.
     /// </summary>
-    /// <exception cref="JsonException">The identifiers, timestamps or value are invalid.</exception>
+    /// <exception cref="JsonException">The identifiers, timestamps, parameter or value are invalid.</exception>
     [JsonConstructor]
     [EditorBrowsable(EditorBrowsableState.Never)]
     public Observation(
@@ -697,7 +764,7 @@ public sealed class Observation<TValue, TParam>
         TValue value)
         : base(id, time, recorded, measureId)
     {
-        Parameter = parameter;
+        Parameter = ValidateParameter(parameter, fromJson: true);
         Value = ValidateValue(value, hasParameter: true, fromJson: true);
     }
 
@@ -712,6 +779,7 @@ public sealed class Observation<TValue, TParam>
     /// <param name="parameter">The parameter qualifying the observation.</param>
     /// <param name="value">The observed value.</param>
     /// <param name="timeProvider">The time provider used to validate <paramref name="time"/>.</param>
+    /// <exception cref="ArgumentException">The measure identifier, parameter or value is uninitialized, or a time is out of range.</exception>
     public Observation(
         ObservationId id,
         DateTimeOffset time,
@@ -735,6 +803,7 @@ public sealed class Observation<TValue, TParam>
     /// <param name="parameter">The parameter qualifying the observation.</param>
     /// <param name="value">The observed value.</param>
     /// <param name="timeProvider">The time provider used to validate <paramref name="time"/>.</param>
+    /// <exception cref="ArgumentException">The measure identifier, parameter or value is uninitialized, or a time is out of range.</exception>
     public Observation(
         ObservationId id,
         DateTimeOffset time,
@@ -754,7 +823,7 @@ public sealed class Observation<TValue, TParam>
     [JsonPropertyOrder(-100)]
     [JsonRequired]
     [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
-    public TParam Parameter { get; init; }
+    public TParam Parameter { get; init => field = ValidateParameter(value); }
 
     /// <inheritdoc/>
     [JsonPropertyName("v")]
@@ -809,6 +878,18 @@ public sealed class Observation<TValue, TParam>
     protected override int GetMeasurementHashCodeCore()
     {
         return HashCode.Combine(base.GetMeasurementHashCodeCore(), Parameter);
+    }
+
+    internal override bool HasSameParameter(Observation other)
+    {
+        return other is Observation<TValue, TParam> same
+            ? Parameter.Equals(same.Parameter)
+            : base.HasSameParameter(other);
+    }
+
+    internal override int GetMeasurementKeyHashCode()
+    {
+        return HashCode.Combine(MeasureId, Parameter);
     }
 
     /// <inheritdoc/>

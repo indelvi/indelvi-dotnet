@@ -7,7 +7,7 @@ namespace Indelvi.Observations;
 
 /// <summary>
 /// An observation records a value observed and the time of the observation, the meaning of which
-/// is defined by a measure and, optionally, one or two parameters.
+/// is defined by a measure and, optionally, a parameter.
 /// </summary>
 public interface IObservation
 {
@@ -40,9 +40,8 @@ public interface IObservation
     DateTimeOffset? Recorded => null;
 
     /// <summary>
-    /// Returns a hash code that incorporates the measure and any parameter(s) of the
-    /// observation (excluding <see cref="Value"/> and <see cref="Time"/>), and that may be
-    /// used to group or compare observations of the same measurement.
+    /// Returns a hash code for the measure and any parameter, which can be used to group
+    /// observations of the same measurement. It excludes <see cref="Value"/> and <see cref="Time"/>.
     /// </summary>
     int GetMeasurementHashCode();
 
@@ -75,7 +74,7 @@ public interface IObservation
 /// is defined by a measure.
 /// </summary>
 /// <remarks>
-/// An example of this type of measure is a yes/no measure of "[subject] can sit unsupported".
+/// For example, a <see cref="Binary"/> value can answer "[subject] can sit unsupported".
 /// </remarks>
 public interface IObservation<out TValue> : IObservation
     where TValue : struct, IEquatable<TValue>, IObservationValue
@@ -91,8 +90,8 @@ public interface IObservation<out TValue> : IObservation
 /// is defined by a measure and a single parameter.
 /// </summary>
 /// <remarks>
-/// An example of this type of measure is a yes/no measure of "[subject] can say [word] independently"
-/// (where [word] is the parameter value).
+/// For example, a <see cref="Binary"/> value can answer "[subject] can say [word] independently", where
+/// [word] is the parameter.
 /// </remarks>
 public interface IObservation<out TValue, out TParam> : IObservation
     where TValue : struct, IEquatable<TValue>, IObservationValue

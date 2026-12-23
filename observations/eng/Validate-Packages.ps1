@@ -63,13 +63,15 @@ try {
     'Indelvi.Language.Observations' = $values + $text + $core + 'Indelvi.Speech' + 'Indelvi.Language' +
                                       'Axiotypic.Language.Annotations'
   }
-  $families = @('observations', 'speech', 'language')
   $projects = @{}
-  foreach ($family in $families) {
-    foreach ($file in Get-ChildItem "$family/src/*/*.csproj") {
-      $projects.Add($file.BaseName, "$family/src/$($file.BaseName)/$($file.Name)")
-    }
+  foreach ($file in Get-Item '*/src/*/*.*proj') {
+    $project = [IO.Path]::GetRelativePath($root, $file.FullName).Replace('\', '/')
+    # A library that is not ready to ship sets IsPackable to false.
+    $packable = dotnet msbuild $project -getProperty:IsPackable
+    if ($LASTEXITCODE) { throw "Cannot evaluate $project." }
+    if ($packable -eq 'true') { $projects.Add($file.BaseName, $project) }
   }
+  $families = @($projects.Values | ForEach-Object { $_.Split('/')[0] } | Sort-Object -Unique)
   $ids = @($projects.Keys)
   if ((Compare-Object $ids $packages.Include) -or (Compare-Object $ids @($dependencies.Keys))) {
     throw 'Every library must have a version and dependency contract.'

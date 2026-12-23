@@ -52,6 +52,8 @@ public readonly partial struct SignedRatio
     /// Initializes a new <see cref="SignedRatio"/> from the specified value.
     /// </summary>
     /// <param name="value">The underlying value, in the inclusive range -1 to 1.</param>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="value"/> is less than -1 or
+    /// greater than 1.</exception>
     public SignedRatio(decimal value) : this(value, false) { }
 
     /// <summary>

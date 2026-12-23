@@ -7,162 +7,33 @@ namespace Indelvi.Observations;
 
 public sealed class MeasureIdTests
 {
-    [Fact]
-    public void New_WithValueTooLarge_ShouldThrow()
+    [Theory]
+    [InlineData((long)MeasureId.MinIdValue)]
+    [InlineData(500_000_000_000)]
+    [InlineData((long)MeasureId.MaxIdValue)]
+    public void ValueInRange_IsAccepted(long value)
     {
-        // Arrange
-        const ulong value = MeasureId.MaxIdValue + 1;
-
-        // Act
-        static void Act()
-        {
-            _ = new MeasureId(value);
-        }
-
-        // Assert
-        _ = Assert.Throws<ArgumentOutOfRangeException>(Act);
-    }
-
-    [Fact]
-    public void New_WithValueTooSmall_ShouldThrow()
-    {
-        // Arrange
-        const ulong value = MeasureId.MinIdValue - 1;
-
-        // Act
-        static void Act()
-        {
-            _ = new MeasureId(value);
-        }
-
-        // Assert
-        _ = Assert.Throws<ArgumentOutOfRangeException>(Act);
-    }
-
-    [Fact]
-    public void New_WithValidValue_ShouldCreateNew()
-    {
-        // Arrange
-        const ulong value1 = MeasureId.MaxIdValue;
-        const ulong value2 = MeasureId.MinIdValue;
-        const ulong value3 = MeasureId.MaxIdValue - ((MeasureId.MaxIdValue - MeasureId.MinIdValue) / 2);
-
-        // Act
-        var id1 = new MeasureId(value1);
-        var id2 = new MeasureId(value2);
-        var id3 = new MeasureId(value3);
-
-        // Assert
-        Assert.Equal(value1, id1.ToUInt64());
-        Assert.Equal(value2, id2.ToUInt64());
-        Assert.Equal(value3, id3.ToUInt64());
-    }
-
-    [Fact]
-    public void IsValidValue_WithValueTooLarge_ShouldReturnFalse()
-    {
-        // Arrange
-        const ulong value = MeasureId.MaxIdValue + 1;
-
-        // Act
-        var isValid = MeasureId.IsValidValue(value);
-
-        // Assert
-        Assert.False(isValid);
-    }
-
-    [Fact]
-    public void IsValidValue_WithValueTooSmall_ShouldReturnFalse()
-    {
-        // Arrange
-        const ulong value = MeasureId.MinIdValue - 1;
-
-        // Act
-        var isValid = MeasureId.IsValidValue(value);
-
-        // Assert
-        Assert.False(isValid);
-    }
-
-    [Fact]
-    public void IsValidValue_WithValidValues_ShouldReturnTrue()
-    {
-        // Arrange
-        const ulong value1 = MeasureId.MaxIdValue;
-        const ulong value2 = MeasureId.MinIdValue;
-        const ulong value3 = MeasureId.MaxIdValue - ((MeasureId.MaxIdValue - MeasureId.MinIdValue) / 2);
-
-        // Act
-        var isValid1 = MeasureId.IsValidValue(value1);
-        var isValid2 = MeasureId.IsValidValue(value2);
-        var isValid3 = MeasureId.IsValidValue(value3);
-
-        // Assert
-        Assert.True(isValid1);
-        Assert.True(isValid2);
-        Assert.True(isValid3);
-    }
-
-    [Fact]
-    public void IsValidValue_WithValidValues_Long_ShouldReturnTrue()
-    {
-        // Arrange
-        const long value1 = (long)MeasureId.MaxIdValue;
-        const long value2 = (long)MeasureId.MinIdValue;
-        const long value3 = (long)(MeasureId.MaxIdValue - ((MeasureId.MaxIdValue - MeasureId.MinIdValue) / 2));
-
-        // Act
-        var isValid1 = MeasureId.IsValidValue(value1);
-        var isValid2 = MeasureId.IsValidValue(value2);
-        var isValid3 = MeasureId.IsValidValue(value3);
-
-        // Assert
-        Assert.True(isValid1);
-        Assert.True(isValid2);
-        Assert.True(isValid3);
-    }
-
-    [Fact]
-    public void TryFromInt64_WithInvalidValue_ShouldReturnFalse()
-    {
-        // Arrange
-        const long value = (long)(MeasureId.MaxIdValue + 1);
-
-        // Act
-        var result = MeasureId.TryFromInt64(value, out _);
-
-        // Assert
-        Assert.False(result);
-    }
-
-    [Fact]
-    public void TryFromInt64_WithValidValue_ShouldReturnTrueAndValue()
-    {
-        // Arrange
-        const long value = (long)MeasureId.MaxIdValue;
-
-        // Act
-        var result = MeasureId.TryFromInt64(value, out var id);
-
-        // Assert
-        Assert.True(result);
+        Assert.True(MeasureId.IsValidValue(value));
+        Assert.True(MeasureId.IsValidValue((ulong)value));
+        Assert.True(MeasureId.TryFromInt64(value, out var id));
+        Assert.Equal(value, id.ToInt64());
         Assert.Equal((ulong)value, id.ToUInt64());
+        Assert.Equal(id, MeasureId.FromInt64(value));
+        Assert.Equal(id, new MeasureId((ulong)value));
     }
 
-    [Fact]
-    public void FromInt64_WithInvalidValue_ShouldThrowArgumentOutOfRangeException()
+    [Theory]
+    [InlineData(-1)]
+    [InlineData(0)]
+    [InlineData((long)MeasureId.MinIdValue - 1)]
+    [InlineData((long)MeasureId.MaxIdValue + 1)]
+    public void ValueOutOfRange_IsRejected(long value)
     {
-        // Arrange
-        const long value = (long)(MeasureId.MinIdValue - 1);
-
-        // Act
-        static void Act()
-        {
-            _ = MeasureId.FromInt64(value);
-        }
-
-        // Assert
-        _ = Assert.Throws<ArgumentOutOfRangeException>(Act);
+        Assert.False(MeasureId.IsValidValue(value));
+        Assert.False(MeasureId.IsValidValue((ulong)value));
+        Assert.False(MeasureId.TryFromInt64(value, out _));
+        _ = Assert.Throws<ArgumentOutOfRangeException>(nameof(value), () => MeasureId.FromInt64(value));
+        _ = Assert.Throws<ArgumentOutOfRangeException>(() => new MeasureId((ulong)value));
     }
 
     [Fact]
