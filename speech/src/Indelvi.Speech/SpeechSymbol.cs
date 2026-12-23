@@ -46,7 +46,7 @@ public readonly partial struct SpeechSymbol
     /// Initializes a new <see cref="SpeechSymbol"/> from the specified character.
     /// </summary>
     /// <exception cref="ArgumentOutOfRangeException">
-    /// <paramref name="value"/> is not a valid IPA symbol.
+    /// <paramref name="value"/> is not in <see cref="StrictIpa"/>.
     /// </exception>
     public SpeechSymbol(char value) : this(value, false)
     {
@@ -133,12 +133,12 @@ public readonly partial struct SpeechSymbol
     }
 
     /// <summary>
-    /// Determines if all of characters in the specified sequence are 'strict' IPA characters.
+    /// Determines if all of the characters in the specified sequence are 'strict' IPA characters.
     /// Returns <see langword="true"/> if the sequence is empty. Strict-IPA represents a strongly
     /// constrained subset of IPA geared toward uniqueness of encoding.
     /// </summary>
     /// <param name="chars">The sequence of characters to evaluate.</param>
-    /// <returns><see langword="true"/> if all of characters in the specified sequence are 'strict'
+    /// <returns><see langword="true"/> if all of the characters in the specified sequence are 'strict'
     /// IPA characters or the sequence is empty; otherwise <see langword="false"/>.</returns>
     public static bool AllStrictIpa(ReadOnlySpan<char> chars)
     {
@@ -1347,7 +1347,8 @@ public readonly partial struct SpeechSymbol
     ]);
 
     /// <summary>
-    /// Gets a set of Unicode values for the uvular consonant symbols in the IPA.
+    /// Gets a set of Unicode values for the uvular consonant symbols in the IPA. This set includes the implosive ʛ. The
+    /// other sets for a place of articulation leave out their implosives.
     /// </summary>
     public static IReadOnlySet<uint> UvularConsonants { get; } = FrozenSet.ToFrozenSet<uint>(
     [

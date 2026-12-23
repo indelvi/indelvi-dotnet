@@ -58,7 +58,8 @@ global rise and global fall have two arrows each. Three rules can surprise you:
   and a combining tilde, and is written that way. .NET cannot split characters in
   [invariant globalization mode](https://learn.microsoft.com/dotnet/core/runtime-config/globalization#invariant-mode),
   which its Alpine container images turn on, so parsing `ĩ` fails there. Text that is already split works
-  everywhere. `é` fails everywhere, because the set writes a high tone as `˦` and not as an accent.
+  everywhere, except a `c` with another mark before its cedilla. `é` fails everywhere, because the set writes a
+  high tone as `˦` and not as an accent.
 - **Characters that join two symbols.** `ɚ`, `ɝ`, `ɫ`, `ʧ` and `ʤ` are not in the set. Write `ə˞`, `ɜ˞`, `l̴`, `t͡ʃ`
   and `d͡ʒ`.
 

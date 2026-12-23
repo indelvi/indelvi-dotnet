@@ -491,8 +491,8 @@ public readonly struct SpeechSymbolSequence
                 return -1;
             }
 
-            // Copy both without their marks and let .NET search. To compare from each later start in turn would
-            // compare the same symbols many times when the text repeats.
+            // Copy both without their marks and let .NET search. To compare from each later start in turn, one symbol
+            // at a time, takes much longer when the text repeats.
             const int MaxStackLength = 256;
 
             var length = value.Length + chars.Length;
