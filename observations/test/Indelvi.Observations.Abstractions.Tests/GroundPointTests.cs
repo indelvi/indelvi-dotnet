@@ -20,6 +20,30 @@ public sealed class GroundPointTests
         Assert.Equal(point, restored);
     }
 
+    // Reading a missing coordinate as zero would record a place in the Gulf of Guinea.
+    [Theory]
+    [InlineData("{}")]
+    [InlineData(/*lang=json,strict*/ """{"longitude":2,"accuracy":"3 m"}""")]
+    [InlineData(/*lang=json,strict*/ """{"latitude":1,"accuracy":"3 m"}""")]
+    [InlineData(/*lang=json,strict*/ """{"latitude":90.5,"longitude":2,"accuracy":"3 m"}""")]
+    [InlineData(/*lang=json,strict*/ """{"latitude":1,"longitude":-180.5,"accuracy":"3 m"}""")]
+    [InlineData(/*lang=json,strict*/ """{"latitude":1e999,"longitude":2,"accuracy":"3 m"}""")]
+    public void Json_WithAMissingOrInvalidCoordinate_IsRejected(string json)
+    {
+        _ = Assert.Throws<JsonException>(() => JsonSerializer.Deserialize<GroundPoint>(json));
+    }
+
+    [Fact]
+    public void Json_KeepsItsFormAndReadsAnOmittedAccuracyAsZero()
+    {
+        var point = new GroundPoint(51.5, -0.25, Length.FromMetres(5));
+
+        Assert.StartsWith("""{"latitude":51.5,"longitude":-0.25,"accuracy":""", JsonSerializer.Serialize(point), StringComparison.Ordinal);
+        Assert.Equal(
+            new GroundPoint(51.5, -0.25, Length.Zero),
+            JsonSerializer.Deserialize<GroundPoint>("""{"longitude":-0.25,"latitude":51.5}"""));
+    }
+
     [Fact]
     public void New_ShouldConstruct()
     {

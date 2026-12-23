@@ -1,7 +1,10 @@
 // Licensed to Indelvi under one or more agreements.
 // Indelvi licenses this file to you under the MIT license.
 
+using System.ComponentModel;
+using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
+using System.Text.Json;
 using System.Text.Json.Serialization;
 using Axiotypic.Values.Primitives.Hashing;
 using Axiotypic.Values.Units;
@@ -25,19 +28,47 @@ public readonly record struct GroundPoint : IRepeatableHash64
     /// <param name="accuracy">The accuracy of the location.</param>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="latitude"/> or
     /// <paramref name="longitude"/> is not finite or is outside the permitted range.</exception>
-    [JsonConstructor]
     public GroundPoint(double latitude, double longitude, Length accuracy)
     {
-        if (!double.IsFinite(latitude) || latitude is < -90 or > 90)
+        if (!IsValidLatitude(latitude))
         {
             throw new ArgumentOutOfRangeException(nameof(latitude), latitude,
                 "Latitude must be a finite value in the inclusive range -90 to 90.");
         }
 
-        if (!double.IsFinite(longitude) || longitude is < -180 or > 180)
+        if (!IsValidLongitude(longitude))
         {
             throw new ArgumentOutOfRangeException(nameof(longitude), longitude,
                 "Longitude must be a finite value in the inclusive range -180 to 180.");
+        }
+
+        Latitude = latitude;
+        Longitude = longitude;
+        Accuracy = accuracy;
+    }
+
+    /// <summary>
+    /// Initializes a new <see cref="GroundPoint"/> when deserializing.
+    /// </summary>
+    /// <remarks>
+    /// System.Text.Json binds the parameters by name. The accuracy comes first only to give this constructor a
+    /// different signature. A missing coordinate takes its default, which is not a number, so that it cannot read
+    /// as zero.
+    /// </remarks>
+    /// <exception cref="JsonException">A coordinate is missing or outside the permitted range.</exception>
+    [JsonConstructor]
+    [EditorBrowsable(EditorBrowsableState.Never)]
+    [OverloadResolutionPriority(-1)]
+    public GroundPoint(Length accuracy, double latitude = double.NaN, double longitude = double.NaN)
+    {
+        if (!IsValidLatitude(latitude))
+        {
+            throw new JsonException("A ground point requires a 'latitude' from -90 to 90.");
+        }
+
+        if (!IsValidLongitude(longitude))
+        {
+            throw new JsonException("A ground point requires a 'longitude' from -180 to 180.");
         }
 
         Latitude = latitude;
@@ -62,6 +93,17 @@ public readonly record struct GroundPoint : IRepeatableHash64
     /// </summary>
     [JsonPropertyName("accuracy")]
     public Length Accuracy { get; }
+
+    // Comparisons with a value that is not a number are false.
+    private static bool IsValidLatitude(double value)
+    {
+        return value is >= -90 and <= 90;
+    }
+
+    private static bool IsValidLongitude(double value)
+    {
+        return value is >= -180 and <= 180;
+    }
 
     /// <inheritdoc/>
     public ulong GetRepeatableHashCode()
