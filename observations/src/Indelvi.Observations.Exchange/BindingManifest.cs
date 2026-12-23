@@ -1,6 +1,8 @@
 // Licensed to Indelvi under one or more agreements.
 // Indelvi licenses this file to you under the MIT license.
 
+using System.Buffers;
+using System.Text;
 using System.Text.Json;
 using Axiotypic.Measurements;
 using Shared = Axiotypic.Observations;
@@ -45,13 +47,38 @@ public sealed class BindingManifest
     public VariableCatalogue Variables { get; }
 
     /// <summary>Creates a portable mapping using only already registered measures.</summary>
+    /// <exception cref="ArgumentException">The source key is blank, the revision is not positive, or a key contains an
+    /// unpaired UTF-16 surrogate, which JSON cannot hold.</exception>
+    /// <exception cref="JsonException">A definition is not portable.</exception>
     public static BindingManifest Create(MeasureCatalog catalog, string sourceKey, int catalogRevision)
     {
         ArgumentNullException.ThrowIfNull(catalog);
         ArgumentException.ThrowIfNullOrWhiteSpace(sourceKey);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(catalogRevision);
         CatalogueJson.CheckPortable(catalog.Variables);
+        CheckText(sourceKey, nameof(sourceKey));
+        foreach (var binding in catalog.Registrations)
+        {
+            CheckText(binding.ProcedureKey, nameof(catalog));
+            CheckText(binding.TargetScheme, nameof(catalog));
+            CheckText(binding.Aggregation.ProtocolKey, nameof(catalog));
+        }
+
         return new(catalog, sourceKey, catalogRevision);
+    }
+
+    // The JSON writer replaces an unpaired surrogate, which would give different keys the same manifest.
+    private static void CheckText(ReadOnlySpan<char> text, string argument)
+    {
+        while (!text.IsEmpty)
+        {
+            if (Rune.DecodeFromUtf16(text, out _, out var length) != OperationStatus.Done)
+            {
+                throw new ArgumentException("A key in the binding manifest contains an unpaired UTF-16 surrogate.", argument);
+            }
+
+            text = text[length..];
+        }
     }
 
     /// <summary>Writes a separate format 1 manifest in measure identifier order, leaving the stream open.</summary>
@@ -153,10 +180,10 @@ public sealed class BindingManifest
                 throw new JsonException("The binding manifest differs from the trusted mapping.", "$", null, null);
             }
         }
-        catch (InvalidOperationException exception)
+        catch (Exception exception) when (exception is InvalidOperationException or ArgumentOutOfRangeException)
         {
-            // The parser accepts an escaped lone surrogate, then fails when that text is read.
-            throw new JsonException("The binding manifest contains invalid text.", exception);
+            // The parser accepts an escaped lone surrogate and a number with a huge exponent. Comparing them then fails.
+            throw new JsonException("The binding manifest contains invalid text or an invalid number.", exception);
         }
     }
 

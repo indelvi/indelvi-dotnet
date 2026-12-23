@@ -14,6 +14,10 @@ namespace Indelvi.Observations;
 /// Longitude and latitude are defined in terms of the World Geodetic System 2D coordinate
 /// system - WGS 84 (G2139) / EPSG:4326.
 /// </summary>
+/// <remarks>
+/// <see cref="GroundPointJsonConverter"/> gives its JSON form, which must hold both coordinates.
+/// </remarks>
+[JsonConverter(typeof(GroundPointJsonConverter))]
 [StructLayout(LayoutKind.Sequential)]
 public readonly record struct GroundPoint : IRepeatableHash64
 {
@@ -25,16 +29,15 @@ public readonly record struct GroundPoint : IRepeatableHash64
     /// <param name="accuracy">The accuracy of the location.</param>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="latitude"/> or
     /// <paramref name="longitude"/> is not finite or is outside the permitted range.</exception>
-    [JsonConstructor]
     public GroundPoint(double latitude, double longitude, Length accuracy)
     {
-        if (!double.IsFinite(latitude) || latitude is < -90 or > 90)
+        if (!IsValidLatitude(latitude))
         {
             throw new ArgumentOutOfRangeException(nameof(latitude), latitude,
                 "Latitude must be a finite value in the inclusive range -90 to 90.");
         }
 
-        if (!double.IsFinite(longitude) || longitude is < -180 or > 180)
+        if (!IsValidLongitude(longitude))
         {
             throw new ArgumentOutOfRangeException(nameof(longitude), longitude,
                 "Longitude must be a finite value in the inclusive range -180 to 180.");
@@ -48,20 +51,28 @@ public readonly record struct GroundPoint : IRepeatableHash64
     /// <summary>
     /// Gets the latitude in degrees.
     /// </summary>
-    [JsonPropertyName("latitude")]
     public double Latitude { get; }
 
     /// <summary>
     /// Gets the longitude in degrees.
     /// </summary>
-    [JsonPropertyName("longitude")]
     public double Longitude { get; }
 
     /// <summary>
     /// Gets the accuracy of the location.
     /// </summary>
-    [JsonPropertyName("accuracy")]
     public Length Accuracy { get; }
+
+    // Comparisons with a value that is not a number are false.
+    internal static bool IsValidLatitude(double value)
+    {
+        return value is >= -90 and <= 90;
+    }
+
+    internal static bool IsValidLongitude(double value)
+    {
+        return value is >= -180 and <= 180;
+    }
 
     /// <inheritdoc/>
     public ulong GetRepeatableHashCode()

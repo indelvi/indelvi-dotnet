@@ -136,6 +136,7 @@ public sealed class ValueConverterTests
         Assert.Equal(0L, measures.ConvertToProvider(default(MeasureId)));
         Assert.Equal(default(MeasureId), measures.ConvertFromProvider(0L));
         _ = Assert.Throws<InvalidOperationException>(() => observations.ConvertFromProvider(-1L));
+        _ = Assert.Throws<InvalidOperationException>(() => measures.ConvertFromProvider(-1L));
         _ = Assert.Throws<InvalidOperationException>(() => measures.ConvertFromProvider(1L));
     }
 

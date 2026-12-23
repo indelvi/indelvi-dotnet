@@ -22,8 +22,8 @@ try {
 
   if ($Tag) {
     Assert-TagCommit $Tag $commit
-    # A rerun can check out an old event ref. The repository is private, so ask the API whether the tag has
-    # moved, with the job's read-only token.
+    # A rerun can check out an old event ref. The checkout keeps no credentials, so ask the API whether the tag
+    # has moved, with the job's read-only token.
     $local = git rev-parse --verify "refs/tags/$Tag"
     $remote = gh api "repos/$env:GITHUB_REPOSITORY/git/ref/tags/$Tag" --jq .object.sha
     if ($LASTEXITCODE -or $remote -cne $local) { throw "$Tag was deleted or moved." }

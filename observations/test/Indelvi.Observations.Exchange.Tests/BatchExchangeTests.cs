@@ -99,6 +99,22 @@ public sealed class BatchExchangeTests
     }
 
     [Fact]
+    public void ExportNamesTheRowOfAnAnswerThatCannotBeExported()
+    {
+        var plain = Catalog().Resolve<SpeechClarity, byte>(s_independent.Id);
+        var targeted = Catalog().Resolve<SpeechClarity, TestParameter, byte>(s_word.Id);
+        var mismatch = Assert.Throws<AssessmentIssueException>(() => ObservationExchange.ExportBatch(plain,
+            [s_independent.CreateObservation(SpeechClarity.Clear), s_prompted.CreateObservation(SpeechClarity.Clear)], _ => s_expected));
+        Assert.Equal(AssessmentIssueCodes.MeasureMismatch, mismatch.Issue.Code);
+        Assert.EndsWith("at row 1.", mismatch.Issue.Message, StringComparison.Ordinal);
+
+        var target = Assert.Throws<AssessmentIssueException>(() => ObservationExchange.ExportBatch(targeted,
+            [s_word.CreateObservation(new TestParameter(ulong.MaxValue), SpeechClarity.Clear)], _ => s_expected));
+        Assert.Equal(AssessmentIssueCodes.InvalidTarget, target.Issue.Code);
+        Assert.EndsWith("at row 0.", target.Issue.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void TargetedBatchRejectsEveryCopyWhenTheSameRecordNamesDifferentTargets()
     {
         var handle = Catalog().Resolve<SpeechClarity, TestParameter, byte>(s_word.Id);
@@ -140,6 +156,69 @@ public sealed class BatchExchangeTests
         var report = ObservationExchange.ImportBatch(handle, batch, _ => s_expected);
         Assert.Equal(6, report.IssueCounts[AssessmentIssueCodes.RecordConflict]);
         Assert.Equal(3, Assert.Single(report.Rows, r => r.Imported is not null).RowIndex);
+    }
+
+    // Another case's row can claim a trusted record key. It must fail alone, and for its scope.
+    [Fact]
+    public void ARowOutsideItsScopeCannotInvalidateAnotherRow()
+    {
+        var catalog = Catalog();
+        var handle = catalog.Resolve<SpeechClarity, byte>(s_independent.Id);
+        var v = handle.Variable;
+        var intruder = new Shared.ObservationContext("another-child", "1", Shared.EffectiveTime.At(s_time),
+            s_expected.SourceKey, procedureKey: "independent");
+        var elsewhere = new Shared.ObservationContext(s_expected.CaseKey, "3", Shared.EffectiveTime.At(s_time),
+            "other", procedureKey: "independent");
+        var batch = Shared.ObservationBatch.Create(v,
+            Shared.Observation.RecordStored(v, Context("1"), (byte)10),
+            Shared.Observation.RecordStored(v, intruder, (byte)90),
+            Shared.Observation.RecordStored(v, Context("2"), (byte)10),
+            Shared.Observation.RecordStored(v, Context("2"), (byte)90),
+            Shared.Observation.RecordStored(v, new("another-child", "2", intruder.Effective, s_expected.SourceKey,
+                procedureKey: "independent"), (byte)10),
+            Shared.Observation.RecordStored(v, elsewhere, (byte)10));
+        string?[] expected =
+        [
+            null, AssessmentIssueCodes.ScopeMismatch, AssessmentIssueCodes.RecordConflict, AssessmentIssueCodes.RecordConflict,
+            AssessmentIssueCodes.ScopeMismatch, AssessmentIssueCodes.ScopeMismatch,
+        ];
+
+        Assert.Equal(expected, ObservationExchange.ImportBatch(handle, batch, _ => s_expected).Rows.Select(r => r.Issue?.Code));
+
+        // The manifest covers one source, so a dataset row from another fails even if the application expects it.
+        var dataset = Shared.ObservationDataset.Create(catalog.Variables, batch);
+        var report = ObservationExchange.ImportDataset(BindingManifest.Create(catalog, s_expected.SourceKey, 1), dataset,
+            (_, i) => i == 5 ? new ExchangeScope(s_expected.CaseKey, "other") : s_expected);
+        Assert.Equal(expected, report.Rows.Select(r => r.Issue?.Code));
+    }
+
+    // A file has its own instance of each definition. Comparing it for every row caused most of the allocation.
+    [Fact]
+    public void ImportComparesTheDefinitionOfAFileOnce()
+    {
+        const int count = 1000;
+        var catalog = Catalog();
+        var handle = catalog.Resolve<SpeechClarity, byte>(s_independent.Id);
+        var original = Shared.ObservationBatch.Create(handle.Variable, Enumerable.Range(1, count).Select(i =>
+            Shared.Observation.RecordStored(handle.Variable, Context(i.ToString(CultureInfo.InvariantCulture)), (byte)90)));
+        using var stream = new MemoryStream();
+        Shared.ObservationJson.WriteBatch(stream, original);
+        stream.Position = 0;
+        var restored = Shared.ObservationJson.ReadBatch<byte>(stream, VariableCatalogue.Create(Catalog().Variables.Resolve<byte>(s_rating)),
+            new Shared.ObservationJsonLimits((int)stream.Length, 12, count));
+        Assert.NotSame(original.Definition, restored.Definition);
+
+        long Allocated(Shared.ObservationBatch<byte> batch)
+        {
+            var before = GC.GetAllocatedBytesForCurrentThread();
+            var report = ObservationExchange.ImportBatch(handle, batch, _ => s_expected);
+            var bytes = GC.GetAllocatedBytesForCurrentThread() - before;
+            Assert.Equal(count, report.ImportedCount);
+            return bytes;
+        }
+
+        _ = Allocated(original);
+        Assert.InRange(Allocated(restored) - Allocated(original), long.MinValue, 100 * count);
     }
 
     [Fact]
@@ -279,10 +358,14 @@ public sealed class BatchExchangeTests
     {
         var duration = new Measure<Amount>(new Uri("https://example.org/practice"), MeasurementLevel.Ratio,
             "Practice", "How long?", unit: "min", isExtensive: true);
-        var catalog = MeasureCatalog.Create(s_shapes,
-            MeasureBinding.SpeechClarity(s_word, s_rating, "single", TargetCodec.Integer("word-v1", id => new TestParameter(id))),
+        var item = new Measure<Completeness, TextParameter>(new Uri("https://example.org/item"), MeasurementLevel.Ordinal,
+            "Completeness", "Complete?");
+        var shapes = s_shapes.WithShapes([ObservationShape.Create<Completeness, TextParameter>(MeasureType.CompletenessWord)]);
+        var catalog = MeasureCatalog.Create(shapes,
+            MeasureBinding.Completeness(item, new DefinitionId("complete", 1), "single", TargetCodec.Text("item-v1", id => new TextParameter(id))),
             MeasureBinding.Duration(duration, new DefinitionId("practice", 2), "timer", 240m)
-                .WithAggregation(AggregationRule.DisjointDurations("session-v1")));
+                .WithAggregation(AggregationRule.DisjointDurations("session-v1")),
+            MeasureBinding.SpeechClarity(s_word, s_rating, "single", TargetCodec.Integer("word-v1", id => new TestParameter(id))));
         using var stream = new MemoryStream();
         await BindingManifest.Create(catalog, "clinic", 7).WriteAsync(stream, Cancellation);
 
@@ -292,6 +375,10 @@ public sealed class BatchExchangeTests
             "definitionKey":"clarity","definitionRevision":1,"procedureKey":"single",
             "extensive":false,"aggregation":"descriptive",
             "targetScheme":"word-v1","targetType":"integer","codecRevision":1},
+            {"measureId":485725788073,"uri":"https://example.org/item","discriminator":4012,
+            "definitionKey":"complete","definitionRevision":1,"procedureKey":"single",
+            "extensive":false,"aggregation":"descriptive",
+            "targetScheme":"item-v1","targetType":"text","codecRevision":1},
             {"measureId":940291229418,"uri":"https://example.org/practice","discriminator":2010,
             "definitionKey":"practice","definitionRevision":2,"procedureKey":"timer",
             "extensive":true,"aggregation":"disjointDurations","aggregationProtocol":"session-v1"}]}
@@ -312,6 +399,8 @@ public sealed class BatchExchangeTests
     [InlineData("\"clinic\"", "\"\\uD800\"")]
     [InlineData("\"format\":1", "\"\\uD800\":1,\"format\":1")]
     [InlineData("\"procedureKey\":", "\"\\uD800\":")]
+    // It also allows an exponent too large for the comparison of two numbers.
+    [InlineData("\"catalogueRevision\":7", "\"catalogueRevision\":1e99999999999")]
     public async Task ManifestMismatchRejectsBeforeReadingDataset(string original, string replacement)
     {
         var manifest = BindingManifest.Create(Catalog(), "clinic", 7);
@@ -324,6 +413,66 @@ public sealed class BatchExchangeTests
         _ = await Assert.ThrowsAnyAsync<JsonException>(() => ObservationExchange.ImportDatasetAsync(manifest, edited, 8192, 16,
             data, new Shared.ObservationDatasetLimits(100, 8, 3, 9, 2, 2), (_, _) => s_expected, Cancellation));
         Assert.Equal(0, data.Position);
+    }
+
+    // The writer would replace the surrogate, so two different keys would share a manifest.
+    [Fact]
+    public void ManifestRefusesAKeyThatJsonCannotHold()
+    {
+        _ = Assert.Throws<ArgumentException>("sourceKey", () => BindingManifest.Create(Catalog(), "clinic\uD800", 7));
+        var procedure = MeasureCatalog.Create(s_shapes, MeasureBinding.SpeechClarity(s_independent, s_rating, "\uDC00"));
+        _ = Assert.Throws<ArgumentException>("catalog", () => BindingManifest.Create(procedure, "clinic", 7));
+        var scheme = MeasureCatalog.Create(s_shapes, MeasureBinding.SpeechClarity(s_word, s_rating, "independent",
+            TargetCodec.Integer("word\uD800", id => new TestParameter(id))));
+        _ = Assert.Throws<ArgumentException>("catalog", () => BindingManifest.Create(scheme, "clinic", 7));
+        var minutes = new Measure<Amount>(new Uri("https://example.org/minutes"), MeasurementLevel.Ratio,
+            "Practice", "How long?", unit: "min", isExtensive: true);
+        var protocol = MeasureCatalog.Create(s_shapes, MeasureBinding.Duration(minutes, new DefinitionId("practice", 1), "timer", 240m)
+            .WithAggregation(AggregationRule.DisjointDurations("session\uD800")));
+        _ = Assert.Throws<ArgumentException>("catalog", () => BindingManifest.Create(protocol, "clinic", 7));
+        Assert.Equal("clinic\U0001F600\uFFFD", BindingManifest.Create(Catalog(), "clinic\U0001F600\uFFFD", 7).SourceKey);
+    }
+
+    // The import looks up the scope of every row, then converts every row. It must stop during either.
+    [Theory]
+    [InlineData("scope 1", 1, 0)]
+    [InlineData("scope 3", 3, 0)]
+    [InlineData("target 1", 3, 1)]
+    public async Task DatasetImportStopsAtTheNextRowWhenCanceled(string cancelAt, int expectedScopes, int expectedTargets)
+    {
+        using var source = CancellationTokenSource.CreateLinkedTokenSource(Cancellation);
+        int scopes = 0, targets = 0;
+        void Reach(string step)
+        {
+            if (step == cancelAt)
+            {
+                source.Cancel();
+            }
+        }
+
+        var catalog = MeasureCatalog.Create(s_shapes, MeasureBinding.SpeechClarity(s_word, s_rating, "independent",
+            TargetCodec.Integer("word-v1", id =>
+            {
+                Reach($"target {++targets}");
+                return new TestParameter(id);
+            })));
+        var manifest = BindingManifest.Create(catalog, "clinic", 7);
+        var variable = catalog.Variables.Resolve<byte>(s_rating);
+        var rows = Enumerable.Range(1, 3).Select(i =>
+            Shared.Observation.RecordStored(variable, Context($"{i}", target: $"word-v1:{i}"), (byte)90));
+        using var mapping = new MemoryStream();
+        using var data = new MemoryStream();
+        await manifest.WriteAsync(mapping, Cancellation);
+        Shared.ObservationJson.WriteDataset(data,
+            Shared.ObservationDataset.Create(catalog.Variables, Shared.ObservationBatch.Create(variable, rows)));
+        mapping.Position = data.Position = 0;
+        _ = await Assert.ThrowsAnyAsync<OperationCanceledException>(() => ObservationExchange.ImportDatasetAsync(manifest,
+            mapping, 8192, 8, data, new Shared.ObservationDatasetLimits(8192, 16, 1, 3, 1, 3), (_, _) =>
+            {
+                Reach($"scope {++scopes}");
+                return s_expected;
+            }, source.Token));
+        Assert.Equal((expectedScopes, expectedTargets), (scopes, targets));
     }
 
     [Fact]

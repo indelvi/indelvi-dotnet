@@ -68,7 +68,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          # Baselines use family tags or the recorded source commit for an untagged release.
+          # Baselines use release tags, or the recorded source commit for an untagged release.
           fetch-depth: 0
           persist-credentials: false
 

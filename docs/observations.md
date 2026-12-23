@@ -52,10 +52,9 @@ serializers. A binding adds a checked route to a shared variable.
    Version the procedure when the administration rules change. Several procedures can
    use the same variable.
 3. Create a `MeasureBinding` with one of its static methods and register it with
-   `MeasureCatalog.Create`. `MeasureBinding` is a sealed class, so the compiler rejects
-   any other kind of binding. The catalog checks the URI-derived ID, the closed JSON shape and the consistency of repeated
-   declarations. Reuse the same target codec for duplicate registrations. Two decoder
-   delegates can behave alike without comparing equal.
+   `MeasureCatalog.Create`. The catalog checks the URI-derived ID, the closed JSON shape
+   and the consistency of repeated declarations. Reuse the same target codec for duplicate
+   registrations. Two decoder delegates can behave alike without comparing equal.
 4. Resolve the typed handle once. It exposes `Measure`, `Variable`, `ProcedureKey`, `Shape`
    and `Aggregation`. Targeted handles also expose `Target`. Use `TryResolve` to distinguish
    `UnknownMeasure` from `ShapeMismatch`. Use `catalog.Variables` for shared JSON.
@@ -202,7 +201,7 @@ an observation. The following fields belong to the answer.
 | `v` | Present stored value | Valid for the variable and representable by the local type |
 
 Every compact answer requires an explicit `v`, and targeted answers require an explicit
-`p`. Zero can be a valid value or identifier. Use the registry's `CreateJsonOptions`
+`p`. Zero can be a valid value or parameter identifier. Use the registry's `CreateJsonOptions`
 with reflection or generated metadata to reject duplicate properties as well.
 
 A compact answer carries neither the case and source nor the unit. Supply `ExchangeScope`
@@ -224,9 +223,9 @@ original in `Validation`. For example, keep an interval (`UnrepresentableTime`) 
 response (`MissingResult`) in its original form. Investigate `ScopeMismatch`,
 `DefinitionConflict`, `ProcedureMismatch` or `InvalidTarget` before retrying.
 `Resolve`, `RecordQuantity`, `Export`, `Import` and `ExportBatch` throw
-`AssessmentIssueException` instead, an `ArgumentException` whose `Issue` is the issue
-that the `Try` method would report. Invalid registrations, such as a duration without a known duration
-unit, fail during setup.
+`AssessmentIssueException` instead, an `ArgumentException` whose `Issue` describes the
+fault. When `ExportBatch` rejects an answer, the message also names its row. Invalid
+registrations, such as a duration without a known duration unit, fail during setup.
 
 ### Batch and dataset exchange
 
@@ -368,7 +367,7 @@ Pooling requires distinct extensive absolute counts with the same trial protocol
 The expected roster must cover the selected cases and target. Unexpected groups and
 successes above opportunities fail. Check `Coverage`, `Absent` and `Alignment` for
 unobserved, unmatched or incomplete groups. `ContributingCount` includes complete
-zero-trial groups. `ZeroTrialCount` identifies how many to exclude from the session mean.
+zero-trial groups. `ZeroTrialCount` is how many of them the session mean leaves out.
 
 * For the chance of success across all recorded trials, pool the counts. The fraction
   is (1 + 9) / (2 + 10), about 83%.

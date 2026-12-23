@@ -1,4 +1,4 @@
-# Release rules shared by the package validator and its negative tests.
+# Release rules shared by the package validator, the publish script and their negative tests.
 Set-StrictMode -Version Latest
 
 function ConvertTo-PackageIdentity {
@@ -146,6 +146,55 @@ function Assert-Package {
   try { Assert-ArchiveEntry $symbols "lib/net11.0/$Id.pdb" } finally { $symbols.Dispose() }
 }
 
+# The Indelvi packages that each consumer restores, a pattern for the packages it must not, and whether it runs as a
+# trimmed executable.
+function Get-ConsumerContract {
+  return @{
+    'Recording.Tests' = @{
+      Packages = 'Indelvi.Observations.Abstractions', 'Indelvi.Observations'
+      Forbidden = '^(FSharp\.Core|Microsoft\.EntityFrameworkCore|Axiotypic\.(Observations|Measurements|Numerics))'
+      Trimmed = $true
+    }
+    'Exchange.Tests' = @{
+      Packages = 'Indelvi.Observations.Abstractions', 'Indelvi.Observations', 'Indelvi.Observations.Exchange'
+      Forbidden = '^(FSharp\.Core|Microsoft\.EntityFrameworkCore|Axiotypic\.(Measurements\.)?Numerics)'
+      Trimmed = $true
+    }
+    'Analysis.Tests' = @{
+      Packages = 'Indelvi.Observations.Abstractions', 'Indelvi.Observations', 'Indelvi.Observations.Exchange',
+        'Indelvi.Observations.Numerics'
+      Forbidden = '^Microsoft\.EntityFrameworkCore'
+      Trimmed = $false
+    }
+    'Persistence.Tests' = @{
+      Packages = 'Indelvi.Observations.Abstractions', 'Indelvi.Observations.EntityFrameworkCore', 'Indelvi.Speech',
+        'Indelvi.Speech.EntityFrameworkCore'
+      Forbidden = '^(FSharp\.Core|Axiotypic\.(Observations|Measurements|Numerics))'
+      Trimmed = $false
+    }
+    'Speech.Tests' = @{
+      Packages = 'Indelvi.Observations.Abstractions', 'Indelvi.Speech'
+      Forbidden = '^(FSharp\.Core|Microsoft\.EntityFrameworkCore|Axiotypic\.(Observations|Measurements|Numerics))'
+      Trimmed = $true
+    }
+    'Language.Tests' = @{
+      Packages = 'Indelvi.Observations.Abstractions', 'Indelvi.Observations', 'Indelvi.Speech', 'Indelvi.Language',
+        'Indelvi.Language.Observations'
+      Forbidden = '^(FSharp\.Core|Microsoft\.EntityFrameworkCore|Axiotypic\.(Observations|Measurements|Numerics))'
+      Trimmed = $true
+    }
+  }
+}
+
+# The other consumers can restore every package between them, so a missing one would go unnoticed.
+function Assert-ConsumerSet {
+  param([string[]] $Found)
+  $difference = @(Compare-Object @((Get-ConsumerContract).Keys) @($Found) | ForEach-Object {
+      $_.SideIndicator -eq '<=' ? "missing $($_.InputObject)" : "unknown $($_.InputObject)"
+    })
+  if ($difference) { throw "The consumers do not match their contracts: $($difference -join ', ')." }
+}
+
 function Assert-ConsumerGraph {
   param([hashtable] $Libraries, [string] $Consumer, [hashtable] $Versions)
   $names = foreach ($entry in $Libraries.GetEnumerator()) {
@@ -157,36 +206,9 @@ function Assert-ConsumerGraph {
     $name
   }
 
-  $expected = @('Indelvi.Observations.Abstractions')
-  switch ($Consumer) {
-    'Recording.Tests' {
-      $expected += 'Indelvi.Observations'
-      $forbidden = '^(FSharp\.Core|Microsoft\.EntityFrameworkCore|Axiotypic\.(Observations|Measurements|Numerics))'
-    }
-    'Exchange.Tests' {
-      $expected += 'Indelvi.Observations', 'Indelvi.Observations.Exchange'
-      $forbidden = '^(FSharp\.Core|Microsoft\.EntityFrameworkCore|Axiotypic\.(Measurements\.)?Numerics)'
-    }
-    'Analysis.Tests' {
-      $expected += 'Indelvi.Observations', 'Indelvi.Observations.Exchange', 'Indelvi.Observations.Numerics'
-      $forbidden = '^Microsoft\.EntityFrameworkCore'
-    }
-    'Persistence.Tests' {
-      $expected += 'Indelvi.Observations.EntityFrameworkCore', 'Indelvi.Speech', 'Indelvi.Speech.EntityFrameworkCore'
-      $forbidden = '^(FSharp\.Core|Axiotypic\.(Observations|Measurements|Numerics))'
-    }
-    'Speech.Tests' {
-      $expected += 'Indelvi.Speech'
-      $forbidden = '^(FSharp\.Core|Microsoft\.EntityFrameworkCore|Axiotypic\.(Observations|Measurements|Numerics))'
-    }
-    'Language.Tests' {
-      $expected += 'Indelvi.Observations', 'Indelvi.Speech', 'Indelvi.Language', 'Indelvi.Language.Observations'
-      $forbidden = '^(FSharp\.Core|Microsoft\.EntityFrameworkCore|Axiotypic\.(Observations|Measurements|Numerics))'
-    }
-    default { throw "Unknown consumer $Consumer." }
-  }
+  $contract = (Get-ConsumerContract)[$Consumer]
   $indelvi = @($names -like 'Indelvi.*')
-  if (($names -match $forbidden) -or (Compare-Object $expected $indelvi)) {
+  if (($names -match $contract.Forbidden) -or (Compare-Object $contract.Packages $indelvi)) {
     throw "Unexpected dependency graph for $Consumer. Found $($names -join ', ')."
   }
 }

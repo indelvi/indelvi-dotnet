@@ -49,7 +49,7 @@ function Invoke-Push {
 
 if ($Mode -eq 'Check' -or $Mode -eq 'Publish') {
   $pending = @(Get-UploadPlan -Feed $feed -Packages $packages -Version $Version)
-  Write-Output "Packages to publish: $($pending.Count) of $($packages.Count), in this order: $($pending.Id -join ', ')"
+  Write-Output (Format-UploadPlan -Pending $pending -Total $packages.Count)
   if ($Mode -eq 'Publish') {
     foreach ($package in $pending) {
       # Without --skip-duplicate a concurrent push fails, and the next attempt compares its contents.

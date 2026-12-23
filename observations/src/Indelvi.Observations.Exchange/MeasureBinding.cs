@@ -60,7 +60,7 @@ public sealed class MeasureBinding
     /// <summary>Creates a new binding after checking the rule against the measure and stored representation.</summary>
     /// <param name="rule">The aggregation rule that the protocol permits.</param>
     /// <exception cref="ArgumentNullException"><paramref name="rule"/> is <see langword="null"/>.</exception>
-    /// <exception cref="ArgumentException">The rule requires an extensive measure of another kind or scale.</exception>
+    /// <exception cref="ArgumentException">The measure is not extensive, or its kind or scale does not suit the rule.</exception>
     public MeasureBinding WithAggregation(AggregationRule rule)
     {
         ArgumentNullException.ThrowIfNull(rule);
@@ -78,6 +78,8 @@ public sealed class MeasureBinding
     }
 
     /// <summary>Binds a duration with inclusive bounds from zero through the maximum in the declared unit.</summary>
+    /// <exception cref="ArgumentException">The measure has no known duration unit, or the maximum is not a valid
+    /// <see cref="Amount"/>.</exception>
     public static MeasureBinding Duration(Measure<Amount> measure, DefinitionId id, string procedureKey, decimal maximum)
     {
         var unit = DurationUnit(measure);
@@ -91,6 +93,7 @@ public sealed class MeasureBinding
     }
 
     /// <summary>Binds a duration to an existing definition with the same unit, scale and representable bounds.</summary>
+    /// <exception cref="ArgumentException">The measure has no known duration unit, or the definition does not match it.</exception>
     public static MeasureBinding Duration(Measure<Amount> measure, VariableDefinition<decimal> variable, string procedureKey)
     {
         ArgumentNullException.ThrowIfNull(variable);
@@ -112,6 +115,7 @@ public sealed class MeasureBinding
     }
 
     /// <summary>Binds a clarity rating to an existing, compatible codebook.</summary>
+    /// <exception cref="ArgumentException">The codebook or scale of the definition differs.</exception>
     public static MeasureBinding SpeechClarity(Measure<Clarity> measure, VariableDefinition<byte> variable, string procedureKey)
     {
         return Plain(measure, CheckClarity(measure, variable), procedureKey, s_clarityCodec);
@@ -125,6 +129,7 @@ public sealed class MeasureBinding
     }
 
     /// <summary>Binds targeted speech clarity to an existing, compatible codebook.</summary>
+    /// <exception cref="ArgumentException">The codebook or scale of the definition differs.</exception>
     public static MeasureBinding SpeechClarity<TParam>(Measure<Clarity, TParam> measure, VariableDefinition<byte> variable,
         string procedureKey, TargetCodec<TParam> target) where TParam : struct, IEquatable<TParam>, IObservationParameter
     {
@@ -171,6 +176,7 @@ public sealed class MeasureBinding
     }
 
     /// <summary>Binds an absolute count within the compact representation's integer range.</summary>
+    /// <exception cref="ArgumentException">The level of the measure is not absolute.</exception>
     public static MeasureBinding AbsoluteCount(Measure<Count> measure, DefinitionId id, string procedureKey)
     {
         return Plain(measure, CountVariable(measure, id), procedureKey, s_countCodec);
