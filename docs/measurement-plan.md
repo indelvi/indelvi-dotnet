@@ -235,10 +235,11 @@ dependencies, target framework, assembly, XML documentation, license, README,
 symbols and repository commit.
 
 Before it builds anything, the validator reads the last release from the `v<version>` tags,
-up to the repository version. It fails when a baseline is older than that release, or when a
-package has no baseline although the pins in the release's tag include it. A package that no
-release includes yet has no baseline, and the validator prints a line to say that it is not
-compared.
+up to the repository version. It fails when a baseline is not that release, or when a package
+has no baseline although the pins in the release's tag include it. A package that no release
+includes yet has no baseline, and the validator prints a line to say that it is not compared.
+A release without a tag needs its source commit as `BaselineCommit`. When the release has a
+tag, the validator rejects any other commit.
 
 Between a release and its follow-up pull request, the new tag exists but no pin names it.
 CI also checks `main` and other pull requests in that time, so the validator prints a warning

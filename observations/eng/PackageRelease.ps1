@@ -84,10 +84,17 @@ function Get-BaselineCommit {
   }
 
   Assert-CanonicalVersion $version
-  $ref = "refs/tags/$(Get-ReleaseTag $version)"
+  $tag = Get-ReleaseTag $version
+  $ref = "refs/tags/$tag"
   if ($commit) {
     if ($commit -cnotmatch '^([0-9a-f]{40}|[0-9a-f]{64})$') {
       throw "Use a full source commit for $($Package.Include)."
+    }
+    # The version stays the same between releases, so another commit can build a package with the release's name and
+    # hide a break from it. Only a release without a tag needs the commit.
+    $source = git rev-parse --verify --quiet "$ref^{commit}"
+    if ($source -and $source -cne $commit) {
+      throw "The BaselineCommit of $($Package.Include) is not the commit of $tag, $source. Remove BaselineCommit."
     }
     $ref = $commit
   }
@@ -100,10 +107,10 @@ function Get-BaselineCommit {
 
 # The releases that this checkout builds on, newest first. A tag above the repository version belongs to a later
 # release, which an old branch or a rerun of an old commit can see but does not contain. Family tags do not count,
-# because those releases did not include every package.
+# because those releases did not include every package. A family's name can start with v too.
 function Get-RepositoryRelease {
   param([string] $Version, [string[]] $Tags)
-  $releases = $Tags | Where-Object { $_ -clike 'v*' } | ForEach-Object { Get-TagVersion $_ }
+  $releases = $Tags | Where-Object { $_ -cmatch '^v[0-9]' } | ForEach-Object { Get-TagVersion $_ }
   return $releases | Where-Object { $_ -le [semver] $Version } | Sort-Object -Descending
 }
 
@@ -118,7 +125,7 @@ function Get-ReleasedPackageId {
 }
 
 # A release publishes every package, so the last release is the baseline of each package that it includes. Reject a
-# pin that has an older baseline or lacks one, and print a line for each package that is not compared.
+# pin that has another baseline or lacks one, and print a line for each package that is not compared.
 function Assert-PackageBaseline {
   param([array] $Packages, [string] $Version, [string[]] $Tags)
   $last, $previous, $null = Get-RepositoryRelease $Version $Tags
@@ -142,8 +149,9 @@ function Assert-PackageBaseline {
     $baseline = $package.GetAttribute('BaselineVersion')
     if ($baseline) {
       Assert-CanonicalVersion $baseline
-      if ($expected -and [semver] $baseline -lt $expected) {
-        throw "The baseline of $id, $baseline, is older than the release $expected. Set its BaselineVersion to $last."
+      if ($expected -and $baseline -cne "$expected") {
+        $order = [semver] $baseline -lt $expected ? 'older' : 'newer'
+        throw "The baseline of $id, $baseline, is $order than the release $expected. Set its BaselineVersion to $last."
       }
     } elseif ($released -ccontains $id) {
       throw "$id has no baseline, but the release $expected includes it. Set its BaselineVersion to $last."

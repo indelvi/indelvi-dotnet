@@ -163,6 +163,13 @@ $pin.SetAttribute('BaselineCommit', $baselineCommit)
 Assert-Rejection { Get-BaselineCommit $pin } '*requires BaselineVersion*'
 $pin.SetAttribute('BaselineVersion', '0.0.0-unused')
 if ((Get-BaselineCommit $pin) -cne $baselineCommit) { throw 'Expected the pinned commit of an untagged release.' }
+# A tag decides the source of its release. Another commit could compare the code with itself.
+$releaseCommit = git rev-parse --verify 'refs/tags/v0.3.0-preview.2^{commit}'
+$pin.SetAttribute('BaselineVersion', '0.3.0-preview.2')
+Assert-Rejection { Get-BaselineCommit $pin } "*is not the commit of v0.3.0-preview.2, $releaseCommit*"
+$pin.SetAttribute('BaselineCommit', $releaseCommit)
+if ((Get-BaselineCommit $pin) -cne $releaseCommit) { throw 'Expected the commit of the release tag.' }
+$pin.SetAttribute('BaselineVersion', '0.0.0-unused')
 $pin.SetAttribute('BaselineCommit', 'HEAD')
 Assert-Rejection { Get-BaselineCommit $pin } '*full source commit*'
 # A full commit ID has 40 characters in a SHA-1 repository and 64 in a SHA-256 one.
@@ -177,7 +184,7 @@ Assert-Rejection { Get-BaselineCommit $pin } '*Missing baseline refs/tags/v0.1.0
 
 # The last release is the baseline of every package that it includes. These cases read the pins in real release
 # tags. Indelvi.Speech was new in 0.3.0-preview.2, and Indelvi.Language in 0.3.0-preview.3.
-$family = @('observations/v0.1.0', 'observations/v0.2.0-preview.1')
+$family = @('observations/v0.1.0', 'observations/v0.2.0-preview.1', 'video/v0.2.0')
 $order = @(Get-RepositoryRelease '1.1.0' @(
     'v1.1.0-preview.2', 'v1.1.0-preview.10', 'v1.1.0', 'v1.2.0', 'v1.0', 'other'))
 if (($order -join ' ') -cne '1.1.0 1.1.0-preview.10 1.1.0-preview.2') { throw "Unexpected releases $order." }
@@ -245,6 +252,7 @@ foreach ($case in $accepted) {
 }
 
 $older = '*baseline of {0}, {1}, is older than the release {2}. Set its BaselineVersion to 0.3.0-preview.3.'
+$newer = '*baseline of {0}, {1}, is newer than the release {2}. Set its BaselineVersion to {2}.'
 $absent = '*{0} has no baseline, but the release {1} includes it. Set its BaselineVersion to 0.3.0-preview.3.'
 $rejected = @(
   # The next release needs the follow-up pull request.
@@ -265,7 +273,12 @@ $rejected = @(
     Version = '0.3.0-preview.4'; Pins = $moved + 'Indelvi.Language'
     Message = $absent -f 'Indelvi.Language', '0.3.0-preview.3'
   }
-  # Waiting for it does not excuse a pin that was already wrong before the release.
+  # An old branch must not compare its packages with a later release.
+  @{
+    Version = '0.3.0-preview.2'; Pins = @($moved[0], $old[1])
+    Message = $newer -f $id, '0.3.0-preview.3', '0.3.0-preview.2'
+  }
+  # Waiting for the follow-up does not excuse a pin that was already wrong before the release.
   @{
     Version = '0.3.0-preview.3'; Pins = @("$id 0.3.0-preview.1", $old[1])
     Message = $older -f $id, '0.3.0-preview.1', '0.3.0-preview.2'
