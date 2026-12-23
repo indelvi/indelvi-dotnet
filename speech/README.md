@@ -118,8 +118,36 @@ internal sealed class PronunciationContext(DbContextOptions<PronunciationContext
 ```
 
 A list needs the value comparer. Without one, EF Core compares the list by reference and does not save a change made
-inside it. The converters throw `InvalidOperationException` for stored text that is not valid. For a missing sound or
-transcription, use a nullable property and column.
+inside it.
+
+The converters throw `InvalidOperationException` for stored text that is not valid. They also throw it for a value whose
+text they could not read again: an empty sound, or a symbol outside `SpeechSymbol.StrictIpa`. `SaveChanges` then throws
+a `DbUpdateException` that holds it, and saves nothing. For a missing sound or transcription, use a nullable property
+and column.
+
+EF Core also converts the values in a query, so a query that compares with `SpeechSound.Empty` throws too. A row can
+still hold an empty sound, because an earlier version could save one and a migration that adds a required column puts
+`''` in every row. Find and change such rows with SQL:
+
+```csharp
+context.Database.ExecuteSql($"UPDATE Words SET Initial = NULL WHERE Initial = ''");
+```
+
+Parsing ignores spaces around a transcription. One without delimiters that starts or ends with a space, which only code
+can create, is therefore read back without that space.
+
+A [compiled model](https://learn.microsoft.com/ef/core/performance/advanced-performance-topics#compiled-models) needs
+one more setting. EF Core converts each property's sentinel (the value it treats as unset) when it generates the model,
+and the sentinel of a `SpeechSound` property is the empty sound. For a property that is not nullable and that the
+application always writes, choose any other sound:
+
+```csharp
+word.Property(w => w.Initial).HasConversion(SpeechSoundToStringConverter.Default)
+    .HasSentinel(SpeechSound.VoicelessBilabialPlosive);
+```
+
+Do this only when the database does not generate a default for the column. Otherwise EF Core could omit a real sound
+that equals the sentinel.
 
 The text holds characters outside ASCII, so the column must hold Unicode, as EF Core's string columns do by default.
 
