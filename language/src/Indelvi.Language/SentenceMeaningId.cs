@@ -11,8 +11,12 @@ using Axiotypic.Values.Text.Json.Serialization;
 namespace Indelvi.Language;
 
 /// <summary>
-/// A value used to identify a sentence meaning.
+/// Identifies one meaning of a sentence.
 /// </summary>
+/// <remarks>
+/// <see cref="FromDefinition"/> derives the identifier from a definition of the meaning. Two definitions can give
+/// the same identifier, so check that identifiers are unique when you add a meaning to a collection.
+/// </remarks>
 [EquatableValue(RejectDefault = true)]
 [JsonConverter(typeof(JsonUInt64ValueConverter<SentenceMeaningId>))]
 [StructLayout(LayoutKind.Sequential)]
@@ -126,7 +130,7 @@ public readonly partial struct SentenceMeaningId
     }
 
     /// <summary>
-    /// Returns a randomly-generated <see cref="SentenceMeaningId"/>.
+    /// Returns a random <see cref="SentenceMeaningId"/>.
     /// </summary>
     public static SentenceMeaningId GetRandomId()
     {
@@ -136,7 +140,6 @@ public readonly partial struct SentenceMeaningId
     /// <summary>
     /// Derives a repeatable identifier from the sentence meaning's definition.
     /// </summary>
-    /// <remarks>Hashing into the identifier range can produce collisions; callers must check uniqueness.</remarks>
     /// <param name="definition">A definition of the sentence meaning. A different wording or spelling gives a
     /// different identifier.</param>
     /// <returns>An identifier derived from the definition.</returns>

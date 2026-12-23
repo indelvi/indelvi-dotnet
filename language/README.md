@@ -5,7 +5,8 @@ Identifiers and labels for words, sentences, checklist items and signs, and the 
 Both packages target .NET 11. They have the same version as Indelvi's other packages and are released with them to
 Indelvi's public feed, `https://f.feedz.io/indelvi/indelvi-dotnet/nuget/index.json`, which needs no
 credentials. Their Axiotypic dependencies come from Axiotypic's public feed,
-`https://f.feedz.io/axiotypic/axiotypic-dotnet/nuget/index.json`. Both use the `Indelvi.Language` namespace.
+`https://f.feedz.io/axiotypic/axiotypic-dotnet/nuget/index.json`. Both use the `Indelvi.Language` namespace. The JSON
+converter for `Sign` is in `Indelvi.Language.Serialization`.
 
 | Package | When to use it |
 | --- | --- |
@@ -29,7 +30,8 @@ credentials. Their Axiotypic dependencies come from Axiotypic's public feed,
 ## Identify a word
 
 An identifier is a number from 100000000001 to 999999999999. The library derives it from the content, so every
-application gives the same word the same identifier without a shared database.
+application gives the same word the same identifier without a shared database. The exception is `TranscriptionId`. The
+library does not derive one, so the application chooses the number.
 
 ```csharp
 using System;
@@ -47,8 +49,12 @@ Console.WriteLine(item); // 965675051366
 ```
 
 - **The content is exact.** A change of case, spelling, language tag or meaning gives another identifier.
-- **Two items can share an identifier.** This is rare, but check for it when you add an item to a collection.
+- **Write each language tag in one way.** `en-GB` and `en-gb` are equal tags, but they give different identifiers.
+  `LanguageTag.ToStringFormatted` returns the standard form.
+- **Two items can share an identifier.** The chance that this happens somewhere in a collection is about 0.006% for
+  10,000 items, 0.6% for 100,000 and 43% for a million. Check for it when you add an item.
 - **Different kinds can share a number.** A word and a sentence can both be 334926270592, so store the kind of item too.
+  C# compares a `WordId` with a `SentenceId` by number, without a warning.
 
 Applications store these identifiers, so later versions will derive them in the same way.
 
@@ -82,8 +88,8 @@ if (JsonSerializer.Deserialize<Observation>(json, options) is Observation<Speech
 }
 ```
 
-For a trimmed or native AOT application, combine your own generated context with the package's metadata, and serialize
-through the options:
+For a trimmed or native AOT application, declare `Observation` and `Measure` in your own generated context. Combine it
+with the package's metadata, and serialize through the options:
 
 ```csharp
 var resolver = JsonTypeInfoResolver.Combine(MyContext.Default, LanguageObservationShapes.TypeInfoResolver);
@@ -97,5 +103,11 @@ item.
 
 ## Store and serialize
 
-Identifiers are JSON numbers. Words, signs and labels are JSON strings. `ToString` returns the same text without the
-quotation marks. For an integer column, use `ToInt64` and `FromInt64`.
+Identifiers are JSON numbers. Words, signs and labels are JSON strings. `ToString` returns the same text without
+JSON's quotation marks and escapes. For an integer column, use `ToInt64` and `FromInt64`.
+
+An uninitialized identifier, word or label, such as `default(WordId)`, has no text. Writing one throws
+`InvalidOperationException`. `ToInt64` returns zero for it, and `FromInt64` refuses zero.
+
+A `WordText` has at most 32 characters. It does not accept a word with separate accents or vowel signs, which excludes
+many Hindi and Thai words. The type's documentation has the full rule.

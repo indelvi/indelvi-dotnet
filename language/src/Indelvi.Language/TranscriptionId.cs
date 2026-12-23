@@ -11,7 +11,7 @@ using Axiotypic.Values.Text.Json.Serialization;
 namespace Indelvi.Language;
 
 /// <summary>
-/// A value used to identify a transcription.
+/// Identifies a transcription by a number that the application chooses.
 /// </summary>
 [EquatableValue(RejectDefault = true)]
 [JsonConverter(typeof(JsonUInt64ValueConverter<TranscriptionId>))]

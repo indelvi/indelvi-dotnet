@@ -13,8 +13,24 @@ using Axiotypic.Values.Text.Json.Serialization;
 namespace Indelvi.Language;
 
 /// <summary>
-/// A value used to identify a word.
+/// Identifies a word in one language with one meaning.
 /// </summary>
+/// <remarks>
+/// <para>
+/// <see cref="FromWord(WordMeaningId, WordText, LanguageTag)"/> derives the identifier from the word, its meaning
+/// and its language.
+/// </para>
+/// <para>
+/// The characters of the language tag are used as they are. The tags <c>en-GB</c> and <c>en-gb</c> are equal but
+/// give different identifiers, so write every tag in the same way. <see cref="LanguageTag.ToStringFormatted"/>
+/// returns a tag in the standard form.
+/// </para>
+/// <para>
+/// Two words can give the same identifier, so check that identifiers are unique when you add a word to a
+/// collection. The word and the tag are joined with nothing between them, so "cats" in <c>en</c> and "cat" in
+/// <c>sen</c> always do if they have the same meaning.
+/// </para>
+/// </remarks>
 [EquatableValue(RejectDefault = true)]
 [JsonConverter(typeof(JsonUInt64ValueConverter<WordId>))]
 [StructLayout(LayoutKind.Sequential)]
@@ -128,7 +144,7 @@ public readonly partial struct WordId
     }
 
     /// <summary>
-    /// Returns a randomly-generated <see cref="WordId"/>.
+    /// Returns a random <see cref="WordId"/>.
     /// </summary>
     public static WordId GetRandomId()
     {

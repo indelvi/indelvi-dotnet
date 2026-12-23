@@ -12,8 +12,23 @@ using Axiotypic.Values.Text.Json.Serialization;
 namespace Indelvi.Language;
 
 /// <summary>
-/// A value used to identify a sentence.
+/// Identifies a sentence in one language with one meaning.
 /// </summary>
+/// <remarks>
+/// <para>
+/// <see cref="FromSentence"/> derives the identifier from the sentence, its meaning and its language.
+/// </para>
+/// <para>
+/// The characters of the language tag are used as they are. The tags <c>en-GB</c> and <c>en-gb</c> are equal but
+/// give different identifiers, so write every tag in the same way. <see cref="LanguageTag.ToStringFormatted"/>
+/// returns a tag in the standard form.
+/// </para>
+/// <para>
+/// Two sentences can give the same identifier, so check that identifiers are unique when you add a sentence to a
+/// collection. The tag and the sentence are joined with nothing between them, so "a cat" in <c>en</c> and " cat" in
+/// <c>ena</c> always do if they have the same meaning.
+/// </para>
+/// </remarks>
 [EquatableValue(RejectDefault = true)]
 [JsonConverter(typeof(JsonUInt64ValueConverter<SentenceId>))]
 [StructLayout(LayoutKind.Sequential)]
@@ -127,7 +142,7 @@ public readonly partial struct SentenceId
     }
 
     /// <summary>
-    /// Returns a randomly-generated <see cref="SentenceId"/>.
+    /// Returns a random <see cref="SentenceId"/>.
     /// </summary>
     public static SentenceId GetRandomId()
     {

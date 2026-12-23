@@ -13,17 +13,24 @@ using Axiotypic.Values.Text.Json.Serialization;
 namespace Indelvi.Language;
 
 /// <summary>
-/// Text that represents a word - single distinct meaningful element of speech
-/// or writing, used with others (or sometimes alone) to form a sentence and
-/// typically shown with a space on either side when written or printed.
-/// Includes compound words, which may be hyphenated, space-separated or not
-/// separated.
-/// <para>May also be template - for example, as a placeholder for a proper
-/// noun. Templates are in the format <c>{{ template_id }}</c> where <c>template_id</c>
-/// is from 4 to 26 lowercase ASCII characters or underscores ('_').</para>
+/// The characters of a word, or of a template that stands for a word.
 /// </summary>
 /// <remarks>
-/// This structure is simply the characters in the word or template.
+/// <para>
+/// A word has from 1 to 32 characters and starts with a letter. Letters and apostrophes (' or ’) can follow. A
+/// compound word can also have hyphens and white space, but not at the end. An abbreviation such as "Mr." can end
+/// with a period.
+/// </para>
+/// <para>
+/// Each letter must be one <see cref="char"/>. Text with a separate accent or vowel sign is not valid, which excludes
+/// many Hindi and Thai words. Neither is a letter beyond U+FFFF, as in some Chinese and Japanese names. If a letter
+/// has a form that includes its accent, <see cref="string.Normalize()"/> returns it.
+/// </para>
+/// <para>
+/// A template such as <c>{{ child_name }}</c> stands for a word that is filled in later, such as a name. Between
+/// the braces is an id of 4 to 26 lowercase ASCII letters and underscores, with one white-space character on both
+/// sides or on neither. The forms with and without white space are different words.
+/// </para>
 /// </remarks>
 [ComparableValue(RejectDefault = true)]
 [StructLayout(LayoutKind.Sequential)]
@@ -79,7 +86,7 @@ public readonly partial struct WordText
 
     /// <summary>
     /// Returns <see langword="true"/> if <paramref name="value"/> is a valid
-    /// <see cref="WordText"/> value (a word or a template, see remarks on the type).
+    /// <see cref="WordText"/> value: a word or a template, as the remarks on the type describe.
     /// </summary>
     public static bool IsValidValue(CharSequence value)
     {

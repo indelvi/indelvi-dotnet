@@ -11,8 +11,18 @@ using Axiotypic.Values.Text.Json.Serialization;
 namespace Indelvi.Language;
 
 /// <summary>
-/// A value used to identify a word meaning.
+/// Identifies one meaning of a word.
 /// </summary>
+/// <remarks>
+/// <para>
+/// <see cref="FromWordMeaning"/> derives the identifier from a label and part-of-speech tags.
+/// </para>
+/// <para>
+/// Two meanings can give the same identifier, so check that identifiers are unique when you add a meaning to a
+/// collection. The label and the tags are joined with nothing between them, so the label "runVERB" with no tag and
+/// the label "run" with the tag <c>VERB</c> always do.
+/// </para>
+/// </remarks>
 [EquatableValue(RejectDefault = true)]
 [JsonConverter(typeof(JsonUInt64ValueConverter<WordMeaningId>))]
 [StructLayout(LayoutKind.Sequential)]
@@ -126,7 +136,7 @@ public readonly partial struct WordMeaningId
     }
 
     /// <summary>
-    /// Returns a randomly-generated <see cref="WordMeaningId"/>.
+    /// Returns a random <see cref="WordMeaningId"/>.
     /// </summary>
     public static WordMeaningId GetRandomId()
     {
@@ -136,8 +146,10 @@ public readonly partial struct WordMeaningId
     /// <summary>
     /// Gets an id for a word meaning specified by the given label, universal POS tag and treebank POS tag.
     /// </summary>
-    /// <param name="label">The label of the meaning.</param>
-    /// <param name="pos">The universal part-of-speech tag, such as <c>VERB</c>.</param>
+    /// <param name="label">The label of the meaning. A different spelling or case gives a different
+    /// identifier.</param>
+    /// <param name="pos">The universal part-of-speech tag, such as <c>VERB</c>. Any ASCII text is accepted, and
+    /// a different case gives a different identifier.</param>
     /// <param name="altPos">The treebank part-of-speech tag, such as <c>VB</c>, or
     /// <see langword="null"/>.</param>
     /// <returns>A <see cref="WordMeaningId"/> derived from the inputs.</returns>

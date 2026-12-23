@@ -139,7 +139,7 @@ public readonly partial struct ChecklistItemId
     }
 
     /// <summary>
-    /// Returns a randomly-generated <see cref="ChecklistItemId"/>.
+    /// Returns a random <see cref="ChecklistItemId"/>.
     /// </summary>
     public static ChecklistItemId GetRandomId()
     {

@@ -8,7 +8,7 @@ namespace Indelvi.Language.Serialization;
 /// <summary>
 /// A <see cref="System.Text.Json.Serialization.JsonConverter"/> that reads and
 /// writes <see cref="Sign"/> values as JSON strings using
-/// <see cref="Sign.Parse(ReadOnlySpan{char}, IFormatProvider)"/> and
+/// <see cref="Sign.TryParse(ReadOnlySpan{char}, IFormatProvider?, out Sign)"/> and
 /// <see cref="Sign.TryFormat(Span{char}, out int, ReadOnlySpan{char}, IFormatProvider?)"/>.
 /// </summary>
 public class JsonStringSignConverter : SpanParsableCharWritingJsonConverter<Sign>

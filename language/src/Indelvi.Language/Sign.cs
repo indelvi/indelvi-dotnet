@@ -10,9 +10,12 @@ using Indelvi.Language.Serialization;
 namespace Indelvi.Language;
 
 /// <summary>
-/// A sign is anything that communicates a meaning that is not the sign
-/// itself to the interpreter of the sign.
+/// A word and the way in which it is expressed: spoken, gestured, pictured or written.
 /// </summary>
+/// <remarks>
+/// The text of a sign is its modality, a colon and its word, such as <c>spoken:ball</c>. The text of
+/// <see cref="Empty"/> is empty.
+/// </remarks>
 [JsonConverter(typeof(JsonStringSignConverter))]
 [StructLayout(LayoutKind.Sequential)]
 public readonly record struct Sign
@@ -27,7 +30,7 @@ public readonly record struct Sign
         = SignModality.MaxSerializedCharLength + 1 + WordText.MaxSerializedCharLength;
 
     /// <summary>
-    /// An empty <see cref="Sign"/>.
+    /// A <see cref="Sign"/> with no modality and no word.
     /// </summary>
     public static readonly Sign Empty;
 
@@ -36,6 +39,8 @@ public readonly record struct Sign
     /// </summary>
     /// <param name="modality">The modality of the sign.</param>
     /// <param name="word">The word that identifies the sign.</param>
+    /// <exception cref="ArgumentException">Only one of <paramref name="modality"/> and <paramref name="word"/> is
+    /// uninitialized.</exception>
     public Sign(SignModality modality, WordText word)
     {
         var hasModality = modality != default;
@@ -56,7 +61,7 @@ public readonly record struct Sign
     public SignModality Modality { get; }
 
     /// <summary>
-    /// A <see cref="Word"/> that identifies the sign.
+    /// The <see cref="WordText"/> that identifies the sign.
     /// </summary>
     public WordText Word { get; }
 

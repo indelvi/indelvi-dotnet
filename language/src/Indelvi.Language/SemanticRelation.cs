@@ -18,7 +18,9 @@ namespace Indelvi.Language;
 /// <remarks>
 /// The relations are drawn from the literature on early child language
 /// acquisition and describe the meaning carried by each combination rather
-/// than its syntactic shape.
+/// than its syntactic shape. Most values also name a usual pattern, in the tags
+/// of Universal Dependencies: <c>PROPN</c> is a proper noun and <c>PART</c> a
+/// particle.
 /// </remarks>
 [EquatableValue(RejectDefault = true)]
 [StructLayout(LayoutKind.Sequential)]
@@ -86,7 +88,7 @@ public readonly partial struct SemanticRelation
     public static readonly SemanticRelation ActionObject = new("action-object", true);
 
     /// <summary>
-    /// Indicates a <b>noun or pronoun + noun</b> <c>[(NOUN|PROPN)+NOUN]</c> (agent + object)
+    /// Indicates a <b>noun + noun</b> <c>[(NOUN|PROPN)+NOUN]</c> (agent + object)
     /// construction - for example "daddy toy" (daddy get the toy),
     /// "baby ball" (give the baby the ball).
     /// </summary>
@@ -94,13 +96,14 @@ public readonly partial struct SemanticRelation
 
     /// <summary>
     /// Indicates a <b>noun + possessive + noun</b> <c>[NOUN+PART+NOUN]</c> (possessive)
-    /// construction - for example "daddy car" (daddy's car), "dog bowl" (dog's bowl).
+    /// construction, whose possessive ending may be left out - for example "daddy car"
+    /// (daddy's car), "dog bowl" (dog's bowl).
     /// </summary>
     public static readonly SemanticRelation PossessorPossession = new("possessor-possession", true);
 
     /// <summary>
     /// Indicates an <b>adjective + noun</b> or <b>noun + adjective</b>
-    /// <c>ADJ+NOUN|NOUN+ADJ</c> (descriptive) construction - for example
+    /// <c>[ADJ+NOUN|NOUN+ADJ]</c> (descriptive) construction - for example
     /// "big truck", "blue ball", "dog wet", "shoe dirty".
     /// </summary>
     public static readonly SemanticRelation AttributeEntity = new("attribute-entity", true);
@@ -119,7 +122,7 @@ public readonly partial struct SemanticRelation
 
     /// <summary>
     /// Indicates a <b>verb + adverb</b> <c>[VERB+ADV]</c> (temporal)
-    /// construction, for example "eat later".
+    /// construction - for example "eat later".
     /// </summary>
     public static readonly SemanticRelation Temporal = new("temporal", true);
 
@@ -137,27 +140,28 @@ public readonly partial struct SemanticRelation
     public static readonly SemanticRelation Conjunctive = new("conjunctive", true);
 
     /// <summary>
-    /// Indicates a <b>determiner + noun</b> <c>DET+NOUN</c> (existence)
-    /// construction  - for example, "that ball", "this toy".
+    /// Indicates a <b>determiner + noun</b> <c>[DET+NOUN]</c> (existence)
+    /// construction - for example "that ball", "this toy".
     /// </summary>
     public static readonly SemanticRelation DemonstrativeEntity = new("demonstrative-entity", true);
 
     /// <summary>
-    /// Indicates a <b>adjective + noun</b> <c>[ADJ+NOUN]</c> (recurrence)
+    /// Indicates a <b>determiner or adjective + noun</b> <c>[(DET|ADJ)+NOUN]</c> (recurrence)
     /// construction that expresses the idea of repetition or something happening
     /// again - for example "another ball", "more juice".
     /// </summary>
     public static readonly SemanticRelation Recurrence = new("recurrence", true);
 
     /// <summary>
-    /// Non-existence, denial, or rejection of an object or action. "no ball", "no juice", "no eat", "all gone", "no more".
+    /// Indicates the non-existence, denial or rejection of an object or action - for
+    /// example "no ball", "no juice", "no eat", "all gone", "no more".
     /// </summary>
     public static readonly SemanticRelation NonExistence = new("non-existence", true);
 
     /// <summary>
     /// Indicates a <b>noun + verb + noun</b> <c>[(NOUN|PROPN)+VERB+(NOUN|PROPN)]</c>
-    /// (agent - action - object)
-    /// construction, for example "dog chase cat", "baby eat food".
+    /// (agent + action + object) construction - for example "dog chase cat",
+    /// "baby eat food".
     /// </summary>
     public static readonly SemanticRelation AgentActionObject = new("agent-action-object", true);
 

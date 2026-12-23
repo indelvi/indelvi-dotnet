@@ -16,7 +16,8 @@ namespace Indelvi.Language;
 /// <see cref="TranscriptionId"/>.
 /// </summary>
 /// <remarks>
-/// Identifiers of different types can have the same number, so store the type with the number.
+/// Identifiers of different types can have the same number, so store the type with the number. Each type converts to
+/// a number, so C# also compares identifiers of different types, by their numbers.
 /// </remarks>
 public static class LanguageIds
 {
@@ -26,7 +27,7 @@ public static class LanguageIds
     /// <summary>The largest valid identifier value.</summary>
     public const ulong MaxIdValue = 999999999999;
 
-    /// <summary>The numeric span between the valid identifier bounds, equal to <see cref="MaxIdValue"/> minus <see cref="MinIdValue"/>.</summary>
+    /// <summary><see cref="MaxIdValue"/> minus <see cref="MinIdValue"/>.</summary>
     public const ulong MaxRange = MaxIdValue - MinIdValue;
 
     internal static bool IsValidValue(ulong value)
