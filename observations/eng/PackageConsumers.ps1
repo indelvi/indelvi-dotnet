@@ -25,19 +25,19 @@ function Restore-Project {
   Invoke-DotNet restore $Project --configfile $ConfigFile --verbosity quiet @Options
 }
 
-# Every release includes every package, so each run exercises all the consumers.
+# Every release includes every package, so each run exercises all the consumers. Assert-ConsumerGraph rejects one
+# that has no dependency contract.
 function Invoke-ConsumerTest {
   param(
     [string] $Work, [string] $ConfigFile,
-    [hashtable] $Versions, [hashtable] $ExpectedFiles,
-    [string[]] $Apps = @('Recording.Tests', 'Exchange.Tests', 'Analysis.Tests', 'Persistence.Tests', 'Speech.Tests',
-                         'Language.Tests')
+    [hashtable] $Versions, [hashtable] $ExpectedFiles
   )
   $build = Join-Path $work 'consumers'
   $consumers = Join-Path $PSScriptRoot '../test/PackageConsumers'
   $verified = @{}
-  foreach ($app in $apps) {
-    $project = (Get-Item "$consumers/$app/$app.*proj").FullName
+  foreach ($file in Get-Item "$consumers/*/*.*proj") {
+    $app = $file.BaseName
+    $project = $file.FullName
     Restore-Project -Project $project -ConfigFile $ConfigFile -Options @(
       '--no-http-cache', '--packages', "$work/cache", '--artifacts-path', $build)
     $assets = Get-Content "$build/obj/$app/project.assets.json" -Raw | ConvertFrom-Json -AsHashtable
