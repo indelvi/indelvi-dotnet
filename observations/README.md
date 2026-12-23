@@ -60,9 +60,10 @@ them as Unix milliseconds. Both `Observation` and `IObservation` include the rec
 
 Every compact answer requires `v`. A parameterized answer also requires `p`. An explicit
 zero, false or Never remains a present answer. Reuse the options from `CreateJsonOptions`
-when reading archives. They reject duplicate properties and allow omitted recording times
-and default measure sequence numbers. With your own options, set `AllowDuplicateProperties`
-to `false` to prevent a later value from overwriting an earlier one.
+when reading archives. They reject duplicate properties and a missing discriminator with a
+`JsonException`, and allow omitted recording times and default measure sequence numbers.
+With your own options, set `AllowDuplicateProperties` to `false` to prevent a later value from
+overwriting an earlier one.
 
 An observation needs a valid measure identifier and a time on or after 1 January 2000 UTC.
 Use a named value for `Completeness`, `SpeechClarity` and `YesNo`. Their default is invalid.

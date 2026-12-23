@@ -178,6 +178,10 @@ public sealed class ObservationShapeRegistry
     /// Adds the registered shapes to the JSON derived types of <see cref="Measure"/> and
     /// <see cref="Observation"/>. Use it as a type-info resolver modifier.
     /// </summary>
+    /// <remarks>
+    /// Reading a document that does not start with its discriminator then throws <see cref="JsonException"/>, as
+    /// other invalid documents do. Without the modifier, it throws <see cref="NotSupportedException"/>.
+    /// </remarks>
     /// <param name="typeInfo">The type info to modify. Types other than <see cref="Measure"/> and
     /// <see cref="Observation"/> are left unchanged.</param>
     /// <exception cref="ArgumentNullException"><paramref name="typeInfo"/> is <see langword="null"/>.</exception>
@@ -202,6 +206,10 @@ public sealed class ObservationShapeRegistry
         string discriminatorPropertyName,
         Func<ObservationShape, Type> getDerivedType)
     {
+        // The serializer creates the abstract type only when it finds no discriminator before the other properties.
+        typeInfo.CreateObject = () => throw new JsonException(
+            $"{typeInfo.Type.Name} JSON must start with its discriminator ('{discriminatorPropertyName}').");
+
         var polymorphism = typeInfo.PolymorphismOptions ??= new JsonPolymorphismOptions
         {
             TypeDiscriminatorPropertyName = discriminatorPropertyName,
