@@ -118,6 +118,30 @@ public sealed class SpeechSymbolSequenceTests
         Assert.Equal(SpeechSound.ParseInvariant(expected), initialSound);
     }
 
+    [Theory]
+    [InlineData("aa\u02D0\u0303\u02E5\u02E6\u02E7\u02E8\u0361", "aa\u02D0\u0303\u02E5\u02E6\u02E7\u02E8")]
+    [InlineData("aa\u02D0\u0303\u02E5\u02E6\u02E7\u0361\u02E8", "aa\u02D0\u0303\u02E5\u02E6\u02E7\u02E8")]
+    [InlineData("k\u02B0\u02B7\u02B2\u0325\u0303\u02D0\u02BC\u0361a", "k\u02B0\u02B7\u02B2\u0325\u0303\u02D0\u02BC")]
+    public void GetInitialSound_OfTheLongestSound_DoesNotCountATieBarThatItLeavesOut(string sequence, string expected)
+    {
+        var initialSound = SpeechSymbolSequence.ParseInvariant(sequence).GetInitialSound();
+
+        Assert.Equal(SpeechSound.MaxLength, initialSound.Length);
+        Assert.Equal(SpeechSound.ParseInvariant(expected), initialSound);
+    }
+
+    [Theory]
+    [InlineData("aa\u02D0\u0303\u02E5\u02E6\u02E7\u02E8\u02E9")]
+    [InlineData("aa\u02D0\u0303\u02E5\u02E6\u02E7\u02E8\u0361\u02E9")]
+    [InlineData("k\u02B0\u02B7\u02B2\u0325\u0303\u02D0\u0361p")]
+    [InlineData("k\u02B0\u02B7\u02B2\u0325\u0303\u02D0\u02BC\u0361p")]
+    public void GetInitialSound_OfASoundThatIsTooLong_Throws(string sequence)
+    {
+        var symbols = SpeechSymbolSequence.ParseInvariant(sequence);
+
+        _ = Assert.Throws<InvalidOperationException>(() => symbols.GetInitialSound());
+    }
+
     [Fact]
     public void GetInitialSound_JoinsEveryPairOfConsonantsThatATieBarJoins()
     {

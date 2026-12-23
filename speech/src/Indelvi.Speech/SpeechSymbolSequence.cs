@@ -160,7 +160,8 @@ public readonly struct SpeechSymbolSequence
 
         var span = _value.Span;
 
-        Span<SpeechSymbol> buffer = stackalloc SpeechSymbol[SpeechSound.MaxLength];
+        // One more than the longest sound, for a tie bar that joins nothing and is left out at the end.
+        Span<SpeechSymbol> buffer = stackalloc SpeechSymbol[SpeechSound.MaxLength + 1];
         SpeechSoundType? type = null;
         int? openTieBar = null; // where the buffer has a tie bar that has not joined a second letter yet
         var i = 0;
@@ -254,17 +255,27 @@ public readonly struct SpeechSymbolSequence
             i--;
         }
 
+        if (i > SpeechSound.MaxLength)
+        {
+            ThrowTooLong();
+        }
+
         return new(buffer[..i]);
 
         static void Append(Span<SpeechSymbol> buffer, ref int count, SpeechSymbol s)
         {
             if (count >= buffer.Length)
             {
-                ThrowHelper.ThrowInvalidOperationException("Initial speech sound is too long.");
+                ThrowTooLong();
             }
 
             buffer[count] = s;
             count++;
+        }
+
+        static void ThrowTooLong()
+        {
+            ThrowHelper.ThrowInvalidOperationException("Initial speech sound is too long.");
         }
 
         static bool ModifiesPrecedingConsonantVowel(SpeechSymbol s)
