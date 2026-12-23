@@ -204,7 +204,7 @@ public abstract class Observation : IObservation, IEquatable<Observation>, IRepe
         return value;
     }
 
-    // An uninitialized identifier writes to JSON, but its converter then refuses to read it.
+    // An uninitialized identifier cannot be written as JSON and read back.
     private protected static TParam ValidateParameter<TParam>(TParam parameter, bool fromJson = false)
         where TParam : struct, IEquatable<TParam>
     {

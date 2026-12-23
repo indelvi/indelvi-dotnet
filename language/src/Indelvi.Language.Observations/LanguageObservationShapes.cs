@@ -16,11 +16,16 @@ namespace Indelvi.Language;
 /// Stored measures and observations hold the number of the shape's <see cref="MeasureType"/>.
 /// </para>
 /// <para>
-/// To read and write these shapes as a <see cref="Measure"/> or an <see cref="Observation"/>, wrap the JSON
-/// type-info resolver with <see cref="AddTo"/> and take the type info from the options that use it, for
-/// example with <c>options.GetTypeInfo(typeof(Observation))</c>. A source-generated context's own
-/// properties, such as <c>MyContext.Default.Observation</c>, resolve through that context alone and leave
-/// these shapes out.
+/// To read and write these shapes as a <see cref="Measure"/> or an <see cref="Observation"/>, create the JSON
+/// options with <see cref="ObservationShapeRegistry.CreateJsonOptions"/> on <see cref="Registry"/>. A
+/// source-generated context of your own has no metadata for the shapes, so combine it with
+/// <see cref="TypeInfoResolver"/> first. To change options that you already have, wrap their type-info resolver
+/// with <see cref="AddTo"/>.
+/// </para>
+/// <para>
+/// Take the type info from the options, for example with <c>options.GetTypeInfo(typeof(Observation))</c>. A
+/// source-generated context's own properties, such as <c>MyContext.Default.Observation</c>, resolve through that
+/// context alone and leave these shapes out.
 /// </para>
 /// <para>
 /// To filter stored observations by a parameter, pair the parameter value with the measure types that
@@ -67,6 +72,11 @@ public static class LanguageObservationShapes
     /// Returns a resolver that adds <see cref="Shapes"/> to the JSON derived types of <see cref="Measure"/>
     /// and <see cref="Observation"/>.
     /// </summary>
+    /// <remarks>
+    /// This changes the resolver only. If JSON has the same property twice, default options use the last one. To
+    /// refuse such JSON, as <see cref="ObservationShapeRegistry.CreateJsonOptions"/> does, set
+    /// <see cref="System.Text.Json.JsonSerializerOptions.AllowDuplicateProperties"/> to <see langword="false"/>.
+    /// </remarks>
     /// <param name="resolver">The resolver to extend. Its metadata takes precedence, and
     /// <see cref="TypeInfoResolver"/> supplies the shapes' types when it has none.</param>
     /// <exception cref="ArgumentNullException"><paramref name="resolver"/> is <see langword="null"/>.</exception>

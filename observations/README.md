@@ -73,7 +73,7 @@ as zero. If you stored points with such options, add the missing zeros before yo
 An observation needs a valid measure identifier and a time on or after 1 January 2000 UTC.
 Use a named value for `Completeness` and `SpeechClarity`. Their default is invalid. An
 observation also refuses an uninitialized parameter that has no identifier, such as a default
-`WordId` from `Indelvi.Language`, because its JSON could not be read back.
+`WordId` from `Indelvi.Language`, because it could not be written as JSON and read back.
 
 ## Add a parameter
 

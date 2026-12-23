@@ -2,6 +2,7 @@
 // Indelvi licenses this file to you under the MIT license.
 
 using System.Collections.Frozen;
+using System.Runtime.InteropServices;
 using System.Text.Json.Serialization;
 using Axiotypic.Values;
 using Axiotypic.Values.Primitives;
@@ -13,10 +14,12 @@ namespace Indelvi.Language;
 /// <summary>
 /// Indicates the modality of a <see cref="Sign"/>.
 /// </summary>
-[EquatableValue]
+[EquatableValue(RejectDefault = true)]
+[StructLayout(LayoutKind.Sequential)]
 [JsonConverter(typeof(JsonUtf8SpanSerializableValueConverter<SignModality, AsciiString>))]
 public readonly partial struct SignModality
     : IEquatableValue<SignModality, AsciiString>,
+      IEnumeratedValue<SignModality>,
       IUtf8SpanSerializable<SignModality>,
       IRepeatableHash64
 {
@@ -51,8 +54,18 @@ public readonly partial struct SignModality
     {
     }
 
-    private SignModality(string value, bool skipValidation = false) : this((AsciiString)value, skipValidation)
+    private SignModality(string value, bool skipValidation) : this((AsciiString)value, skipValidation)
     {
+    }
+
+#pragma warning disable CA2225 // Operator overloads have named alternates - Parse
+    /// <summary>
+    /// Converts a <see cref="string"/> to a <see cref="SignModality"/>.
+    /// </summary>
+    public static explicit operator SignModality(string value)
+#pragma warning restore CA2225 // Operator overloads have named alternates
+    {
+        return new(value);
     }
 
     /// <inheritdoc/>
@@ -82,15 +95,15 @@ public readonly partial struct SignModality
     public static readonly SignModality Written = new("written", true);
 
     /// <summary>
-    /// The set of all defined <see cref="SignModality"/> values.
+    /// Every defined <see cref="SignModality"/> value, in the order in which the values are declared.
     /// </summary>
-    public static IReadOnlySet<SignModality> All { get; } = FrozenSet.ToFrozenSet(
+    public static IReadOnlyCollection<SignModality> All { get; } =
     [
         Pictured,
         Spoken,
         Gestured,
         Written,
-    ]);
+    ];
 
-    private static readonly FrozenSet<AsciiString> s_validValues = FrozenSet.ToFrozenSet(All.Select(x => x._value));
+    private static readonly FrozenSet<AsciiString> s_validValues = All.Select(x => x._value).ToFrozenSet();
 }

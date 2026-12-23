@@ -14,11 +14,12 @@ namespace Indelvi.Language;
 /// Identifies the clausal structure of a sentence - for example, simple,
 /// compound, complex or compound-complex.
 /// </summary>
-[EquatableValue]
+[EquatableValue(RejectDefault = true)]
 [StructLayout(LayoutKind.Sequential)]
 [JsonConverter(typeof(JsonUtf8SpanSerializableValueConverter<SentenceStructure, AsciiString>))]
 public readonly partial struct SentenceStructure
     : IEquatableValue<SentenceStructure, AsciiString>,
+      IEnumeratedValue<SentenceStructure>,
       IUtf8SpanSerializable<SentenceStructure>
 {
     /// <summary>
@@ -90,16 +91,15 @@ public readonly partial struct SentenceStructure
     public static readonly SentenceStructure CompoundComplex = new("compound-complex", true);
 
     /// <summary>
-    /// The set of all defined <see cref="SentenceStructure"/> values.
+    /// Every defined <see cref="SentenceStructure"/> value, in the order in which the values are declared.
     /// </summary>
-    public static IReadOnlySet<SentenceStructure> All { get; } = FrozenSet.ToFrozenSet(
+    public static IReadOnlyCollection<SentenceStructure> All { get; } =
     [
         Simple,
         Compound,
         Complex,
         CompoundComplex,
-    ]);
+    ];
 
-    private static readonly FrozenSet<AsciiString> s_validValues =
-        FrozenSet.ToFrozenSet(All.Select(x => x._value));
+    private static readonly FrozenSet<AsciiString> s_validValues = All.Select(x => x._value).ToFrozenSet();
 }

@@ -118,7 +118,10 @@ public class WordTextTests
         // The two apostrophes a word may carry, one of which is itself three UTF-8 bytes.
         "aujourd'hui",
         "aujourd’hui",
+        "a",
         "cat",
+        "ice cream",
+        "teachers'",
         "{{ child_given_name }}",
     ];
 
@@ -145,6 +148,90 @@ public class WordTextTests
         }
 
         return data;
+    }
+
+    // Applications store words, so a word that is valid now must stay valid.
+    [Theory]
+    [InlineData("television")]
+    [InlineData("a")]
+    [InlineData("Emma's")]
+    [InlineData("teachers'")]
+    [InlineData("ice-cream")]
+    [InlineData("ice cream")]
+    // An abbreviation keeps the period that closes it.
+    [InlineData("Mr.")]
+    [InlineData("字")]
+    // Any white space and any number of inner marks are valid.
+    [InlineData("ice\ncream")]
+    [InlineData("ice  cream")]
+    [InlineData("a--b")]
+    public void Parse_AcceptsAWord(string value)
+    {
+        var word = WordText.Parse(value, CultureInfo.InvariantCulture);
+
+        Assert.False(word.IsTemplate);
+        Assert.Equal(value, word.ToString());
+        Assert.Equal(value, word.Span);
+    }
+
+    [Theory]
+    [InlineData("{{ child_name }}")]
+    [InlineData("{{child_name}}")]
+    [InlineData("{{abcd}}")]
+    [InlineData("{{ abcdefghijklmnopqrstuvwxyz }}")]
+    [InlineData("{{\tchild_name\n}}")]
+    public void Parse_AcceptsATemplate(string value)
+    {
+        var word = WordText.Parse(value, CultureInfo.InvariantCulture);
+
+        Assert.True(word.IsTemplate);
+        Assert.Equal(value, word.ToString());
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData(" ")]
+    [InlineData("-television")]
+    [InlineData("television-")]
+    [InlineData("television ")]
+    [InlineData(" television")]
+    [InlineData("'ball")]
+    [InlineData("b:at")]
+    [InlineData("7up")]
+    // A period is valid only at the end.
+    [InlineData(".")]
+    [InlineData(".Mr")]
+    [InlineData("M.r")]
+    [InlineData("e.g.")]
+    [InlineData("{")]
+    [InlineData("{child_name}")]
+    [InlineData("{{child_name}")]
+    [InlineData("{{  child_name  }}")]
+    [InlineData("{{CHILD_NAME}}")]
+    [InlineData("{{child_name1}}")]
+    [InlineData("{{ child_name}}")]
+    [InlineData("{{child_name }}")]
+    [InlineData("{{ ab }}")]
+    [InlineData("{{abc}}")]
+    [InlineData("{{child_subject_given_name_id}}")]
+    // A letter with a separate accent, a vowel sign, and a letter outside the first 65,536 characters of Unicode.
+    [InlineData("cafe\u0301")]
+    [InlineData("\u0939\u093F\u0928\u094D\u0926\u0940")]
+    [InlineData("\U00020BB7")]
+    public void Parse_RefusesOtherText(string value)
+    {
+        Assert.False(WordText.TryParse(value, CultureInfo.InvariantCulture, out _));
+        _ = Assert.Throws<FormatException>(() => WordText.Parse(value, CultureInfo.InvariantCulture));
+        _ = Assert.Throws<ArgumentOutOfRangeException>(() => new WordText(value));
+    }
+
+    // Applications store values computed from this hash, so it must not change.
+    [Theory]
+    [InlineData("run", 8906412086750265293ul)]
+    [InlineData("été", 13409084145269118960ul)]
+    public void GetRepeatableHashCode_IsPinned(string value, ulong expected)
+    {
+        Assert.Equal(expected, new WordText(value).GetRepeatableHashCode());
     }
 
     [Fact]
@@ -197,5 +284,19 @@ public class WordTextTests
         Assert.False(word.Equals((TokenText)"CAT"));
 #pragma warning restore CA1307
         Assert.True(word.Equals((TokenText)"CAT", StringComparison.OrdinalIgnoreCase));
+    }
+
+    [Fact]
+    public void WordTextEquality_WithString_ComparesOrdinally()
+    {
+        var word = (WordText)"cat";
+
+        Assert.True(word == "cat");
+        Assert.False(word != "cat");
+        Assert.False(word == "Cat");
+        Assert.True(word != "Cat");
+        Assert.False(word == null!);
+        Assert.True(word != null!);
+        Assert.False(default(WordText) == null!);
     }
 }

@@ -11,9 +11,9 @@ using Axiotypic.Values.Text.Json.Serialization;
 namespace Indelvi.Language;
 
 /// <summary>
-/// A value used to identify a transcription.
+/// Identifies a transcription by a number that the application chooses.
 /// </summary>
-[EquatableValue]
+[EquatableValue(RejectDefault = true)]
 [JsonConverter(typeof(JsonUInt64ValueConverter<TranscriptionId>))]
 [StructLayout(LayoutKind.Sequential)]
 public readonly partial struct TranscriptionId
@@ -44,7 +44,7 @@ public readonly partial struct TranscriptionId
     /// </summary>
     public static bool IsValidValue(ulong value)
     {
-        return value is <= LanguageIds.MaxIdValue and >= LanguageIds.MinIdValue;
+        return LanguageIds.IsValidValue(value);
     }
 
     /// <summary>
@@ -52,7 +52,7 @@ public readonly partial struct TranscriptionId
     /// </summary>
     public static bool IsValidValue(long value)
     {
-        return value is <= ((long)LanguageIds.MaxIdValue) and >= ((long)LanguageIds.MinIdValue);
+        return IsValidValue(unchecked((ulong)value));
     }
 
     /// <summary>
@@ -60,14 +60,7 @@ public readonly partial struct TranscriptionId
     /// </summary>
     public static bool TryFromInt64(long value, out TranscriptionId id)
     {
-        if (IsValidValue(value))
-        {
-            id = new TranscriptionId((ulong)value);
-            return true;
-        }
-
-        id = default;
-        return false;
+        return TryFromValue(unchecked((ulong)value), out id);
     }
 
     /// <summary>
@@ -76,12 +69,7 @@ public readonly partial struct TranscriptionId
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="value"/> is outside the valid id range.</exception>
     public static TranscriptionId FromInt64(long value)
     {
-        if (!IsValidValue(value))
-        {
-            ThrowHelper.ThrowArgumentOutOfRangeException(nameof(value));
-        }
-
-        return new TranscriptionId((ulong)value);
+        return FromValue(unchecked((ulong)value));
     }
 
     /// <summary>
@@ -90,12 +78,7 @@ public readonly partial struct TranscriptionId
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="value"/> is outside the valid id range.</exception>
     public static TranscriptionId FromUInt64(ulong value)
     {
-        if (!IsValidValue(value))
-        {
-            ThrowHelper.ThrowArgumentOutOfRangeException(nameof(value));
-        }
-
-        return new TranscriptionId(value);
+        return FromValue(value);
     }
 
     /// <summary>
@@ -107,18 +90,15 @@ public readonly partial struct TranscriptionId
     }
 
     /// <summary>
-    /// Returns the <see cref="long"/> representation of this id.
+    /// Returns the <see cref="long"/> representation of this id, or zero for an uninitialized id.
     /// </summary>
     public long ToInt64()
     {
-        unchecked
-        {
-            return (long)_value;
-        }
+        return unchecked((long)_value);
     }
 
     /// <summary>
-    /// Returns the <see cref="ulong"/> representation of this id.
+    /// Returns the <see cref="ulong"/> representation of this id, or zero for an uninitialized id.
     /// </summary>
     public ulong ToUInt64()
     {
@@ -126,7 +106,7 @@ public readonly partial struct TranscriptionId
     }
 
     /// <summary>
-    /// Converts a <see cref="TranscriptionId"/> to a <see cref="long"/>.
+    /// Converts a <see cref="TranscriptionId"/> to a <see cref="long"/>, or an uninitialized id to zero.
     /// </summary>
     public static implicit operator long(TranscriptionId value)
     {

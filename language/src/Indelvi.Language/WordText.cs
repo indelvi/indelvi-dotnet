@@ -13,19 +13,26 @@ using Axiotypic.Values.Text.Json.Serialization;
 namespace Indelvi.Language;
 
 /// <summary>
-/// Text that represents a word - single distinct meaningful element of speech
-/// or writing, used with others (or sometimes alone) to form a sentence and
-/// typically shown with a space on either side when written or printed.
-/// Includes compound words, which may be hyphenated, space-separated or not
-/// separated.
-/// <para>May also be template - for example, as a placeholder for a proper
-/// noun. Templates are in the format <c>{{ template_id }}</c> where <c>template_id</c>
-/// is from 4 to 26 lowercase ASCII characters or underscores ('_').</para>
+/// The characters of a word, or of a template that stands for a word.
 /// </summary>
 /// <remarks>
-/// This structure is simply the characters in the word or template.
+/// <para>
+/// A word has from 1 to 32 characters and starts with a letter. Letters and apostrophes (' or ’) can follow. A
+/// compound word can also have hyphens and white space, but not at the end. An abbreviation such as "Mr." can end
+/// with a period.
+/// </para>
+/// <para>
+/// Each letter must be one <see cref="char"/>. Text with a separate accent or vowel sign is not valid, which excludes
+/// many Hindi and Thai words. Neither is a letter beyond U+FFFF, as in some Chinese and Japanese names. If a letter
+/// has a form that includes its accent, <see cref="string.Normalize()"/> returns it.
+/// </para>
+/// <para>
+/// A template such as <c>{{ child_name }}</c> stands for a word that is filled in later, such as a name. Between
+/// the braces is an id of 4 to 26 lowercase ASCII letters and underscores, with one white-space character on both
+/// sides or on neither. The forms with and without white space are different words.
+/// </para>
 /// </remarks>
-[ComparableValue]
+[ComparableValue(RejectDefault = true)]
 [StructLayout(LayoutKind.Sequential)]
 [JsonConverter(typeof(JsonSpanSerializableValueConverter<WordText, CharSequence>))]
 public readonly partial struct WordText
@@ -79,68 +86,60 @@ public readonly partial struct WordText
 
     /// <summary>
     /// Returns <see langword="true"/> if <paramref name="value"/> is a valid
-    /// <see cref="WordText"/> value (a word or a template, see remarks on the type).
+    /// <see cref="WordText"/> value: a word or a template, as the remarks on the type describe.
     /// </summary>
     public static bool IsValidValue(CharSequence value)
     {
-        if (value.IsEmpty || value.Length > MaxSerializedCharLength)
+        // Each read of the property makes a new span, so read it once.
+        var text = value.Span;
+
+        if (text.IsEmpty || text.Length > MaxSerializedCharLength)
         {
             return false;
         }
 
-        // template "{{ child_subject_given_name }}"
-        // template id min 4 chars, max 26 chars
-        // with spaces inside braces, max overall length = 32
+        return text[0] == '{' ? IsValidTemplate(text) : IsValidWord(text);
+    }
 
-        if (value[0] == '{')
+    private static bool IsValidTemplate(ReadOnlySpan<char> text)
+    {
+        // The shortest template is "{{abcd}}": two braces, an id of four characters and two braces.
+        if (text.Length < 8 || !text.StartsWith("{{") || !text.EndsWith("}}"))
         {
-            // The shortest template is "{{abcd}}": two braces, an id of four characters and two braces.
-            if (value.Length < 8)
-            {
-                return false;
-            }
-
-            if (value[1] != '{'
-                || value[^1] != '}'
-                || value[^2] != '}')
-            {
-                return false;
-            }
-
-            var interior = value.Span[2..^2];
-
-            // Spacing must be symmetric: either both edges are whitespace, or neither.
-            var leadingSpace = char.IsWhiteSpace(interior[0]);
-            var trailingSpace = char.IsWhiteSpace(interior[^1]);
-
-            if (leadingSpace != trailingSpace)
-            {
-                return false;
-            }
-
-            var id = leadingSpace ? interior[1..^1] : interior;
-
-            if (id.Length is < 4 or > 26)
-            {
-                return false;
-            }
-
-            foreach (var c in id)
-            {
-                if (!char.IsAsciiLetterLower(c) && c != '_')
-                {
-                    return false;
-                }
-            }
-
-            return true;
+            return false;
         }
 
-        var last = value.Length - 1;
+        var id = text[2..^2];
+
+        // The id may have a space at both edges or at neither. The loop below refuses a space at only one.
+        if (char.IsWhiteSpace(id[0]) && char.IsWhiteSpace(id[^1]))
+        {
+            id = id[1..^1];
+        }
+
+        if (id.Length is < 4 or > 26)
+        {
+            return false;
+        }
+
+        foreach (var c in id)
+        {
+            if (!char.IsAsciiLetterLower(c) && c != '_')
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    private static bool IsValidWord(ReadOnlySpan<char> text)
+    {
+        var last = text.Length - 1;
 
         for (var i = 0; i <= last; i++)
         {
-            var c = value[i];
+            var c = text[i];
 
             var isAllowed = char.IsLetter(c)
                 || (char.IsWhiteSpace(c) && i > 0 && i < last)
@@ -237,7 +236,7 @@ public readonly partial struct WordText
     /// </summary>
     public static bool operator ==(WordText left, string right)
     {
-        return right is not null && left.Equals(right, StringComparison.Ordinal);
+        return left.Equals(right, StringComparison.Ordinal);
     }
 
     /// <summary>
@@ -246,7 +245,7 @@ public readonly partial struct WordText
     /// </summary>
     public static bool operator !=(WordText left, string right)
     {
-        return !(right is not null && left.Equals(right, StringComparison.Ordinal));
+        return !left.Equals(right, StringComparison.Ordinal);
     }
 
     /// <summary>
@@ -290,6 +289,8 @@ public readonly partial struct WordText
     /// <see cref="WordMeaningId"/>, this <see cref="WordText"/> and the
     /// specified <see cref="LanguageTag"/>.
     /// </summary>
+    /// <exception cref="ArgumentOutOfRangeException">This word, <paramref name="meaningId"/> or
+    /// <paramref name="language"/> is uninitialized.</exception>
     public WordId GetId(WordMeaningId meaningId, LanguageTag language)
     {
         return WordId.FromWord(meaningId, this, language);

@@ -12,7 +12,7 @@ public readonly partial struct WordId : IObservationParameter
 
     ulong IObservationParameter.GetIntegerId()
     {
-        return LanguageIds.GetParameterId(this);
+        return LanguageIds.GetParameterId(ToUInt64());
     }
 
     ReadOnlySpan<char> IObservationParameter.GetTextId()

@@ -1,9 +1,7 @@
 // Licensed to Indelvi under one or more agreements.
 // Indelvi licenses this file to you under the MIT license.
 
-using System.Buffers;
 using System.Runtime.InteropServices;
-using System.Text;
 using System.Text.Json.Serialization;
 using Axiotypic.Values;
 using Axiotypic.Values.Primitives;
@@ -28,7 +26,7 @@ namespace Indelvi.Language;
 /// Two references can give the same identifier. Check that identifiers are unique when you publish a checklist.
 /// </para>
 /// </remarks>
-[EquatableValue]
+[EquatableValue(RejectDefault = true)]
 [JsonConverter(typeof(JsonUInt64ValueConverter<ChecklistItemId>))]
 [StructLayout(LayoutKind.Sequential)]
 public readonly partial struct ChecklistItemId
@@ -62,7 +60,7 @@ public readonly partial struct ChecklistItemId
     /// </summary>
     public static bool IsValidValue(ulong value)
     {
-        return value is <= LanguageIds.MaxIdValue and >= LanguageIds.MinIdValue;
+        return LanguageIds.IsValidValue(value);
     }
 
     /// <summary>
@@ -71,7 +69,7 @@ public readonly partial struct ChecklistItemId
     /// </summary>
     public static bool IsValidValue(long value)
     {
-        return value is <= ((long)LanguageIds.MaxIdValue) and >= ((long)LanguageIds.MinIdValue);
+        return IsValidValue(unchecked((ulong)value));
     }
 
     /// <summary>
@@ -83,16 +81,7 @@ public readonly partial struct ChecklistItemId
     /// <returns><see langword="true"/> if the value was within the valid range; otherwise <see langword="false"/>.</returns>
     public static bool TryFromInt64(long value, out ChecklistItemId id)
     {
-        if (IsValidValue(value))
-        {
-            id = new ChecklistItemId((ulong)value);
-            return true;
-        }
-        else
-        {
-            id = default;
-            return false;
-        }
+        return TryFromValue(unchecked((ulong)value), out id);
     }
 
     /// <summary>
@@ -103,12 +92,7 @@ public readonly partial struct ChecklistItemId
     /// outside the range of valid <see cref="ChecklistItemId"/> values.</exception>
     public static ChecklistItemId FromInt64(long value)
     {
-        if (!IsValidValue(value))
-        {
-            ThrowHelper.ThrowArgumentOutOfRangeException(nameof(value));
-        }
-
-        return new ChecklistItemId((ulong)value);
+        return FromValue(unchecked((ulong)value));
     }
 
     /// <summary>
@@ -119,12 +103,7 @@ public readonly partial struct ChecklistItemId
     /// outside the range of valid <see cref="ChecklistItemId"/> values.</exception>
     public static ChecklistItemId FromUInt64(ulong value)
     {
-        if (!IsValidValue(value))
-        {
-            ThrowHelper.ThrowArgumentOutOfRangeException(nameof(value));
-        }
-
-        return new ChecklistItemId(value);
+        return FromValue(value);
     }
 
     /// <summary>
@@ -136,18 +115,15 @@ public readonly partial struct ChecklistItemId
     }
 
     /// <summary>
-    /// Returns the <see cref="long"/> representation of this id.
+    /// Returns the <see cref="long"/> representation of this id, or zero for an uninitialized id.
     /// </summary>
     public long ToInt64()
     {
-        unchecked
-        {
-            return (long)_value;
-        }
+        return unchecked((long)_value);
     }
 
     /// <summary>
-    /// Returns the <see cref="ulong"/> representation of this id.
+    /// Returns the <see cref="ulong"/> representation of this id, or zero for an uninitialized id.
     /// </summary>
     public ulong ToUInt64()
     {
@@ -155,7 +131,7 @@ public readonly partial struct ChecklistItemId
     }
 
     /// <summary>
-    /// Converts a <see cref="ChecklistItemId"/> to a <see cref="long"/>.
+    /// Converts a <see cref="ChecklistItemId"/> to a <see cref="long"/>, or an uninitialized id to zero.
     /// </summary>
     public static implicit operator long(ChecklistItemId value)
     {
@@ -163,7 +139,7 @@ public readonly partial struct ChecklistItemId
     }
 
     /// <summary>
-    /// Returns a randomly-generated <see cref="ChecklistItemId"/>.
+    /// Returns a random <see cref="ChecklistItemId"/>.
     /// </summary>
     public static ChecklistItemId GetRandomId()
     {
@@ -175,9 +151,14 @@ public readonly partial struct ChecklistItemId
     /// </summary>
     /// <param name="reference">The item's public reference.</param>
     /// <returns>A <see cref="ChecklistItemId"/> derived from the reference.</returns>
-    /// <exception cref="ArgumentOutOfRangeException"><paramref name="reference"/> is empty.</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="reference"/> is uninitialized.</exception>
     public static ChecklistItemId FromReference(Identifier reference)
     {
+        if (reference == default)
+        {
+            ThrowHelper.ThrowArgumentOutOfRangeException(nameof(reference), "A reference must be provided.");
+        }
+
         // An Identifier is ASCII, so its bytes are already its UTF-8 encoding and match what the
         // char overload produces for the same reference.
         return FromReferenceUtf8(reference.AsBytes());
@@ -192,32 +173,13 @@ public readonly partial struct ChecklistItemId
     /// white space.</exception>
     public static ChecklistItemId FromReference(ReadOnlySpan<char> reference)
     {
-        if (reference.IsEmpty || reference.IsWhiteSpace())
+        if (reference.IsWhiteSpace())
         {
             ThrowHelper.ThrowArgumentOutOfRangeException(nameof(reference), "A reference must be provided.");
         }
 
-        var length = Encoding.UTF8.GetByteCount(reference);
-
-        byte[]? rented = null;
-
-        try
-        {
-            var buffer = length > 256
-                ? (rented = ArrayPool<byte>.Shared.Rent(length))
-                : stackalloc byte[length];
-
-            var bytesWritten = Encoding.UTF8.GetBytes(reference, buffer);
-
-            return new ChecklistItemId(LanguageIds.GetHashedIdValue(buffer[..bytesWritten]));
-        }
-        finally
-        {
-            if (rented is not null)
-            {
-                ArrayPool<byte>.Shared.Return(rented);
-            }
-        }
+        // Applications store these identifiers, so the hashed bytes must not change: [reference, UTF-8].
+        return new ChecklistItemId(LanguageIds.GetHashedIdValue([], reference));
     }
 
     /// <summary>
@@ -225,10 +187,11 @@ public readonly partial struct ChecklistItemId
     /// </summary>
     /// <param name="referenceUtf8">The UTF-8-encoded bytes of the item's public reference.</param>
     /// <returns>A <see cref="ChecklistItemId"/> derived from the reference.</returns>
-    /// <exception cref="ArgumentOutOfRangeException"><paramref name="referenceUtf8"/> is empty.</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="referenceUtf8"/> is empty or
+    /// white space.</exception>
     public static ChecklistItemId FromReferenceUtf8(ReadOnlySpan<byte> referenceUtf8)
     {
-        if (referenceUtf8.IsEmpty)
+        if (LanguageIds.IsWhiteSpace(referenceUtf8))
         {
             ThrowHelper.ThrowArgumentOutOfRangeException(nameof(referenceUtf8), "A reference must be provided.");
         }

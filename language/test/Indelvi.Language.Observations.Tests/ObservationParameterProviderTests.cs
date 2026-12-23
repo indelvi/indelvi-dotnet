@@ -8,40 +8,28 @@ namespace Indelvi.Language;
 
 public class ObservationParameterProviderTests
 {
-    [Fact]
-    public void GetIntegerId_ReturnsValue_WordId()
+    [Theory]
+    [InlineData(LanguageIds.MinIdValue)]
+    [InlineData(LanguageIds.MaxIdValue)]
+    public void GetIntegerId_ReturnsTheNumberOfTheIdentifier(ulong number)
     {
-        var value = ObservationParameterProvider<WordId>.Default.GetIntegerId(WordId.GetRandomId());
-        Assert.True(value <= IObservationParameter.MaxIntegerId);
+        Assert.InRange(number, 1ul, IObservationParameter.MaxIntegerId);
+
+        AssertIntegerId(new WordId(number), number);
+        AssertIntegerId(new WordMeaningId(number), number);
+        AssertIntegerId(new SentenceId(number), number);
+        AssertIntegerId(new SentenceMeaningId(number), number);
+        AssertIntegerId(new ChecklistItemId(number), number);
     }
 
     [Fact]
-    public void GetIntegerId_ReturnsValue_SentenceId()
+    public void GetTextId_ReturnsTheTextOfTheSound()
     {
-        var value = ObservationParameterProvider<SentenceId>.Default.GetIntegerId(SentenceId.GetRandomId());
-        Assert.True(value <= IObservationParameter.MaxIntegerId);
-    }
+        var sound = SpeechSound.CloseMidFrontUnroundedVowel;
+        var value = ObservationParameterProvider<SpeechSound>.Default.GetTextId(sound);
 
-    [Fact]
-    public void GetIntegerId_ReturnsValue_WordMeaningId()
-    {
-        var value = ObservationParameterProvider<WordMeaningId>.Default.GetIntegerId(WordMeaningId.GetRandomId());
-        Assert.True(value <= IObservationParameter.MaxIntegerId);
-    }
-
-    [Fact]
-    public void GetIntegerId_ReturnsValue_SentenceMeaningId()
-    {
-        var value = ObservationParameterProvider<SentenceMeaningId>.Default.GetIntegerId(SentenceMeaningId.GetRandomId());
-        Assert.True(value <= IObservationParameter.MaxIntegerId);
-    }
-
-    [Fact]
-    public void GetTextId_ReturnsValue_SpeechSound()
-    {
-        var value = ObservationParameterProvider<SpeechSound>.Default.GetTextId(SpeechSound.CloseMidFrontUnroundedVowel);
-        Assert.True(value.Length >= IObservationParameter.MinTextLength);
-        Assert.True(value.Length <= IObservationParameter.MaxTextLength);
+        Assert.Equal(sound.ToString(), value);
+        Assert.InRange(value.Length, IObservationParameter.MinTextLength, IObservationParameter.MaxTextLength);
     }
 
     [Fact]
@@ -53,7 +41,14 @@ public class ObservationParameterProviderTests
             () => ObservationParameterProvider<SpeechSound>.Default.GetIntegerId(SpeechSound.CloseMidFrontUnroundedVowel));
     }
 
-    // An uninitialized identifier would be written as zero, which its converter refuses to read back.
+    private static void AssertIntegerId<TParam>(TParam parameter, ulong number)
+        where TParam : struct, IEquatable<TParam>, IObservationParameter
+    {
+        Assert.Equal(MeasurementParameterType.Integer, parameter.ParameterType);
+        Assert.Equal(number, ObservationParameterProvider<TParam>.Default.GetIntegerId(parameter));
+    }
+
+    // An uninitialized identifier cannot be written as JSON, so an observation must not hold one.
     [Fact]
     public void An_observation_refuses_an_uninitialized_identifier()
     {

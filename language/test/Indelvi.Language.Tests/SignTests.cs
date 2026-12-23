@@ -30,24 +30,31 @@ public class SignTests
     }
 
     [Fact]
-    public void TryFormat_WhenDestinationTooSmall_ReturnsFalseAndResetsCharsWritten()
-    {
-        var sign = Sign.Parse("spoken:ball", CultureInfo.InvariantCulture);
-        Span<char> destination = stackalloc char["spoken:".Length];
-
-        var result = sign.TryFormat(destination, out var charsWritten);
-
-        Assert.False(result);
-        Assert.Equal(0, charsWritten);
-    }
-
-    [Fact]
     public void Empty_ToStringAndTryParse_RoundTripsEmptyString()
     {
         Assert.Equal(string.Empty, Sign.Empty.ToString());
         Assert.True(Sign.TryParse(string.Empty, CultureInfo.InvariantCulture, out var parsed));
         Assert.Equal(Sign.Empty, parsed);
         Assert.False(Sign.TryParse(null, CultureInfo.InvariantCulture, out _));
+    }
+
+    // The input can be long or private, so the message leaves it out.
+    [Theory]
+    [InlineData("ball")]
+    [InlineData(":ball")]
+    [InlineData("spoken:")]
+    [InlineData("signed:ball")]
+    [InlineData("spoken:ball:bat")]
+    public void Parse_OfAnInvalidSign_ThrowsWithoutTheInput(string value)
+    {
+        Assert.False(Sign.TryParse(value, CultureInfo.InvariantCulture, out var sign));
+        Assert.Equal(default, sign);
+
+        var fromString = Assert.Throws<FormatException>(() => Sign.Parse(value, CultureInfo.InvariantCulture));
+        var fromSpan = Assert.Throws<FormatException>(() => Sign.Parse(value.AsSpan(), null));
+
+        Assert.DoesNotContain(value, fromString.Message, StringComparison.Ordinal);
+        Assert.DoesNotContain(value, fromSpan.Message, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -57,19 +64,40 @@ public class SignTests
         _ = Assert.Throws<ArgumentException>(() => new Sign(default, new WordText("ball")));
     }
 
-    [Fact]
-    public void PartiallyInitializedViaInit_TryFormatReturnsFalse_AndToStringThrowsInvalidOperationException()
+    [Theory]
+    [InlineData("")]
+    [InlineData("spoken:ball")]
+    public void EverySign_CanBeInterpolated(string value)
     {
-        var modalityOnly = new Sign { Modality = SignModality.Spoken };
-        var wordCleared = new Sign(SignModality.Spoken, new WordText("ball")) with { Word = default };
-        var modalityCleared = new Sign(SignModality.Spoken, new WordText("ball")) with { Modality = default };
-        Span<char> buffer = stackalloc char[64];
+        var sign = Sign.Parse(value, CultureInfo.InvariantCulture);
 
-        foreach (var partial in new[] { modalityOnly, wordCleared, modalityCleared })
+        Assert.Equal($"[{value}]", string.Create(CultureInfo.InvariantCulture, $"[{sign}]"));
+    }
+
+    // A setter would allow a sign with only one of its parts. TryFormat could never write it, and interpolation asks
+    // for a larger buffer for as long as TryFormat returns false.
+    [Theory]
+    [InlineData(nameof(Sign.Modality))]
+    [InlineData(nameof(Sign.Word))]
+    public void Parts_CannotBeSetSeparately(string property)
+    {
+        Assert.False(typeof(Sign).GetProperty(property)!.CanWrite);
+    }
+
+    [Fact]
+    public void TryFormat_NeedsRoomForTheWholeSign()
+    {
+        const string text = "spoken:ball";
+        var sign = Sign.Parse(text, CultureInfo.InvariantCulture);
+        Span<char> buffer = stackalloc char[text.Length];
+
+        for (var length = 0; length < text.Length; length++)
         {
-            Assert.False(partial.TryFormat(buffer, out var charsWritten));
-            Assert.Equal(0, charsWritten);
-            _ = Assert.Throws<InvalidOperationException>(partial.ToString);
+            Assert.False(sign.TryFormat(buffer[..length], out var none));
+            Assert.Equal(0, none);
         }
+
+        Assert.True(sign.TryFormat(buffer, out var charsWritten));
+        Assert.Equal(text, buffer[..charsWritten].ToString());
     }
 }

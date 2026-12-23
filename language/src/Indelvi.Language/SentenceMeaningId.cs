@@ -1,9 +1,7 @@
 // Licensed to Indelvi under one or more agreements.
 // Indelvi licenses this file to you under the MIT license.
 
-using System.Buffers;
 using System.Runtime.InteropServices;
-using System.Text;
 using System.Text.Json.Serialization;
 using Axiotypic.Values;
 using Axiotypic.Values.Primitives;
@@ -13,9 +11,13 @@ using Axiotypic.Values.Text.Json.Serialization;
 namespace Indelvi.Language;
 
 /// <summary>
-/// A value used to identify a sentence meaning.
+/// Identifies one meaning of a sentence.
 /// </summary>
-[EquatableValue]
+/// <remarks>
+/// <see cref="FromDefinition"/> derives the identifier from a definition of the meaning. Two definitions can give
+/// the same identifier, so check that identifiers are unique when you add a meaning to a collection.
+/// </remarks>
+[EquatableValue(RejectDefault = true)]
 [JsonConverter(typeof(JsonUInt64ValueConverter<SentenceMeaningId>))]
 [StructLayout(LayoutKind.Sequential)]
 public readonly partial struct SentenceMeaningId
@@ -49,7 +51,7 @@ public readonly partial struct SentenceMeaningId
     /// </summary>
     public static bool IsValidValue(ulong value)
     {
-        return value is <= LanguageIds.MaxIdValue and >= LanguageIds.MinIdValue;
+        return LanguageIds.IsValidValue(value);
     }
 
     /// <summary>
@@ -58,7 +60,7 @@ public readonly partial struct SentenceMeaningId
     /// </summary>
     public static bool IsValidValue(long value)
     {
-        return value is <= ((long)LanguageIds.MaxIdValue) and >= ((long)LanguageIds.MinIdValue);
+        return IsValidValue(unchecked((ulong)value));
     }
 
     /// <summary>
@@ -70,16 +72,7 @@ public readonly partial struct SentenceMeaningId
     /// <returns><see langword="true"/> if the value was within the valid range; otherwise <see langword="false"/>.</returns>
     public static bool TryFromInt64(long value, out SentenceMeaningId id)
     {
-        if (IsValidValue(value))
-        {
-            id = new SentenceMeaningId((ulong)value);
-            return true;
-        }
-        else
-        {
-            id = default;
-            return false;
-        }
+        return TryFromValue(unchecked((ulong)value), out id);
     }
 
     /// <summary>
@@ -90,12 +83,7 @@ public readonly partial struct SentenceMeaningId
     /// outside the range of valid <see cref="SentenceMeaningId"/> values.</exception>
     public static SentenceMeaningId FromInt64(long value)
     {
-        if (!IsValidValue(value))
-        {
-            ThrowHelper.ThrowArgumentOutOfRangeException(nameof(value));
-        }
-
-        return new SentenceMeaningId((ulong)value);
+        return FromValue(unchecked((ulong)value));
     }
 
     /// <summary>
@@ -106,12 +94,7 @@ public readonly partial struct SentenceMeaningId
     /// outside the range of valid <see cref="SentenceMeaningId"/> values.</exception>
     public static SentenceMeaningId FromUInt64(ulong value)
     {
-        if (!IsValidValue(value))
-        {
-            ThrowHelper.ThrowArgumentOutOfRangeException(nameof(value));
-        }
-
-        return new SentenceMeaningId(value);
+        return FromValue(value);
     }
 
     /// <summary>
@@ -123,18 +106,15 @@ public readonly partial struct SentenceMeaningId
     }
 
     /// <summary>
-    /// Returns the <see cref="long"/> representation of this id.
+    /// Returns the <see cref="long"/> representation of this id, or zero for an uninitialized id.
     /// </summary>
     public long ToInt64()
     {
-        unchecked
-        {
-            return (long)_value;
-        }
+        return unchecked((long)_value);
     }
 
     /// <summary>
-    /// Returns the <see cref="ulong"/> representation of this id.
+    /// Returns the <see cref="ulong"/> representation of this id, or zero for an uninitialized id.
     /// </summary>
     public ulong ToUInt64()
     {
@@ -142,7 +122,7 @@ public readonly partial struct SentenceMeaningId
     }
 
     /// <summary>
-    /// Converts a <see cref="SentenceMeaningId"/> to a <see cref="long"/>.
+    /// Converts a <see cref="SentenceMeaningId"/> to a <see cref="long"/>, or an uninitialized id to zero.
     /// </summary>
     public static implicit operator long(SentenceMeaningId value)
     {
@@ -150,7 +130,7 @@ public readonly partial struct SentenceMeaningId
     }
 
     /// <summary>
-    /// Returns a randomly-generated <see cref="SentenceMeaningId"/>.
+    /// Returns a random <see cref="SentenceMeaningId"/>.
     /// </summary>
     public static SentenceMeaningId GetRandomId()
     {
@@ -160,38 +140,19 @@ public readonly partial struct SentenceMeaningId
     /// <summary>
     /// Derives a repeatable identifier from the sentence meaning's definition.
     /// </summary>
-    /// <remarks>Hashing into the identifier range can produce collisions; callers must check uniqueness.</remarks>
     /// <param name="definition">A definition of the sentence meaning. A different wording or spelling gives a
     /// different identifier.</param>
     /// <returns>An identifier derived from the definition.</returns>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="definition"/> is empty or white space.</exception>
     public static SentenceMeaningId FromDefinition(ReadOnlySpan<char> definition)
     {
-        if (definition.IsEmpty || definition.IsWhiteSpace())
+        if (definition.IsWhiteSpace())
         {
             ThrowHelper.ThrowArgumentOutOfRangeException(nameof(definition), "A definition must be provided.");
         }
 
-        var length = Encoding.UTF8.GetByteCount(definition);
-
-        byte[]? rented = null;
-
-        try
-        {
-            var buffer = length > 256
-                ? (rented = ArrayPool<byte>.Shared.Rent(length))
-                : stackalloc byte[length];
-
-            var l = Encoding.UTF8.GetBytes(definition, buffer);
-
-            return new SentenceMeaningId(LanguageIds.GetHashedIdValue(buffer[..l]));
-        }
-        finally
-        {
-            if (rented is not null)
-            {
-                ArrayPool<byte>.Shared.Return(rented);
-            }
-        }
+        // Applications store these identifiers, so the hashed bytes must not change: [definition, UTF-8].
+        return new SentenceMeaningId(LanguageIds.GetHashedIdValue([], definition));
     }
 
     /// <inheritdoc/>

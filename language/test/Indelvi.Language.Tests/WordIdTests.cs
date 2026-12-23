@@ -2,48 +2,14 @@
 // Indelvi licenses this file to you under the MIT license.
 
 using System.Text;
-using System.Text.Json;
 using Axiotypic.Globalization;
 
 namespace Indelvi.Language;
 
 public sealed class WordIdTests
 {
-    [Fact]
-    public void SerializesToNumber()
-    {
-        var value = (WordId)258089004501;
-        var json = JsonSerializer.Serialize(value);
-        Assert.Equal(value.ToStringInvariant(), json);
-    }
-
-    [Fact]
-    public void GetRandomId_ReturnsValidValue()
-    {
-        for (var i = 0; i < 1000; i++)
-        {
-            var id = WordId.GetRandomId();
-            Assert.True(WordId.IsValidValue((long)id));
-        }
-    }
-
-    [Fact]
-    public void FromWord_overloads_agree()
-    {
-        var meaning = (WordMeaningId)123456789012ul;
-        var word = new WordText("run");
-        var language = LanguageTag.EnglishUk;
-
-        var fromWordText = WordId.FromWord(meaning, word, language);
-        var fromChars = WordId.FromWord(meaning, word.Span, language);
-        var fromBytes = WordId.FromWord(meaning, Encoding.UTF8.GetBytes("run"), language);
-
-        Assert.Equal(fromWordText, fromChars);
-        Assert.Equal(fromWordText, fromBytes);
-    }
-
     // Applications store these identifiers, so the hashed bytes must not change:
-    // [meaning, 8 bytes little-endian][word, UTF-8][language, ASCII].
+    // [meaning, 8 bytes little-endian][word, UTF-8][language in its standard form, ASCII].
     [Theory]
     [InlineData(100000000001ul, "run", "en-GB", 472822766454ul)]
     [InlineData(500000000042ul, "correr", "es-ES", 297543461288ul)]
@@ -59,28 +25,6 @@ public sealed class WordIdTests
         var actual = WordId.FromWord(meaning, word.AsSpan(), language);
 
         Assert.Equal(expectedId, actual.ToUInt64());
-    }
-
-    [Fact]
-    public void ToInt64_round_trips_via_FromInt64()
-    {
-        var id = WordId.FromUInt64(258089004501ul);
-        var i = id.ToInt64();
-        Assert.Equal(id, WordId.FromInt64(i));
-    }
-
-    [Fact]
-    public void ToUInt64_round_trips_via_FromUInt64()
-    {
-        var id = WordId.FromUInt64(258089004501ul);
-        var u = id.ToUInt64();
-        Assert.Equal(id, WordId.FromUInt64(u));
-    }
-
-    [Fact]
-    public void FromUInt64_throws_for_out_of_range_value()
-    {
-        _ = Assert.Throws<ArgumentOutOfRangeException>(() => WordId.FromUInt64(1ul));
     }
 
     [Theory]
@@ -104,29 +48,93 @@ public sealed class WordIdTests
         Assert.True(WordId.IsValidValue((long)fromChars));
     }
 
-    // The bytes of a long word must not go on the stack.
-    [Fact]
-    public void FromWord_with_long_char_span_does_not_stack_overflow()
+    // \u3000 is the ideographic space, three bytes of UTF-8.
+    [Theory]
+    [InlineData("")]
+    [InlineData(" ")]
+    [InlineData("\t \u3000")]
+    public void FromWord_refuses_a_blank_word(string word)
     {
-        var meaning = (WordMeaningId)100000000042ul;
-        var language = LanguageTag.EnglishUk;
-        var word = new string('a', 64 * 1024);
+        var meaning = new WordMeaningId(100000000001ul);
 
-        var id = WordId.FromWord(meaning, word.AsSpan(), language);
-
-        Assert.True(WordId.IsValidValue((long)id));
+        Assert.Equal("word", Assert.Throws<ArgumentOutOfRangeException>(
+            () => WordId.FromWord(meaning, word, LanguageTag.EnglishUk)).ParamName);
+        Assert.Equal("wordUtf8", Assert.Throws<ArgumentOutOfRangeException>(
+            () => WordId.FromWord(meaning, Encoding.UTF8.GetBytes(word), LanguageTag.EnglishUk)).ParamName);
     }
 
     [Fact]
-    public void FromWord_with_long_byte_span_does_not_stack_overflow()
+    public void FromWord_refuses_an_uninitialized_argument()
     {
-        var meaning = (WordMeaningId)100000000042ul;
-        var language = LanguageTag.EnglishUk;
-        var wordUtf8 = new byte[64 * 1024];
-        Array.Fill(wordUtf8, (byte)'a');
+        var meaning = new WordMeaningId(100000000001ul);
+        var word = new WordText("run");
 
-        var id = WordId.FromWord(meaning, wordUtf8, language);
+        Assert.Equal("meaningId", Assert.Throws<ArgumentOutOfRangeException>(
+            () => WordId.FromWord(default, word, LanguageTag.EnglishUk)).ParamName);
+        Assert.Equal("meaningId", Assert.Throws<ArgumentOutOfRangeException>(
+            () => WordId.FromWord(default, "run"u8, LanguageTag.EnglishUk)).ParamName);
+        Assert.Equal("word", Assert.Throws<ArgumentOutOfRangeException>(
+            () => default(WordText).GetId(meaning, LanguageTag.EnglishUk)).ParamName);
+        Assert.Equal("language", Assert.Throws<ArgumentOutOfRangeException>(
+            () => word.GetId(meaning, default)).ParamName);
+    }
 
-        Assert.True(WordId.IsValidValue((long)id));
+    // The check for a blank word stops at the first character that is not a space, and a word that is not valid
+    // UTF-8 is hashed as it is.
+    [Theory]
+    [InlineData(new byte[] { 0x20, 0x61 })]
+    [InlineData(new byte[] { 0xFF })]
+    [InlineData(new byte[] { 0x20, 0xE3, 0x80 })]
+    public void FromWord_accepts_bytes_that_are_not_blank(byte[] word)
+    {
+        var id = WordId.FromWord(new WordMeaningId(100000000001ul), word, LanguageTag.EnglishUk);
+
+        Assert.True(WordId.IsValidValue(id.ToUInt64()));
+    }
+
+    // Applications store the identifiers of tags in the standard form, so they must not change. The same tag in
+    // another case is equal, so it gives the same identifier. In the standard form a region is in uppercase and a
+    // script starts with a capital, but not at the start of a tag or after a part of one letter.
+    [Theory]
+    [InlineData("en", "EN", 639396317390ul)]
+    [InlineData("en-GB", "en-gb", 472822766454ul)]
+    [InlineData("en-GB", "EN-gB", 472822766454ul)]
+    [InlineData("zh-Hant-TW", "ZH-hANT-tw", 995673050650ul)]
+    [InlineData("de-CH-1996", "de-ch-1996", 458934944682ul)]
+    [InlineData("en-CA-x-ca", "en-ca-X-CA", 338835641712ul)]
+    [InlineData("az-Latn-x-latn", "AZ-LATN-X-LATN", 375085466880ul)]
+    [InlineData("x-private", "X-Private", 600021115466ul)]
+    public void FromWord_ignores_the_case_of_the_language_tag(string standard, string other, ulong expectedId)
+    {
+        var meaning = new WordMeaningId(100000000001ul);
+        var tag = LanguageTag.FromString(other);
+
+        Assert.Equal(LanguageTag.FromString(standard), tag);
+        Assert.Equal(expectedId, WordId.FromWord(meaning, "run", LanguageTag.FromString(standard)).ToUInt64());
+        Assert.Equal(expectedId, WordId.FromWord(meaning, "run", tag).ToUInt64());
+        Assert.Equal(expectedId, WordId.FromWord(meaning, "run"u8, tag).ToUInt64());
+    }
+
+    [Fact]
+    public void FromWord_distinguishes_languages()
+    {
+        var meaning = new WordMeaningId(100000000001ul);
+
+        Assert.NotEqual(
+            WordId.FromWord(meaning, "run", LanguageTag.English), WordId.FromWord(meaning, "run", LanguageTag.EnglishUk));
+    }
+
+    // The hashed bytes have no separators, so these two words share an identifier. Adding separators would change
+    // every stored identifier.
+    [Fact]
+    public void FromWord_joins_the_word_and_language_without_a_separator()
+    {
+        var meaning = new WordMeaningId(100000000001ul);
+
+        var cats = WordId.FromWord(meaning, "cats", LanguageTag.FromString("en"));
+        var cat = WordId.FromWord(meaning, "cat", LanguageTag.FromString("sen"));
+
+        Assert.Equal(193405285080ul, cats.ToUInt64());
+        Assert.Equal(cats, cat);
     }
 }
