@@ -26,9 +26,21 @@ public sealed class SpeechTranscriptionToStringConverter : ValueConverter<Speech
     /// Converts a <see cref="SpeechTranscription"/> to its text for storage.
     /// </summary>
     /// <remarks>Kept public for EF Core model compilation.</remarks>
+    /// <exception cref="InvalidOperationException">The value has a symbol outside
+    /// <see cref="SpeechSymbol.StrictIpa"/>, so <see cref="ConvertFrom"/> could not read its text.</exception>
     public static string ConvertTo(SpeechTranscription value)
     {
+        EnsureReadable(value);
+
         return value.ToString();
+    }
+
+    internal static void EnsureReadable(SpeechTranscription value)
+    {
+        if (!SpeechSymbolSequence.IsValidValue(value.Symbols.AsCharSpan()))
+        {
+            throw new InvalidOperationException("Cannot store a SpeechTranscription with a symbol outside strict IPA.");
+        }
     }
 
     /// <summary>

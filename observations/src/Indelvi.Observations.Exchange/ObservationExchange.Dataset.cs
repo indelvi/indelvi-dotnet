@@ -9,6 +9,9 @@ public static partial class ObservationExchange
 {
     /// <summary>Verifies a companion manifest and reads a bounded dataset before resolving any local answers.</summary>
     /// <remarks>Both streams remain open. The scope function receives zero-based batch and row indices.</remarks>
+    /// <exception cref="System.Text.Json.JsonException">A document is malformed or exceeds a limit, or the manifest
+    /// differs from the trusted mapping.</exception>
+    /// <exception cref="ArgumentException">The dataset has an unknown or incompatible definition.</exception>
     public static Task<DatasetImport> ImportDatasetAsync(BindingManifest manifest, Stream manifestSource,
         int maxManifestBytes, int maxManifestDepth, Stream datasetSource, Shared.ObservationDatasetLimits limits,
         Func<int, int, ExchangeScope?> scopeForRow, CancellationToken cancellationToken = default)
@@ -28,7 +31,8 @@ public static partial class ObservationExchange
                 .ConfigureAwait(false);
             var content = await ExchangeStream.ReadAsync(datasetSource, limits.MaxBytes, cancellationToken)
                 .ConfigureAwait(false);
-            return ImportDataset(manifest, Shared.ObservationJson.ReadDataset(content, limits), scopeForRow);
+            var dataset = Shared.ObservationJson.ReadDataset(content, limits);
+            return ImportRows(manifest, dataset, scopeForRow, cancellationToken);
         }
     }
 
@@ -36,12 +40,19 @@ public static partial class ObservationExchange
     /// <remarks>Use <see cref="ImportDatasetAsync"/> for files accompanied by an unverified manifest. An unknown or
     /// incompatible definition is a document error. An unresolved scope or route rejects only that row.
     /// A record conflict rejects all trusted copies across the dataset.</remarks>
+    /// <exception cref="ArgumentException">The dataset has an unknown or incompatible definition.</exception>
     public static DatasetImport ImportDataset(BindingManifest manifest, Shared.ObservationDataset dataset,
         Func<int, int, ExchangeScope?> scopeForRow)
     {
         ArgumentNullException.ThrowIfNull(manifest);
         ArgumentNullException.ThrowIfNull(dataset);
         ArgumentNullException.ThrowIfNull(scopeForRow);
+        return ImportRows(manifest, dataset, scopeForRow, CancellationToken.None);
+    }
+
+    private static DatasetImport ImportRows(BindingManifest manifest, Shared.ObservationDataset dataset,
+        Func<int, int, ExchangeScope?> scopeForRow, CancellationToken cancellationToken)
+    {
         manifest.Validate(dataset);
 
         var records = new ExchangeRecords();
@@ -51,6 +62,7 @@ public static partial class ObservationExchange
             var batch = dataset.Batches[b];
             for (var i = 0; i < batch.Count; i++)
             {
+                cancellationToken.ThrowIfCancellationRequested();
                 var expected = scopeForRow(b, i);
                 var context = IndexRow(batch, i, expected?.SourceKey == manifest.SourceKey ? expected : null, records);
                 pending.Add((b, i, context, expected));
@@ -60,6 +72,7 @@ public static partial class ObservationExchange
         var rows = new List<DatasetImportRow>(pending.Count);
         foreach (var (b, i, context, expected) in pending)
         {
+            cancellationToken.ThrowIfCancellationRequested();
             if (expected is null)
             {
                 rows.Add(new(b, i, null, UnknownScope()));

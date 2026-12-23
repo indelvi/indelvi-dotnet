@@ -4,8 +4,8 @@
 namespace Indelvi.Observations;
 
 /// <summary>
-/// Projects an observation value to a number. Each package that needs this compiles its own copy, because an
-/// internal member shared between separately versioned packages can break one that is already published.
+/// Projects an observation value to a number. Each package that needs this compiles its own copy. NuGet can
+/// restore different versions of two packages, and a changed internal member would then fail at run time.
 /// </summary>
 internal static class ObservationValueNumber
 {

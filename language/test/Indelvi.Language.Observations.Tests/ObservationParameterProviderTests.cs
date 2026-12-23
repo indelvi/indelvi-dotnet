@@ -52,4 +52,27 @@ public class ObservationParameterProviderTests
         _ = Assert.Throws<ParameterTypeMismatchException>(
             () => ObservationParameterProvider<SpeechSound>.Default.GetIntegerId(SpeechSound.CloseMidFrontUnroundedVowel));
     }
+
+    // An uninitialized identifier would be written as zero, which its converter refuses to read back.
+    [Fact]
+    public void An_observation_refuses_an_uninitialized_identifier()
+    {
+        Refuses<WordId>();
+        Refuses<SentenceId>();
+        Refuses<ChecklistItemId>();
+        Refuses<WordMeaningId>();
+        Refuses<SentenceMeaningId>();
+        Refuses<SpeechSound>();
+
+        static void Refuses<TParam>()
+            where TParam : struct, IEquatable<TParam>
+        {
+            var measure = new Measure<Binary, TParam>(
+                new Uri("https://example.test/measures/said"), MeasurementLevel.Nominal, "Said", "[subject] says it");
+
+            _ = Assert.Throws<ArgumentException>("parameter", () => measure.CreateObservation(default, true));
+            _ = Assert.Throws<ArgumentException>("parameter", () =>
+                Observation.CreateHistorical(measure, default, true, Observation.MinimumObservationTime));
+        }
+    }
 }

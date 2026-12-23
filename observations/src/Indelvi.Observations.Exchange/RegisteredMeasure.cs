@@ -21,6 +21,7 @@ public sealed class RegisteredMeasure<TValue, TStored> : IExchangeRegistration
         ProcedureKey = procedureKey;
         Shape = shape;
         Codec = codec;
+        Definitions = new(variable);
         Aggregation = aggregation;
     }
 
@@ -40,6 +41,8 @@ public sealed class RegisteredMeasure<TValue, TStored> : IExchangeRegistration
     public ObservationShape Shape { get; }
 
     internal ValueCodec<TValue, TStored> Codec { get; }
+
+    internal DefinitionMatcher<TStored> Definitions { get; }
 
     Measure IExchangeRegistration.Measure => Measure;
     IVariableDefinition IExchangeRegistration.Variable => Variable;
@@ -79,6 +82,7 @@ public sealed class RegisteredMeasure<TValue, TParam, TStored> : IExchangeRegist
         Shape = shape;
         Target = target;
         Codec = codec;
+        Definitions = new(variable);
         Aggregation = aggregation;
     }
 
@@ -101,6 +105,8 @@ public sealed class RegisteredMeasure<TValue, TParam, TStored> : IExchangeRegist
     public TargetCodec<TParam> Target { get; }
 
     internal ValueCodec<TValue, TStored> Codec { get; }
+
+    internal DefinitionMatcher<TStored> Definitions { get; }
 
     Measure IExchangeRegistration.Measure => Measure;
     IVariableDefinition IExchangeRegistration.Variable => Variable;

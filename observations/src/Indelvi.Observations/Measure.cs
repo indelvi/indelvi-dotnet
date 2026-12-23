@@ -32,7 +32,7 @@ namespace Indelvi.Observations;
 /// <para>
 /// A measure reads and writes as JSON with its <see cref="MeasureType"/> as the discriminator,
 /// <c>type</c>. The shapes without a parameter are declared here. A shape with a parameter reads and
-/// writes once its library's <see cref="ObservationShapeRegistry"/> modifies the JSON type info.
+/// writes once an <see cref="ObservationShapeRegistry"/> that includes it modifies the JSON type info.
 /// </para>
 /// <para>
 /// A definition written before measures carried a unit has none, at any level. Rebuild a stored

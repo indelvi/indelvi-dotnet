@@ -36,11 +36,23 @@ public sealed class SpeechTranscriptionListToJsonStringConverter : ValueConverte
     /// Converts a list of <see cref="SpeechTranscription"/> values to a JSON array for storage.
     /// </summary>
     /// <remarks>Kept public for EF Core model compilation.</remarks>
-    /// <exception cref="JsonException">A transcription has more than
-    /// <see cref="SpeechSymbolSequence.MaxJsonLength"/> symbols.</exception>
+    /// <exception cref="InvalidOperationException">A value has a symbol outside <see cref="SpeechSymbol.StrictIpa"/>
+    /// or more than <see cref="SpeechSymbolSequence.MaxJsonLength"/> symbols, so <see cref="ConvertFrom"/> could not
+    /// read its text.</exception>
     public static string ConvertTo(IList<SpeechTranscription> value)
     {
         ArgumentNullException.ThrowIfNull(value);
+
+        foreach (var transcription in value)
+        {
+            SpeechTranscriptionToStringConverter.EnsureReadable(transcription);
+
+            if (transcription.Symbols.Length > SpeechSymbolSequence.MaxJsonLength)
+            {
+                throw new InvalidOperationException(
+                    $"Cannot store a list with a SpeechTranscription of more than {SpeechSymbolSequence.MaxJsonLength} symbols.");
+            }
+        }
 
         return JsonSerializer.Serialize(value, SpeechStorageJsonContext.Relaxed.IListSpeechTranscription);
     }

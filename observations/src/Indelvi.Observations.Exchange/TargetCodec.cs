@@ -9,6 +9,7 @@ namespace Indelvi.Observations;
 public static class TargetCodec
 {
     /// <summary>Uses invariant, unsigned decimal digits with no padding after the scheme.</summary>
+    /// <exception cref="ArgumentException">The scheme is blank or contains a colon.</exception>
     public static TargetCodec<TParam> Integer<TParam>(string scheme, Func<ulong, TParam> decode)
         where TParam : struct, IEquatable<TParam>, IObservationParameter
     {
@@ -17,6 +18,7 @@ public static class TargetCodec
     }
 
     /// <summary>Preserves the complete ordinal text suffix, including embedded colons.</summary>
+    /// <exception cref="ArgumentException">The scheme is blank or contains a colon.</exception>
     public static TargetCodec<TParam> Text<TParam>(string scheme, Func<string, TParam> decode)
         where TParam : struct, IEquatable<TParam>, IObservationParameter
     {
@@ -56,6 +58,8 @@ public sealed class TargetCodec<TParam> where TParam : struct, IEquatable<TParam
     internal object Identity => (Scheme, _integer, _text);
 
     /// <summary>Encodes a target and verifies that the decoder reconstructs it.</summary>
+    /// <exception cref="ArgumentException">The target has another type of identifier or does not round-trip.</exception>
+    /// <exception cref="ParameterTypeMismatchException">The target has no identifier.</exception>
     public string Encode(TParam parameter)
     {
         var key = Format(parameter, nameof(parameter));
@@ -68,6 +72,7 @@ public sealed class TargetCodec<TParam> where TParam : struct, IEquatable<TParam
     }
 
     /// <summary>Decodes a canonical key for this scheme and verifies its spelling.</summary>
+    /// <exception cref="ArgumentException">The key has another scheme or is not canonical.</exception>
     public TParam Decode(string key)
     {
         ArgumentNullException.ThrowIfNull(key);

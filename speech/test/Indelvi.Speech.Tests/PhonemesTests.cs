@@ -32,6 +32,7 @@ public sealed class PhonemesTests
         foreach (var p in English.Consonants)
         {
             Assert.True(p.IsConsonant, $"{p.Abstraction} not classified as consonant");
+            Assert.False(p.IsVowel, $"{p.Abstraction} classified as vowel");
         }
     }
 
@@ -47,7 +48,18 @@ public sealed class PhonemesTests
         foreach (var p in English.Vowels)
         {
             Assert.True(p.IsVowel, $"{p.Abstraction} not classified as vowel");
+            Assert.False(p.IsConsonant, $"{p.Abstraction} classified as consonant");
         }
+    }
+
+    [Fact]
+    public void EachRColoredVowelMatchesItsOwnPhoneme()
+    {
+        var nurse = SpeechSound.ParseInvariant("ɜ˞");
+        var start = SpeechSound.ParseInvariant("ɑ˞");
+
+        Assert.Equal([English.ur], English.All.Where(p => p.IsMatch(nurse)));
+        Assert.Equal([English.ar], English.All.Where(p => p.IsMatch(start)));
     }
 
     [Theory]
@@ -104,6 +116,24 @@ public sealed class PhonemesTests
         var initialSound = SpeechSymbolSequence.ParseInvariant(word).GetInitialSound();
 
         Assert.Equal(English.ch, Assert.Single(English.All, p => p.IsMatch(initialSound)));
+    }
+
+    [Fact]
+    public void AnInitialPlosiveMatchesItsPhonemeWithAndWithoutAspiration()
+    {
+        AssertInitialPhoneme(English.p, "ˈpʰɪn", "ˈpɪn");
+        AssertInitialPhoneme(English.t, "ˈtʰɒp", "ˈtɒp");
+        AssertInitialPhoneme(English.k, "ˈkʰɪtən", "ˈkɪtən");
+
+        static void AssertInitialPhoneme(Phoneme expected, params string[] words)
+        {
+            foreach (var word in words)
+            {
+                var initialSound = SpeechSymbolSequence.ParseInvariant(word).GetInitialSound();
+
+                Assert.Equal(expected, Assert.Single(English.All, p => p.IsMatch(initialSound)));
+            }
+        }
     }
 
     public static TheoryData<string> WordTranscriptions => TranscriptionData.Words;

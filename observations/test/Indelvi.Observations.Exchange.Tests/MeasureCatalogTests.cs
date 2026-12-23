@@ -47,6 +47,33 @@ public sealed class MeasureCatalogTests
         _ = Assert.Throws<DefinitionConflictException>(() => MeasureCatalog.Create(s_shapes, clarity, conflicting));
     }
 
+    // Shared files hold these keys and codes, so they must not change. A label can.
+    [Fact]
+    public void StandardDefinitionsKeepTheirPublishedKeysAndCodes()
+    {
+        var id = new DefinitionId("standard", 1);
+        static Measure<T> Ordinal<T>() where T : struct, IEquatable<T>, IObservationValue
+        {
+            return new(s_ratingUri, MeasurementLevel.Ordinal, "Standard", "Standard?");
+        }
+
+        static string Codes(MeasureBinding binding)
+        {
+            return string.Join(' ', binding.Variable.DescribeDomain().Categories!.Select(c => $"{c.Key}={c.Code}"));
+        }
+
+        Assert.Equal("unclear=10 developing=50 clear=90", Codes(MeasureBinding.SpeechClarity(Ordinal<SpeechClarity>(), id, "p")));
+        Assert.Equal("partial=10 developing=50 complete=90", Codes(MeasureBinding.Completeness(Ordinal<Completeness>(), id, "p")));
+        Assert.Equal("never=0 emerging=10 developing=50 achieved=90",
+            Codes(MeasureBinding.BehaviorFrequency(Ordinal<BehaviorFrequency>(), id, "p")));
+        Assert.Equal("false=False true=True", Codes(MeasureBinding.Binary(Ordinal<Binary>(), id, "p")));
+
+        var count = new Measure<Count>(s_ratingUri, MeasurementLevel.Absolute, "Count", "How many?");
+        var counts = Assert.IsType<VariableDefinition<ulong>>(MeasureBinding.AbsoluteCount(count, id, "p").Variable);
+        var range = Assert.IsType<NumericDomain<ulong>>(counts.Domain);
+        Assert.Equal((0UL, 9007199254740991UL), (range.Minimum, range.Maximum));
+    }
+
     [Fact]
     public void RejectsChangesInProcedureRevisionOrUriMapping()
     {
@@ -148,19 +175,5 @@ public sealed class MeasureCatalogTests
         var lossy = TargetCodec.Integer("word", id => new TestParameter(id % 10));
         _ = Assert.Throws<ArgumentException>(() => lossy.Encode(new TestParameter(17)));
         _ = Assert.Throws<ArgumentException>(() => TargetCodec.Text("bad:key", id => new TextParameter(id)));
-    }
-
-    private readonly record struct TextParameter(string Id) : IObservationParameter
-    {
-        public MeasurementParameterType ParameterType => MeasurementParameterType.Text;
-        public ulong GetIntegerId()
-        {
-            throw new NotSupportedException();
-        }
-
-        public ReadOnlySpan<char> GetTextId()
-        {
-            return Id;
-        }
     }
 }

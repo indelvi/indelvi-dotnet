@@ -60,6 +60,8 @@ public sealed class MeasureCatalog
     public VariableCatalogue Variables { get; }
 
     /// <summary>Validates the entire configuration. Repeating an equivalent binding is harmless.</summary>
+    /// <exception cref="ArgumentException">A binding is null, its identifier does not match its URI, it conflicts with
+    /// another binding, or the registry lacks its shape.</exception>
     public static MeasureCatalog Create(ObservationShapeRegistry shapes, params MeasureBinding[] bindings)
     {
         ArgumentNullException.ThrowIfNull(shapes);

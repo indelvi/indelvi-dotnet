@@ -96,5 +96,41 @@ public sealed class ObservationEqualityComparerTests
         var set = new HashSet<IObservation>(comparer) { original };
         Assert.False(set.Add(other));
         Assert.True(set.Add(other with { Parameter = new TestParameter(2) }));
+
+        var plain = Observation.Create(TestMeasures.BinaryMeasure, true);
+        var plainOther = new TestObservation(plain.MeasureId, Parameter: null);
+        Assert.True(comparer.Equals(plain, plainOther));
+        Assert.Equal(comparer.GetHashCode(plain), comparer.GetHashCode(plainOther));
+    }
+
+    [Fact]
+    public void Measurement_IgnoresTheTypeOfTheValue()
+    {
+        var id = TestMeasures.BinaryWithParameter.Id;
+        var time = Observation.MinimumObservationTime;
+        var binary = new Observation<Binary, TestParameter>(new ObservationId(1), time, null, id, new TestParameter(1), true);
+        var rated = new Observation<BehaviorFrequency, TestParameter>(new ObservationId(2), time, null, id,
+            new TestParameter(1), BehaviorFrequency.Never);
+        var plain = new Observation<Binary>(new ObservationId(3), time, null, id, true);
+        var comparer = ObservationEqualityComparer.Measurement;
+
+        Assert.True(comparer.Equals(binary, rated));
+        Assert.Equal(comparer.GetHashCode(binary), comparer.GetHashCode(rated));
+        Assert.False(comparer.Equals(binary, plain));
+        Assert.False(comparer.Equals(plain, binary));
+    }
+
+    [Fact]
+    public void Measurement_DoesNotAllocateForAParameter()
+    {
+        var comparer = ObservationEqualityComparer.Measurement;
+        var first = Observation.Create(TestMeasures.BinaryWithParameter, new TestParameter(1), true);
+        var second = Observation.Create(TestMeasures.BinaryWithParameter, new TestParameter(1), false);
+        _ = comparer.Equals(first, second) && comparer.GetHashCode(first) == 0;
+
+        var before = GC.GetAllocatedBytesForCurrentThread();
+        _ = comparer.Equals(first, second) && comparer.GetHashCode(first) == 0;
+
+        Assert.Equal(before, GC.GetAllocatedBytesForCurrentThread());
     }
 }

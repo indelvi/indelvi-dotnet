@@ -52,6 +52,27 @@ public sealed class SpeechSymbolTests
     }
 
     [Fact]
+    public void ASpanIsClassifiedAsItsCharactersAre()
+    {
+        for (var value = 0; value <= char.MaxValue; value++)
+        {
+            var c = (char)value;
+
+            Assert.Equal(SpeechSymbol.IsStrictIpaSymbol(c), SpeechSymbol.AllStrictIpa(['k', c]));
+            Assert.Equal(SpeechSymbol.IsValidIpaSymbol(c), SpeechSymbol.AllValidIpa(['k', c]));
+            Assert.Equal(SpeechSymbol.IsConsonantOrVowel(c), SpeechSymbol.AllConsonantOrVowel(['k', c]));
+            Assert.Equal(!SpeechSymbol.IsConsonantOrVowel(c), SpeechSymbol.NoneConsonantOrVowel(['\u02C8', c]));
+        }
+
+        SpeechSymbol[] marks = [SpeechSymbol.PrimaryStress, SpeechSymbol.Long];
+
+        Assert.False(SpeechSymbol.AllConsonantOrVowel(marks));
+        Assert.True(SpeechSymbol.NoneConsonantOrVowel(marks));
+        Assert.True(SpeechSymbol.AllConsonantOrVowel(ReadOnlySpan<char>.Empty));
+        Assert.True(SpeechSymbol.NoneConsonantOrVowel(ReadOnlySpan<char>.Empty));
+    }
+
+    [Fact]
     public void NoConsonantIsBothPulmonicAndNonPulmonic()
     {
         Assert.Empty(SpeechSymbol.PulmonicConsonants.Intersect(SpeechSymbol.NonPulmonicConsonants));
@@ -66,6 +87,49 @@ public sealed class SpeechSymbolTests
         Assert.Contains(implosive, SpeechSymbol.UvularConsonants);
         Assert.Contains(implosive, SpeechSymbol.Consonants);
         Assert.DoesNotContain(implosive, SpeechSymbol.PulmonicConsonants);
+    }
+
+    [Fact]
+    public void EachSetHoldsItsSymbols()
+    {
+        AssertHolds(
+            "\u0067\u0300\u0301\u0302\u0304\u030A\u030B\u030C\u030F\u035C\u1DC4\u1DC5\u1DC6\u1DC7" +
+            "\u1DC8\u1DC9",
+            SpeechSymbol.ValidIpa);
+        AssertHolds("bmpɸʙβ", SpeechSymbol.BilabialConsonants);
+        AssertHolds("fvɱʋⱱ", SpeechSymbol.LabiodentalConsonants);
+        AssertHolds("ðθ", SpeechSymbol.DentalConsonants);
+        AssertHolds("dlnrstzɬɮɹɾ", SpeechSymbol.AlveolarConsonants);
+        AssertHolds("ɽʃʒ", SpeechSymbol.PostalveolarConsonants);
+        AssertHolds("ɖɭɳɻɽʂʈʐ", SpeechSymbol.RetroflexConsonants);
+        AssertHolds("cjçɕɟɲʎʑʝ", SpeechSymbol.PalatalConsonants);
+        AssertHolds("kxŋɡɣɰʟ", SpeechSymbol.VelarConsonants);
+        AssertHolds("qɢɴʀʁʛχ", SpeechSymbol.UvularConsonants);
+        AssertHolds("ħʕ", SpeechSymbol.PharyngealConsonants);
+        AssertHolds("hɦʔ", SpeechSymbol.GlottalConsonants);
+        AssertHolds("ǀǁǂǃʘ", SpeechSymbol.ClicksConsonants);
+        AssertHolds("ɓɗɠʄʛ", SpeechSymbol.VoicedImplosivesConsonants);
+        AssertHolds("wɕɥɧɺʍʑʜʡʢ", SpeechSymbol.OtherConsonants);
+        AssertHolds("aeiyæøœɛɪɶʏ", SpeechSymbol.FrontVowels);
+        AssertHolds("ɐɘəɜɞɨɵʉ", SpeechSymbol.CentralVowels);
+        AssertHolds("ouɑɒɔɤɯʊʌ", SpeechSymbol.BackVowels);
+        AssertHolds(
+            "\u02B0\u02B2\u02B7\u02DE\u02E0\u02E1\u02E4\u0303\u0308\u0318\u0319\u031A\u031C\u031D" +
+            "\u031E\u031F\u0320\u0324\u0325\u0329\u032A\u032C\u032F\u0330\u0334\u0339\u033A\u033B" +
+            "\u033C\u033D\u207F",
+            SpeechSymbol.Diacritics);
+        AssertHolds(
+            "\u002E\u007C\u02C8\u02CC\u02D0\u02D1\u02E5\u02E6\u02E7\u02E8\u02E9\u0306\u2016\u203F" +
+            "\u2191\u2193\u2197\u2198\uA71B\uA71C",
+            SpeechSymbol.Suprasegmentals);
+        AssertHolds(
+            "\u0077\u0255\u0265\u0267\u027A\u028D\u0291\u029C\u02A1\u02A2\u0361",
+            SpeechSymbol.OtherSymbols);
+
+        static void AssertHolds(string expected, IReadOnlySet<uint> symbols)
+        {
+            Assert.Equal(expected, string.Concat(symbols.Order().Select(symbol => (char)symbol)));
+        }
     }
 
     public static TheoryData<char> Consonants => [.. SpeechSymbol.Consonants.Select(c => (char)c)];

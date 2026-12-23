@@ -78,12 +78,177 @@ public sealed class SpeechSymbolSequenceTests
     [InlineData("dzeɪ", "d")]
     [InlineData("t\u0361ʃɹiː", "t\u0361ʃ")]
     [InlineData("tʃʒiː", "tʃ")]
-    [InlineData("k\u0361pa", "k\u0361")]
+    [InlineData("kpa", "k")]
     public void GetInitialSound_OfOtherConsonants_IsTheFirst(string sequence, string expected)
     {
         var initialSound = SpeechSymbolSequence.ParseInvariant(sequence).GetInitialSound();
 
         Assert.Equal(SpeechSound.ParseInvariant(expected), initialSound);
+    }
+
+    [Theory]
+    [InlineData("k\u0361pa", "k\u0361p")]
+    [InlineData("k\u0361p\u02B0a", "k\u0361p\u02B0")]
+    [InlineData("\u0261\u0361bta", "\u0261\u0361b")]
+    [InlineData("\u014B\u0361ma", "\u014B\u0361m")]
+    [InlineData("m\u0361ba", "m\u0361b")]
+    [InlineData("\u014B\u0361m\u0361\u0261\u0361ba", "\u014B\u0361m\u0361\u0261\u0361b")]
+    [InlineData("k\u0361pt\u0361sa", "k\u0361p")]
+    [InlineData("k\u0361\u0325p\u0325a", "k\u0361\u0325p\u0325")]
+    [InlineData("a\u0361\u026At", "a\u0361\u026A")]
+    public void GetInitialSound_OfTiedLetters_JoinsThem(string sequence, string expected)
+    {
+        var initialSound = SpeechSymbolSequence.ParseInvariant(sequence).GetInitialSound();
+
+        Assert.Equal(SpeechSound.ParseInvariant(expected), initialSound);
+    }
+
+    [Theory]
+    [InlineData("k\u0361", "k")]
+    [InlineData("n\u0361a", "n")]
+    [InlineData("a\u0361n", "a")]
+    [InlineData("k\u0361\u02B0", "k\u02B0")]
+    [InlineData("k\u0361\u0361p", "k")]
+    [InlineData("k\u0361p\u0361a", "k\u0361p")]
+    [InlineData("a\u0361\u026A\u0361\u0259", "a\u0361\u026A")]
+    public void GetInitialSound_WithATieBarThatJoinsNothing_LeavesItOut(string sequence, string expected)
+    {
+        var initialSound = SpeechSymbolSequence.ParseInvariant(sequence).GetInitialSound();
+
+        Assert.Equal(SpeechSound.ParseInvariant(expected), initialSound);
+    }
+
+    [Theory]
+    [InlineData("aa\u02D0\u0303\u02E5\u02E6\u02E7\u02E8\u0361", "aa\u02D0\u0303\u02E5\u02E6\u02E7\u02E8")]
+    [InlineData("aa\u02D0\u0303\u02E5\u02E6\u02E7\u0361\u02E8", "aa\u02D0\u0303\u02E5\u02E6\u02E7\u02E8")]
+    [InlineData("k\u02B0\u02B7\u02B2\u0325\u0303\u02D0\u02BC\u0361a", "k\u02B0\u02B7\u02B2\u0325\u0303\u02D0\u02BC")]
+    public void GetInitialSound_OfTheLongestSound_DoesNotCountATieBarThatItLeavesOut(string sequence, string expected)
+    {
+        var initialSound = SpeechSymbolSequence.ParseInvariant(sequence).GetInitialSound();
+
+        Assert.Equal(SpeechSound.MaxLength, initialSound.Length);
+        Assert.Equal(SpeechSound.ParseInvariant(expected), initialSound);
+    }
+
+    [Theory]
+    [InlineData("aa\u02D0\u0303\u02E5\u02E6\u02E7\u02E8\u02E9")]
+    [InlineData("aa\u02D0\u0303\u02E5\u02E6\u02E7\u02E8\u0361\u02E9")]
+    [InlineData("k\u02B0\u02B7\u02B2\u0325\u0303\u02D0\u0361p")]
+    [InlineData("k\u02B0\u02B7\u02B2\u0325\u0303\u02D0\u02BC\u0361p")]
+    public void GetInitialSound_OfASoundThatIsTooLong_Throws(string sequence)
+    {
+        var symbols = SpeechSymbolSequence.ParseInvariant(sequence);
+
+        _ = Assert.Throws<InvalidOperationException>(() => symbols.GetInitialSound());
+    }
+
+    [Fact]
+    public void GetInitialSound_JoinsEveryPairOfConsonantsThatATieBarJoins()
+    {
+        SpeechSymbol[] consonants = [.. SpeechSymbolSequence.ParseInvariant(
+            string.Concat(SpeechSymbol.Consonants.Select(consonant => (char)consonant)))];
+
+        foreach (var first in consonants)
+        {
+            foreach (var second in consonants)
+            {
+                SpeechSymbolSequence word = [first, SpeechSymbol.TieBar, second, SpeechSymbol.OpenFrontUnrounded];
+
+                Assert.True(word[..3] == word.GetInitialSound(), $"{first} and {second}");
+            }
+        }
+    }
+
+    [Theory]
+    [InlineData("k\u02BCa", "k\u02BC")]
+    [InlineData("k\u02B7\u02BCa", "k\u02B7\u02BC")]
+    [InlineData("t\u0361s\u02BCa", "t\u0361s\u02BC")]
+    [InlineData("t\u0283\u02BCa", "t\u0283\u02BC")]
+    [InlineData("a\u02BCk", "a")]
+    public void GetInitialSound_OfAnEjective_KeepsItsMark(string sequence, string expected)
+    {
+        var initialSound = SpeechSymbolSequence.ParseInvariant(sequence).GetInitialSound();
+
+        Assert.Equal(SpeechSound.ParseInvariant(expected), initialSound);
+    }
+
+    [Fact]
+    public void GetInitialSound_WithAlternateMarks_KeepsThem()
+    {
+        // The parser does not accept these marks, so the sequences are built from symbols.
+        SpeechSymbol[] marks =
+        [
+            SpeechSymbol.VoicelessAlt,
+            SpeechSymbol.ExtraHighToneAlt,
+            SpeechSymbol.HighToneAlt,
+            SpeechSymbol.MidToneAlt,
+            SpeechSymbol.LowToneAlt,
+            SpeechSymbol.ExtraLowToneAlt,
+            SpeechSymbol.Falling,
+            SpeechSymbol.Rising,
+            SpeechSymbol.HighRising,
+            SpeechSymbol.LowRising,
+            SpeechSymbol.LowFalling,
+            SpeechSymbol.HighFalling,
+            SpeechSymbol.RisingFalling,
+            SpeechSymbol.FallingRising,
+        ];
+
+        foreach (var mark in marks)
+        {
+            SpeechSymbolSequence word =
+            [
+                SpeechSymbol.OpenFrontUnrounded,
+                mark,
+                SpeechSymbol.LaxCloseFrontUnrounded,
+                SpeechSymbol.VoicedAlveolarNasal,
+                mark,
+                SpeechSymbol.OpenFrontUnrounded,
+            ];
+
+            Assert.Equal(word[..3], word.GetInitialSound());
+            Assert.Equal(word[3..5], word[3..].GetInitialSound());
+        }
+    }
+
+    [Fact]
+    public void GetInitialSound_BeforeTheAlternateLetterG_StopsAtTheConsonant()
+    {
+        SpeechSymbolSequence sequence = [SpeechSymbol.OpenFrontUnrounded, SpeechSymbol.VoicedVelarPlosiveAlt];
+
+        Assert.Equal(sequence[..1], sequence.GetInitialSound());
+    }
+
+    [Fact]
+    public void AnUndefinedComparisonIsRejected()
+    {
+        const SpeechSymbolSequenceComparison comparison = (SpeechSymbolSequenceComparison)99;
+        var word = SpeechSymbolSequence.ParseInvariant("k\u00E6t");
+
+        _ = Assert.Throws<ArgumentOutOfRangeException>(() => word.Equals("k", comparison));
+        _ = Assert.Throws<ArgumentOutOfRangeException>(() => word.StartsWith("k", comparison));
+        _ = Assert.Throws<ArgumentOutOfRangeException>(() => word.IndexOf("k", comparison));
+        _ = Assert.Throws<ArgumentOutOfRangeException>(() => word.Contains("k", comparison));
+    }
+
+    [Fact]
+    public void ASymbolIsFoundAtItsFirstAndLastPositions()
+    {
+        var word = SpeechSymbolSequence.ParseInvariant("t\u00E6kt");
+
+        Assert.Equal(0, word.IndexOf(SpeechSymbol.VoicelessAlveolarPlosive));
+        Assert.Equal(3, word.LastIndexOf(SpeechSymbol.VoicelessAlveolarPlosive));
+        Assert.Equal(-1, word.IndexOf(SpeechSymbol.Long));
+        Assert.True(word.StartsWith(SpeechSymbol.VoicelessAlveolarPlosive));
+        Assert.False(default(SpeechSymbolSequence).StartsWith(SpeechSymbol.VoicelessAlveolarPlosive));
+    }
+
+    [Fact]
+    public void Equals_WithNullText_IsFalse()
+    {
+        Assert.False(default(SpeechSymbolSequence).Equals((string)null!));
+        Assert.False(SpeechSymbolSequence.ParseInvariant("k").Equals((string)null!));
+        Assert.True(default(SpeechSymbolSequence).Equals(""));
     }
 
     [Fact]
@@ -316,6 +481,36 @@ public sealed class SpeechSymbolSequenceTests
     }
 
     [Fact]
+    public void TryParse_WithALongRunOfCombiningMarks_ReturnsFalseBeforeItNormalizes()
+    {
+        // Two marks with different combining classes, in an order that normalization must change.
+        const string pair = "\u0303\u0325";
+        var longest = "\u0129" + string.Concat(Enumerable.Repeat(pair, 15));
+
+        Assert.True(SpeechSymbolSequence.TryParse(longest, out var result));
+        Assert.Equal(longest.Length + 1, result.Length);
+        Assert.False(SpeechSymbolSequence.TryParse(longest + "\u0303", out _));
+        Assert.True(SpeechSymbolSequence.TryParse(longest + "i" + pair, out _));
+
+        // Normalization copies the text, so rejecting it without a copy shows that it was not normalized.
+        var hostile = "\u0129" + string.Concat(Enumerable.Repeat(pair, 1000));
+        var allocated = GC.GetAllocatedBytesForCurrentThread();
+        Assert.False(SpeechSymbolSequence.TryParse(hostile, out _));
+        Assert.True(GC.GetAllocatedBytesForCurrentThread() - allocated < hostile.Length);
+
+        // Text that is already strict IPA needs no normalization, so it has no limit.
+        Assert.True(SpeechSymbolSequence.TryParse("i" + string.Concat(Enumerable.Repeat(pair, 100)), out _));
+    }
+
+    [Fact]
+    public void Parse_OfInvalidText_DoesNotRepeatItInTheMessage()
+    {
+        var exception = Assert.Throws<FormatException>(() => SpeechSymbolSequence.ParseInvariant("k1234"));
+
+        Assert.DoesNotContain("1234", exception.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void TryParse_WithLoneSurrogate_ReturnsFalseInsteadOfThrowing()
     {
         // string.Normalize throws for text that is not valid UTF-16.
@@ -394,6 +589,45 @@ public sealed class SpeechSymbolSequenceTests
         Assert.True(value.Contains(text, SpeechSymbolSequenceComparison.ConsonantsAndVowels));
         Assert.True(value.StartsWith(text, SpeechSymbolSequenceComparison.ConsonantsAndVowels));
         Assert.Equal(1, value.IndexOf(text, SpeechSymbolSequenceComparison.ConsonantsAndVowels));
+    }
+
+    [Theory]
+    [InlineData("pˈpːpɑ", "ppɑ", 2)]
+    [InlineData("ˈpːpˌpɑ", "pɑ", 5)]
+    [InlineData("ˈpːpˌpɑ", "ˌpːɑ", 5)]
+    [InlineData("pɑpɑpɑt", "pɑpɑt", 2)]
+    [InlineData("tpɑːpɑːs", "pɑs", 4)]
+    [InlineData("ppp", "pppp", -1)]
+    [InlineData("pppː", "ppɑ", -1)]
+    [InlineData("pɑpɑ", "pɑs", -1)]
+    [InlineData("", "p", -1)]
+    public void IndexOf_ConsonantsAndVowels_AfterAPartialMatch_FindsTheFirstWholeMatch(
+        string sequence,
+        string text,
+        int expected)
+    {
+        var value = SpeechSymbolSequence.ParseInvariant(sequence);
+
+        Assert.Equal(expected, value.IndexOf(text, SpeechSymbolSequenceComparison.ConsonantsAndVowels));
+        Assert.Equal(expected >= 0, value.Contains(text, SpeechSymbolSequenceComparison.ConsonantsAndVowels));
+    }
+
+    [Theory]
+    [InlineData(100)]
+    [InlineData(5_000)]
+    public void IndexOf_ConsonantsAndVowels_OfLongTextThatRepeats_CountsTheMarksBeforeTheMatch(int count)
+    {
+        var repeated = string.Concat(Enumerable.Repeat("pːɑ", count));
+        var value = SpeechSymbolSequence.ParseInvariant("ˈ" + repeated + "t" + repeated);
+        var half = string.Concat(Enumerable.Repeat("pɑ", count / 2));
+
+        // The match ends at t, so it starts half of the repeats, of three symbols each, before t.
+        var expected = 1 + (3 * (count - (count / 2)));
+
+        Assert.Equal(expected, value.IndexOf(half + "t", SpeechSymbolSequenceComparison.ConsonantsAndVowels));
+        Assert.Equal(-1, value.IndexOf(half + "s", SpeechSymbolSequenceComparison.ConsonantsAndVowels));
+        Assert.Equal(-1, value.IndexOf(half + "s" + half, SpeechSymbolSequenceComparison.ConsonantsAndVowels));
+        Assert.Equal(-1, value.IndexOf(value + "t", SpeechSymbolSequenceComparison.ConsonantsAndVowels));
     }
 
     [Fact]

@@ -48,7 +48,7 @@ internal static class MeasureTypeShapes
     {
         if (!(hasParameter ? Support<TValue>.WithParameter : Support<TValue>.Plain))
         {
-            var supported = string.Join(", ", SupportedValueTypes(hasParameter).Select(static t => t.Name));
+            var supported = string.Join(", ", SupportedValueTypes(hasParameter).Distinct().Select(static t => t.Name));
             throw new NotSupportedException(
                 $"No measure type carries {typeof(TValue).Name} values{(hasParameter ? " with a parameter" : "")}, "
                 + $"so they cannot be stored. Use one of {supported}.");

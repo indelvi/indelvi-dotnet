@@ -84,10 +84,17 @@ function Get-BaselineCommit {
   }
 
   Assert-CanonicalVersion $version
-  $ref = "refs/tags/$(Get-ReleaseTag $version)"
+  $tag = Get-ReleaseTag $version
+  $ref = "refs/tags/$tag"
   if ($commit) {
     if ($commit -cnotmatch '^([0-9a-f]{40}|[0-9a-f]{64})$') {
       throw "Use a full source commit for $($Package.Include)."
+    }
+    # The version stays the same between releases, so another commit can build a package with the release's name and
+    # hide a break from it. Only a release without a tag needs the commit.
+    $source = git rev-parse --verify --quiet "$ref^{commit}"
+    if ($source -and $source -cne $commit) {
+      throw "The BaselineCommit of $($Package.Include) is not the commit of $tag, $source. Remove BaselineCommit."
     }
     $ref = $commit
   }
@@ -96,6 +103,63 @@ function Get-BaselineCommit {
     throw "Missing baseline $ref for $($Package.Include). Fetch the release tags and their full history."
   }
   return $revision
+}
+
+# The releases that this checkout builds on, newest first. A tag above the repository version belongs to a later
+# release, which an old branch or a rerun of an old commit can see but does not contain. Family tags do not count,
+# because those releases did not include every package. A family's name can start with v too.
+function Get-RepositoryRelease {
+  param([string] $Version, [string[]] $Tags)
+  $releases = $Tags | Where-Object { $_ -cmatch '^v[0-9]' } | ForEach-Object { Get-TagVersion $_ }
+  return $releases | Where-Object { $_ -le [semver] $Version } | Sort-Object -Descending
+}
+
+function Get-ReleasedPackageId {
+  # Name the packages in a release from the pins in its tag. A project in the tag is not enough, because a library
+  # that was not ready to ship has one too.
+  param([string] $Version)
+  $tag = Get-ReleaseTag $Version
+  $pins = git show "refs/tags/${tag}:observations/test/PackageConsumers/Directory.Packages.props"
+  if ($LASTEXITCODE) { throw "Cannot read the package pins in $tag. Fetch the release tags and their full history." }
+  return (Get-PackagePin ([xml] ($pins -join "`n"))).Include
+}
+
+# A release publishes every package, so the last release is the baseline of each package that it includes. Reject a
+# pin that has another baseline or lacks one, and print a line for each package that is not compared.
+function Assert-PackageBaseline {
+  param([array] $Packages, [string] $Version, [string[]] $Tags)
+  $last, $previous, $null = Get-RepositoryRelease $Version $Tags
+  $expected = $last
+  $baselines = @($Packages | ForEach-Object { $_.GetAttribute('BaselineVersion') })
+  # A release's tag exists before the follow-up pull request that moves every baseline to it. In between, CI checks
+  # main and other pull requests with the new tag and the old baselines. None of them caused that or should have to
+  # fix it, so warn, and hold the pins to the release before. The follow-up moves every baseline together, so it is
+  # pending only while no pin names the new release. The exception ends when the next release pull request changes
+  # the version, so a forgotten follow-up stops the next release. The publish workflow does not need the exception,
+  # because the validator leaves out the tag that it is releasing.
+  if ($last -and "$last" -ceq $Version -and $baselines -cnotcontains $Version) {
+    $expected = $previous
+    Write-Warning ("No baseline names the last release, $last, yet. Until the follow-up pull request sets each " +
+                   'BaselineVersion to it, packages are compared with an older API or not at all.')
+  }
+
+  $released = @(if ($expected) { Get-ReleasedPackageId $expected })
+  foreach ($package in $Packages) {
+    $id = $package.Include
+    $baseline = $package.GetAttribute('BaselineVersion')
+    if ($baseline) {
+      Assert-CanonicalVersion $baseline
+      if ($expected -and $baseline -cne "$expected") {
+        $order = [semver] $baseline -lt $expected ? 'older' : 'newer'
+        throw "The baseline of $id, $baseline, is $order than the release $expected. Set its BaselineVersion to $last."
+      }
+    } elseif ($released -ccontains $id) {
+      throw "$id has no baseline, but the release $expected includes it. Set its BaselineVersion to $last."
+    } else {
+      $reason = $expected ? "the release $expected does not include it" : 'no earlier release includes it'
+      Write-Output "Not compared: $id has no baseline, because $reason."
+    }
+  }
 }
 
 # The consumer pins list every package in dependency order, each at the repository version.

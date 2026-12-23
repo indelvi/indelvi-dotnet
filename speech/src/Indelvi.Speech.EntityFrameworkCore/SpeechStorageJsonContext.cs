@@ -14,7 +14,8 @@ namespace Indelvi.Speech.EntityFrameworkCore;
 internal sealed partial class SpeechStorageJsonContext : JsonSerializerContext
 {
     /// <summary>
-    /// Writes phonetic characters as they are. The default options escape every character outside ASCII.
+    /// Writes phonetic characters as they are. The default options escape every character outside ASCII. The relaxed
+    /// encoder does not escape HTML characters, but strict IPA and the delimiters have none.
     /// </summary>
     public static SpeechStorageJsonContext Relaxed { get; } = new(
         new JsonSerializerOptions { Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping });

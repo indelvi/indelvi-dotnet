@@ -21,7 +21,7 @@ public static class AssessmentIssueCodes
     public const string AmbiguousBinding = nameof(AmbiguousBinding);
 
     /// <summary>
-    /// A quantity has no exact value in the storage unit. <see cref="AssessmentIssue.ConversionError"/> says why.
+    /// A quantity cannot be converted exactly to the storage unit. <see cref="AssessmentIssue.ConversionError"/> says why.
     /// </summary>
     public const string ConversionFailed = nameof(ConversionFailed);
 
