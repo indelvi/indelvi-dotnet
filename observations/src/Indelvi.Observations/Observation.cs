@@ -65,7 +65,7 @@ public abstract class Observation : IObservation, IEquatable<Observation>, IRepe
         Id = ObservationId.GetRandomId();
         Time = now;
         MeasureId = measure.Id;
-        Guard.IsNotDefault(MeasureId, nameof(measure));
+        EnsureInitialized(MeasureId, nameof(measure));
     }
 
     /// <summary>
@@ -84,7 +84,7 @@ public abstract class Observation : IObservation, IEquatable<Observation>, IRepe
         Time = time;
         Recorded = now;
         MeasureId = measure.Id;
-        Guard.IsNotDefault(MeasureId, nameof(measure));
+        EnsureInitialized(MeasureId, nameof(measure));
     }
 
     /// <summary>
@@ -97,8 +97,8 @@ public abstract class Observation : IObservation, IEquatable<Observation>, IRepe
         MeasureId measureId,
         TimeProvider timeProvider)
     {
-        Guard.IsNotDefault(id);
-        Guard.IsNotDefault(measureId);
+        EnsureInitialized(id, nameof(id));
+        EnsureInitialized(measureId, nameof(measureId));
         ArgumentNullException.ThrowIfNull(timeProvider);
         ValidateTime(time, timeProvider.GetUtcNow());
 
@@ -150,6 +150,16 @@ public abstract class Observation : IObservation, IEquatable<Observation>, IRepe
         if (Recorded.HasValue && ExceedsTolerance(Time, Recorded.Value))
         {
             throw new JsonException($"Observation time ('t') exceeds recording time ('r') by more than {TimeToleranceSeconds} seconds.");
+        }
+    }
+
+    // Guard.IsNotDefault puts the value in its message, and an uninitialized identifier throws when formatted.
+    private static void EnsureInitialized<TId>(TId id, string argument)
+        where TId : struct, IEquatable<TId>
+    {
+        if (id.Equals(default))
+        {
+            throw new ArgumentException($"An observation requires an initialized {typeof(TId).Name}.", argument);
         }
     }
 
@@ -368,6 +378,7 @@ public abstract class Observation : IObservation, IEquatable<Observation>, IRepe
     /// <summary>
     /// Creates an observation with a single measurement value.
     /// </summary>
+    /// <exception cref="ArgumentException">The measure identifier or value is uninitialized, or a time is out of range.</exception>
     public static Observation<TValue> Create<TValue>(
         IMeasure<TValue> measure,
         TValue value)
@@ -379,6 +390,7 @@ public abstract class Observation : IObservation, IEquatable<Observation>, IRepe
     /// <summary>
     /// Creates an observation with a single measurement value.
     /// </summary>
+    /// <exception cref="ArgumentException">The measure identifier or value is uninitialized, or a time is out of range.</exception>
     public static Observation<TValue> Create<TValue>(
         IMeasure<TValue> measure,
         TValue value,
@@ -397,6 +409,7 @@ public abstract class Observation : IObservation, IEquatable<Observation>, IRepe
     /// <param name="measure">The measure the observation is for.</param>
     /// <param name="value">The observed value.</param>
     /// <param name="time">The time at which the observation was originally made.</param>
+    /// <exception cref="ArgumentException">The measure identifier or value is uninitialized, or a time is out of range.</exception>
     public static Observation<TValue> CreateHistorical<TValue>(
         IMeasure<TValue> measure,
         TValue value,
@@ -416,6 +429,7 @@ public abstract class Observation : IObservation, IEquatable<Observation>, IRepe
     /// <param name="value">The observed value.</param>
     /// <param name="time">The time at which the observation was originally made.</param>
     /// <param name="timeProvider">The time provider used to obtain the recorded time.</param>
+    /// <exception cref="ArgumentException">The measure identifier or value is uninitialized, or a time is out of range.</exception>
     public static Observation<TValue> CreateHistorical<TValue>(
         IMeasure<TValue> measure,
         TValue value,
@@ -429,6 +443,7 @@ public abstract class Observation : IObservation, IEquatable<Observation>, IRepe
     /// <summary>
     /// Creates an observation with a single measurement value and a single parameter.
     /// </summary>
+    /// <exception cref="ArgumentException">The measure identifier, parameter or value is uninitialized, or a time is out of range.</exception>
     public static Observation<TValue, TParam> Create<TValue, TParam>(
         IMeasure<TValue, TParam> measure,
         TParam parameter,
@@ -442,6 +457,7 @@ public abstract class Observation : IObservation, IEquatable<Observation>, IRepe
     /// <summary>
     /// Creates an observation with a single measurement value and a single parameter.
     /// </summary>
+    /// <exception cref="ArgumentException">The measure identifier, parameter or value is uninitialized, or a time is out of range.</exception>
     public static Observation<TValue, TParam> Create<TValue, TParam>(
         IMeasure<TValue, TParam> measure,
         TParam parameter,
@@ -464,6 +480,7 @@ public abstract class Observation : IObservation, IEquatable<Observation>, IRepe
     /// <param name="parameter">The parameter qualifying the observation.</param>
     /// <param name="value">The observed value.</param>
     /// <param name="time">The time at which the observation was originally made.</param>
+    /// <exception cref="ArgumentException">The measure identifier, parameter or value is uninitialized, or a time is out of range.</exception>
     public static Observation<TValue, TParam> CreateHistorical<TValue, TParam>(
         IMeasure<TValue, TParam> measure,
         TParam parameter,
@@ -487,6 +504,7 @@ public abstract class Observation : IObservation, IEquatable<Observation>, IRepe
     /// <param name="value">The observed value.</param>
     /// <param name="time">The time at which the observation was originally made.</param>
     /// <param name="timeProvider">The time provider used to obtain the recorded time.</param>
+    /// <exception cref="ArgumentException">The measure identifier, parameter or value is uninitialized, or a time is out of range.</exception>
     public static Observation<TValue, TParam> CreateHistorical<TValue, TParam>(
         IMeasure<TValue, TParam> measure,
         TParam parameter,
@@ -549,6 +567,7 @@ public sealed class Observation<TValue>
     /// <param name="measure">The measure the observation is for.</param>
     /// <param name="value">The observed value.</param>
     /// <param name="timeProvider">The time provider used to obtain the observation time.</param>
+    /// <exception cref="ArgumentException">The measure identifier or value is uninitialized, or a time is out of range.</exception>
     public Observation(IMeasure<TValue> measure, TValue value, TimeProvider timeProvider)
         : base(measure, timeProvider)
     {
@@ -564,6 +583,7 @@ public sealed class Observation<TValue>
     /// <param name="value">The observed value.</param>
     /// <param name="time">The time at which the observation was originally made.</param>
     /// <param name="timeProvider">The time provider used to obtain the recorded time.</param>
+    /// <exception cref="ArgumentException">The measure identifier or value is uninitialized, or a time is out of range.</exception>
     public Observation(IMeasure<TValue> measure, TValue value, DateTimeOffset time, TimeProvider timeProvider)
         : base(measure, time, timeProvider)
     {
@@ -684,6 +704,7 @@ public sealed class Observation<TValue, TParam>
     /// <param name="parameter">The parameter qualifying the observation.</param>
     /// <param name="value">The observed value.</param>
     /// <param name="timeProvider">The time provider used to obtain the observation time.</param>
+    /// <exception cref="ArgumentException">The measure identifier, parameter or value is uninitialized, or a time is out of range.</exception>
     public Observation(
         IMeasure<TValue, TParam> measure,
         TParam parameter,
@@ -705,6 +726,7 @@ public sealed class Observation<TValue, TParam>
     /// <param name="value">The observed value.</param>
     /// <param name="time">The time at which the observation was originally made.</param>
     /// <param name="timeProvider">The time provider used to obtain the recorded time.</param>
+    /// <exception cref="ArgumentException">The measure identifier, parameter or value is uninitialized, or a time is out of range.</exception>
     public Observation(
         IMeasure<TValue, TParam> measure,
         TParam parameter,
@@ -747,6 +769,7 @@ public sealed class Observation<TValue, TParam>
     /// <param name="parameter">The parameter qualifying the observation.</param>
     /// <param name="value">The observed value.</param>
     /// <param name="timeProvider">The time provider used to validate <paramref name="time"/>.</param>
+    /// <exception cref="ArgumentException">The measure identifier, parameter or value is uninitialized, or a time is out of range.</exception>
     public Observation(
         ObservationId id,
         DateTimeOffset time,
@@ -770,6 +793,7 @@ public sealed class Observation<TValue, TParam>
     /// <param name="parameter">The parameter qualifying the observation.</param>
     /// <param name="value">The observed value.</param>
     /// <param name="timeProvider">The time provider used to validate <paramref name="time"/>.</param>
+    /// <exception cref="ArgumentException">The measure identifier, parameter or value is uninitialized, or a time is out of range.</exception>
     public Observation(
         ObservationId id,
         DateTimeOffset time,

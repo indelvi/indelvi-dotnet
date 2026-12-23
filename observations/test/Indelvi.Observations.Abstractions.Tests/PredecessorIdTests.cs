@@ -240,5 +240,9 @@ public sealed class PredecessorIdTests
 
         _ = Assert.Throws<ArgumentNullException>("head", () => PredecessorId.FromMeasures(null!, uri));
         _ = Assert.Throws<ArgumentNullException>("tail", () => PredecessorId.FromMeasures(uri, null!));
+
+        var id = MeasureId.FromUri(uri);
+        _ = Assert.Throws<ArgumentException>("head", () => PredecessorId.FromMeasures(default, id));
+        _ = Assert.Throws<ArgumentException>("tail", () => PredecessorId.FromMeasures(id, default));
     }
 }

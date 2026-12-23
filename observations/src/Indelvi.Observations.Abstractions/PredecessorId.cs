@@ -183,12 +183,23 @@ public readonly partial struct PredecessorId
     /// Derives a <see cref="PredecessorId"/> for a directed link from the measure identified by
     /// <paramref name="head"/> to the measure identified by <paramref name="tail"/>.
     /// </summary>
+    /// <exception cref="ArgumentException">An identifier is uninitialized.</exception>
     public static PredecessorId FromMeasures(MeasureId head, MeasureId tail)
     {
+        EnsureInitialized(head, nameof(head));
+        EnsureInitialized(tail, nameof(tail));
         Span<byte> b = stackalloc byte[16];
         BinaryPrimitives.WriteUInt64LittleEndian(b, head.ToUInt64());
         BinaryPrimitives.WriteUInt64LittleEndian(b[8..], tail.ToUInt64());
         return (PredecessorId)ObservationsHashedId.FromBytes(b, MinIdValue, MaxIdValue);
+    }
+
+    private static void EnsureInitialized(MeasureId id, string argument)
+    {
+        if (id == default)
+        {
+            throw new ArgumentException("A link requires two initialized measure identifiers.", argument);
+        }
     }
 
     /// <inheritdoc/>
