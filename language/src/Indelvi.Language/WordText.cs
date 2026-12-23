@@ -25,7 +25,7 @@ namespace Indelvi.Language;
 /// <remarks>
 /// This structure is simply the characters in the word or template.
 /// </remarks>
-[ComparableValue]
+[ComparableValue(RejectDefault = true)]
 [StructLayout(LayoutKind.Sequential)]
 [JsonConverter(typeof(JsonSpanSerializableValueConverter<WordText, CharSequence>))]
 public readonly partial struct WordText

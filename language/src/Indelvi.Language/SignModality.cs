@@ -13,7 +13,7 @@ namespace Indelvi.Language;
 /// <summary>
 /// Indicates the modality of a <see cref="Sign"/>.
 /// </summary>
-[EquatableValue]
+[EquatableValue(RejectDefault = true)]
 [JsonConverter(typeof(JsonUtf8SpanSerializableValueConverter<SignModality, AsciiString>))]
 public readonly partial struct SignModality
     : IEquatableValue<SignModality, AsciiString>,

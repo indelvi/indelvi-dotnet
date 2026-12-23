@@ -16,7 +16,7 @@ namespace Indelvi.Language;
 /// <summary>
 /// A value used to identify a sentence.
 /// </summary>
-[EquatableValue]
+[EquatableValue(RejectDefault = true)]
 [JsonConverter(typeof(JsonUInt64ValueConverter<SentenceId>))]
 [StructLayout(LayoutKind.Sequential)]
 public readonly partial struct SentenceId
@@ -124,7 +124,7 @@ public readonly partial struct SentenceId
     }
 
     /// <summary>
-    /// Returns the <see cref="long"/> representation of this id.
+    /// Returns the <see cref="long"/> representation of this id, or zero for an uninitialized id.
     /// </summary>
     public long ToInt64()
     {
@@ -135,7 +135,7 @@ public readonly partial struct SentenceId
     }
 
     /// <summary>
-    /// Returns the <see cref="ulong"/> representation of this id.
+    /// Returns the <see cref="ulong"/> representation of this id, or zero for an uninitialized id.
     /// </summary>
     public ulong ToUInt64()
     {
@@ -143,7 +143,7 @@ public readonly partial struct SentenceId
     }
 
     /// <summary>
-    /// Converts a <see cref="SentenceId"/> to a <see cref="long"/>.
+    /// Converts a <see cref="SentenceId"/> to a <see cref="long"/>, or an uninitialized id to zero.
     /// </summary>
     public static implicit operator long(SentenceId value)
     {

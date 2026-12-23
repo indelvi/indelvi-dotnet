@@ -20,7 +20,7 @@ namespace Indelvi.Language;
 /// acquisition and describe the meaning carried by each combination rather
 /// than its syntactic shape.
 /// </remarks>
-[EquatableValue]
+[EquatableValue(RejectDefault = true)]
 [StructLayout(LayoutKind.Sequential)]
 [JsonConverter(typeof(JsonUtf8SpanSerializableValueConverter<SemanticRelation, AsciiString>))]
 public readonly partial struct SemanticRelation

@@ -17,7 +17,7 @@ namespace Indelvi.Language;
 /// <summary>
 /// A value used to identify a word.
 /// </summary>
-[EquatableValue]
+[EquatableValue(RejectDefault = true)]
 [JsonConverter(typeof(JsonUInt64ValueConverter<WordId>))]
 [StructLayout(LayoutKind.Sequential)]
 public readonly partial struct WordId
@@ -125,7 +125,7 @@ public readonly partial struct WordId
     }
 
     /// <summary>
-    /// Returns the <see cref="long"/> representation of this id.
+    /// Returns the <see cref="long"/> representation of this id, or zero for an uninitialized id.
     /// </summary>
     public long ToInt64()
     {
@@ -136,7 +136,7 @@ public readonly partial struct WordId
     }
 
     /// <summary>
-    /// Returns the <see cref="ulong"/> representation of this id.
+    /// Returns the <see cref="ulong"/> representation of this id, or zero for an uninitialized id.
     /// </summary>
     public ulong ToUInt64()
     {
@@ -144,7 +144,7 @@ public readonly partial struct WordId
     }
 
     /// <summary>
-    /// Converts a <see cref="WordId"/> to a <see cref="long"/>.
+    /// Converts a <see cref="WordId"/> to a <see cref="long"/>, or an uninitialized id to zero.
     /// </summary>
     public static implicit operator long(WordId value)
     {

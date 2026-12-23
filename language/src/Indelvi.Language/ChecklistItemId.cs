@@ -28,7 +28,7 @@ namespace Indelvi.Language;
 /// Two references can give the same identifier. Check that identifiers are unique when you publish a checklist.
 /// </para>
 /// </remarks>
-[EquatableValue]
+[EquatableValue(RejectDefault = true)]
 [JsonConverter(typeof(JsonUInt64ValueConverter<ChecklistItemId>))]
 [StructLayout(LayoutKind.Sequential)]
 public readonly partial struct ChecklistItemId
@@ -136,7 +136,7 @@ public readonly partial struct ChecklistItemId
     }
 
     /// <summary>
-    /// Returns the <see cref="long"/> representation of this id.
+    /// Returns the <see cref="long"/> representation of this id, or zero for an uninitialized id.
     /// </summary>
     public long ToInt64()
     {
@@ -147,7 +147,7 @@ public readonly partial struct ChecklistItemId
     }
 
     /// <summary>
-    /// Returns the <see cref="ulong"/> representation of this id.
+    /// Returns the <see cref="ulong"/> representation of this id, or zero for an uninitialized id.
     /// </summary>
     public ulong ToUInt64()
     {
@@ -155,7 +155,7 @@ public readonly partial struct ChecklistItemId
     }
 
     /// <summary>
-    /// Converts a <see cref="ChecklistItemId"/> to a <see cref="long"/>.
+    /// Converts a <see cref="ChecklistItemId"/> to a <see cref="long"/>, or an uninitialized id to zero.
     /// </summary>
     public static implicit operator long(ChecklistItemId value)
     {
