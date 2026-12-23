@@ -28,7 +28,6 @@ words:
   - accessibilities
   - allman
   - antiforgery
-  - binlog
   - browsable
   - buildtransitive
   - configfile

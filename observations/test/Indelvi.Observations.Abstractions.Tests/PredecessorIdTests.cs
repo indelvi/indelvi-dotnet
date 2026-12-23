@@ -75,10 +75,10 @@ public sealed class PredecessorIdTests
     [InlineData("https://example.org/a%2520b", 613066206774)]
     [InlineData("https://example.org/a%23b", 848404380009)]
     [InlineData("urn:example:Practice", 670919612494)]
-    public void FromUri_GivesOneIdForAUriAndItsText(string uri, long expected)
+    public void FromUri_GivesOneIdForAUriAndItsText(string text, long expected)
     {
-        Assert.Equal(expected, PredecessorId.FromUri(new Uri(uri)).ToInt64());
-        Assert.Equal(expected, PredecessorId.FromUri(uri).ToInt64());
+        Assert.Equal(expected, PredecessorId.FromUri(new Uri(text)).ToInt64());
+        Assert.Equal(expected, PredecessorId.FromUri(text).ToInt64());
     }
 
     // Unix parses this as a file URI and Windows does not.
