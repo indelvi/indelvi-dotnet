@@ -198,4 +198,18 @@ public class WordTextTests
 #pragma warning restore CA1307
         Assert.True(word.Equals((TokenText)"CAT", StringComparison.OrdinalIgnoreCase));
     }
+
+    [Fact]
+    public void WordTextEquality_WithString_ComparesOrdinally()
+    {
+        var word = (WordText)"cat";
+
+        Assert.True(word == "cat");
+        Assert.False(word != "cat");
+        Assert.False(word == "Cat");
+        Assert.True(word != "Cat");
+        Assert.False(word == null!);
+        Assert.True(word != null!);
+        Assert.False(default(WordText) == null!);
+    }
 }

@@ -83,64 +83,56 @@ public readonly partial struct WordText
     /// </summary>
     public static bool IsValidValue(CharSequence value)
     {
-        if (value.IsEmpty || value.Length > MaxSerializedCharLength)
+        // Each read of the property makes a new span, so read it once.
+        var text = value.Span;
+
+        if (text.IsEmpty || text.Length > MaxSerializedCharLength)
         {
             return false;
         }
 
-        // template "{{ child_subject_given_name }}"
-        // template id min 4 chars, max 26 chars
-        // with spaces inside braces, max overall length = 32
+        return text[0] == '{' ? IsValidTemplate(text) : IsValidWord(text);
+    }
 
-        if (value[0] == '{')
+    private static bool IsValidTemplate(ReadOnlySpan<char> text)
+    {
+        // The shortest template is "{{abcd}}": two braces, an id of four characters and two braces.
+        if (text.Length < 8 || !text.StartsWith("{{") || !text.EndsWith("}}"))
         {
-            // The shortest template is "{{abcd}}": two braces, an id of four characters and two braces.
-            if (value.Length < 8)
-            {
-                return false;
-            }
-
-            if (value[1] != '{'
-                || value[^1] != '}'
-                || value[^2] != '}')
-            {
-                return false;
-            }
-
-            var interior = value.Span[2..^2];
-
-            // Spacing must be symmetric: either both edges are whitespace, or neither.
-            var leadingSpace = char.IsWhiteSpace(interior[0]);
-            var trailingSpace = char.IsWhiteSpace(interior[^1]);
-
-            if (leadingSpace != trailingSpace)
-            {
-                return false;
-            }
-
-            var id = leadingSpace ? interior[1..^1] : interior;
-
-            if (id.Length is < 4 or > 26)
-            {
-                return false;
-            }
-
-            foreach (var c in id)
-            {
-                if (!char.IsAsciiLetterLower(c) && c != '_')
-                {
-                    return false;
-                }
-            }
-
-            return true;
+            return false;
         }
 
-        var last = value.Length - 1;
+        var id = text[2..^2];
+
+        // The id may have a space at both edges or at neither. The loop below refuses a space at only one.
+        if (char.IsWhiteSpace(id[0]) && char.IsWhiteSpace(id[^1]))
+        {
+            id = id[1..^1];
+        }
+
+        if (id.Length is < 4 or > 26)
+        {
+            return false;
+        }
+
+        foreach (var c in id)
+        {
+            if (!char.IsAsciiLetterLower(c) && c != '_')
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    private static bool IsValidWord(ReadOnlySpan<char> text)
+    {
+        var last = text.Length - 1;
 
         for (var i = 0; i <= last; i++)
         {
-            var c = value[i];
+            var c = text[i];
 
             var isAllowed = char.IsLetter(c)
                 || (char.IsWhiteSpace(c) && i > 0 && i < last)
@@ -237,7 +229,7 @@ public readonly partial struct WordText
     /// </summary>
     public static bool operator ==(WordText left, string right)
     {
-        return right is not null && left.Equals(right, StringComparison.Ordinal);
+        return left.Equals(right, StringComparison.Ordinal);
     }
 
     /// <summary>
@@ -246,7 +238,7 @@ public readonly partial struct WordText
     /// </summary>
     public static bool operator !=(WordText left, string right)
     {
-        return !(right is not null && left.Equals(right, StringComparison.Ordinal));
+        return !left.Equals(right, StringComparison.Ordinal);
     }
 
     /// <summary>
