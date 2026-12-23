@@ -363,6 +363,31 @@ public sealed class BatchExchangeTests
     }
 
     [Fact]
+    public async Task DatasetImportStopsAtTheNextRowWhenCanceled()
+    {
+        var catalog = Catalog();
+        var manifest = BindingManifest.Create(catalog, "clinic", 7);
+        var variable = catalog.Variables.Resolve<byte>(s_rating);
+        var row = Shared.Observation.RecordStored(variable, Context("1"), (byte)90);
+        using var mapping = new MemoryStream();
+        using var data = new MemoryStream();
+        await manifest.WriteAsync(mapping, Cancellation);
+        Shared.ObservationJson.WriteDataset(data,
+            Shared.ObservationDataset.Create(catalog.Variables, Shared.ObservationBatch.Create(variable, row, row, row)));
+        mapping.Position = data.Position = 0;
+        using var source = CancellationTokenSource.CreateLinkedTokenSource(Cancellation);
+        var calls = 0;
+        _ = await Assert.ThrowsAnyAsync<OperationCanceledException>(() => ObservationExchange.ImportDatasetAsync(manifest,
+            mapping, 8192, 8, data, new Shared.ObservationDatasetLimits(8192, 16, 1, 3, 1, 3), (_, _) =>
+            {
+                calls++;
+                source.Cancel();
+                return s_expected;
+            }, source.Token));
+        Assert.Equal(1, calls);
+    }
+
+    [Fact]
     public async Task DatasetImportNamesItsInvalidArguments()
     {
         var manifest = BindingManifest.Create(Catalog(), "clinic", 7);

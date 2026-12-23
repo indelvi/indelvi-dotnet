@@ -31,7 +31,12 @@ public static partial class ObservationExchange
                 .ConfigureAwait(false);
             var content = await ExchangeStream.ReadAsync(datasetSource, limits.MaxBytes, cancellationToken)
                 .ConfigureAwait(false);
-            return ImportDataset(manifest, Shared.ObservationJson.ReadDataset(content, limits), scopeForRow);
+            var dataset = Shared.ObservationJson.ReadDataset(content, limits);
+            return ImportDataset(manifest, dataset, (batch, row) =>
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                return scopeForRow(batch, row);
+            });
         }
     }
 
