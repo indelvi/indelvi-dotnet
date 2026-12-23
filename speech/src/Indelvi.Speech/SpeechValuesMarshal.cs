@@ -17,4 +17,17 @@ internal static class SpeechValuesMarshal
             return MemoryMarshal.Cast<SpeechSymbol, char>(valueSpan);
         }
     }
+
+    /// <summary>
+    /// Returns a view of characters as symbols. The caller must have checked that each one is a strict-IPA character.
+    /// </summary>
+    public static ReadOnlySpan<SpeechSymbol> AsSymbols(ReadOnlySpan<char> chars)
+    {
+        // SAFETY: The two types have the same layout, as above, so every char is a readable symbol. The view keeps
+        // the span's bounds and lifetime. An unchecked char would make an invalid symbol but not unsafe memory.
+        unsafe
+        {
+            return MemoryMarshal.Cast<char, SpeechSymbol>(chars);
+        }
+    }
 }

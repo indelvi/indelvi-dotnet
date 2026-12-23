@@ -49,6 +49,18 @@ public sealed class SpeechSoundValidationTests
     }
 
     [Fact]
+    public void TryParse_AcceptsMaxLengthSymbolsHoweverTheyAreWritten()
+    {
+        var split = string.Concat(Enumerable.Repeat("c\u0327", SpeechSound.MaxLength));
+
+        Assert.True(SpeechSound.TryParse(split, CultureInfo.InvariantCulture, out var sound));
+        Assert.Equal(new string('\u00E7', SpeechSound.MaxLength), sound.ToString());
+        Assert.False(SpeechSound.TryParse(split + "c\u0327", CultureInfo.InvariantCulture, out _));
+        Assert.False(SpeechSound.TryParse(new string('a', SpeechSound.MaxLength + 1), CultureInfo.InvariantCulture, out _));
+        Assert.False(SpeechSound.TryParse(new string('a', 100), CultureInfo.InvariantCulture, out _));
+    }
+
+    [Fact]
     public void Ctor_RejectsEmptySequence()
     {
         _ = Assert.Throws<ArgumentOutOfRangeException>(() => new SpeechSound(default));

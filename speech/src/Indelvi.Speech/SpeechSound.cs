@@ -31,6 +31,9 @@ public readonly partial struct SpeechSound
     /// </summary>
     public static int MaxLength => 8;
 
+    // Parsing joins at most two characters, c and a cedilla, into one symbol, so longer text is never a sound.
+    internal static int MaxCharCountToParse => 2 * MaxLength;
+
     /// <summary>
     /// An empty <see cref="SpeechSound"/>.
     /// </summary>
@@ -153,7 +156,7 @@ public readonly partial struct SpeechSound
     /// <inheritdoc/>
     public override string ToString()
     {
-        return ToString(null, null);
+        return _value.ToString();
     }
 
     /// <summary>
@@ -162,15 +165,13 @@ public readonly partial struct SpeechSound
     /// </summary>
     public string ToStringInvariant()
     {
-        return ToString(null, null);
+        return _value.ToString();
     }
 
     /// <inheritdoc/>
     public string ToString(string? format, IFormatProvider? formatProvider)
     {
-        return _value.IsEmpty
-            ? string.Empty
-            : _value.ToString(format, formatProvider);
+        return _value.ToString();
     }
 
     /// <inheritdoc/>
@@ -187,7 +188,8 @@ public readonly partial struct SpeechSound
         IFormatProvider? provider,
         out SpeechSound result)
     {
-        if (SpeechSymbolSequence.TryParse(s, provider, out var symbols)
+        if (s.Length <= MaxCharCountToParse
+            && SpeechSymbolSequence.TryParse(s, provider, out var symbols)
             && IsValidValue(symbols))
         {
             result = new(symbols, true);
@@ -248,17 +250,21 @@ public readonly partial struct SpeechSound
     }
 
     /// <summary>
-    /// Determines if the specified sound is classified as a consonant. Stress marks at its start are ignored.
+    /// Determines if the specified sound is a consonant. Stress marks at its start are ignored.
     /// </summary>
-    /// <returns><see langword="true"/> if the specified sound is classified as a consonant, otherwise
+    /// <remarks>
+    /// The first symbol after the stress marks decides, so this method accepts more sounds than
+    /// <see cref="Consonants"/> holds. The one exception is [ju], which is a vowel here, as in ⟨view⟩.
+    /// </remarks>
+    /// <returns><see langword="true"/> if the specified sound is a consonant, otherwise
     /// <see langword="false"/>.</returns>
     public static bool IsConsonant(SpeechSound sound)
     {
-        sound = WithoutInitialStress(sound);
+        var symbols = WithoutInitialStress(sound);
 
-        return !sound.IsEmpty
-            && (s_consonants.Contains(sound)
-                || (sound.Length > 1 && s_consonants.Contains(sound[0])));
+        return !symbols.IsEmpty
+            && SpeechSymbol.IsConsonant(symbols[0])
+            && !StartsWithYoo(symbols);
     }
 
     /// <summary>
@@ -268,7 +274,7 @@ public readonly partial struct SpeechSound
     /// <returns><see langword="true"/> if the specified sound is classified as a consonant, otherwise
     /// <see langword="false"/>.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="sound"/> is <see langword="null"/></exception>
-    /// <exception cref="ArgumentException"><paramref name="sound"/> contains only whitespace</exception>
+    /// <exception cref="ArgumentException"><paramref name="sound"/> is empty or contains only whitespace</exception>
     public static bool IsConsonant(string sound)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(sound);
@@ -278,21 +284,20 @@ public readonly partial struct SpeechSound
     }
 
     /// <summary>
-    /// Determines if the specified sound is classified as a vowel. Stress marks at its start are ignored.
+    /// Determines if the specified sound is a vowel. Stress marks at its start are ignored.
     /// </summary>
-    /// <returns><see langword="true"/> if the specified sound is classified as a vowel, otherwise
+    /// <remarks>
+    /// The first symbol after the stress marks decides, so this method accepts more sounds than
+    /// <see cref="Vowels"/> holds. [ju] is also a vowel here, as in ⟨view⟩.
+    /// </remarks>
+    /// <returns><see langword="true"/> if the specified sound is a vowel, otherwise
     /// <see langword="false"/>.</returns>
     public static bool IsVowel(SpeechSound sound)
     {
-        sound = WithoutInitialStress(sound);
+        var symbols = WithoutInitialStress(sound);
 
-        return !sound.IsEmpty
-            && (s_vowels.Contains(sound)
-                || (sound.Length > 1 && s_vowels.Contains(sound[0]))
-                // special case [ju] /yoo/ as in <view>
-                || (sound.Length > 1
-                    && sound._value[0] == VoicedPalatalApproximant
-                    && sound._value[1] == CloseBackRoundedVowel));
+        return !symbols.IsEmpty
+            && (SpeechSymbol.IsVowel(symbols[0]) || StartsWithYoo(symbols));
     }
 
     /// <summary>
@@ -302,7 +307,7 @@ public readonly partial struct SpeechSound
     /// <returns><see langword="true"/> if the specified sound is classified as a vowel, otherwise
     /// <see langword="false"/>.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="sound"/> is <see langword="null"/></exception>
-    /// <exception cref="ArgumentException"><paramref name="sound"/> contains only whitespace</exception>
+    /// <exception cref="ArgumentException"><paramref name="sound"/> is empty or contains only whitespace</exception>
     public static bool IsVowel(string sound)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(sound);
@@ -311,17 +316,26 @@ public readonly partial struct SpeechSound
             && IsVowel(result);
     }
 
-    private static SpeechSound WithoutInitialStress(SpeechSound sound)
+    // [ju] is a consonant and a vowel, but English treats it as one vowel phoneme.
+    private static bool StartsWithYoo(ReadOnlySpan<SpeechSymbol> symbols)
     {
+        return symbols.Length > 1
+            && symbols[0] == SpeechSymbol.VoicedPalatalApproximant
+            && symbols[1] == SpeechSymbol.CloseBackRounded;
+    }
+
+    private static ReadOnlySpan<SpeechSymbol> WithoutInitialStress(SpeechSound sound)
+    {
+        var symbols = sound._value.AsSpan();
         var start = 0;
 
-        while (start < sound.Length
-            && (sound[start] == SpeechSymbol.PrimaryStress || sound[start] == SpeechSymbol.SecondaryStress))
+        while (start < symbols.Length
+            && (symbols[start] == SpeechSymbol.PrimaryStress || symbols[start] == SpeechSymbol.SecondaryStress))
         {
             start++;
         }
 
-        return start == 0 ? sound : new(sound._value[start..], true);
+        return symbols[start..];
     }
 
     /// <inheritdoc/>
@@ -1049,7 +1063,8 @@ public readonly partial struct SpeechSound
     ]);
 
     /// <summary>
-    /// The set of common English diphthongs.
+    /// The set of the eight diphthongs of British English (Received Pronunciation). It does not hold [oʊ], which
+    /// American English has in ⟨goat⟩.
     /// </summary>
     public static IReadOnlySet<SpeechSound> Diphthongs { get; } = FrozenSet.ToFrozenSet(
     [
@@ -1063,7 +1078,10 @@ public readonly partial struct SpeechSound
         ParseInvariant("ʊə"),
     ]);
 
-    private static readonly FrozenSet<SpeechSound> s_vowels = FrozenSet.ToFrozenSet(
+    /// <summary>
+    /// The set of vowel sounds that this type names, and the diphthongs in <see cref="Diphthongs"/>.
+    /// </summary>
+    public static IReadOnlySet<SpeechSound> Vowels { get; } = FrozenSet.ToFrozenSet(
     [
         .. CloseVowels,
         .. NearCloseVowels,
@@ -1074,12 +1092,6 @@ public readonly partial struct SpeechSound
         .. OpenVowels,
         .. Diphthongs,
     ]);
-
-    /// <summary>
-    /// The set of vowel sounds, including monophthongs and the diphthongs in
-    /// <see cref="Diphthongs"/>.
-    /// </summary>
-    public static IReadOnlySet<SpeechSound> Vowels => s_vowels;
 
     /// <summary>
     /// The set of bilabial consonant sounds.
@@ -1139,9 +1151,10 @@ public readonly partial struct SpeechSound
     public static IReadOnlySet<SpeechSound> PostAlveolars { get; } = FrozenSet.ToFrozenSet(
     [
         VoicelessPostalveolarFricative,     // [ʃ]
-        VoicelessPostalveolarAffricate,     // [tʃ]
+        VoicelessPostalveolarAffricate,     // [t͡ʃ]
         VoicedPostalveolarFricative,        // [ʒ]
-        VoicedPostalveolarAffricate,        // [dʒ]
+        VoicedPostalveolarAffricate,        // [d͡ʒ]
+        VoicedPostalveolarApproximant,      // [ɹ̠]
         VoicelessRetroflexPlosive,          // [ʈ]
         VoicedRetroflexPlosive,             // [ɖ]
         VoicedRetroflexNasal,               // [ɳ]
@@ -1177,6 +1190,7 @@ public readonly partial struct SpeechSound
         VoicelessVelarFricative,    // [x]
         VoicedVelarFricative,       // [ɣ]
         VoicedVelarApproximant,     // [ɰ]
+        VoicedVelarLateralApproximant, // [ʟ]
     ]);
 
     /// <summary>
@@ -1220,7 +1234,14 @@ public readonly partial struct SpeechSound
         VoicedLabialVelarApproximant,        // [w]
     ]);
 
-    private static readonly FrozenSet<SpeechSound> s_consonants = FrozenSet.ToFrozenSet(
+    /// <summary>
+    /// The set of consonant sounds that this type names (the union of <see cref="Bilabials"/>,
+    /// <see cref="Labiodentals"/>, <see cref="Dentals"/>, <see cref="Alveolars"/>,
+    /// <see cref="PostAlveolars"/>, <see cref="Palatals"/>, <see cref="Velars"/>,
+    /// <see cref="Uvulars"/>, <see cref="Pharyngeals"/>, <see cref="Glottals"/>
+    /// and <see cref="Coarticulated"/>).
+    /// </summary>
+    public static IReadOnlySet<SpeechSound> Consonants { get; } = FrozenSet.ToFrozenSet(
     [
         .. Bilabials,
         .. Labiodentals,
@@ -1234,13 +1255,4 @@ public readonly partial struct SpeechSound
         .. Glottals,
         .. Coarticulated,
     ]);
-
-    /// <summary>
-    /// The set of consonant sounds (the union of <see cref="Bilabials"/>,
-    /// <see cref="Labiodentals"/>, <see cref="Dentals"/>, <see cref="Alveolars"/>,
-    /// <see cref="PostAlveolars"/>, <see cref="Palatals"/>, <see cref="Velars"/>,
-    /// <see cref="Uvulars"/>, <see cref="Pharyngeals"/>, <see cref="Glottals"/>
-    /// and <see cref="Coarticulated"/>).
-    /// </summary>
-    public static IReadOnlySet<SpeechSound> Consonants => s_consonants;
 }

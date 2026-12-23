@@ -45,9 +45,11 @@ public sealed class StoredFormatTests
 
             var json = char.IsAscii(c) ? $"\"{c}\"" : $"\"\\u{(int)c:X4}\"";
 
+            Assert.Equal(json, JsonSerializer.Serialize(symbol));
             Assert.Equal(json, JsonSerializer.Serialize(sequence));
             Assert.Equal(json, JsonSerializer.Serialize(sound));
 
+            Assert.Equal(symbol, JsonSerializer.Deserialize<SpeechSymbol>(json));
             Assert.Equal(sequence, JsonSerializer.Deserialize<SpeechSymbolSequence>(json));
             Assert.Equal(sound, JsonSerializer.Deserialize<SpeechSound>(json));
         }
