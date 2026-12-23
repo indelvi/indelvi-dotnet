@@ -212,6 +212,10 @@ public readonly record struct SpeechTranscription
     /// Attempts to determine the <see cref="TranscriptionNotation"/> for the specified
     /// <paramref name="value"/> by inspecting its leading and trailing delimiter characters.
     /// </summary>
+    /// <remarks>
+    /// The delimiters must be the first and last characters. This method does not ignore whitespace around them, as
+    /// parsing does, and does not check the characters between them.
+    /// </remarks>
     /// <param name="value">The candidate transcription characters.</param>
     /// <param name="notation">When this method returns <see langword="true"/>, contains the
     /// detected notation; otherwise <see cref="TranscriptionNotation.Undefined"/>.</param>

@@ -272,7 +272,7 @@ public readonly partial struct SpeechSound
     /// <returns><see langword="true"/> if the specified sound is classified as a consonant, otherwise
     /// <see langword="false"/>.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="sound"/> is <see langword="null"/></exception>
-    /// <exception cref="ArgumentException"><paramref name="sound"/> contains only whitespace</exception>
+    /// <exception cref="ArgumentException"><paramref name="sound"/> is empty or contains only whitespace</exception>
     public static bool IsConsonant(string sound)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(sound);
@@ -305,7 +305,7 @@ public readonly partial struct SpeechSound
     /// <returns><see langword="true"/> if the specified sound is classified as a vowel, otherwise
     /// <see langword="false"/>.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="sound"/> is <see langword="null"/></exception>
-    /// <exception cref="ArgumentException"><paramref name="sound"/> contains only whitespace</exception>
+    /// <exception cref="ArgumentException"><paramref name="sound"/> is empty or contains only whitespace</exception>
     public static bool IsVowel(string sound)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(sound);
@@ -1061,7 +1061,8 @@ public readonly partial struct SpeechSound
     ]);
 
     /// <summary>
-    /// The set of common English diphthongs.
+    /// The set of the eight diphthongs of British English (Received Pronunciation). It does not hold [oʊ], which
+    /// American English has in ⟨goat⟩.
     /// </summary>
     public static IReadOnlySet<SpeechSound> Diphthongs { get; } = FrozenSet.ToFrozenSet(
     [

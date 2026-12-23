@@ -14,7 +14,7 @@ using Indelvi.Speech.Serialization;
 namespace Indelvi.Speech;
 
 /// <summary>
-/// An immutable ordered sequence of <see cref="SpeechSymbol"/> values — an IPA
+/// An immutable ordered sequence of <see cref="SpeechSymbol"/> values: an IPA
 /// transcription of one or more speech sounds. Supports comparison either exactly
 /// or ignoring suprasegmental markers and diacritics via
 /// <see cref="SpeechSymbolSequenceComparison.ConsonantsAndVowels"/>.
@@ -893,9 +893,9 @@ public readonly struct SpeechSymbolSequence
 
     /// <summary>
     /// Copies speech symbols that are consonants or vowels from <paramref name="source"/>
-    /// to <paramref name="destination"/>. The number of symbols written is returned.
+    /// to <paramref name="destination"/>.
     /// </summary>
-    /// <param name="source">The speech symbols or transcription characters to filter.</param>
+    /// <param name="source">The speech symbols to filter.</param>
     /// <param name="destination">The buffer for the copied consonants and vowels. It may overlap
     /// <paramref name="source"/>.</param>
     /// <param name="charsWritten">The count of symbols written into <paramref name="destination"/>.</param>
@@ -911,12 +911,10 @@ public readonly struct SpeechSymbolSequence
     }
 
     /// <summary>
-    /// Copies speech symbols that are consonants or vowels from <paramref name="source"/>
-    /// to <paramref name="destination"/>. The number of characters written is returned.
-    /// Only Strict IPA characters classified as consonants or vowels
-    /// (see <see cref="SpeechSymbol.IsConsonantOrVowel(SpeechSymbol)"/> ) are copied.
+    /// Copies characters that are strict-IPA consonants or vowels from <paramref name="source"/>
+    /// to <paramref name="destination"/>.
     /// </summary>
-    /// <param name="source">The speech symbols or transcription characters to filter.</param>
+    /// <param name="source">The transcription characters to filter.</param>
     /// <param name="destination">The buffer for the copied consonants and vowels. It may overlap
     /// <paramref name="source"/>.</param>
     /// <param name="charsWritten">The count of characters written into <paramref name="destination"/>.</param>

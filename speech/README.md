@@ -48,8 +48,8 @@ plosive and a fricative with a tie bar, such as `t͡s`.
 
 ## Accepted characters
 
-The types accept the 161 characters in `SpeechSymbol.StrictIpa`, which gives each symbol one encoding.
-Two rules can surprise you:
+Parsing accepts the 161 characters in `SpeechSymbol.StrictIpa`. The set gives each symbol one encoding, except that
+global rise and global fall have two arrows each. Three rules can surprise you:
 
 - **The letter g.** IPA uses `ɡ` (U+0261), not the `g` on a keyboard (U+0067), so parsing `g` fails.
   To accept `g`, `'` and `!` from a keyboard, convert each character with `SpeechSymbol.TryCreate` and
@@ -58,7 +58,9 @@ Two rules can surprise you:
   and a combining tilde, and is written that way. .NET cannot split characters in
   [invariant globalization mode](https://learn.microsoft.com/dotnet/core/runtime-config/globalization#invariant-mode),
   which its Alpine container images turn on, so parsing `ĩ` fails there. Text that is already split works
-  everywhere.
+  everywhere. `é` fails everywhere, because the set writes a high tone as `˦` and not as an accent.
+- **Characters that join two symbols.** `ɚ`, `ɝ`, `ɫ`, `ʧ` and `ʤ` are not in the set. Write `ə˞`, `ɜ˞`, `l̴`, `t͡ʃ`
+  and `d͡ʒ`.
 
 ## Store and serialize
 
@@ -73,7 +75,12 @@ var json = JsonSerializer.Serialize(Phonemes.English.p);
 // {"language":"en","abstraction":"p","allophones":["p\u02B0"]}
 ```
 
-`SpeechSymbol` has no JSON converter. Serialize a sequence or a sound instead.
+Do not serialize these values, because they do not come back from JSON:
+
+- **A `SpeechSymbol`.** It has no JSON converter, so it reads back as an empty symbol, without an error. Serialize a
+  sequence or a sound instead.
+- **An empty `SpeechSound`, or a symbol outside `SpeechSymbol.StrictIpa`.** Reading its text throws a `JsonException`.
+- **A transcription without delimiters that starts or ends with a space.** It reads back without that space.
 
 ## Store with EF Core
 

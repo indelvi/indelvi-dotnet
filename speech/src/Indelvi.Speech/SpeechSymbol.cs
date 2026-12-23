@@ -4,7 +4,7 @@
 // Adapted from https://github.com/unicode-cookbook/cookbook: the documentation and definitions of the
 // 'strict' and 'valid' character sets, from Steven Moran & Michael Cysouw. 2018. The Unicode Cookbook for
 // Linguists: Managing writing systems using orthography profiles (Translation and Multilingual Natural
-// Language Processing 10). Berlin: Language Science Press. http://langsci-press.org/catalog/book/176
+// Language Processing 10). Berlin: Language Science Press. https://langsci-press.org/catalog/book/176
 // Copyright (c) 2018 Steven Moran and Michael Cysouw. Licensed under the Creative Commons Attribution 4.0
 // International License. See THIRD-PARTY-NOTICES.txt.
 
@@ -108,8 +108,8 @@ public readonly partial struct SpeechSymbol
     /// <remarks>
     /// The set is based on the constrained encoding described in
     /// <see href="https://github.com/unicode-cookbook/cookbook">The Unicode Cookbook for Linguists</see>.
-    /// This implementation includes 161 code points, including its alternate global-rise and
-    /// global-fall arrows.
+    /// It holds the 161 characters in the data tables that accompany the book. The book's text counts 159, because it
+    /// leaves out <see cref="Upstep"/> and <see cref="Downstep"/>.
     /// </remarks>
     public static bool IsStrictIpaSymbol(char c)
     {
@@ -532,7 +532,7 @@ public readonly partial struct SpeechSymbol
     public static readonly SpeechSymbol VoicedPalatalApproximant = new((char)0x006A, true);
 
     /// <summary>
-    /// The Unicode 'latin small letter j with crossed tail' <c>ʝ</c> character, used to represent voiced palatal fricative.
+    /// The Unicode 'latin small letter j with crossed-tail' <c>ʝ</c> character, used to represent voiced palatal fricative.
     /// </summary>
     public static readonly SpeechSymbol VoicedPalatalFricative = new((char)0x029D, true);
 
@@ -1052,9 +1052,9 @@ public readonly partial struct SpeechSymbol
     public static readonly SpeechSymbol HalfLong = new((char)0x02D1, true);
 
     /// <summary>
-    /// The tie bar, a type of diacritic, represented by the symbol <c>͡</c> (U+0361: combining double inverted breve).
+    /// The tie bar, represented by the symbol <c>͡</c> (U+0361: combining double inverted breve).
     /// It is used to represent double articulation (e.g. [k͡p]), affricates (e.g. [t͡ʃ]) or prenasalized
-    /// consonants (e.g. [m͡b]) in the IPA.
+    /// consonants (e.g. [m͡b]) in the IPA. It joins two letters, so it is not in <see cref="Diacritics"/>.
     /// </summary>
     public static readonly SpeechSymbol TieBar = new((char)0x0361, true);
 
@@ -1428,8 +1428,8 @@ public readonly partial struct SpeechSymbol
     ]);
 
     /// <summary>
-    /// Gets a set of Unicode values for consonant symbols that are not grouped as pulmonic
-    /// or non-pulmonic on the IPA chart, but rather included in 'other symbols'.
+    /// Gets a set of Unicode values for the consonant symbols that the IPA chart lists under 'other symbols'.
+    /// ɕ and ʑ are also in <see cref="PulmonicConsonants"/>.
     /// </summary>
     public static IReadOnlySet<uint> OtherConsonants { get; } = FrozenSet.ToFrozenSet<uint>(
     [
@@ -1601,8 +1601,8 @@ public readonly partial struct SpeechSymbol
     public static IReadOnlySet<uint> Suprasegmentals => s_suprasegmentals;
 
     /// <summary>
-    /// Gets a set of Unicode values for the IPA 'other symbols' category (symbols that
-    /// are not consonants, vowels, diacritics or suprasegmentals).
+    /// Gets a set of Unicode values for the symbols that the IPA chart lists under 'other symbols': the
+    /// consonants in <see cref="OtherConsonants"/>, and the tie bar.
     /// </summary>
     public static IReadOnlySet<uint> OtherSymbols { get; } = FrozenSet.ToFrozenSet(
     [
