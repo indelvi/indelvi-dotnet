@@ -344,6 +344,24 @@ public sealed class BatchExchangeTests
         Assert.Equal(0, data.Position);
     }
 
+    // The writer would replace the surrogate, so two different keys would share a manifest.
+    [Fact]
+    public void ManifestRefusesAKeyThatJsonCannotHold()
+    {
+        _ = Assert.Throws<ArgumentException>("sourceKey", () => BindingManifest.Create(Catalog(), "clinic\uD800", 7));
+        var procedure = MeasureCatalog.Create(s_shapes, MeasureBinding.SpeechClarity(s_independent, s_rating, "\uDC00"));
+        _ = Assert.Throws<ArgumentException>("catalog", () => BindingManifest.Create(procedure, "clinic", 7));
+        var scheme = MeasureCatalog.Create(s_shapes, MeasureBinding.SpeechClarity(s_word, s_rating, "independent",
+            TargetCodec.Integer("word\uD800", id => new TestParameter(id))));
+        _ = Assert.Throws<ArgumentException>("catalog", () => BindingManifest.Create(scheme, "clinic", 7));
+        var minutes = new Measure<Amount>(new Uri("https://example.org/minutes"), MeasurementLevel.Ratio,
+            "Practice", "How long?", unit: "min", isExtensive: true);
+        var protocol = MeasureCatalog.Create(s_shapes, MeasureBinding.Duration(minutes, new DefinitionId("practice", 1), "timer", 240m)
+            .WithAggregation(AggregationRule.DisjointDurations("session\uD800")));
+        _ = Assert.Throws<ArgumentException>("catalog", () => BindingManifest.Create(protocol, "clinic", 7));
+        Assert.Equal("clinic\U0001F600\uFFFD", BindingManifest.Create(Catalog(), "clinic\U0001F600\uFFFD", 7).SourceKey);
+    }
+
     [Fact]
     public async Task DatasetImportNamesItsInvalidArguments()
     {

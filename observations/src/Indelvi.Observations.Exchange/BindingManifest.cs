@@ -1,6 +1,8 @@
 // Licensed to Indelvi under one or more agreements.
 // Indelvi licenses this file to you under the MIT license.
 
+using System.Buffers;
+using System.Text;
 using System.Text.Json;
 using Axiotypic.Measurements;
 using Shared = Axiotypic.Observations;
@@ -45,13 +47,38 @@ public sealed class BindingManifest
     public VariableCatalogue Variables { get; }
 
     /// <summary>Creates a portable mapping using only already registered measures.</summary>
+    /// <exception cref="ArgumentException">The source key is blank, the revision is not positive, or a key contains an
+    /// unpaired UTF-16 surrogate, which JSON cannot hold.</exception>
+    /// <exception cref="JsonException">A definition is not portable.</exception>
     public static BindingManifest Create(MeasureCatalog catalog, string sourceKey, int catalogRevision)
     {
         ArgumentNullException.ThrowIfNull(catalog);
         ArgumentException.ThrowIfNullOrWhiteSpace(sourceKey);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(catalogRevision);
         CatalogueJson.CheckPortable(catalog.Variables);
+        CheckText(sourceKey, nameof(sourceKey));
+        foreach (var binding in catalog.Registrations)
+        {
+            CheckText(binding.ProcedureKey, nameof(catalog));
+            CheckText(binding.TargetScheme, nameof(catalog));
+            CheckText(binding.Aggregation.ProtocolKey, nameof(catalog));
+        }
+
         return new(catalog, sourceKey, catalogRevision);
+    }
+
+    // The JSON writer replaces an unpaired surrogate, which would give different keys the same manifest.
+    private static void CheckText(ReadOnlySpan<char> text, string argument)
+    {
+        while (!text.IsEmpty)
+        {
+            if (Rune.DecodeFromUtf16(text, out _, out var length) != OperationStatus.Done)
+            {
+                throw new ArgumentException("A key in the binding manifest contains an unpaired UTF-16 surrogate.", argument);
+            }
+
+            text = text[length..];
+        }
     }
 
     /// <summary>Writes a separate format 1 manifest in measure identifier order, leaving the stream open.</summary>
