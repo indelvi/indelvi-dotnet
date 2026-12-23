@@ -116,6 +116,9 @@ A `WordText` has at most 32 UTF-16 characters. An accent or vowel sign can be a 
 Thai words, and counts toward the limit. A letter beyond U+FFFF counts as two. The type's documentation has the full
 rule.
 
+A stored word can contain a line break, so the type accepts one. Before you create a new word, such as one that a person
+enters, check the text with `WordText.IsValidNewValue`, which refuses a line break.
+
 The library keeps the characters of a word as they are. "é" can be one character or two, and the two forms give
 different words and different identifiers. Call `string.Normalize()` on new text before you create a word, but leave
 stored words as they are.

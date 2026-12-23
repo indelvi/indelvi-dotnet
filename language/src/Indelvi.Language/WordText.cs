@@ -1,6 +1,7 @@
 // Licensed to Indelvi under one or more agreements.
 // Indelvi licenses this file to you under the MIT license.
 
+using System.Buffers;
 using System.Runtime.InteropServices;
 using System.Text;
 using System.Text.Json.Serialization;
@@ -21,6 +22,7 @@ namespace Indelvi.Language;
 /// A word has from 1 to 32 characters and starts with a letter. Letters and apostrophes (' or ’) can follow. A
 /// combining mark, such as a separate accent or a vowel sign, can follow a letter or another mark. A compound word
 /// can also have hyphens and white space, but not at the end. An abbreviation such as "Mr." can end with a period.
+/// White space includes a line break, but <see cref="IsValidNewValue"/> refuses one.
 /// </para>
 /// <para>
 /// The limit counts <see cref="char"/> values. A combining mark is one, and a letter beyond U+FFFF, as in some Chinese
@@ -46,6 +48,9 @@ public readonly partial struct WordText
       ISpanSerializableValue<WordText, CharSequence>,
       IRepeatableHash64
 {
+    // Every character that Unicode treats as a line break.
+    private static readonly SearchValues<char> s_lineBreaks = SearchValues.Create("\n\v\f\r\u0085\u2028\u2029");
+
     /// <summary>
     /// The maximum number of characters used to serialize a
     /// <see cref="WordText"/> value.
@@ -105,6 +110,19 @@ public readonly partial struct WordText
         }
 
         return text[0] == '{' ? IsValidTemplate(text) : IsValidWord(text);
+    }
+
+    /// <summary>
+    /// Returns <see langword="true"/> if <paramref name="value"/> is a valid <see cref="WordText"/> value with no
+    /// line break. Check a new word with this method, such as one that a person enters.
+    /// </summary>
+    /// <remarks>
+    /// The constructors, <c>Parse</c> and the JSON converter accept a line break, because they also read the words
+    /// that an application stored earlier.
+    /// </remarks>
+    public static bool IsValidNewValue(CharSequence value)
+    {
+        return IsValidValue(value) && !value.Span.ContainsAny(s_lineBreaks);
     }
 
     private static bool IsValidTemplate(ReadOnlySpan<char> text)

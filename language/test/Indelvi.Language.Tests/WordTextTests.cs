@@ -275,6 +275,43 @@ public class WordTextTests
         _ = Assert.Throws<ArgumentOutOfRangeException>(() => new WordText(value));
     }
 
+    [Theory]
+    [MemberData(nameof(Words))]
+    public void IsValidNewValue_AcceptsAWordOnOneLine(string value)
+    {
+        Assert.True(WordText.IsValidNewValue(value));
+    }
+
+    // A stored word can contain a line break, so only this check refuses one.
+    [Theory]
+    [InlineData('\n')]
+    [InlineData('\v')]
+    [InlineData('\f')]
+    [InlineData('\r')]
+    [InlineData('\u0085')]
+    [InlineData('\u2028')]
+    [InlineData('\u2029')]
+    public void IsValidNewValue_RefusesALineBreak(char lineBreak)
+    {
+        string[] stored = [$"ice{lineBreak}cream", $"{{{{{lineBreak}child_name{lineBreak}}}}}"];
+
+        foreach (var value in stored)
+        {
+            Assert.False(WordText.IsValidNewValue(value));
+            Assert.Equal(value, new WordText(value).ToString());
+            AssertJson.Roundtrip(WordText.Parse(value, CultureInfo.InvariantCulture));
+        }
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("7up")]
+    [InlineData("television ")]
+    public void IsValidNewValue_RefusesTextThatIsNotAWord(string value)
+    {
+        Assert.False(WordText.IsValidNewValue(value));
+    }
+
     // Applications store values computed from this hash, so it must not change.
     [Theory]
     [InlineData("run", 8906412086750265293ul)]
