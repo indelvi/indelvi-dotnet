@@ -31,6 +31,9 @@ public readonly partial struct SpeechSound
     /// </summary>
     public static int MaxLength => 8;
 
+    // Parsing joins at most two characters, c and a cedilla, into one symbol, so longer text is never a sound.
+    internal static int MaxCharCountToParse => 2 * MaxLength;
+
     /// <summary>
     /// An empty <see cref="SpeechSound"/>.
     /// </summary>
@@ -185,8 +188,7 @@ public readonly partial struct SpeechSound
         IFormatProvider? provider,
         out SpeechSound result)
     {
-        // Parsing joins at most two characters, c and a cedilla, into one symbol, so longer text is never a sound.
-        if (s.Length <= 2 * MaxLength
+        if (s.Length <= MaxCharCountToParse
             && SpeechSymbolSequence.TryParse(s, provider, out var symbols)
             && IsValidValue(symbols))
         {

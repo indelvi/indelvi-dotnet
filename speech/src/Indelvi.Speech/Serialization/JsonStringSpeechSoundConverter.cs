@@ -17,6 +17,9 @@ public class JsonStringSpeechSoundConverter : SpanParsableCharWritingJsonConvert
     public static readonly JsonStringSpeechSoundConverter Default = new();
 
     /// <inheritdoc/>
+    protected override int MaxCharCountToRead => SpeechSound.MaxCharCountToParse;
+
+    /// <inheritdoc/>
     protected override int GetMaxCharCountToWrite(SpeechSound value)
     {
         return value.Length;

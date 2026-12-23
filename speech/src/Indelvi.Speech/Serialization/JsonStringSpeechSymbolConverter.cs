@@ -17,6 +17,9 @@ public class JsonStringSpeechSymbolConverter : SpanParsableCharWritingJsonConver
     public static readonly JsonStringSpeechSymbolConverter Default = new();
 
     /// <inheritdoc/>
+    protected override int MaxCharCountToRead => SpeechSymbol.MaxSerializedCharLength;
+
+    /// <inheritdoc/>
     protected override int GetMaxCharCountToWrite(SpeechSymbol value)
     {
         return SpeechSymbol.MaxSerializedCharLength;
