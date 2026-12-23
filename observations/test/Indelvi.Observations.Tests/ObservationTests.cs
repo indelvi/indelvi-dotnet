@@ -405,6 +405,16 @@ public sealed class ObservationTests
         _ = Assert.Throws<ArgumentOutOfRangeException>("time", () => At(61));
     }
 
+    // Observations keep whole milliseconds, so a smaller excess is lost before the comparison.
+    [Fact]
+    public void ClockTolerance_IgnoresLessThanAMillisecond()
+    {
+        var restored = new Observation<Binary, TestParameter>(s_id, s_time.AddSeconds(60).AddTicks(9999), s_time,
+            TestMeasures.BinaryWithParameter.Id, new TestParameter(1), true, new FakeTimeProvider(s_time.AddDays(1)));
+
+        Assert.Equal(s_time.AddSeconds(60), restored.Time);
+    }
+
     [Fact]
     public void RecordingTime_CanBeTheLatestRepresentableTime()
     {
@@ -436,6 +446,17 @@ public sealed class ObservationTests
         {
             return null;
         }
+    }
+
+    [Fact]
+    public void Equals_TimeDiffers_NotEqual()
+    {
+        var first = new Observation<Binary>(s_id, s_time, null, TestMeasures.BinaryMeasure.Id, true);
+        var second = new Observation<Binary>(s_id, s_time.AddMilliseconds(1), null, TestMeasures.BinaryMeasure.Id, true);
+
+        Assert.NotEqual(first, second);
+        Assert.NotEqual(first.GetHashCode(), second.GetHashCode());
+        Assert.NotEqual(first.GetRepeatableHashCode(), second.GetRepeatableHashCode());
     }
 
     [Fact]
