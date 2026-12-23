@@ -81,6 +81,9 @@ Do not serialize these values, because they do not come back from JSON:
   `JsonException`.
 - **A transcription without delimiters that starts or ends with a space.** It reads back without that space.
 
+In JSON, a sequence or transcription can have up to 16,384 symbols, which is `SpeechSymbolSequence.MaxJsonLength`.
+Reading or writing a longer one throws `JsonException`. `Parse` and `ToString` have no limit.
+
 ## Store with EF Core
 
 `Indelvi.Speech.EntityFrameworkCore` has a converter for each kind of column. Use each one's `Default` instance.
@@ -127,9 +130,10 @@ A list needs the value comparer. Without one, EF Core compares the list by refer
 inside it.
 
 The converters throw `InvalidOperationException` for stored text that is not valid. They also throw it for a value whose
-text they could not read again: an empty sound, or a symbol outside `SpeechSymbol.StrictIpa`. `SaveChanges` then throws
-a `DbUpdateException` that holds it, and saves nothing. For a missing sound or transcription, use a nullable property
-and column.
+text they could not read again: an empty sound, a symbol outside `SpeechSymbol.StrictIpa`, or a transcription of more
+than 16,384 symbols in a list, which is stored as JSON. `SaveChanges` then throws a `DbUpdateException` that holds it,
+and saves nothing. For a missing sound or transcription, use a nullable property and column. The text of a single
+transcription has no limit.
 
 EF Core also converts the values in a query, so a query that compares with `SpeechSound.Empty` throws too. A row can
 still hold an empty sound, because an earlier version could save one and a migration that adds a required column puts

@@ -130,4 +130,30 @@ public sealed class ValueConverterTests
     {
         _ = Assert.Throws<InvalidOperationException>(() => SpeechTranscriptionListToJsonStringConverter.ConvertFrom(json));
     }
+
+    [Fact]
+    public void AListOfTheLongestTranscription_IsStoredAndRead()
+    {
+        var text = $"/{new string('a', SpeechSymbolSequence.MaxJsonLength)}/";
+        SpeechTranscription[] transcriptions = [SpeechTranscription.Parse(text, CultureInfo.InvariantCulture)];
+
+        var json = SpeechTranscriptionListToJsonStringConverter.ConvertTo(transcriptions);
+
+        Assert.Equal(transcriptions, SpeechTranscriptionListToJsonStringConverter.ConvertFrom(json));
+    }
+
+    [Fact]
+    public void ATranscriptionLongerThanJsonAllows_IsStoredAsTextButNotInAList()
+    {
+        var text = $"/{new string('a', SpeechSymbolSequence.MaxJsonLength + 1)}/";
+        var transcription = SpeechTranscription.Parse(text, CultureInfo.InvariantCulture);
+
+        Assert.Equal(text, SpeechTranscriptionToStringConverter.ConvertTo(transcription));
+        Assert.Equal(transcription, SpeechTranscriptionToStringConverter.ConvertFrom(text));
+
+        _ = Assert.Throws<InvalidOperationException>(
+            () => SpeechTranscriptionListToJsonStringConverter.ConvertTo([transcription]));
+        _ = Assert.Throws<InvalidOperationException>(
+            () => SpeechTranscriptionListToJsonStringConverter.ConvertFrom($"[\"{text}\"]"));
+    }
 }
