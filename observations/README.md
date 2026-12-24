@@ -364,6 +364,11 @@ Use this pattern only when the database does not generate a default for the prop
 Otherwise EF Core could omit a real answer that equals the sentinel. A nullable property
 can use null as its sentinel.
 
+## Upgrade from 0.3.0-preview.4
+
+The packages now need Axiotypic `0.22.0`, so move every Axiotypic package that you reference to that version
+too. Indelvi's API does not change. Compact JSON, manifests and repeatable hashes do not change either.
+
 ## Upgrade from 0.3.0-preview.3
 
 Upgrade every Indelvi package at the same time. The recording and EF Core packages at `0.3.0-preview.3`
@@ -393,8 +398,8 @@ compiles, but it now receives the identifier and not its number. Look for calls 
 
 ### Axiotypic 0.21.0
 
-The packages now need Axiotypic `0.21.0`, so move every Axiotypic package that you reference to that
-version too. It renames types that appear in Indelvi's API:
+Version `0.3.0-preview.4` moved from Axiotypic `0.19.0` to `0.21.0`. That renamed types that appear in
+Indelvi's API:
 
 - `AsciiString` and the hashing and conversion interfaces moved from `Axiotypic.Values.Primitives` to
   the `Axiotypic` namespaces of the `Axiotypic.Core` package.
