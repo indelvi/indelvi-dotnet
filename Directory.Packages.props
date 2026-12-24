@@ -4,7 +4,7 @@
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
     <CentralPackageTransitivePinningEnabled>true</CentralPackageTransitivePinningEnabled>
     <!-- Axiotypic releases every package at one version. Reference them all at the same version. -->
-    <AxiotypicVersion>0.21.0</AxiotypicVersion>
+    <AxiotypicVersion>0.22.0</AxiotypicVersion>
   </PropertyGroup>
 
   <ItemGroup Label="Libraries">

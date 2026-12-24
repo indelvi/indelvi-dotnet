@@ -140,7 +140,7 @@ Upgrade every Indelvi package at the same time. If you upgrade only `Indelvi.Lan
 have. Your code still compiles, but `GetRepeatableHashCode` on an observation and the EF Core converters of observation
 and measure identifiers throw `MissingMethodException`.
 
-The packages now need Axiotypic 0.21.0. `AsciiString` and `CharSequence` moved to the `Axiotypic` namespace, in the
+The packages need Axiotypic 0.21.0 or later. `AsciiString` and `CharSequence` moved to the `Axiotypic` namespace, in the
 `Axiotypic.Core` package. The [observations README](../observations/README.md#axiotypic-0210) says more.
 
 ### Conversions to a number

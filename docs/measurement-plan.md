@@ -23,7 +23,7 @@ to their owners' public feeds, as the [repository dependencies](../README.md#dep
 Each release declares the [central versions](../Directory.Packages.props) at its tag.
 Like Indelvi, Axiotypic releases every package at one version, and mixing its versions
 is not supported. Every package declares Axiotypic `0.19.0` from `0.3.0-preview.1` to
-`0.3.0-preview.3`, and `0.21.0` after that.
+`0.3.0-preview.3`, `0.21.0` in `0.3.0-preview.4`, and `0.22.0` after that.
 On GitHub Packages, Abstractions `0.1.0` and EF Core `0.2.0` declare `Axiotypic.Values`
 and `Axiotypic.Values.Primitives` `0.2.0`, and the `0.2.0-preview.1` previews declare `0.3.0`.
 
