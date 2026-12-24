@@ -53,11 +53,11 @@ public sealed class MeasureCatalog
             _handles.Add(measure.Id, binding.Register(shape));
         }
 
-        Variables = VariableCatalogue.Create([.. entries.Values.Select(b => b.Variable)]);
+        Variables = VariableCatalog.Create([.. entries.Values.Select(b => b.Variable)]);
     }
 
     /// <summary>The shared definitions, indexed by exact key and revision.</summary>
-    public VariableCatalogue Variables { get; }
+    public VariableCatalog Variables { get; }
 
     /// <summary>Validates the entire configuration. Repeating an equivalent binding is harmless.</summary>
     /// <exception cref="ArgumentException">A binding is null, its identifier does not match its URI, it conflicts with

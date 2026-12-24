@@ -391,6 +391,19 @@ compiles, but it now receives the identifier and not its number. Look for calls 
 - `StringBuilder.Append(id)` throws `InvalidOperationException` for an uninitialized identifier. It
   appended `0` before. An initialized identifier gives the same text as before.
 
+### Axiotypic 0.21.0
+
+The packages now need Axiotypic `0.21.0`, so move every Axiotypic package that you reference to that
+version too. It renames types that appear in Indelvi's API:
+
+- `AsciiString` and the hashing and conversion interfaces moved from `Axiotypic.Values.Primitives` to
+  the `Axiotypic` namespaces of the `Axiotypic.Core` package.
+- `MeasureCatalog.Variables` and `BindingManifest.Variables` return a `VariableCatalog`. Its name had a
+  British spelling before.
+
+[Axiotypic's release notes](https://github.com/axiotypic/axiotypic-dotnet/releases/tag/v0.21.0) list
+every change. Compact JSON, manifests and repeatable hashes do not change.
+
 ## Build and test
 
 Run these commands from the repository root.

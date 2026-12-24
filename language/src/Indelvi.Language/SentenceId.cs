@@ -3,10 +3,10 @@
 
 using System.Runtime.InteropServices;
 using System.Text.Json.Serialization;
+using Axiotypic;
 using Axiotypic.Globalization;
+using Axiotypic.Hashing;
 using Axiotypic.Values;
-using Axiotypic.Values.Primitives;
-using Axiotypic.Values.Primitives.Hashing;
 using Axiotypic.Values.Text.Json.Serialization;
 
 namespace Indelvi.Language;

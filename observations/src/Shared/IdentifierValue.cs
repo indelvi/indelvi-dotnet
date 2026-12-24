@@ -6,7 +6,7 @@ using System.Buffers.Binary;
 using System.IO.Hashing;
 using System.Security.Cryptography;
 using System.Text;
-using Axiotypic.Values.Primitives.Runtime.Helpers;
+using Axiotypic.Runtime.Helpers;
 
 namespace Indelvi.Observations;
 

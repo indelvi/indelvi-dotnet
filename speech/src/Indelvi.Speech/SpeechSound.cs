@@ -5,7 +5,7 @@ using System.Collections.Frozen;
 using System.Diagnostics.CodeAnalysis;
 using System.Runtime.InteropServices;
 using System.Text.Json.Serialization;
-using Axiotypic.Values.Primitives.Hashing;
+using Axiotypic.Hashing;
 using Indelvi.Speech.Serialization;
 
 namespace Indelvi.Speech;

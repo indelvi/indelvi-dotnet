@@ -42,7 +42,7 @@ public sealed class BindingManifest
     public int CatalogRevision { get; }
 
     /// <summary>The exact shared definitions expected by this mapping.</summary>
-    public VariableCatalogue Variables { get; }
+    public VariableCatalog Variables { get; }
 
     /// <summary>Creates a portable mapping using only already registered measures.</summary>
     /// <exception cref="ArgumentException">The source key is blank, the revision is not positive, or a key contains an
@@ -53,7 +53,7 @@ public sealed class BindingManifest
         ArgumentNullException.ThrowIfNull(catalog);
         ArgumentException.ThrowIfNullOrWhiteSpace(sourceKey);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(catalogRevision);
-        CatalogueJson.CheckPortable(catalog.Variables);
+        CatalogJson.CheckPortable(catalog.Variables);
         ExchangeText.ThrowIfUnpairedSurrogate(sourceKey, nameof(sourceKey));
         foreach (var binding in catalog.Registrations)
         {
@@ -178,7 +178,7 @@ public sealed class BindingManifest
 
     internal void Validate(Shared.ObservationDataset dataset)
     {
-        foreach (var definition in dataset.Catalogue.Definitions)
+        foreach (var definition in dataset.Catalog.Definitions)
         {
             if (!Variables.TryGetDefinition(definition.Id, out var trusted) ||
                 !DefinitionCompatibility.Compare(definition, trusted).HasSameRepresentation)

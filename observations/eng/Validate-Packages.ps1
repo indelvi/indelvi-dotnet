@@ -46,7 +46,7 @@ try {
   }
 
   $core = 'Indelvi.Observations'
-  $values = @('Axiotypic.Values', 'Axiotypic.Values.Primitives', 'CommunityToolkit.Diagnostics',
+  $values = @('Axiotypic.Values', 'Axiotypic.Core', 'CommunityToolkit.Diagnostics',
               'CommunityToolkit.HighPerformance', 'System.IO.Hashing')
   $exchange = @('Axiotypic.Measurements', 'Axiotypic.Observations')
   $text = @('Axiotypic.Collections', 'Axiotypic.Globalization')

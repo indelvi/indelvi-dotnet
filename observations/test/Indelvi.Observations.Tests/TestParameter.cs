@@ -2,7 +2,7 @@
 // Indelvi licenses this file to you under the MIT license.
 
 using System.Text.Json.Serialization;
-using Axiotypic.Values.Primitives.Hashing;
+using Axiotypic.Hashing;
 
 namespace Indelvi.Observations;
 

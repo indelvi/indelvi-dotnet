@@ -249,7 +249,7 @@ public sealed class MeasureBinding
     {
         unit = null;
         return measure.Unit is not null && UnitCode.TryParse(measure.Unit, out var code) &&
-            UnitCatalogue.Default.TryResolve(QuantityKind.Duration, code, out unit, out _);
+            UnitCatalog.Default.TryResolve(QuantityKind.Duration, code, out unit, out _);
     }
 
     private static VariableDefinition<byte> CheckClarity(Measure measure, VariableDefinition<byte> variable)

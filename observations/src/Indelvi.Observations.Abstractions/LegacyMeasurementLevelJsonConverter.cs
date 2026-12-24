@@ -4,7 +4,7 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using Axiotypic.Values.Primitives;
+using Axiotypic;
 using Axiotypic.Values.Text.Json.Serialization;
 
 namespace Indelvi.Observations;
