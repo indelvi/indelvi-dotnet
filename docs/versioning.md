@@ -115,6 +115,12 @@ the packages uses that environment.
   version. The failed tag can stay. In the next release's pull request, add the failed version to `FailedReleases` in
   the [consumer pins](../observations/test/PackageConsumers/Directory.Packages.props), so that the package checks do
   not take it as the last release.
+- A tag for the wrong version cannot always stay, because each release must advance past every `v<version>` tag. For
+  example, `v0.4.0-preview5` sorts after `v0.4.0-preview.5` and blocks the rest of that preview series. Remove a tag
+  that blocks the next version.
+- Only an organization owner can remove a tag. In the repository's settings, under Rules, disable the
+  **immutable tags** ruleset, delete the tag and enable the ruleset again. Do this only for a tag whose run pushed
+  nothing.
 - If the push fails partway, rerun the failed jobs on the same run. The rerun reuses the staged archives, skips each
   package that is already on the feed with the same contents and pushes the rest. A package on the feed with
   different contents stops the run before anything else is pushed.

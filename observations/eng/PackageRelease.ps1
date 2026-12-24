@@ -100,14 +100,14 @@ function Get-RepositoryRelease {
     Sort-Object -Descending
 }
 
-# The versions whose tag exists but whose packages never reached the feed. Their tags stay, because the repository's
-# rules stop anyone from deleting one, but nothing can be compared with them.
+# The versions whose tag exists but whose packages never reached the feed, so nothing can be compared with them. The
+# publish workflow rejects a tag with an unknown label, but Get-RepositoryRelease reads it, so accept any label here.
 function Get-FailedRelease {
   param([xml] $Contract = (Get-Content "$PSScriptRoot/../test/PackageConsumers/Directory.Packages.props" -Raw))
   $list = $Contract.SelectSingleNode('/Project/PropertyGroup/FailedReleases')
   if (!$list) { return }
   foreach ($version in $list.InnerText.Split(';', [StringSplitOptions] 'RemoveEmptyEntries, TrimEntries')) {
-    Assert-ReleaseVersion $version
+    Assert-CanonicalVersion $version
     $version
   }
 }

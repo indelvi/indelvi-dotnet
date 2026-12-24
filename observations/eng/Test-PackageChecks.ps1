@@ -324,10 +324,15 @@ $contract = '<Project><PropertyGroup><FailedReleases>{0}</FailedReleases></Prope
 if ((@(Get-FailedRelease ($contract -f ' 0.4.0; 0.4.1-rc.1 ')) -join ' ') -cne '0.4.0 0.4.1-rc.1') {
   throw 'Expected both failed releases.'
 }
+# A tag with a label that no release can have still counts as a release, so the list must accept its version.
+$mistyped = @(Get-RepositoryRelease '0.4.0' @('v0.4.0-beta.1'))
+if ("$mistyped" -cne '0.4.0-beta.1' -or (Get-FailedRelease ($contract -f "$mistyped")) -cne '0.4.0-beta.1') {
+  throw 'Expected the list to accept any version that a tag can add.'
+}
 foreach ($none in @(($contract -f ''), '<Project />')) {
   if (@(Get-FailedRelease $none)) { throw 'Expected no failed release.' }
 }
-Assert-Rejection { Get-FailedRelease ($contract -f 'v0.4.0') } "*not 'v0.4.0'*"
+Assert-Rejection { Get-FailedRelease ($contract -f 'v0.4.0') } '*canonical package version*'
 $readFailed = ${function:Get-FailedRelease}
 try {
   function Get-FailedRelease { '0.3.0-preview.3' }
