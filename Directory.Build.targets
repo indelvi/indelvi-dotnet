@@ -1,5 +1,11 @@
 <Project>
 
+  <!-- Public API baselines. A published C# library lists its public API in PublicAPI.Shipped.txt and
+       PublicAPI.Unshipped.txt, and the build fails when the code and the lists differ. -->
+  <ItemGroup Condition=" '$(IsPackable)' == 'true' and '$(MSBuildProjectExtension)' == '.csproj' ">
+    <PackageReference Include="Microsoft.CodeAnalysis.PublicApiAnalyzers" PrivateAssets="all" />
+  </ItemGroup>
+
   <!-- Runtime async, a .NET 11 preview: the runtime suspends and resumes async methods instead of a
        generated state machine. Only net11.0 and later have the support. -->
   <PropertyGroup Condition=" '$(UseRuntimeAsync)' == 'true' and '$(TargetFramework)' != '' and $([MSBuild]::IsTargetFrameworkCompatible('$(TargetFramework)', 'net11.0')) ">

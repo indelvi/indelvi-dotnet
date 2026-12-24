@@ -4,6 +4,9 @@
   <PropertyGroup>
     <!-- Let the packed dependency graph determine transitive versions in a clean consumer. -->
     <CentralPackageTransitivePinningEnabled>false</CentralPackageTransitivePinningEnabled>
+    <!-- Versions, separated by semicolons, that have a tag but failed before they pushed a package. No package can
+         have one of them as its baseline. -->
+    <FailedReleases></FailedReleases>
   </PropertyGroup>
   <ItemGroup>
     <!-- Every package, at the repository version. List dependencies first: releases publish them in this

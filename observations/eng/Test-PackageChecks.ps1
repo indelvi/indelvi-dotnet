@@ -278,8 +278,8 @@ foreach ($case in $accepted) {
   if (!$same) { throw "Expected '$($expected -join ' | ')' but found '$($report -join ' | ')'." }
 }
 
-$older = '*baseline of {0}, {1}, is older than the release {2}. Set its BaselineVersion to 0.3.0-preview.3.'
-$newer = '*baseline of {0}, {1}, is newer than the release {2}. Set its BaselineVersion to {2}.'
+$older = '*baseline of {0}, {1}, is older than the release {2}. Set its BaselineVersion to 0.3.0-preview.3.*'
+$newer = '*baseline of {0}, {1}, is newer than the release {2}. Set its BaselineVersion to {2}.*'
 $absent = '*{0} has no baseline, but the release {1} includes it. Set its BaselineVersion to 0.3.0-preview.3.'
 $rejected = @(
   # The next release needs the follow-up pull request.
@@ -317,6 +317,54 @@ foreach ($case in $rejected) {
   $message = $case.Message
   $case.Remove('Message')
   Assert-Rejection { $null = Get-BaselineReport -Tags $shared @case } $message
+}
+
+# A release that failed before it pushed a package keeps its tag, and is no package's baseline.
+$contract = '<Project><PropertyGroup><FailedReleases>{0}</FailedReleases></PropertyGroup></Project>'
+if ((@(Get-FailedRelease ($contract -f ' 0.4.0; 0.4.1-rc.1 ')) -join ' ') -cne '0.4.0 0.4.1-rc.1') {
+  throw 'Expected both failed releases.'
+}
+foreach ($none in @(($contract -f ''), '<Project />')) {
+  if (@(Get-FailedRelease $none)) { throw 'Expected no failed release.' }
+}
+Assert-Rejection { Get-FailedRelease ($contract -f 'v0.4.0') } "*not 'v0.4.0'*"
+$readFailed = ${function:Get-FailedRelease}
+try {
+  function Get-FailedRelease { '0.3.0-preview.3' }
+  $case = @{ Version = '0.3.0-preview.4'; Tags = $shared; Pins = $old + 'Indelvi.Language' }
+  if (@(Get-BaselineReport @case) -cne $newLanguage) { throw 'A failed release must not be a baseline.' }
+  $case.Pins = $moved + $movedLanguage
+  Assert-Rejection { $null = Get-BaselineReport @case } ($newer -f $id, '0.3.0-preview.3', '0.3.0-preview.2')
+} finally {
+  ${function:Get-FailedRelease} = $readFailed
+}
+
+# A release moves every published library's API changes to its shipped list.
+$sample = Join-Path ([IO.Path]::GetTempPath()) ([IO.Path]::GetRandomFileName())
+try {
+  $null = New-Item -ItemType Directory -Path $sample
+  Assert-Rejection { Assert-ApiShipped $sample } '*No library has public API lists*'
+  foreach ($name in @('Ready', 'Draft')) {
+    $library = (New-Item -ItemType Directory -Path "$sample/family/src/$name").FullName
+    $packable = ($name -eq 'Ready').ToString().ToLowerInvariant()
+    "<Project><PropertyGroup><IsPackable>$packable</IsPackable></PropertyGroup></Project>" |
+      Set-Content "$library/$name.csproj"
+    '#nullable enable', 'b', 'C.Old() -> void', 'c' | Set-Content "$library/PublicAPI.Shipped.txt"
+    '#nullable enable', '*REMOVED*C.Old() -> void', 'B', 'a' | Set-Content "$library/PublicAPI.Unshipped.txt"
+  }
+  Assert-Rejection { Assert-ApiShipped $sample } '*ship the API changes in Ready.'
+  $libraries = @(Get-UnshippedLibrary $sample)
+  if ($libraries.Name -cne 'Ready') { throw "A release must not ship the API of a library in development." }
+  if ((Move-ApiList $libraries[0].FullName) -ne 3) { throw 'Expected three API changes.' }
+  Assert-ApiShipped $sample
+  $list = (Get-Content "$sample/family/src/Ready/PublicAPI.Shipped.txt") -join ' '
+  if ($list -cne '#nullable enable a B b c') { throw "Unexpected shipped list: $list" }
+  Assert-Rejection {
+    '#nullable enable', '*REMOVED*missing' | Set-Content "$sample/family/src/Ready/PublicAPI.Unshipped.txt"
+    Move-ApiList $libraries[0].FullName
+  } '*removes an API that*does not list: *missing'
+} finally {
+  if (Test-Path -LiteralPath $sample) { Remove-Item -LiteralPath $sample -Recurse }
 }
 
 $repository = Get-RepositoryVersion

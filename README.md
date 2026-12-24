@@ -43,7 +43,8 @@ FHIR and xAPI mappings remain future work.
   on Microsoft.Testing.Platform. The standalone consumers in `test/PackageConsumers` are plain programs that
   run outside the solution.
 - **CI.** The whole solution builds and runs its tests on Linux. Pull requests that change a family
-  or shared build files also run that family's solution filter on Windows.
+  or shared build files also run that family's solution filter on Windows. The
+  [full checks](.github/workflows/full.yml) run every family on Windows each night and before a release.
 
 ## Versions
 
@@ -80,6 +81,27 @@ git fetch origin --tags
 
 To publish to the feed, follow the [release steps](docs/versioning.md#publish-a-release). Pushing the tag
 `v<version>` publishes. A manual run of the workflow from `main` rehearses the release and pushes nothing.
+
+### Public API lists
+
+Each published library lists its public API in two files beside its project. The build fails when the code and the
+lists differ, so every API change shows in the pull request.
+
+- `PublicAPI.Shipped.txt` lists the API of the last release.
+- `PublicAPI.Unshipped.txt` lists the changes since then.
+
+To add an API, write the code, then record it. The build may fail with RS0016 until you run the second command. If
+several libraries changed, repeat both commands until the build succeeds.
+
+```shell
+dotnet build Indelvi.slnx
+dotnet format analyzers Indelvi.slnx --diagnostics RS0016 --include-generated
+```
+
+To remove a shipped API, copy its line to `PublicAPI.Unshipped.txt` and put `*REMOVED*` in front of it. A new name,
+type or nullability is a removal and an addition, and so is a renamed parameter. These changes can break callers, so
+explain them in the pull request. To remove an API that has not shipped, delete its line. A library that sets
+`IsPackable` to `false` needs no lists.
 
 ## Spelling and lint
 

@@ -239,6 +239,8 @@ Before it builds anything, the validator reads the last release from the `v<vers
 up to the repository version. It fails when a baseline is not that release, or when a package
 has no baseline although the pins in the release's tag include it. A package that no release
 includes yet has no baseline, and the validator prints a line to say that it is not compared.
+It ignores a tag whose version `FailedReleases` lists, because that release
+[failed before it pushed a package](versioning.md#recover-from-a-failed-release).
 
 Between a release and its follow-up pull request, the new tag exists but no pin names it.
 CI also checks `main` and other pull requests in that time, so the validator prints a warning
@@ -277,8 +279,9 @@ the repository version to `-ReleaseVersion`. Supply known additional identities 
 `PackageId/Version` strings to `-Published` to reject those versions locally. The
 validator never contacts a publishing endpoint.
 
-Before a release, also run the guide examples and the
-[F# unit mismatch check](measurement-fsharp.md#check-the-unit-boundary). The solution tests
+CI also runs each example in the [F# guide](measurement-fsharp.md) and checks that the compiler
+rejects a [unit mismatch](measurement-fsharp.md#check-the-unit-boundary). To run them yourself, use
+[`Test-GuideExamples.ps1`](../observations/eng/Test-GuideExamples.ps1). The solution tests
 pin compact JSON, the default binding manifest, derived identifiers and repeatable hashes.
 Applications can store all four, so changing one is a breaking change. Its release notes
 must say how to migrate stored values. Version `0.3.0-preview.1` changes the repeatable

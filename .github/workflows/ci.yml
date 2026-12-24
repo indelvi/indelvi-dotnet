@@ -25,7 +25,7 @@ jobs:
 
   lint:
     name: Spelling and lint
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     permissions:
       contents: read
     steps:
@@ -62,7 +62,7 @@ jobs:
 
   packages:
     name: Validate Observations packages
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     env:
       DOTNET_NOLOGO: true
       DOTNET_CLI_TELEMETRY_OPTOUT: true
@@ -84,3 +84,8 @@ jobs:
       - name: Pack, validate and run isolated consumers
         shell: pwsh
         run: ./observations/eng/Validate-Packages.ps1 -CheckOnly
+
+      - name: Run the F# guide's examples
+        if: ${{ !cancelled() }}
+        shell: pwsh
+        run: ./observations/eng/Test-GuideExamples.ps1

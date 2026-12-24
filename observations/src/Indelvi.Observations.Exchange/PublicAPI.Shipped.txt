@@ -1,0 +1,199 @@
+#nullable enable
+const Indelvi.Observations.AssessmentIssueCodes.AmbiguousBinding = "AmbiguousBinding" -> string!
+const Indelvi.Observations.AssessmentIssueCodes.ConversionFailed = "ConversionFailed" -> string!
+const Indelvi.Observations.AssessmentIssueCodes.DefinitionConflict = "DefinitionConflict" -> string!
+const Indelvi.Observations.AssessmentIssueCodes.InvalidRecordKey = "InvalidRecordKey" -> string!
+const Indelvi.Observations.AssessmentIssueCodes.InvalidTarget = "InvalidTarget" -> string!
+const Indelvi.Observations.AssessmentIssueCodes.MeasureMismatch = "MeasureMismatch" -> string!
+const Indelvi.Observations.AssessmentIssueCodes.MissingResult = "MissingResult" -> string!
+const Indelvi.Observations.AssessmentIssueCodes.ProcedureMismatch = "ProcedureMismatch" -> string!
+const Indelvi.Observations.AssessmentIssueCodes.RecordConflict = "RecordConflict" -> string!
+const Indelvi.Observations.AssessmentIssueCodes.ScopeMismatch = "ScopeMismatch" -> string!
+const Indelvi.Observations.AssessmentIssueCodes.ShapeMismatch = "ShapeMismatch" -> string!
+const Indelvi.Observations.AssessmentIssueCodes.UnknownMeasure = "UnknownMeasure" -> string!
+const Indelvi.Observations.AssessmentIssueCodes.UnknownScope = "UnknownScope" -> string!
+const Indelvi.Observations.AssessmentIssueCodes.UnrepresentableTime = "UnrepresentableTime" -> string!
+const Indelvi.Observations.AssessmentIssueCodes.UnresolvedMeasure = "UnresolvedMeasure" -> string!
+Indelvi.Observations.AggregationKind
+Indelvi.Observations.AggregationKind.Descriptive = 0 -> Indelvi.Observations.AggregationKind
+Indelvi.Observations.AggregationKind.DisjointDurations = 1 -> Indelvi.Observations.AggregationKind
+Indelvi.Observations.AggregationKind.DisjointTrials = 2 -> Indelvi.Observations.AggregationKind
+Indelvi.Observations.AggregationRule
+Indelvi.Observations.AggregationRule.<Clone>$() -> Indelvi.Observations.AggregationRule!
+Indelvi.Observations.AggregationRule.Equals(Indelvi.Observations.AggregationRule? other) -> bool
+Indelvi.Observations.AggregationRule.Kind.get -> Indelvi.Observations.AggregationKind
+Indelvi.Observations.AggregationRule.ProtocolKey.get -> string?
+Indelvi.Observations.AssessmentIssue
+Indelvi.Observations.AssessmentIssue.<Clone>$() -> Indelvi.Observations.AssessmentIssue!
+Indelvi.Observations.AssessmentIssue.AssessmentIssue(string! Code, string! Path, string! Message) -> void
+Indelvi.Observations.AssessmentIssue.Code.get -> string!
+Indelvi.Observations.AssessmentIssue.Code.init -> void
+Indelvi.Observations.AssessmentIssue.ConversionError.get -> Axiotypic.Values.Units.ConversionError?
+Indelvi.Observations.AssessmentIssue.ConversionError.init -> void
+Indelvi.Observations.AssessmentIssue.Deconstruct(out string! Code, out string! Path, out string! Message) -> void
+Indelvi.Observations.AssessmentIssue.Equals(Indelvi.Observations.AssessmentIssue? other) -> bool
+Indelvi.Observations.AssessmentIssue.Message.get -> string!
+Indelvi.Observations.AssessmentIssue.Message.init -> void
+Indelvi.Observations.AssessmentIssue.Path.get -> string!
+Indelvi.Observations.AssessmentIssue.Path.init -> void
+Indelvi.Observations.AssessmentIssue.Validation.get -> Axiotypic.Measurements.ValidationIssue?
+Indelvi.Observations.AssessmentIssue.Validation.init -> void
+Indelvi.Observations.AssessmentIssueCodes
+Indelvi.Observations.AssessmentIssueException
+Indelvi.Observations.AssessmentIssueException.AssessmentIssueException(Indelvi.Observations.AssessmentIssue! issue) -> void
+Indelvi.Observations.AssessmentIssueException.Issue.get -> Indelvi.Observations.AssessmentIssue!
+Indelvi.Observations.AssessmentRecording
+Indelvi.Observations.BatchImport<TLocal, TStored>
+Indelvi.Observations.BatchImport<TLocal, TStored>.ImportedCount.get -> int
+Indelvi.Observations.BatchImport<TLocal, TStored>.IssueCounts.get -> System.Collections.Generic.IReadOnlyDictionary<string!, int>!
+Indelvi.Observations.BatchImport<TLocal, TStored>.RejectedCount.get -> int
+Indelvi.Observations.BatchImport<TLocal, TStored>.Rows.get -> System.Collections.Generic.IReadOnlyList<Indelvi.Observations.BatchImportRow<TLocal!, TStored>!>!
+Indelvi.Observations.BatchImport<TLocal, TStored>.Source.get -> Axiotypic.Observations.ObservationBatch<TStored>!
+Indelvi.Observations.BatchImportRow<TLocal, TStored>
+Indelvi.Observations.BatchImportRow<TLocal, TStored>.Imported.get -> Indelvi.Observations.ImportedObservation<TLocal!, TStored>?
+Indelvi.Observations.BatchImportRow<TLocal, TStored>.Issue.get -> Indelvi.Observations.AssessmentIssue?
+Indelvi.Observations.BatchImportRow<TLocal, TStored>.RowIndex.get -> int
+Indelvi.Observations.BindingManifest
+Indelvi.Observations.BindingManifest.CatalogRevision.get -> int
+Indelvi.Observations.BindingManifest.SourceKey.get -> string!
+Indelvi.Observations.BindingManifest.Variables.get -> Axiotypic.Measurements.VariableCatalog!
+Indelvi.Observations.BindingManifest.VerifyAsync(System.IO.Stream! source, int maxBytes, int maxDepth, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Indelvi.Observations.BindingManifest.WriteAsync(System.IO.Stream! destination, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Indelvi.Observations.DatasetImport
+Indelvi.Observations.DatasetImport.ImportedCount.get -> int
+Indelvi.Observations.DatasetImport.IssueCounts.get -> System.Collections.Generic.IReadOnlyDictionary<string!, int>!
+Indelvi.Observations.DatasetImport.RejectedCount.get -> int
+Indelvi.Observations.DatasetImport.Rows.get -> System.Collections.Generic.IReadOnlyList<Indelvi.Observations.DatasetImportRow!>!
+Indelvi.Observations.DatasetImport.Source.get -> Axiotypic.Observations.ObservationDataset!
+Indelvi.Observations.DatasetImportRow
+Indelvi.Observations.DatasetImportRow.BatchIndex.get -> int
+Indelvi.Observations.DatasetImportRow.Issue.get -> Indelvi.Observations.AssessmentIssue?
+Indelvi.Observations.DatasetImportRow.Local.get -> Indelvi.Observations.Observation?
+Indelvi.Observations.DatasetImportRow.RowIndex.get -> int
+Indelvi.Observations.ExchangeScope
+Indelvi.Observations.ExchangeScope.<Clone>$() -> Indelvi.Observations.ExchangeScope!
+Indelvi.Observations.ExchangeScope.CaseKey.get -> string!
+Indelvi.Observations.ExchangeScope.Equals(Indelvi.Observations.ExchangeScope? other) -> bool
+Indelvi.Observations.ExchangeScope.ExchangeScope(string! caseKey, string! sourceKey) -> void
+Indelvi.Observations.ExchangeScope.SourceKey.get -> string!
+Indelvi.Observations.ImportedObservation<TLocal, TStored>
+Indelvi.Observations.ImportedObservation<TLocal, TStored>.Local.get -> TLocal!
+Indelvi.Observations.ImportedObservation<TLocal, TStored>.Source.get -> Axiotypic.Observations.Observation<TStored>!
+Indelvi.Observations.MeasureBinding
+Indelvi.Observations.MeasureBinding.Aggregation.get -> Indelvi.Observations.AggregationRule!
+Indelvi.Observations.MeasureBinding.Measure.get -> Indelvi.Observations.Measure!
+Indelvi.Observations.MeasureBinding.ProcedureKey.get -> string!
+Indelvi.Observations.MeasureBinding.Variable.get -> Axiotypic.Measurements.IVariableDefinition!
+Indelvi.Observations.MeasureBinding.WithAggregation(Indelvi.Observations.AggregationRule! rule) -> Indelvi.Observations.MeasureBinding!
+Indelvi.Observations.MeasureCatalog
+Indelvi.Observations.MeasureCatalog.Resolve<TValue, TParam, TStored>(Indelvi.Observations.MeasureId id) -> Indelvi.Observations.RegisteredMeasure<TValue, TParam, TStored>!
+Indelvi.Observations.MeasureCatalog.Resolve<TValue, TStored>(Indelvi.Observations.MeasureId id) -> Indelvi.Observations.RegisteredMeasure<TValue, TStored>!
+Indelvi.Observations.MeasureCatalog.TryResolve<TValue, TParam, TStored>(Indelvi.Observations.MeasureId id, out Indelvi.Observations.RegisteredMeasure<TValue, TParam, TStored>? handle, out Indelvi.Observations.AssessmentIssue? issue) -> bool
+Indelvi.Observations.MeasureCatalog.TryResolve<TValue, TStored>(Indelvi.Observations.MeasureId id, out Indelvi.Observations.RegisteredMeasure<TValue, TStored>? handle, out Indelvi.Observations.AssessmentIssue? issue) -> bool
+Indelvi.Observations.MeasureCatalog.Variables.get -> Axiotypic.Measurements.VariableCatalog!
+Indelvi.Observations.MigrationEntry
+Indelvi.Observations.MigrationEntry.Destination.get -> Indelvi.Observations.Measure?
+Indelvi.Observations.MigrationEntry.Original.get -> Indelvi.Observations.Measure!
+Indelvi.Observations.MigrationEntry.Status.get -> Indelvi.Observations.MigrationStatus
+Indelvi.Observations.MigrationPlan
+Indelvi.Observations.MigrationPlan.DryRun(System.Collections.Generic.IEnumerable<Indelvi.Observations.Observation!>! rows, System.Func<int, Indelvi.Observations.ExchangeScope?>! scopeForRow) -> Indelvi.Observations.MigrationPreview!
+Indelvi.Observations.MigrationPlan.Inventory.get -> System.Collections.Generic.IReadOnlyList<Indelvi.Observations.MigrationEntry!>!
+Indelvi.Observations.MigrationPlan.Manifest.get -> Indelvi.Observations.BindingManifest!
+Indelvi.Observations.MigrationPlan.SourceCatalogRevision.get -> int
+Indelvi.Observations.MigrationPlan.StatusCounts.get -> System.Collections.Generic.IReadOnlyDictionary<Indelvi.Observations.MigrationStatus, int>!
+Indelvi.Observations.MigrationPreview
+Indelvi.Observations.MigrationPreview.AcceptedCount.get -> int
+Indelvi.Observations.MigrationPreview.Dataset.get -> Axiotypic.Observations.ObservationDataset!
+Indelvi.Observations.MigrationPreview.IssueCounts.get -> System.Collections.Generic.IReadOnlyDictionary<string!, int>!
+Indelvi.Observations.MigrationPreview.Plan.get -> Indelvi.Observations.MigrationPlan!
+Indelvi.Observations.MigrationPreview.RejectedCount.get -> int
+Indelvi.Observations.MigrationPreview.Rows.get -> System.Collections.Generic.IReadOnlyList<Indelvi.Observations.MigrationRow!>!
+Indelvi.Observations.MigrationPreview.WriteAsync(System.IO.Stream! datasetDestination, System.IO.Stream! manifestDestination, bool allowPartial = false, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Indelvi.Observations.MigrationRow
+Indelvi.Observations.MigrationRow.BatchIndex.get -> int?
+Indelvi.Observations.MigrationRow.Candidate.get -> Indelvi.Observations.Observation?
+Indelvi.Observations.MigrationRow.Issue.get -> Indelvi.Observations.AssessmentIssue?
+Indelvi.Observations.MigrationRow.Original.get -> Indelvi.Observations.Observation!
+Indelvi.Observations.MigrationRow.RowIndex.get -> int?
+Indelvi.Observations.MigrationRow.SourceIndex.get -> int
+Indelvi.Observations.MigrationStatus
+Indelvi.Observations.MigrationStatus.Compatible = 1 -> Indelvi.Observations.MigrationStatus
+Indelvi.Observations.MigrationStatus.Conflicting = 3 -> Indelvi.Observations.MigrationStatus
+Indelvi.Observations.MigrationStatus.Convertible = 2 -> Indelvi.Observations.MigrationStatus
+Indelvi.Observations.MigrationStatus.Unresolved = 0 -> Indelvi.Observations.MigrationStatus
+Indelvi.Observations.ObservationExchange
+Indelvi.Observations.ObservationMigration
+Indelvi.Observations.RegisteredMeasure<TValue, TParam, TStored>
+Indelvi.Observations.RegisteredMeasure<TValue, TParam, TStored>.Aggregation.get -> Indelvi.Observations.AggregationRule!
+Indelvi.Observations.RegisteredMeasure<TValue, TParam, TStored>.Measure.get -> Indelvi.Observations.Measure<TValue, TParam>!
+Indelvi.Observations.RegisteredMeasure<TValue, TParam, TStored>.ProcedureKey.get -> string!
+Indelvi.Observations.RegisteredMeasure<TValue, TParam, TStored>.Shape.get -> Indelvi.Observations.ObservationShape!
+Indelvi.Observations.RegisteredMeasure<TValue, TParam, TStored>.Target.get -> Indelvi.Observations.TargetCodec<TParam>!
+Indelvi.Observations.RegisteredMeasure<TValue, TParam, TStored>.Variable.get -> Axiotypic.Measurements.VariableDefinition<TStored>!
+Indelvi.Observations.RegisteredMeasure<TValue, TStored>
+Indelvi.Observations.RegisteredMeasure<TValue, TStored>.Aggregation.get -> Indelvi.Observations.AggregationRule!
+Indelvi.Observations.RegisteredMeasure<TValue, TStored>.Measure.get -> Indelvi.Observations.Measure<TValue>!
+Indelvi.Observations.RegisteredMeasure<TValue, TStored>.ProcedureKey.get -> string!
+Indelvi.Observations.RegisteredMeasure<TValue, TStored>.Shape.get -> Indelvi.Observations.ObservationShape!
+Indelvi.Observations.RegisteredMeasure<TValue, TStored>.Variable.get -> Axiotypic.Measurements.VariableDefinition<TStored>!
+Indelvi.Observations.TargetCodec
+Indelvi.Observations.TargetCodec<TParam>
+Indelvi.Observations.TargetCodec<TParam>.Decode(string! key) -> TParam
+Indelvi.Observations.TargetCodec<TParam>.Encode(TParam parameter) -> string!
+Indelvi.Observations.TargetCodec<TParam>.Scheme.get -> string!
+override Indelvi.Observations.AggregationRule.Equals(object? obj) -> bool
+override Indelvi.Observations.AggregationRule.GetHashCode() -> int
+override Indelvi.Observations.AggregationRule.ToString() -> string!
+override Indelvi.Observations.AssessmentIssue.Equals(object? obj) -> bool
+override Indelvi.Observations.AssessmentIssue.GetHashCode() -> int
+override Indelvi.Observations.AssessmentIssue.ToString() -> string!
+override Indelvi.Observations.ExchangeScope.Equals(object? obj) -> bool
+override Indelvi.Observations.ExchangeScope.GetHashCode() -> int
+override Indelvi.Observations.ExchangeScope.ToString() -> string!
+static Indelvi.Observations.AggregationRule.Descriptive.get -> Indelvi.Observations.AggregationRule!
+static Indelvi.Observations.AggregationRule.DisjointDurations(string! protocolKey) -> Indelvi.Observations.AggregationRule!
+static Indelvi.Observations.AggregationRule.DisjointTrials(string! protocolKey) -> Indelvi.Observations.AggregationRule!
+static Indelvi.Observations.AggregationRule.operator !=(Indelvi.Observations.AggregationRule? left, Indelvi.Observations.AggregationRule? right) -> bool
+static Indelvi.Observations.AggregationRule.operator ==(Indelvi.Observations.AggregationRule? left, Indelvi.Observations.AggregationRule? right) -> bool
+static Indelvi.Observations.AssessmentIssue.operator !=(Indelvi.Observations.AssessmentIssue? left, Indelvi.Observations.AssessmentIssue? right) -> bool
+static Indelvi.Observations.AssessmentIssue.operator ==(Indelvi.Observations.AssessmentIssue? left, Indelvi.Observations.AssessmentIssue? right) -> bool
+static Indelvi.Observations.AssessmentRecording.RecordQuantity(Indelvi.Observations.RegisteredMeasure<Indelvi.Observations.Amount, decimal>! handle, Axiotypic.Values.Units.DecimalQuantity! input, System.DateTimeOffset observedAt, System.TimeProvider! clock) -> Indelvi.Observations.Observation<Indelvi.Observations.Amount>!
+static Indelvi.Observations.AssessmentRecording.RecordQuantity(Indelvi.Observations.RegisteredMeasure<Indelvi.Observations.Amount, decimal>! handle, Axiotypic.Values.Units.DecimalQuantity! input, System.TimeProvider! clock) -> Indelvi.Observations.Observation<Indelvi.Observations.Amount>!
+static Indelvi.Observations.AssessmentRecording.TryRecordQuantity(Indelvi.Observations.RegisteredMeasure<Indelvi.Observations.Amount, decimal>! handle, Axiotypic.Values.Units.DecimalQuantity! input, System.DateTimeOffset observedAt, System.TimeProvider! clock, out Indelvi.Observations.Observation<Indelvi.Observations.Amount>? result, out Indelvi.Observations.AssessmentIssue? issue) -> bool
+static Indelvi.Observations.AssessmentRecording.TryRecordQuantity(Indelvi.Observations.RegisteredMeasure<Indelvi.Observations.Amount, decimal>! handle, Axiotypic.Values.Units.DecimalQuantity! input, System.TimeProvider! clock, out Indelvi.Observations.Observation<Indelvi.Observations.Amount>? result, out Indelvi.Observations.AssessmentIssue? issue) -> bool
+static Indelvi.Observations.BindingManifest.Create(Indelvi.Observations.MeasureCatalog! catalog, string! sourceKey, int catalogRevision) -> Indelvi.Observations.BindingManifest!
+static Indelvi.Observations.ExchangeScope.operator !=(Indelvi.Observations.ExchangeScope? left, Indelvi.Observations.ExchangeScope? right) -> bool
+static Indelvi.Observations.ExchangeScope.operator ==(Indelvi.Observations.ExchangeScope? left, Indelvi.Observations.ExchangeScope? right) -> bool
+static Indelvi.Observations.MeasureBinding.AbsoluteCount(Indelvi.Observations.Measure<Indelvi.Observations.Count>! measure, Axiotypic.Measurements.DefinitionId id, string! procedureKey) -> Indelvi.Observations.MeasureBinding!
+static Indelvi.Observations.MeasureBinding.BehaviorFrequency(Indelvi.Observations.Measure<Indelvi.Observations.BehaviorFrequency>! measure, Axiotypic.Measurements.DefinitionId id, string! procedureKey) -> Indelvi.Observations.MeasureBinding!
+static Indelvi.Observations.MeasureBinding.BehaviorFrequency<TParam>(Indelvi.Observations.Measure<Indelvi.Observations.BehaviorFrequency, TParam>! measure, Axiotypic.Measurements.DefinitionId id, string! procedureKey, Indelvi.Observations.TargetCodec<TParam>! target) -> Indelvi.Observations.MeasureBinding!
+static Indelvi.Observations.MeasureBinding.Binary(Indelvi.Observations.Measure<Indelvi.Observations.Binary>! measure, Axiotypic.Measurements.DefinitionId id, string! procedureKey) -> Indelvi.Observations.MeasureBinding!
+static Indelvi.Observations.MeasureBinding.Binary<TParam>(Indelvi.Observations.Measure<Indelvi.Observations.Binary, TParam>! measure, Axiotypic.Measurements.DefinitionId id, string! procedureKey, Indelvi.Observations.TargetCodec<TParam>! target) -> Indelvi.Observations.MeasureBinding!
+static Indelvi.Observations.MeasureBinding.Completeness(Indelvi.Observations.Measure<Indelvi.Observations.Completeness>! measure, Axiotypic.Measurements.DefinitionId id, string! procedureKey) -> Indelvi.Observations.MeasureBinding!
+static Indelvi.Observations.MeasureBinding.Completeness<TParam>(Indelvi.Observations.Measure<Indelvi.Observations.Completeness, TParam>! measure, Axiotypic.Measurements.DefinitionId id, string! procedureKey, Indelvi.Observations.TargetCodec<TParam>! target) -> Indelvi.Observations.MeasureBinding!
+static Indelvi.Observations.MeasureBinding.Duration(Indelvi.Observations.Measure<Indelvi.Observations.Amount>! measure, Axiotypic.Measurements.DefinitionId id, string! procedureKey, decimal maximum) -> Indelvi.Observations.MeasureBinding!
+static Indelvi.Observations.MeasureBinding.Duration(Indelvi.Observations.Measure<Indelvi.Observations.Amount>! measure, Axiotypic.Measurements.VariableDefinition<decimal>! variable, string! procedureKey) -> Indelvi.Observations.MeasureBinding!
+static Indelvi.Observations.MeasureBinding.SpeechClarity(Indelvi.Observations.Measure<Indelvi.Observations.SpeechClarity>! measure, Axiotypic.Measurements.DefinitionId id, string! procedureKey) -> Indelvi.Observations.MeasureBinding!
+static Indelvi.Observations.MeasureBinding.SpeechClarity(Indelvi.Observations.Measure<Indelvi.Observations.SpeechClarity>! measure, Axiotypic.Measurements.VariableDefinition<byte>! variable, string! procedureKey) -> Indelvi.Observations.MeasureBinding!
+static Indelvi.Observations.MeasureBinding.SpeechClarity<TParam>(Indelvi.Observations.Measure<Indelvi.Observations.SpeechClarity, TParam>! measure, Axiotypic.Measurements.DefinitionId id, string! procedureKey, Indelvi.Observations.TargetCodec<TParam>! target) -> Indelvi.Observations.MeasureBinding!
+static Indelvi.Observations.MeasureBinding.SpeechClarity<TParam>(Indelvi.Observations.Measure<Indelvi.Observations.SpeechClarity, TParam>! measure, Axiotypic.Measurements.VariableDefinition<byte>! variable, string! procedureKey, Indelvi.Observations.TargetCodec<TParam>! target) -> Indelvi.Observations.MeasureBinding!
+static Indelvi.Observations.MeasureCatalog.Create(Indelvi.Observations.ObservationShapeRegistry! shapes, params Indelvi.Observations.MeasureBinding![]! bindings) -> Indelvi.Observations.MeasureCatalog!
+static Indelvi.Observations.ObservationExchange.Export<TValue, TParam, TStored>(Indelvi.Observations.RegisteredMeasure<TValue, TParam, TStored>! handle, Indelvi.Observations.ImportedObservation<Indelvi.Observations.Observation<TValue, TParam>!, TStored>! imported) -> Axiotypic.Observations.Observation<TStored>!
+static Indelvi.Observations.ObservationExchange.Export<TValue, TParam, TStored>(Indelvi.Observations.RegisteredMeasure<TValue, TParam, TStored>! handle, Indelvi.Observations.Observation<TValue, TParam>! local, Indelvi.Observations.ExchangeScope! scope) -> Axiotypic.Observations.Observation<TStored>!
+static Indelvi.Observations.ObservationExchange.Export<TValue, TStored>(Indelvi.Observations.RegisteredMeasure<TValue, TStored>! handle, Indelvi.Observations.ImportedObservation<Indelvi.Observations.Observation<TValue>!, TStored>! imported) -> Axiotypic.Observations.Observation<TStored>!
+static Indelvi.Observations.ObservationExchange.Export<TValue, TStored>(Indelvi.Observations.RegisteredMeasure<TValue, TStored>! handle, Indelvi.Observations.Observation<TValue>! local, Indelvi.Observations.ExchangeScope! scope) -> Axiotypic.Observations.Observation<TStored>!
+static Indelvi.Observations.ObservationExchange.ExportBatch<TValue, TParam, TStored>(Indelvi.Observations.RegisteredMeasure<TValue, TParam, TStored>! handle, System.Collections.Generic.IEnumerable<Indelvi.Observations.Observation<TValue, TParam>!>! rows, System.Func<int, Indelvi.Observations.ExchangeScope!>! scopeForRow) -> Axiotypic.Observations.ObservationBatch<TStored>!
+static Indelvi.Observations.ObservationExchange.ExportBatch<TValue, TStored>(Indelvi.Observations.RegisteredMeasure<TValue, TStored>! handle, System.Collections.Generic.IEnumerable<Indelvi.Observations.Observation<TValue>!>! rows, System.Func<int, Indelvi.Observations.ExchangeScope!>! scopeForRow) -> Axiotypic.Observations.ObservationBatch<TStored>!
+static Indelvi.Observations.ObservationExchange.Import<TValue, TParam, TStored>(Indelvi.Observations.RegisteredMeasure<TValue, TParam, TStored>! handle, Axiotypic.Observations.Observation<TStored>! shared, Indelvi.Observations.ExchangeScope! expected) -> Indelvi.Observations.ImportedObservation<Indelvi.Observations.Observation<TValue, TParam>!, TStored>!
+static Indelvi.Observations.ObservationExchange.Import<TValue, TStored>(Indelvi.Observations.RegisteredMeasure<TValue, TStored>! handle, Axiotypic.Observations.Observation<TStored>! shared, Indelvi.Observations.ExchangeScope! expected) -> Indelvi.Observations.ImportedObservation<Indelvi.Observations.Observation<TValue>!, TStored>!
+static Indelvi.Observations.ObservationExchange.ImportBatch<TValue, TParam, TStored>(Indelvi.Observations.RegisteredMeasure<TValue, TParam, TStored>! handle, Axiotypic.Observations.ObservationBatch<TStored>! batch, System.Func<int, Indelvi.Observations.ExchangeScope?>! scopeForRow) -> Indelvi.Observations.BatchImport<Indelvi.Observations.Observation<TValue, TParam>!, TStored>!
+static Indelvi.Observations.ObservationExchange.ImportBatch<TValue, TStored>(Indelvi.Observations.RegisteredMeasure<TValue, TStored>! handle, Axiotypic.Observations.ObservationBatch<TStored>! batch, System.Func<int, Indelvi.Observations.ExchangeScope?>! scopeForRow) -> Indelvi.Observations.BatchImport<Indelvi.Observations.Observation<TValue>!, TStored>!
+static Indelvi.Observations.ObservationExchange.ImportDataset(Indelvi.Observations.BindingManifest! manifest, Axiotypic.Observations.ObservationDataset! dataset, System.Func<int, int, Indelvi.Observations.ExchangeScope?>! scopeForRow) -> Indelvi.Observations.DatasetImport!
+static Indelvi.Observations.ObservationExchange.ImportDatasetAsync(Indelvi.Observations.BindingManifest! manifest, System.IO.Stream! manifestSource, int maxManifestBytes, int maxManifestDepth, System.IO.Stream! datasetSource, Axiotypic.Observations.ObservationDatasetLimits! limits, System.Func<int, int, Indelvi.Observations.ExchangeScope?>! scopeForRow, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Indelvi.Observations.DatasetImport!>!
+static Indelvi.Observations.ObservationExchange.TryExport<TValue, TParam, TStored>(Indelvi.Observations.RegisteredMeasure<TValue, TParam, TStored>! handle, Indelvi.Observations.Observation<TValue, TParam>! local, Indelvi.Observations.ExchangeScope! scope, out Axiotypic.Observations.Observation<TStored>? result, out Indelvi.Observations.AssessmentIssue? issue) -> bool
+static Indelvi.Observations.ObservationExchange.TryExport<TValue, TStored>(Indelvi.Observations.RegisteredMeasure<TValue, TStored>! handle, Indelvi.Observations.Observation<TValue>! local, Indelvi.Observations.ExchangeScope! scope, out Axiotypic.Observations.Observation<TStored>? result, out Indelvi.Observations.AssessmentIssue? issue) -> bool
+static Indelvi.Observations.ObservationExchange.TryImport<TValue, TParam, TStored>(Indelvi.Observations.RegisteredMeasure<TValue, TParam, TStored>! handle, Axiotypic.Observations.Observation<TStored>! shared, Indelvi.Observations.ExchangeScope! expected, out Indelvi.Observations.ImportedObservation<Indelvi.Observations.Observation<TValue, TParam>!, TStored>? result, out Indelvi.Observations.AssessmentIssue? issue) -> bool
+static Indelvi.Observations.ObservationExchange.TryImport<TValue, TStored>(Indelvi.Observations.RegisteredMeasure<TValue, TStored>! handle, Axiotypic.Observations.Observation<TStored>! shared, Indelvi.Observations.ExchangeScope! expected, out Indelvi.Observations.ImportedObservation<Indelvi.Observations.Observation<TValue>!, TStored>? result, out Indelvi.Observations.AssessmentIssue? issue) -> bool
+static Indelvi.Observations.ObservationMigration.Inspect(Indelvi.Observations.BindingManifest! manifest, int sourceCatalogRevision, System.Collections.Generic.IEnumerable<Indelvi.Observations.Measure!>! definitions, System.Collections.Generic.IReadOnlyDictionary<Indelvi.Observations.MeasureId, Indelvi.Observations.MeasureId>? durationMappings = null) -> Indelvi.Observations.MigrationPlan!
+static Indelvi.Observations.TargetCodec.Integer<TParam>(string! scheme, System.Func<ulong, TParam>! decode) -> Indelvi.Observations.TargetCodec<TParam>!
+static Indelvi.Observations.TargetCodec.Text<TParam>(string! scheme, System.Func<string!, TParam>! decode) -> Indelvi.Observations.TargetCodec<TParam>!

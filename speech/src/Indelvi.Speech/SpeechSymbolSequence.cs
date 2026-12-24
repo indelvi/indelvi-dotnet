@@ -331,6 +331,9 @@ public readonly struct SpeechSymbolSequence
         return obj is SpeechSymbolSequence other && Equals(other);
     }
 
+    // RS0026 keeps a call from matching two overloads if a later release adds an optional parameter to one of them.
+    // In each group below, the type of the required first parameter decides first.
+#pragma warning disable RS0026 // Do not add multiple public overloads with optional parameters
     /// <summary>
     /// Returns a value indicating whether this sequence is equal to the characters of
     /// <paramref name="value"/>, using the specified <paramref name="comparison"/>.
@@ -537,6 +540,7 @@ public readonly struct SpeechSymbolSequence
             }
         }
     }
+#pragma warning restore RS0026
 
     // A comparison of consonants and vowels ignores marks, such as stress, length and diacritics, on both sides. It
     // cannot ignore a character that is not IPA, because text with one matches nothing. When the start matches,

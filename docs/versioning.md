@@ -34,8 +34,9 @@ behave differently from its documentation. Examples include:
 - changing a stored or exchanged format so that existing data no longer reads or means something else. Compact JSON,
   the binding manifest, derived identifiers and repeatable hashes are all stored by applications.
 
-.NET package validation compares each package's public API with the last release, so an API break shows up in its
-pull request. The [release checks](measurement-plan.md#release-checks) describe the baselines.
+Each library [lists its public API](../README.md#public-api-lists), so every API change shows in its pull request.
+.NET package validation also compares each package with the last release and fails on an API break. The
+[release checks](measurement-plan.md#release-checks) describe the baselines.
 
 [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) record the size of each change. `feat`
 means a new feature, `fix` and `perf` mean a fix, and `!` after the type or a `BREAKING CHANGE:` footer means a
@@ -70,24 +71,29 @@ followed by one of two labels.
 
 ## Publish a release
 
-1. Open a pull request titled `chore: release <version>`. In it, set `IndelviVersion` in `eng/Version.props`. Run
-   the two checks that [CI does not make](measurement-plan.md#release-the-packages), then merge it into `main`.
+1. Open a pull request titled `chore: release <version>`. In it, set `IndelviVersion` in `eng/Version.props`, and
+   run `./observations/eng/Move-UnshippedApi.ps1` to move every published library's API changes to its
+   [shipped list](../README.md#public-api-lists). Merge it into `main`.
 2. Optionally, rehearse the release. In Actions, run **Publish** from `main`. The run makes every check, validates
    and stages every package and compares them with the feed, but pushes nothing.
 3. Tag the merge commit `v<version>` and push the tag:
 
    ```shell
-   git tag -a v0.3.0-preview.1 -m 0.3.0-preview.1
-   git push origin v0.3.0-preview.1
+   git tag -a v<version> -m <version>
+   git push origin v<version>
    ```
 
    Only an organization owner can push a `v*` tag, and the repository's rules stop everyone from moving or deleting
    one. Check the version and the commit before you push.
 
 4. Check the [Publish workflow](../.github/workflows/publish.yml). It checks that the tag is on `main`, matches
-   `eng/Version.props` and advances past every earlier release. It builds and tests the solution, then
-   [validates every package](measurement-plan.md#validate-the-packages) against its last release and runs the
-   standalone consumers. It pushes the packages to feedz.io in dependency order, checks each one on the feed and
+   `eng/Version.props`, advances past every earlier release and leaves no unshipped API changes. It runs the
+   [full checks](../.github/workflows/full.yml) on the tagged commit. They build and test the solution on Linux and
+   every family on Windows, [validate every package](measurement-plan.md#validate-the-packages) against its last
+   release, and run the standalone consumers and the F# guide's examples. They also run each night, so look at the
+   last run before you tag.
+
+   When everything passes, it pushes the packages to feedz.io in dependency order, checks each one on the feed and
    pushes their symbols. A verification job then restores every package anonymously from the feed and runs the
    consumers again. Last, it creates a GitHub release with generated notes, marked as a pre-release for a
    pre-release version. Every package's release notes link to that page.
@@ -105,12 +111,10 @@ the packages uses that environment.
 
 ### Recover from a failed release
 
-- Nothing is pushed until every check passes. If a run fails before the push, remove the tag and fix the problem.
-  Then tag the corrected commit, or release a new version. The tag cannot stay, because the package checks take the
-  last tag as the last release.
-- Only an organization owner can remove a tag. In the repository's settings, under Rules, disable the
-  **immutable tags** ruleset, delete the tag and enable the ruleset again. Do this only for a tag whose run pushed
-  nothing.
+- Nothing is pushed until every check passes. If a run fails before the push, fix the problem and release a new
+  version. The failed tag can stay. In the next release's pull request, add the failed version to `FailedReleases` in
+  the [consumer pins](../observations/test/PackageConsumers/Directory.Packages.props), so that the package checks do
+  not take it as the last release.
 - If the push fails partway, rerun the failed jobs on the same run. The rerun reuses the staged archives, skips each
   package that is already on the feed with the same contents and pushes the rest. A package on the feed with
   different contents stops the run before anything else is pushed.

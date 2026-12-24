@@ -94,8 +94,22 @@ function Get-BaselineCommit {
 # because those releases did not include every package. A family's name can start with v too.
 function Get-RepositoryRelease {
   param([string] $Version, [string[]] $Tags)
+  $failed = @(Get-FailedRelease)
   $releases = $Tags | Where-Object { $_ -cmatch '^v[0-9]' } | ForEach-Object { Get-TagVersion $_ }
-  return $releases | Where-Object { $_ -le [semver] $Version } | Sort-Object -Descending
+  return $releases | Where-Object { $_ -le [semver] $Version -and $failed -cnotcontains "$_" } |
+    Sort-Object -Descending
+}
+
+# The versions whose tag exists but whose packages never reached the feed. Their tags stay, because the repository's
+# rules stop anyone from deleting one, but nothing can be compared with them.
+function Get-FailedRelease {
+  param([xml] $Contract = (Get-Content "$PSScriptRoot/../test/PackageConsumers/Directory.Packages.props" -Raw))
+  $list = $Contract.SelectSingleNode('/Project/PropertyGroup/FailedReleases')
+  if (!$list) { return }
+  foreach ($version in $list.InnerText.Split(';', [StringSplitOptions] 'RemoveEmptyEntries, TrimEntries')) {
+    Assert-ReleaseVersion $version
+    $version
+  }
 }
 
 function Get-ReleasedPackageId {
@@ -135,7 +149,8 @@ function Assert-PackageBaseline {
       Assert-CanonicalVersion $baseline
       if ($expected -and $baseline -cne "$expected") {
         $order = [semver] $baseline -lt $expected ? 'older' : 'newer'
-        throw "The baseline of $id, $baseline, is $order than the release $expected. Set its BaselineVersion to $last."
+        throw ("The baseline of $id, $baseline, is $order than the release $expected. Set its BaselineVersion to " +
+               "$last. If the release of $last failed before it pushed a package, add it to FailedReleases instead.")
       }
     } elseif ($released -ccontains $id) {
       throw "$id has no baseline, but the release $expected includes it. Set its BaselineVersion to $last."
@@ -156,6 +171,62 @@ function Get-PackagePin {
     }
   }
   return $pins
+}
+
+# Each published library lists its public API in PublicAPI.Shipped.txt and PublicAPI.Unshipped.txt.
+function Get-ApiList {
+  param([string] $Path)
+  Get-Content -LiteralPath $Path | Where-Object { $_ -and $_ -cne '#nullable enable' }
+}
+
+# The libraries that a release publishes and whose unshipped list is not empty. A library that is not ready to ship
+# sets IsPackable to false, and can draft its API in its unshipped list.
+function Get-UnshippedLibrary {
+  param([string] $Root = "$PSScriptRoot/../..")
+  $files = @(Get-Item "$Root/*/src/*/PublicAPI.Unshipped.txt")
+  if (!$files) { throw 'No library has public API lists.' }
+  foreach ($file in $files) {
+    if (!(Get-ApiList $file.FullName)) { continue }
+    $project = "$($file.DirectoryName)/$($file.Directory.Name).csproj"
+    $packable = dotnet msbuild $project -getProperty:IsPackable
+    if ($LASTEXITCODE) { throw "Cannot evaluate $project." }
+    if ($packable -eq 'true') { $file.Directory }
+  }
+}
+
+function Assert-ApiShipped {
+  param([string] $Root = "$PSScriptRoot/../..")
+  $libraries = @(Get-UnshippedLibrary $Root)
+  if ($libraries) {
+    throw "Run ./observations/eng/Move-UnshippedApi.ps1 to ship the API changes in $($libraries.Name -join ', ')."
+  }
+}
+
+# Record a library's unshipped changes as shipped, in the order that the analyzer's own code fix uses.
+function Move-ApiList {
+  param([string] $Directory)
+  $unshipped = Join-Path $Directory 'PublicAPI.Unshipped.txt'
+  $shipped = Join-Path $Directory 'PublicAPI.Shipped.txt'
+  $removed = '*REMOVED*'
+  $changes = @(Get-ApiList $unshipped)
+  $current = [string[]] @(Get-ApiList $shipped)
+  $apis = [System.Collections.Generic.HashSet[string]]::new($current, [StringComparer]::Ordinal)
+  foreach ($change in $changes) {
+    if (!$change.StartsWith($removed, [StringComparison]::Ordinal)) {
+      $null = $apis.Add($change)
+    } elseif (!$apis.Remove($change.Substring($removed.Length))) {
+      throw "$unshipped removes an API that $shipped does not list: $change"
+    }
+  }
+  $order = [string[]] @($apis)
+  [Array]::Sort($order, [Comparison[string]] {
+      param($left, $right)
+      $result = [string]::Compare($left, $right, [StringComparison]::OrdinalIgnoreCase)
+      return $result ? $result : [string]::CompareOrdinal($left, $right)
+    })
+  Set-Content -LiteralPath $shipped -Value (@('#nullable enable') + $order)
+  Set-Content -LiteralPath $unshipped -Value '#nullable enable'
+  return $changes.Count
 }
 
 function Get-ReleasePackage {

@@ -3,8 +3,8 @@ name: Publish
 # Publishes every package to Indelvi's feed on feedz.io when a release tag, v<version>, is pushed. The tag must be
 # on main and match eng/Version.props, as docs/versioning.md describes. Only the publish job can push, because the
 # release environment holds the feed's API key and accepts only v* tags. Only the release job can write to the
-# repository. A manual run from main rehearses the release: it checks the version, builds, tests, packs and
-# validates every package, and compares the packages with the feed, but pushes nothing.
+# repository. Nothing is pushed until the full checks pass on the tagged commit. A manual run from main rehearses the
+# release: it makes the same checks, stages every package and compares the packages with the feed, but pushes nothing.
 
 on:
   push:
@@ -32,7 +32,7 @@ jobs:
   version:
     name: Check the version
     if: github.repository == 'indelvi/indelvi-dotnet' && !github.event.deleted
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     outputs:
       version: ${{ steps.version.outputs.version }}
     steps:
@@ -41,6 +41,11 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
+
+      # The release rules ask MSBuild which libraries a release publishes.
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
 
       - name: Test the release rules
         run: ./observations/eng/Test-PackageChecks.ps1
@@ -52,29 +57,16 @@ jobs:
           TAG: ${{ github.event_name == 'push' && github.ref_name || '' }}
         run: ./observations/eng/Read-ReleaseVersion.ps1 -Tag $env:TAG
 
-  build:
+  # The solution on Linux, every family on Windows, the package checks and the guide's examples.
+  full:
+    name: Full checks
     needs: version
-    uses: ./.github/workflows/build.yml
-    with:
-      solution: Indelvi.slnx
-
-  family:
-    needs: version
-    strategy:
-      matrix:
-        solution:
-          - observations/observations.slnf
-          - speech/speech.slnf
-          - language/language.slnf
-    uses: ./.github/workflows/build.yml
-    with:
-      solution: ${{ matrix.solution }}
-      windows: true
+    uses: ./.github/workflows/full.yml
 
   prepare:
     name: Validate, stage and compare with the feed
     needs: version
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     outputs:
       artifact: ${{ steps.upload.outputs.artifact-id }}
       digest: ${{ steps.bundle.outputs.digest }}
@@ -114,10 +106,10 @@ jobs:
   publish:
     name: Push to feedz.io
     if: github.event_name == 'push'
-    needs: [version, build, family, prepare]
+    needs: [version, full, prepare]
     permissions:
       contents: read
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     environment: release
     env:
       VERSION: ${{ needs.version.outputs.version }}
@@ -136,6 +128,7 @@ jobs:
           artifact-ids: ${{ needs.prepare.outputs.artifact }}
           path: artifacts/release
           merge-multiple: true
+          digest-mismatch: error
 
       # The tag could have moved while the other jobs ran.
       - name: Check the tag again
@@ -155,7 +148,7 @@ jobs:
   verify:
     name: Restore from the feed and run the consumers
     needs: [version, prepare, publish]
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     env:
       VERSION: ${{ needs.version.outputs.version }}
     steps:
@@ -173,6 +166,7 @@ jobs:
           artifact-ids: ${{ needs.prepare.outputs.artifact }}
           path: artifacts/release
           merge-multiple: true
+          digest-mismatch: error
 
       - name: Restore anonymously, compare with the artifact and run every consumer
         env:
@@ -182,7 +176,7 @@ jobs:
   release:
     name: Create the GitHub release
     needs: [version, publish, verify]
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     permissions:
       contents: write
     steps:

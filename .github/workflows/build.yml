@@ -1,7 +1,7 @@
 name: Build
 
-# Restores, builds and tests a solution or solution filter. ci.yml calls it for the whole repository;
-# a family's own workflow calls it for the family's solution filter.
+# Restores, builds and tests a solution or solution filter. ci.yml calls it for the whole repository,
+# a family's own workflow calls it for the family's solution filter, and full.yml calls it for both.
 
 on:
   workflow_call:
@@ -21,7 +21,7 @@ permissions:
 jobs:
   build:
     name: ${{ inputs.solution }} on ${{ inputs.windows && 'Windows' || 'Linux' }}
-    runs-on: ${{ inputs.windows && 'windows-latest' || 'ubuntu-latest' }}
+    runs-on: ${{ inputs.windows && 'windows-2025-vs2026' || 'ubuntu-26.04' }}
     defaults:
       run:
         shell: bash
