@@ -1,0 +1,628 @@
+#nullable enable
+const Indelvi.Speech.SpeechTranscription.LeftBrace = '{' -> char
+const Indelvi.Speech.SpeechTranscription.LeftDoubleParenthesis = '⸨' -> char
+const Indelvi.Speech.SpeechTranscription.LeftParenthesis = '(' -> char
+const Indelvi.Speech.SpeechTranscription.LeftSquareBracket = '[' -> char
+const Indelvi.Speech.SpeechTranscription.RightBrace = '}' -> char
+const Indelvi.Speech.SpeechTranscription.RightDoubleParenthesis = '⸩' -> char
+const Indelvi.Speech.SpeechTranscription.RightParenthesis = ')' -> char
+const Indelvi.Speech.SpeechTranscription.RightSquareBracket = ']' -> char
+const Indelvi.Speech.SpeechTranscription.Slash = '/' -> char
+Indelvi.Speech.Phoneme
+Indelvi.Speech.Phoneme.Abstraction.get -> Indelvi.Speech.SpeechSound
+Indelvi.Speech.Phoneme.Abstraction.init -> void
+Indelvi.Speech.Phoneme.Allophones.get -> Axiotypic.Collections.Generic.ReadOnlyValueSet<Indelvi.Speech.SpeechSound>!
+Indelvi.Speech.Phoneme.Allophones.init -> void
+Indelvi.Speech.Phoneme.Equals(Indelvi.Speech.Phoneme? other) -> bool
+Indelvi.Speech.Phoneme.GetRepeatableHashCode() -> ulong
+Indelvi.Speech.Phoneme.IsConsonant.get -> bool
+Indelvi.Speech.Phoneme.IsMatch(Indelvi.Speech.SpeechSound sound) -> bool
+Indelvi.Speech.Phoneme.IsVowel.get -> bool
+Indelvi.Speech.Phoneme.Language.get -> Axiotypic.Globalization.LanguageCode2
+Indelvi.Speech.Phoneme.Language.init -> void
+Indelvi.Speech.Phoneme.Phoneme() -> void
+Indelvi.Speech.Phoneme.ToTranscription() -> Indelvi.Speech.SpeechTranscription
+Indelvi.Speech.Phonemes
+Indelvi.Speech.Phonemes.English
+Indelvi.Speech.Serialization.JsonStringSpeechSoundConverter
+Indelvi.Speech.Serialization.JsonStringSpeechSoundConverter.JsonStringSpeechSoundConverter() -> void
+Indelvi.Speech.Serialization.JsonStringSpeechSymbolConverter
+Indelvi.Speech.Serialization.JsonStringSpeechSymbolConverter.JsonStringSpeechSymbolConverter() -> void
+Indelvi.Speech.Serialization.JsonStringSpeechSymbolSequenceConverter
+Indelvi.Speech.Serialization.JsonStringSpeechSymbolSequenceConverter.JsonStringSpeechSymbolSequenceConverter() -> void
+Indelvi.Speech.Serialization.JsonStringSpeechTranscriptionConverter
+Indelvi.Speech.Serialization.JsonStringSpeechTranscriptionConverter.JsonStringSpeechTranscriptionConverter() -> void
+Indelvi.Speech.SpeechSound
+Indelvi.Speech.SpeechSound.AsCharSpan() -> System.ReadOnlySpan<char>
+Indelvi.Speech.SpeechSound.Equals(Indelvi.Speech.SpeechSound other) -> bool
+Indelvi.Speech.SpeechSound.GetEnumerator() -> Indelvi.Speech.SpeechSymbolSequence.Enumerator
+Indelvi.Speech.SpeechSound.GetRepeatableHashCode() -> ulong
+Indelvi.Speech.SpeechSound.IsEmpty.get -> bool
+Indelvi.Speech.SpeechSound.Length.get -> int
+Indelvi.Speech.SpeechSound.SpeechSound() -> void
+Indelvi.Speech.SpeechSound.SpeechSound(Indelvi.Speech.SpeechSymbolSequence value) -> void
+Indelvi.Speech.SpeechSound.this[int index].get -> Indelvi.Speech.SpeechSymbol
+Indelvi.Speech.SpeechSound.ToString(string? format, System.IFormatProvider? formatProvider) -> string!
+Indelvi.Speech.SpeechSound.ToStringInvariant() -> string!
+Indelvi.Speech.SpeechSound.TryFormat(System.Span<byte> utf8Destination, out int bytesWritten, System.ReadOnlySpan<char> format, System.IFormatProvider? provider) -> bool
+Indelvi.Speech.SpeechSound.TryFormat(System.Span<char> destination, out int charsWritten, System.ReadOnlySpan<char> format, System.IFormatProvider? provider) -> bool
+Indelvi.Speech.SpeechSoundType
+Indelvi.Speech.SpeechSoundType.Consonant = 0 -> Indelvi.Speech.SpeechSoundType
+Indelvi.Speech.SpeechSoundType.Vowel = 1 -> Indelvi.Speech.SpeechSoundType
+Indelvi.Speech.SpeechSymbol
+Indelvi.Speech.SpeechSymbol.CompareTo(Indelvi.Speech.SpeechSymbol other) -> int
+Indelvi.Speech.SpeechSymbol.Equals(char c, Indelvi.Speech.SpeechSymbolComparison comparison = Indelvi.Speech.SpeechSymbolComparison.Exact) -> bool
+Indelvi.Speech.SpeechSymbol.Equals(Indelvi.Speech.SpeechSymbol other) -> bool
+Indelvi.Speech.SpeechSymbol.GetRepeatableHashCode() -> ulong
+Indelvi.Speech.SpeechSymbol.SpeechSymbol() -> void
+Indelvi.Speech.SpeechSymbol.SpeechSymbol(char value) -> void
+Indelvi.Speech.SpeechSymbol.ToString(string? format, System.IFormatProvider? formatProvider) -> string!
+Indelvi.Speech.SpeechSymbol.ToStringInvariant() -> string!
+Indelvi.Speech.SpeechSymbol.ToStringInvariant(string? format) -> string!
+Indelvi.Speech.SpeechSymbol.TryFormat(System.Span<byte> utf8Destination, out int bytesWritten, System.ReadOnlySpan<char> format, System.IFormatProvider? provider) -> bool
+Indelvi.Speech.SpeechSymbol.TryFormat(System.Span<char> destination, out int charsWritten) -> bool
+Indelvi.Speech.SpeechSymbol.TryFormat(System.Span<char> destination, out int charsWritten, System.ReadOnlySpan<char> format, System.IFormatProvider? provider) -> bool
+Indelvi.Speech.SpeechSymbol.TryFormatInvariant(System.Span<char> destination, out int charsWritten) -> bool
+Indelvi.Speech.SpeechSymbol.TryFormatInvariant(System.Span<char> destination, out int charsWritten, System.ReadOnlySpan<char> format) -> bool
+Indelvi.Speech.SpeechSymbol.TryFormatInvariant(System.Span<char> destination, out int charsWritten, System.Span<char> format) -> bool
+Indelvi.Speech.SpeechSymbol.Value.get -> char
+Indelvi.Speech.SpeechSymbolComparison
+Indelvi.Speech.SpeechSymbolComparison.Exact = 0 -> Indelvi.Speech.SpeechSymbolComparison
+Indelvi.Speech.SpeechSymbolComparison.Permissive = 1 -> Indelvi.Speech.SpeechSymbolComparison
+Indelvi.Speech.SpeechSymbolSequence
+Indelvi.Speech.SpeechSymbolSequence.AsCharSpan() -> System.ReadOnlySpan<char>
+Indelvi.Speech.SpeechSymbolSequence.AsMemory() -> System.ReadOnlyMemory<Indelvi.Speech.SpeechSymbol>
+Indelvi.Speech.SpeechSymbolSequence.AsSpan() -> System.ReadOnlySpan<Indelvi.Speech.SpeechSymbol>
+Indelvi.Speech.SpeechSymbolSequence.Contains(Indelvi.Speech.SpeechSymbol value) -> bool
+Indelvi.Speech.SpeechSymbolSequence.Contains(Indelvi.Speech.SpeechSymbolSequence symbols, Indelvi.Speech.SpeechSymbolSequenceComparison comparison = Indelvi.Speech.SpeechSymbolSequenceComparison.Exact) -> bool
+Indelvi.Speech.SpeechSymbolSequence.Contains(System.ReadOnlySpan<char> chars, Indelvi.Speech.SpeechSymbolSequenceComparison comparison = Indelvi.Speech.SpeechSymbolSequenceComparison.Exact) -> bool
+Indelvi.Speech.SpeechSymbolSequence.Enumerator
+Indelvi.Speech.SpeechSymbolSequence.Enumerator.Current.get -> Indelvi.Speech.SpeechSymbol
+Indelvi.Speech.SpeechSymbolSequence.Enumerator.Enumerator() -> void
+Indelvi.Speech.SpeechSymbolSequence.Enumerator.MoveNext() -> bool
+Indelvi.Speech.SpeechSymbolSequence.Equals(Axiotypic.CharSequence chars, Indelvi.Speech.SpeechSymbolSequenceComparison comparison = Indelvi.Speech.SpeechSymbolSequenceComparison.Exact) -> bool
+Indelvi.Speech.SpeechSymbolSequence.Equals(Indelvi.Speech.SpeechSymbolSequence other) -> bool
+Indelvi.Speech.SpeechSymbolSequence.Equals(string! value, Indelvi.Speech.SpeechSymbolSequenceComparison comparison = Indelvi.Speech.SpeechSymbolSequenceComparison.Exact) -> bool
+Indelvi.Speech.SpeechSymbolSequence.Equals(System.ReadOnlyMemory<Indelvi.Speech.SpeechSymbol> other) -> bool
+Indelvi.Speech.SpeechSymbolSequence.Equals(System.ReadOnlySpan<char> chars, Indelvi.Speech.SpeechSymbolSequenceComparison comparison = Indelvi.Speech.SpeechSymbolSequenceComparison.Exact) -> bool
+Indelvi.Speech.SpeechSymbolSequence.Equals(System.ReadOnlySpan<Indelvi.Speech.SpeechSymbol> other) -> bool
+Indelvi.Speech.SpeechSymbolSequence.GetCharCount(string? format, System.IFormatProvider? formatProvider) -> int
+Indelvi.Speech.SpeechSymbolSequence.GetCharCount(System.ReadOnlySpan<char> format, System.IFormatProvider? provider) -> int
+Indelvi.Speech.SpeechSymbolSequence.GetEnumerator() -> Indelvi.Speech.SpeechSymbolSequence.Enumerator
+Indelvi.Speech.SpeechSymbolSequence.GetInitialSound(bool includeInitialStressMarkers = false) -> Indelvi.Speech.SpeechSound
+Indelvi.Speech.SpeechSymbolSequence.GetRepeatableHashCode() -> ulong
+Indelvi.Speech.SpeechSymbolSequence.IndexOf(Indelvi.Speech.SpeechSymbol c) -> int
+Indelvi.Speech.SpeechSymbolSequence.IndexOf(Indelvi.Speech.SpeechSymbolSequence symbols, Indelvi.Speech.SpeechSymbolSequenceComparison comparison = Indelvi.Speech.SpeechSymbolSequenceComparison.Exact) -> int
+Indelvi.Speech.SpeechSymbolSequence.IndexOf(System.ReadOnlySpan<char> chars, Indelvi.Speech.SpeechSymbolSequenceComparison comparison = Indelvi.Speech.SpeechSymbolSequenceComparison.Exact) -> int
+Indelvi.Speech.SpeechSymbolSequence.IsEmpty.get -> bool
+Indelvi.Speech.SpeechSymbolSequence.LastIndexOf(Indelvi.Speech.SpeechSymbol c) -> int
+Indelvi.Speech.SpeechSymbolSequence.Length.get -> int
+Indelvi.Speech.SpeechSymbolSequence.Slice(int start, int length) -> Indelvi.Speech.SpeechSymbolSequence
+Indelvi.Speech.SpeechSymbolSequence.SpeechSymbolSequence() -> void
+Indelvi.Speech.SpeechSymbolSequence.SpeechSymbolSequence(System.Collections.Generic.IEnumerable<Indelvi.Speech.SpeechSymbol>! value) -> void
+Indelvi.Speech.SpeechSymbolSequence.SpeechSymbolSequence(System.ReadOnlyMemory<Indelvi.Speech.SpeechSymbol> value) -> void
+Indelvi.Speech.SpeechSymbolSequence.SpeechSymbolSequence(System.ReadOnlySpan<Indelvi.Speech.SpeechSymbol> value) -> void
+Indelvi.Speech.SpeechSymbolSequence.StartsWith(Indelvi.Speech.SpeechSymbol value) -> bool
+Indelvi.Speech.SpeechSymbolSequence.StartsWith(Indelvi.Speech.SpeechSymbolSequence chars, Indelvi.Speech.SpeechSymbolSequenceComparison comparison = Indelvi.Speech.SpeechSymbolSequenceComparison.Exact) -> bool
+Indelvi.Speech.SpeechSymbolSequence.StartsWith(System.ReadOnlySpan<char> chars, Indelvi.Speech.SpeechSymbolSequenceComparison comparison = Indelvi.Speech.SpeechSymbolSequenceComparison.Exact) -> bool
+Indelvi.Speech.SpeechSymbolSequence.this[int i].get -> Indelvi.Speech.SpeechSymbol
+Indelvi.Speech.SpeechSymbolSequence.ToString(string? format, System.IFormatProvider? formatProvider) -> string!
+Indelvi.Speech.SpeechSymbolSequence.TryFormat(System.Span<byte> utf8Destination, out int bytesWritten, System.ReadOnlySpan<char> format, System.IFormatProvider? provider) -> bool
+Indelvi.Speech.SpeechSymbolSequence.TryFormat(System.Span<char> destination, out int charsWritten, System.ReadOnlySpan<char> format, System.IFormatProvider? provider) -> bool
+Indelvi.Speech.SpeechSymbolSequenceComparison
+Indelvi.Speech.SpeechSymbolSequenceComparison.ConsonantsAndVowels = 1 -> Indelvi.Speech.SpeechSymbolSequenceComparison
+Indelvi.Speech.SpeechSymbolSequenceComparison.Exact = 0 -> Indelvi.Speech.SpeechSymbolSequenceComparison
+Indelvi.Speech.SpeechTranscription
+Indelvi.Speech.SpeechTranscription.Equals(Indelvi.Speech.SpeechTranscription other) -> bool
+Indelvi.Speech.SpeechTranscription.Notation.get -> Indelvi.Speech.TranscriptionNotation
+Indelvi.Speech.SpeechTranscription.SpeechTranscription() -> void
+Indelvi.Speech.SpeechTranscription.SpeechTranscription(Indelvi.Speech.SpeechSymbol transcription, Indelvi.Speech.TranscriptionNotation notation) -> void
+Indelvi.Speech.SpeechTranscription.SpeechTranscription(Indelvi.Speech.SpeechSymbolSequence transcription, Indelvi.Speech.TranscriptionNotation notation) -> void
+Indelvi.Speech.SpeechTranscription.Symbols.get -> Indelvi.Speech.SpeechSymbolSequence
+Indelvi.Speech.SpeechTranscription.ToString(string? format, System.IFormatProvider? formatProvider) -> string!
+Indelvi.Speech.SpeechTranscription.TryFormat(System.Span<char> destination, out int charsWritten, System.ReadOnlySpan<char> format, System.IFormatProvider? provider) -> bool
+Indelvi.Speech.TranscriptionNotation
+Indelvi.Speech.TranscriptionNotation.IndistinguishableOrSilentArticulation = 4 -> Indelvi.Speech.TranscriptionNotation
+Indelvi.Speech.TranscriptionNotation.ObscuredSpeechOrObscuringNoise = 5 -> Indelvi.Speech.TranscriptionNotation
+Indelvi.Speech.TranscriptionNotation.Phonemic = 2 -> Indelvi.Speech.TranscriptionNotation
+Indelvi.Speech.TranscriptionNotation.Phonetic = 1 -> Indelvi.Speech.TranscriptionNotation
+Indelvi.Speech.TranscriptionNotation.Prosodic = 3 -> Indelvi.Speech.TranscriptionNotation
+Indelvi.Speech.TranscriptionNotation.Undefined = 0 -> Indelvi.Speech.TranscriptionNotation
+override Indelvi.Speech.Phoneme.Equals(object? obj) -> bool
+override Indelvi.Speech.Phoneme.GetHashCode() -> int
+override Indelvi.Speech.Phoneme.ToString() -> string!
+override Indelvi.Speech.Serialization.JsonStringSpeechSoundConverter.GetMaxCharCountToWrite(Indelvi.Speech.SpeechSound value) -> int
+override Indelvi.Speech.Serialization.JsonStringSpeechSoundConverter.MaxCharCountToRead.get -> int
+override Indelvi.Speech.Serialization.JsonStringSpeechSymbolConverter.GetMaxCharCountToWrite(Indelvi.Speech.SpeechSymbol value) -> int
+override Indelvi.Speech.Serialization.JsonStringSpeechSymbolConverter.MaxCharCountToRead.get -> int
+override Indelvi.Speech.Serialization.JsonStringSpeechSymbolSequenceConverter.GetMaxCharCountToWrite(Indelvi.Speech.SpeechSymbolSequence value) -> int
+override Indelvi.Speech.Serialization.JsonStringSpeechSymbolSequenceConverter.MaxCharCountToRead.get -> int
+override Indelvi.Speech.Serialization.JsonStringSpeechSymbolSequenceConverter.TryParse(System.ReadOnlySpan<char> data, out Indelvi.Speech.SpeechSymbolSequence value) -> bool
+override Indelvi.Speech.Serialization.JsonStringSpeechSymbolSequenceConverter.Write(System.Text.Json.Utf8JsonWriter! writer, Indelvi.Speech.SpeechSymbolSequence value, System.Text.Json.JsonSerializerOptions! options) -> void
+override Indelvi.Speech.Serialization.JsonStringSpeechTranscriptionConverter.GetMaxCharCountToWrite(Indelvi.Speech.SpeechTranscription value) -> int
+override Indelvi.Speech.Serialization.JsonStringSpeechTranscriptionConverter.MaxCharCountToRead.get -> int
+override Indelvi.Speech.Serialization.JsonStringSpeechTranscriptionConverter.TryParse(System.ReadOnlySpan<char> data, out Indelvi.Speech.SpeechTranscription value) -> bool
+override Indelvi.Speech.Serialization.JsonStringSpeechTranscriptionConverter.Write(System.Text.Json.Utf8JsonWriter! writer, Indelvi.Speech.SpeechTranscription value, System.Text.Json.JsonSerializerOptions! options) -> void
+override Indelvi.Speech.SpeechSound.Equals(object? obj) -> bool
+override Indelvi.Speech.SpeechSound.GetHashCode() -> int
+override Indelvi.Speech.SpeechSound.ToString() -> string!
+override Indelvi.Speech.SpeechSymbol.Equals(object? obj) -> bool
+override Indelvi.Speech.SpeechSymbol.GetHashCode() -> int
+override Indelvi.Speech.SpeechSymbol.ToString() -> string!
+override Indelvi.Speech.SpeechSymbolSequence.Equals(object? obj) -> bool
+override Indelvi.Speech.SpeechSymbolSequence.GetHashCode() -> int
+override Indelvi.Speech.SpeechSymbolSequence.ToString() -> string!
+override Indelvi.Speech.SpeechTranscription.GetHashCode() -> int
+override Indelvi.Speech.SpeechTranscription.ToString() -> string!
+static Indelvi.Speech.Phoneme.Equals(Indelvi.Speech.Phoneme? left, Indelvi.Speech.Phoneme? right) -> bool
+static Indelvi.Speech.Phoneme.operator !=(Indelvi.Speech.Phoneme? left, Indelvi.Speech.Phoneme? right) -> bool
+static Indelvi.Speech.Phoneme.operator ==(Indelvi.Speech.Phoneme? left, Indelvi.Speech.Phoneme? right) -> bool
+static Indelvi.Speech.Phonemes.English.All.get -> System.Collections.Generic.IReadOnlySet<Indelvi.Speech.Phoneme!>!
+static Indelvi.Speech.Phonemes.English.Consonants.get -> System.Collections.Generic.IReadOnlySet<Indelvi.Speech.Phoneme!>!
+static Indelvi.Speech.Phonemes.English.Vowels.get -> System.Collections.Generic.IReadOnlySet<Indelvi.Speech.Phoneme!>!
+static Indelvi.Speech.SpeechSound.Alveolars.get -> System.Collections.Generic.IReadOnlySet<Indelvi.Speech.SpeechSound>!
+static Indelvi.Speech.SpeechSound.Bilabials.get -> System.Collections.Generic.IReadOnlySet<Indelvi.Speech.SpeechSound>!
+static Indelvi.Speech.SpeechSound.CloseMidVowels.get -> System.Collections.Generic.IReadOnlySet<Indelvi.Speech.SpeechSound>!
+static Indelvi.Speech.SpeechSound.CloseVowels.get -> System.Collections.Generic.IReadOnlySet<Indelvi.Speech.SpeechSound>!
+static Indelvi.Speech.SpeechSound.Coarticulated.get -> System.Collections.Generic.IReadOnlySet<Indelvi.Speech.SpeechSound>!
+static Indelvi.Speech.SpeechSound.Consonants.get -> System.Collections.Generic.IReadOnlySet<Indelvi.Speech.SpeechSound>!
+static Indelvi.Speech.SpeechSound.Dentals.get -> System.Collections.Generic.IReadOnlySet<Indelvi.Speech.SpeechSound>!
+static Indelvi.Speech.SpeechSound.Diphthongs.get -> System.Collections.Generic.IReadOnlySet<Indelvi.Speech.SpeechSound>!
+static Indelvi.Speech.SpeechSound.Glottals.get -> System.Collections.Generic.IReadOnlySet<Indelvi.Speech.SpeechSound>!
+static Indelvi.Speech.SpeechSound.implicit operator Indelvi.Speech.SpeechSound(Indelvi.Speech.SpeechSymbol value) -> Indelvi.Speech.SpeechSound
+static Indelvi.Speech.SpeechSound.implicit operator Indelvi.Speech.SpeechSymbolSequence(Indelvi.Speech.SpeechSound value) -> Indelvi.Speech.SpeechSymbolSequence
+static Indelvi.Speech.SpeechSound.IsConsonant(Indelvi.Speech.SpeechSound sound) -> bool
+static Indelvi.Speech.SpeechSound.IsConsonant(string! sound) -> bool
+static Indelvi.Speech.SpeechSound.IsValidValue(Indelvi.Speech.SpeechSymbolSequence value) -> bool
+static Indelvi.Speech.SpeechSound.IsVowel(Indelvi.Speech.SpeechSound sound) -> bool
+static Indelvi.Speech.SpeechSound.IsVowel(string! sound) -> bool
+static Indelvi.Speech.SpeechSound.Labiodentals.get -> System.Collections.Generic.IReadOnlySet<Indelvi.Speech.SpeechSound>!
+static Indelvi.Speech.SpeechSound.MaxLength.get -> int
+static Indelvi.Speech.SpeechSound.MidVowels.get -> System.Collections.Generic.IReadOnlySet<Indelvi.Speech.SpeechSound>!
+static Indelvi.Speech.SpeechSound.NearCloseVowels.get -> System.Collections.Generic.IReadOnlySet<Indelvi.Speech.SpeechSound>!
+static Indelvi.Speech.SpeechSound.NearOpenVowels.get -> System.Collections.Generic.IReadOnlySet<Indelvi.Speech.SpeechSound>!
+static Indelvi.Speech.SpeechSound.OpenMidVowels.get -> System.Collections.Generic.IReadOnlySet<Indelvi.Speech.SpeechSound>!
+static Indelvi.Speech.SpeechSound.OpenVowels.get -> System.Collections.Generic.IReadOnlySet<Indelvi.Speech.SpeechSound>!
+static Indelvi.Speech.SpeechSound.operator !=(Indelvi.Speech.SpeechSound left, Indelvi.Speech.SpeechSound right) -> bool
+static Indelvi.Speech.SpeechSound.operator ==(Indelvi.Speech.SpeechSound left, Indelvi.Speech.SpeechSound right) -> bool
+static Indelvi.Speech.SpeechSound.Palatals.get -> System.Collections.Generic.IReadOnlySet<Indelvi.Speech.SpeechSound>!
+static Indelvi.Speech.SpeechSound.Parse(string! s, System.IFormatProvider? provider) -> Indelvi.Speech.SpeechSound
+static Indelvi.Speech.SpeechSound.Parse(System.ReadOnlySpan<char> s, System.IFormatProvider? provider) -> Indelvi.Speech.SpeechSound
+static Indelvi.Speech.SpeechSound.ParseInvariant(string! s) -> Indelvi.Speech.SpeechSound
+static Indelvi.Speech.SpeechSound.Pharyngeals.get -> System.Collections.Generic.IReadOnlySet<Indelvi.Speech.SpeechSound>!
+static Indelvi.Speech.SpeechSound.PostAlveolars.get -> System.Collections.Generic.IReadOnlySet<Indelvi.Speech.SpeechSound>!
+static Indelvi.Speech.SpeechSound.TryParse(string? s, System.IFormatProvider? provider, out Indelvi.Speech.SpeechSound result) -> bool
+static Indelvi.Speech.SpeechSound.TryParse(System.ReadOnlySpan<char> s, System.IFormatProvider? provider, out Indelvi.Speech.SpeechSound result) -> bool
+static Indelvi.Speech.SpeechSound.Uvulars.get -> System.Collections.Generic.IReadOnlySet<Indelvi.Speech.SpeechSound>!
+static Indelvi.Speech.SpeechSound.Velars.get -> System.Collections.Generic.IReadOnlySet<Indelvi.Speech.SpeechSound>!
+static Indelvi.Speech.SpeechSound.Vowels.get -> System.Collections.Generic.IReadOnlySet<Indelvi.Speech.SpeechSound>!
+static Indelvi.Speech.SpeechSymbol.AllConsonantOrVowel(System.ReadOnlySpan<char> chars) -> bool
+static Indelvi.Speech.SpeechSymbol.AllConsonantOrVowel(System.ReadOnlySpan<Indelvi.Speech.SpeechSymbol> chars) -> bool
+static Indelvi.Speech.SpeechSymbol.AllStrictIpa(System.ReadOnlySpan<char> chars) -> bool
+static Indelvi.Speech.SpeechSymbol.AllValidIpa(System.ReadOnlySpan<char> chars) -> bool
+static Indelvi.Speech.SpeechSymbol.AlveolarConsonants.get -> System.Collections.Generic.IReadOnlySet<uint>!
+static Indelvi.Speech.SpeechSymbol.BackVowels.get -> System.Collections.Generic.IReadOnlySet<uint>!
+static Indelvi.Speech.SpeechSymbol.BilabialConsonants.get -> System.Collections.Generic.IReadOnlySet<uint>!
+static Indelvi.Speech.SpeechSymbol.CentralVowels.get -> System.Collections.Generic.IReadOnlySet<uint>!
+static Indelvi.Speech.SpeechSymbol.ClicksConsonants.get -> System.Collections.Generic.IReadOnlySet<uint>!
+static Indelvi.Speech.SpeechSymbol.Consonants.get -> System.Collections.Generic.IReadOnlySet<uint>!
+static Indelvi.Speech.SpeechSymbol.ConsonantsAndVowels.get -> System.Collections.Generic.IReadOnlySet<uint>!
+static Indelvi.Speech.SpeechSymbol.DentalConsonants.get -> System.Collections.Generic.IReadOnlySet<uint>!
+static Indelvi.Speech.SpeechSymbol.Diacritics.get -> System.Collections.Generic.IReadOnlySet<uint>!
+static Indelvi.Speech.SpeechSymbol.explicit operator Indelvi.Speech.SpeechSymbol(char value) -> Indelvi.Speech.SpeechSymbol
+static Indelvi.Speech.SpeechSymbol.FromValue(char value) -> Indelvi.Speech.SpeechSymbol
+static Indelvi.Speech.SpeechSymbol.FrontVowels.get -> System.Collections.Generic.IReadOnlySet<uint>!
+static Indelvi.Speech.SpeechSymbol.GlottalConsonants.get -> System.Collections.Generic.IReadOnlySet<uint>!
+static Indelvi.Speech.SpeechSymbol.implicit operator char(Indelvi.Speech.SpeechSymbol value) -> char
+static Indelvi.Speech.SpeechSymbol.implicit operator int(Indelvi.Speech.SpeechSymbol value) -> int
+static Indelvi.Speech.SpeechSymbol.implicit operator uint(Indelvi.Speech.SpeechSymbol value) -> uint
+static Indelvi.Speech.SpeechSymbol.IsConsonant(char symbol, Indelvi.Speech.SpeechSymbolComparison comparison = Indelvi.Speech.SpeechSymbolComparison.Exact) -> bool
+static Indelvi.Speech.SpeechSymbol.IsConsonant(Indelvi.Speech.SpeechSymbol symbol) -> bool
+static Indelvi.Speech.SpeechSymbol.IsConsonantOrVowel(char symbol, Indelvi.Speech.SpeechSymbolComparison comparison = Indelvi.Speech.SpeechSymbolComparison.Exact) -> bool
+static Indelvi.Speech.SpeechSymbol.IsConsonantOrVowel(Indelvi.Speech.SpeechSymbol symbol) -> bool
+static Indelvi.Speech.SpeechSymbol.IsDiacritic(char symbol, Indelvi.Speech.SpeechSymbolComparison comparison = Indelvi.Speech.SpeechSymbolComparison.Exact) -> bool
+static Indelvi.Speech.SpeechSymbol.IsDiacritic(Indelvi.Speech.SpeechSymbol symbol) -> bool
+static Indelvi.Speech.SpeechSymbol.IsStrictIpaSymbol(char c) -> bool
+static Indelvi.Speech.SpeechSymbol.IsSuprasegmental(char symbol, Indelvi.Speech.SpeechSymbolComparison comparison = Indelvi.Speech.SpeechSymbolComparison.Exact) -> bool
+static Indelvi.Speech.SpeechSymbol.IsSuprasegmental(Indelvi.Speech.SpeechSymbol symbol) -> bool
+static Indelvi.Speech.SpeechSymbol.IsValidIpaSymbol(char c) -> bool
+static Indelvi.Speech.SpeechSymbol.IsValidValue(char value) -> bool
+static Indelvi.Speech.SpeechSymbol.IsVowel(char symbol, Indelvi.Speech.SpeechSymbolComparison comparison = Indelvi.Speech.SpeechSymbolComparison.Exact) -> bool
+static Indelvi.Speech.SpeechSymbol.IsVowel(Indelvi.Speech.SpeechSymbol symbol) -> bool
+static Indelvi.Speech.SpeechSymbol.LabiodentalConsonants.get -> System.Collections.Generic.IReadOnlySet<uint>!
+static Indelvi.Speech.SpeechSymbol.MaxSerializedByteLength.get -> int
+static Indelvi.Speech.SpeechSymbol.MaxSerializedCharLength.get -> int
+static Indelvi.Speech.SpeechSymbol.NoneConsonantOrVowel(System.ReadOnlySpan<char> chars) -> bool
+static Indelvi.Speech.SpeechSymbol.NoneConsonantOrVowel(System.ReadOnlySpan<Indelvi.Speech.SpeechSymbol> chars) -> bool
+static Indelvi.Speech.SpeechSymbol.NonPulmonicConsonants.get -> System.Collections.Generic.IReadOnlySet<uint>!
+static Indelvi.Speech.SpeechSymbol.operator !=(Indelvi.Speech.SpeechSymbol left, Indelvi.Speech.SpeechSymbol right) -> bool
+static Indelvi.Speech.SpeechSymbol.operator <(Indelvi.Speech.SpeechSymbol left, Indelvi.Speech.SpeechSymbol right) -> bool
+static Indelvi.Speech.SpeechSymbol.operator <=(Indelvi.Speech.SpeechSymbol left, Indelvi.Speech.SpeechSymbol right) -> bool
+static Indelvi.Speech.SpeechSymbol.operator ==(Indelvi.Speech.SpeechSymbol left, Indelvi.Speech.SpeechSymbol right) -> bool
+static Indelvi.Speech.SpeechSymbol.operator >(Indelvi.Speech.SpeechSymbol left, Indelvi.Speech.SpeechSymbol right) -> bool
+static Indelvi.Speech.SpeechSymbol.operator >=(Indelvi.Speech.SpeechSymbol left, Indelvi.Speech.SpeechSymbol right) -> bool
+static Indelvi.Speech.SpeechSymbol.OtherConsonants.get -> System.Collections.Generic.IReadOnlySet<uint>!
+static Indelvi.Speech.SpeechSymbol.OtherSymbols.get -> System.Collections.Generic.IReadOnlySet<uint>!
+static Indelvi.Speech.SpeechSymbol.PalatalConsonants.get -> System.Collections.Generic.IReadOnlySet<uint>!
+static Indelvi.Speech.SpeechSymbol.Parse(string! s) -> Indelvi.Speech.SpeechSymbol
+static Indelvi.Speech.SpeechSymbol.Parse(string! s, System.IFormatProvider? provider) -> Indelvi.Speech.SpeechSymbol
+static Indelvi.Speech.SpeechSymbol.Parse(System.ReadOnlySpan<byte> utf8Source, System.IFormatProvider? provider) -> Indelvi.Speech.SpeechSymbol
+static Indelvi.Speech.SpeechSymbol.Parse(System.ReadOnlySpan<char> s, System.IFormatProvider? provider) -> Indelvi.Speech.SpeechSymbol
+static Indelvi.Speech.SpeechSymbol.ParseInvariant(string! s) -> Indelvi.Speech.SpeechSymbol
+static Indelvi.Speech.SpeechSymbol.ParseInvariant(System.ReadOnlySpan<char> s) -> Indelvi.Speech.SpeechSymbol
+static Indelvi.Speech.SpeechSymbol.PharyngealConsonants.get -> System.Collections.Generic.IReadOnlySet<uint>!
+static Indelvi.Speech.SpeechSymbol.PostalveolarConsonants.get -> System.Collections.Generic.IReadOnlySet<uint>!
+static Indelvi.Speech.SpeechSymbol.PulmonicConsonants.get -> System.Collections.Generic.IReadOnlySet<uint>!
+static Indelvi.Speech.SpeechSymbol.RetroflexConsonants.get -> System.Collections.Generic.IReadOnlySet<uint>!
+static Indelvi.Speech.SpeechSymbol.StrictIpa.get -> System.Collections.Generic.IReadOnlySet<uint>!
+static Indelvi.Speech.SpeechSymbol.Suprasegmentals.get -> System.Collections.Generic.IReadOnlySet<uint>!
+static Indelvi.Speech.SpeechSymbol.TryCreate(char value, Indelvi.Speech.SpeechSymbolComparison comparison, out Indelvi.Speech.SpeechSymbol symbol) -> bool
+static Indelvi.Speech.SpeechSymbol.TryCreate(char value, out Indelvi.Speech.SpeechSymbol symbol) -> bool
+static Indelvi.Speech.SpeechSymbol.TryFromValue(char value, out Indelvi.Speech.SpeechSymbol result) -> bool
+static Indelvi.Speech.SpeechSymbol.TryParse(string? s, out Indelvi.Speech.SpeechSymbol result) -> bool
+static Indelvi.Speech.SpeechSymbol.TryParse(string? s, System.IFormatProvider? provider, out Indelvi.Speech.SpeechSymbol result) -> bool
+static Indelvi.Speech.SpeechSymbol.TryParse(System.ReadOnlySpan<byte> utf8Source, System.IFormatProvider? provider, out Indelvi.Speech.SpeechSymbol result) -> bool
+static Indelvi.Speech.SpeechSymbol.TryParse(System.ReadOnlySpan<char> s, out Indelvi.Speech.SpeechSymbol result) -> bool
+static Indelvi.Speech.SpeechSymbol.TryParse(System.ReadOnlySpan<char> s, System.IFormatProvider? provider, out Indelvi.Speech.SpeechSymbol result) -> bool
+static Indelvi.Speech.SpeechSymbol.TryParseInvariant(string? s, out Indelvi.Speech.SpeechSymbol result) -> bool
+static Indelvi.Speech.SpeechSymbol.TryParseInvariant(System.ReadOnlySpan<char> s, out Indelvi.Speech.SpeechSymbol result) -> bool
+static Indelvi.Speech.SpeechSymbol.UvularConsonants.get -> System.Collections.Generic.IReadOnlySet<uint>!
+static Indelvi.Speech.SpeechSymbol.ValidIpa.get -> System.Collections.Generic.IReadOnlySet<uint>!
+static Indelvi.Speech.SpeechSymbol.VelarConsonants.get -> System.Collections.Generic.IReadOnlySet<uint>!
+static Indelvi.Speech.SpeechSymbol.VoicedImplosivesConsonants.get -> System.Collections.Generic.IReadOnlySet<uint>!
+static Indelvi.Speech.SpeechSymbol.Vowels.get -> System.Collections.Generic.IReadOnlySet<uint>!
+static Indelvi.Speech.SpeechSymbolSequence.CopyConsonantsAndVowels(System.ReadOnlySpan<char> source, System.Span<char> destination, out int charsWritten) -> void
+static Indelvi.Speech.SpeechSymbolSequence.CopyConsonantsAndVowels(System.ReadOnlySpan<Indelvi.Speech.SpeechSymbol> source, System.Span<Indelvi.Speech.SpeechSymbol> destination, out int charsWritten) -> void
+static Indelvi.Speech.SpeechSymbolSequence.Create(System.ReadOnlySpan<Indelvi.Speech.SpeechSymbol> value) -> Indelvi.Speech.SpeechSymbolSequence
+static Indelvi.Speech.SpeechSymbolSequence.CreateUnsafe(System.ReadOnlyMemory<Indelvi.Speech.SpeechSymbol> value) -> Indelvi.Speech.SpeechSymbolSequence
+static Indelvi.Speech.SpeechSymbolSequence.explicit operator Indelvi.Speech.SpeechSymbolSequence(string! value) -> Indelvi.Speech.SpeechSymbolSequence
+static Indelvi.Speech.SpeechSymbolSequence.implicit operator Indelvi.Speech.SpeechSymbolSequence(System.ReadOnlySpan<Indelvi.Speech.SpeechSymbol> symbols) -> Indelvi.Speech.SpeechSymbolSequence
+static Indelvi.Speech.SpeechSymbolSequence.implicit operator Indelvi.Speech.SpeechSymbolSequence(System.Span<Indelvi.Speech.SpeechSymbol> symbols) -> Indelvi.Speech.SpeechSymbolSequence
+static Indelvi.Speech.SpeechSymbolSequence.IsValidValue(System.ReadOnlySpan<char> value) -> bool
+static Indelvi.Speech.SpeechSymbolSequence.MaxJsonLength.get -> int
+static Indelvi.Speech.SpeechSymbolSequence.operator !=(Indelvi.Speech.SpeechSymbolSequence left, Indelvi.Speech.SpeechSymbolSequence right) -> bool
+static Indelvi.Speech.SpeechSymbolSequence.operator +(Indelvi.Speech.SpeechSymbolSequence left, Indelvi.Speech.SpeechSymbolSequence right) -> Indelvi.Speech.SpeechSymbolSequence
+static Indelvi.Speech.SpeechSymbolSequence.operator ==(Indelvi.Speech.SpeechSymbolSequence left, Indelvi.Speech.SpeechSymbolSequence right) -> bool
+static Indelvi.Speech.SpeechSymbolSequence.Parse(string! s) -> Indelvi.Speech.SpeechSymbolSequence
+static Indelvi.Speech.SpeechSymbolSequence.Parse(string! s, System.IFormatProvider? provider) -> Indelvi.Speech.SpeechSymbolSequence
+static Indelvi.Speech.SpeechSymbolSequence.Parse(System.ReadOnlySpan<char> s) -> Indelvi.Speech.SpeechSymbolSequence
+static Indelvi.Speech.SpeechSymbolSequence.Parse(System.ReadOnlySpan<char> s, System.IFormatProvider? provider) -> Indelvi.Speech.SpeechSymbolSequence
+static Indelvi.Speech.SpeechSymbolSequence.ParseInvariant(string! s) -> Indelvi.Speech.SpeechSymbolSequence
+static Indelvi.Speech.SpeechSymbolSequence.TryParse(string? s, out Indelvi.Speech.SpeechSymbolSequence result) -> bool
+static Indelvi.Speech.SpeechSymbolSequence.TryParse(string? s, System.IFormatProvider? provider, out Indelvi.Speech.SpeechSymbolSequence result) -> bool
+static Indelvi.Speech.SpeechSymbolSequence.TryParse(System.ReadOnlySpan<char> s, out Indelvi.Speech.SpeechSymbolSequence result) -> bool
+static Indelvi.Speech.SpeechSymbolSequence.TryParse(System.ReadOnlySpan<char> s, System.IFormatProvider? provider, out Indelvi.Speech.SpeechSymbolSequence result) -> bool
+static Indelvi.Speech.SpeechTranscription.operator !=(Indelvi.Speech.SpeechTranscription left, Indelvi.Speech.SpeechTranscription right) -> bool
+static Indelvi.Speech.SpeechTranscription.operator ==(Indelvi.Speech.SpeechTranscription left, Indelvi.Speech.SpeechTranscription right) -> bool
+static Indelvi.Speech.SpeechTranscription.Parse(string! s, System.IFormatProvider? provider) -> Indelvi.Speech.SpeechTranscription
+static Indelvi.Speech.SpeechTranscription.Parse(System.ReadOnlySpan<char> s, System.IFormatProvider? provider) -> Indelvi.Speech.SpeechTranscription
+static Indelvi.Speech.SpeechTranscription.TryGetNotation(System.ReadOnlySpan<char> value, out Indelvi.Speech.TranscriptionNotation notation) -> bool
+static Indelvi.Speech.SpeechTranscription.TryParse(string? s, System.IFormatProvider? provider, out Indelvi.Speech.SpeechTranscription result) -> bool
+static Indelvi.Speech.SpeechTranscription.TryParse(System.ReadOnlySpan<char> s, System.IFormatProvider? provider, out Indelvi.Speech.SpeechTranscription result) -> bool
+static readonly Indelvi.Speech.Phonemes.English.a -> Indelvi.Speech.Phoneme!
+static readonly Indelvi.Speech.Phonemes.English.ah -> Indelvi.Speech.Phoneme!
+static readonly Indelvi.Speech.Phonemes.English.air -> Indelvi.Speech.Phoneme!
+static readonly Indelvi.Speech.Phonemes.English.ar -> Indelvi.Speech.Phoneme!
+static readonly Indelvi.Speech.Phonemes.English.aw -> Indelvi.Speech.Phoneme!
+static readonly Indelvi.Speech.Phonemes.English.ay -> Indelvi.Speech.Phoneme!
+static readonly Indelvi.Speech.Phonemes.English.b -> Indelvi.Speech.Phoneme!
+static readonly Indelvi.Speech.Phonemes.English.ch -> Indelvi.Speech.Phoneme!
+static readonly Indelvi.Speech.Phonemes.English.d -> Indelvi.Speech.Phoneme!
+static readonly Indelvi.Speech.Phonemes.English.dh -> Indelvi.Speech.Phoneme!
+static readonly Indelvi.Speech.Phonemes.English.e -> Indelvi.Speech.Phoneme!
+static readonly Indelvi.Speech.Phonemes.English.ee -> Indelvi.Speech.Phoneme!
+static readonly Indelvi.Speech.Phonemes.English.eer -> Indelvi.Speech.Phoneme!
+static readonly Indelvi.Speech.Phonemes.English.er -> Indelvi.Speech.Phoneme!
+static readonly Indelvi.Speech.Phonemes.English.f -> Indelvi.Speech.Phoneme!
+static readonly Indelvi.Speech.Phonemes.English.g -> Indelvi.Speech.Phoneme!
+static readonly Indelvi.Speech.Phonemes.English.h -> Indelvi.Speech.Phoneme!
+static readonly Indelvi.Speech.Phonemes.English.hw -> Indelvi.Speech.Phoneme!
+static readonly Indelvi.Speech.Phonemes.English.i -> Indelvi.Speech.Phoneme!
+static readonly Indelvi.Speech.Phonemes.English.igh -> Indelvi.Speech.Phoneme!
+static readonly Indelvi.Speech.Phonemes.English.j -> Indelvi.Speech.Phoneme!
+static readonly Indelvi.Speech.Phonemes.English.k -> Indelvi.Speech.Phoneme!
+static readonly Indelvi.Speech.Phonemes.English.k͟h -> Indelvi.Speech.Phoneme!
+static readonly Indelvi.Speech.Phonemes.English.l -> Indelvi.Speech.Phoneme!
+static readonly Indelvi.Speech.Phonemes.English.m -> Indelvi.Speech.Phoneme!
+static readonly Indelvi.Speech.Phonemes.English.n -> Indelvi.Speech.Phoneme!
+static readonly Indelvi.Speech.Phonemes.English.ng -> Indelvi.Speech.Phoneme!
+static readonly Indelvi.Speech.Phonemes.English.o -> Indelvi.Speech.Phoneme!
+static readonly Indelvi.Speech.Phonemes.English.oh -> Indelvi.Speech.Phoneme!
+static readonly Indelvi.Speech.Phonemes.English.oo -> Indelvi.Speech.Phoneme!
+static readonly Indelvi.Speech.Phonemes.English.oor -> Indelvi.Speech.Phoneme!
+static readonly Indelvi.Speech.Phonemes.English.or -> Indelvi.Speech.Phoneme!
+static readonly Indelvi.Speech.Phonemes.English.ow -> Indelvi.Speech.Phoneme!
+static readonly Indelvi.Speech.Phonemes.English.oy -> Indelvi.Speech.Phoneme!
+static readonly Indelvi.Speech.Phonemes.English.p -> Indelvi.Speech.Phoneme!
+static readonly Indelvi.Speech.Phonemes.English.r -> Indelvi.Speech.Phoneme!
+static readonly Indelvi.Speech.Phonemes.English.s -> Indelvi.Speech.Phoneme!
+static readonly Indelvi.Speech.Phonemes.English.sh -> Indelvi.Speech.Phoneme!
+static readonly Indelvi.Speech.Phonemes.English.t -> Indelvi.Speech.Phoneme!
+static readonly Indelvi.Speech.Phonemes.English.th -> Indelvi.Speech.Phoneme!
+static readonly Indelvi.Speech.Phonemes.English.u -> Indelvi.Speech.Phoneme!
+static readonly Indelvi.Speech.Phonemes.English.uh -> Indelvi.Speech.Phoneme!
+static readonly Indelvi.Speech.Phonemes.English.ur -> Indelvi.Speech.Phoneme!
+static readonly Indelvi.Speech.Phonemes.English.uu -> Indelvi.Speech.Phoneme!
+static readonly Indelvi.Speech.Phonemes.English.v -> Indelvi.Speech.Phoneme!
+static readonly Indelvi.Speech.Phonemes.English.w -> Indelvi.Speech.Phoneme!
+static readonly Indelvi.Speech.Phonemes.English.y -> Indelvi.Speech.Phoneme!
+static readonly Indelvi.Speech.Phonemes.English.yoo -> Indelvi.Speech.Phoneme!
+static readonly Indelvi.Speech.Phonemes.English.z -> Indelvi.Speech.Phoneme!
+static readonly Indelvi.Speech.Phonemes.English.zh -> Indelvi.Speech.Phoneme!
+static readonly Indelvi.Speech.Serialization.JsonStringSpeechSoundConverter.Default -> Indelvi.Speech.Serialization.JsonStringSpeechSoundConverter!
+static readonly Indelvi.Speech.Serialization.JsonStringSpeechSymbolConverter.Default -> Indelvi.Speech.Serialization.JsonStringSpeechSymbolConverter!
+static readonly Indelvi.Speech.Serialization.JsonStringSpeechSymbolSequenceConverter.Default -> Indelvi.Speech.Serialization.JsonStringSpeechSymbolSequenceConverter!
+static readonly Indelvi.Speech.Serialization.JsonStringSpeechTranscriptionConverter.Default -> Indelvi.Speech.Serialization.JsonStringSpeechTranscriptionConverter!
+static readonly Indelvi.Speech.SpeechSound.CloseBackRoundedVowel -> Indelvi.Speech.SpeechSound
+static readonly Indelvi.Speech.SpeechSound.CloseBackUnroundedVowel -> Indelvi.Speech.SpeechSound
+static readonly Indelvi.Speech.SpeechSound.CloseCentralRoundedVowel -> Indelvi.Speech.SpeechSound
+static readonly Indelvi.Speech.SpeechSound.CloseCentralUnroundedVowel -> Indelvi.Speech.SpeechSound
+static readonly Indelvi.Speech.SpeechSound.CloseFrontRoundedVowel -> Indelvi.Speech.SpeechSound
+static readonly Indelvi.Speech.SpeechSound.CloseFrontUnroundedVowel -> Indelvi.Speech.SpeechSound
+static readonly Indelvi.Speech.SpeechSound.CloseMidBackRoundedVowel -> Indelvi.Speech.SpeechSound
+static readonly Indelvi.Speech.SpeechSound.CloseMidBackUnroundedVowel -> Indelvi.Speech.SpeechSound
+static readonly Indelvi.Speech.SpeechSound.CloseMidCentralRoundedVowel -> Indelvi.Speech.SpeechSound
+static readonly Indelvi.Speech.SpeechSound.CloseMidCentralUnroundedVowel -> Indelvi.Speech.SpeechSound
+static readonly Indelvi.Speech.SpeechSound.CloseMidFrontRoundedVowel -> Indelvi.Speech.SpeechSound
+static readonly Indelvi.Speech.SpeechSound.CloseMidFrontUnroundedVowel -> Indelvi.Speech.SpeechSound
+static readonly Indelvi.Speech.SpeechSound.Empty -> Indelvi.Speech.SpeechSound
+static readonly Indelvi.Speech.SpeechSound.MidCentralVowel -> Indelvi.Speech.SpeechSound
+static readonly Indelvi.Speech.SpeechSound.NearCloseNearBackRoundedVowel -> Indelvi.Speech.SpeechSound
+static readonly Indelvi.Speech.SpeechSound.NearCloseNearFrontRounded -> Indelvi.Speech.SpeechSound
+static readonly Indelvi.Speech.SpeechSound.NearCloseNearFrontUnrounded -> Indelvi.Speech.SpeechSound
+static readonly Indelvi.Speech.SpeechSound.NearOpenCentralUnroundedVowel -> Indelvi.Speech.SpeechSound
+static readonly Indelvi.Speech.SpeechSound.NearOpenFrontUnroundedVowel -> Indelvi.Speech.SpeechSound
+static readonly Indelvi.Speech.SpeechSound.OpenBackRoundedVowel -> Indelvi.Speech.SpeechSound
+static readonly Indelvi.Speech.SpeechSound.OpenBackUnroundedVowel -> Indelvi.Speech.SpeechSound
+static readonly Indelvi.Speech.SpeechSound.OpenCentralUnroundedVowel -> Indelvi.Speech.SpeechSound
+static readonly Indelvi.Speech.SpeechSound.OpenFrontRoundedVowel -> Indelvi.Speech.SpeechSound
+static readonly Indelvi.Speech.SpeechSound.OpenFrontUnroundedVowel -> Indelvi.Speech.SpeechSound
+static readonly Indelvi.Speech.SpeechSound.OpenMidBackRoundedVowel -> Indelvi.Speech.SpeechSound
+static readonly Indelvi.Speech.SpeechSound.OpenMidBackUnroundedVowel -> Indelvi.Speech.SpeechSound
+static readonly Indelvi.Speech.SpeechSound.OpenMidCentralRoundedVowel -> Indelvi.Speech.SpeechSound
+static readonly Indelvi.Speech.SpeechSound.OpenMidCentralUnroundedVowel -> Indelvi.Speech.SpeechSound
+static readonly Indelvi.Speech.SpeechSound.OpenMidFrontRoundedVowel -> Indelvi.Speech.SpeechSound
+static readonly Indelvi.Speech.SpeechSound.OpenMidFrontUnroundedVowel -> Indelvi.Speech.SpeechSound
+static readonly Indelvi.Speech.SpeechSound.VoicedAlveolarApproximant -> Indelvi.Speech.SpeechSound
+static readonly Indelvi.Speech.SpeechSound.VoicedAlveolarFricative -> Indelvi.Speech.SpeechSound
+static readonly Indelvi.Speech.SpeechSound.VoicedAlveolarLateralApproximant -> Indelvi.Speech.SpeechSound
+static readonly Indelvi.Speech.SpeechSound.VoicedAlveolarLateralFricative -> Indelvi.Speech.SpeechSound
+static readonly Indelvi.Speech.SpeechSound.VoicedAlveolarNasal -> Indelvi.Speech.SpeechSound
+static readonly Indelvi.Speech.SpeechSound.VoicedAlveolarPlosive -> Indelvi.Speech.SpeechSound
+static readonly Indelvi.Speech.SpeechSound.VoicedAlveolarTap -> Indelvi.Speech.SpeechSound
+static readonly Indelvi.Speech.SpeechSound.VoicedAlveolarTrill -> Indelvi.Speech.SpeechSound
+static readonly Indelvi.Speech.SpeechSound.VoicedBilabialFricative -> Indelvi.Speech.SpeechSound
+static readonly Indelvi.Speech.SpeechSound.VoicedBilabialNasal -> Indelvi.Speech.SpeechSound
+static readonly Indelvi.Speech.SpeechSound.VoicedBilabialPlosive -> Indelvi.Speech.SpeechSound
+static readonly Indelvi.Speech.SpeechSound.VoicedBilabialTrill -> Indelvi.Speech.SpeechSound
+static readonly Indelvi.Speech.SpeechSound.VoicedDentalFricative -> Indelvi.Speech.SpeechSound
+static readonly Indelvi.Speech.SpeechSound.VoicedGlottalFricative -> Indelvi.Speech.SpeechSound
+static readonly Indelvi.Speech.SpeechSound.VoicedLabialVelarApproximant -> Indelvi.Speech.SpeechSound
+static readonly Indelvi.Speech.SpeechSound.VoicedLabiodentalApproximant -> Indelvi.Speech.SpeechSound
+static readonly Indelvi.Speech.SpeechSound.VoicedLabiodentalFlap -> Indelvi.Speech.SpeechSound
+static readonly Indelvi.Speech.SpeechSound.VoicedLabiodentalFricative -> Indelvi.Speech.SpeechSound
+static readonly Indelvi.Speech.SpeechSound.VoicedLabiodentalNasal -> Indelvi.Speech.SpeechSound
+static readonly Indelvi.Speech.SpeechSound.VoicedPalatalApproximant -> Indelvi.Speech.SpeechSound
+static readonly Indelvi.Speech.SpeechSound.VoicedPalatalFricative -> Indelvi.Speech.SpeechSound
+static readonly Indelvi.Speech.SpeechSound.VoicedPalatalLateralApproximant -> Indelvi.Speech.SpeechSound
+static readonly Indelvi.Speech.SpeechSound.VoicedPalatalNasal -> Indelvi.Speech.SpeechSound
+static readonly Indelvi.Speech.SpeechSound.VoicedPalatalPlosive -> Indelvi.Speech.SpeechSound
+static readonly Indelvi.Speech.SpeechSound.VoicedPharyngealFricative -> Indelvi.Speech.SpeechSound
+static readonly Indelvi.Speech.SpeechSound.VoicedPostalveolarAffricate -> Indelvi.Speech.SpeechSound
+static readonly Indelvi.Speech.SpeechSound.VoicedPostalveolarApproximant -> Indelvi.Speech.SpeechSound
+static readonly Indelvi.Speech.SpeechSound.VoicedPostalveolarFricative -> Indelvi.Speech.SpeechSound
+static readonly Indelvi.Speech.SpeechSound.VoicedRetroflexApproximant -> Indelvi.Speech.SpeechSound
+static readonly Indelvi.Speech.SpeechSound.VoicedRetroflexFricative -> Indelvi.Speech.SpeechSound
+static readonly Indelvi.Speech.SpeechSound.VoicedRetroflexLateralApproximant -> Indelvi.Speech.SpeechSound
+static readonly Indelvi.Speech.SpeechSound.VoicedRetroflexNasal -> Indelvi.Speech.SpeechSound
+static readonly Indelvi.Speech.SpeechSound.VoicedRetroflexPlosive -> Indelvi.Speech.SpeechSound
+static readonly Indelvi.Speech.SpeechSound.VoicedRetroflexTap -> Indelvi.Speech.SpeechSound
+static readonly Indelvi.Speech.SpeechSound.VoicedUvularFricative -> Indelvi.Speech.SpeechSound
+static readonly Indelvi.Speech.SpeechSound.VoicedUvularNasal -> Indelvi.Speech.SpeechSound
+static readonly Indelvi.Speech.SpeechSound.VoicedUvularPlosive -> Indelvi.Speech.SpeechSound
+static readonly Indelvi.Speech.SpeechSound.VoicedUvularTrill -> Indelvi.Speech.SpeechSound
+static readonly Indelvi.Speech.SpeechSound.VoicedVelarApproximant -> Indelvi.Speech.SpeechSound
+static readonly Indelvi.Speech.SpeechSound.VoicedVelarFricative -> Indelvi.Speech.SpeechSound
+static readonly Indelvi.Speech.SpeechSound.VoicedVelarLateralApproximant -> Indelvi.Speech.SpeechSound
+static readonly Indelvi.Speech.SpeechSound.VoicedVelarNasal -> Indelvi.Speech.SpeechSound
+static readonly Indelvi.Speech.SpeechSound.VoicedVelarPlosive -> Indelvi.Speech.SpeechSound
+static readonly Indelvi.Speech.SpeechSound.VoicelessAlveolarFricative -> Indelvi.Speech.SpeechSound
+static readonly Indelvi.Speech.SpeechSound.VoicelessAlveolarLateralFricative -> Indelvi.Speech.SpeechSound
+static readonly Indelvi.Speech.SpeechSound.VoicelessAlveolarPlosive -> Indelvi.Speech.SpeechSound
+static readonly Indelvi.Speech.SpeechSound.VoicelessBilabialFricative -> Indelvi.Speech.SpeechSound
+static readonly Indelvi.Speech.SpeechSound.VoicelessBilabialPlosive -> Indelvi.Speech.SpeechSound
+static readonly Indelvi.Speech.SpeechSound.VoicelessDentalFricative -> Indelvi.Speech.SpeechSound
+static readonly Indelvi.Speech.SpeechSound.VoicelessGlottalFricative -> Indelvi.Speech.SpeechSound
+static readonly Indelvi.Speech.SpeechSound.VoicelessGlottalPlosive -> Indelvi.Speech.SpeechSound
+static readonly Indelvi.Speech.SpeechSound.VoicelessLabialVelarFricative -> Indelvi.Speech.SpeechSound
+static readonly Indelvi.Speech.SpeechSound.VoicelessLabiodentalFricative -> Indelvi.Speech.SpeechSound
+static readonly Indelvi.Speech.SpeechSound.VoicelessPalatalFricative -> Indelvi.Speech.SpeechSound
+static readonly Indelvi.Speech.SpeechSound.VoicelessPalatalPlosive -> Indelvi.Speech.SpeechSound
+static readonly Indelvi.Speech.SpeechSound.VoicelessPharyngealFricative -> Indelvi.Speech.SpeechSound
+static readonly Indelvi.Speech.SpeechSound.VoicelessPostalveolarAffricate -> Indelvi.Speech.SpeechSound
+static readonly Indelvi.Speech.SpeechSound.VoicelessPostalveolarFricative -> Indelvi.Speech.SpeechSound
+static readonly Indelvi.Speech.SpeechSound.VoicelessRetroflexFricative -> Indelvi.Speech.SpeechSound
+static readonly Indelvi.Speech.SpeechSound.VoicelessRetroflexPlosive -> Indelvi.Speech.SpeechSound
+static readonly Indelvi.Speech.SpeechSound.VoicelessUvularFricative -> Indelvi.Speech.SpeechSound
+static readonly Indelvi.Speech.SpeechSound.VoicelessUvularPlosive -> Indelvi.Speech.SpeechSound
+static readonly Indelvi.Speech.SpeechSound.VoicelessVelarFricative -> Indelvi.Speech.SpeechSound
+static readonly Indelvi.Speech.SpeechSound.VoicelessVelarPlosive -> Indelvi.Speech.SpeechSound
+static readonly Indelvi.Speech.SpeechSymbol.Advanced -> Indelvi.Speech.SpeechSymbol
+static readonly Indelvi.Speech.SpeechSymbol.AdvancedTongueRoot -> Indelvi.Speech.SpeechSymbol
+static readonly Indelvi.Speech.SpeechSymbol.Apical -> Indelvi.Speech.SpeechSymbol
+static readonly Indelvi.Speech.SpeechSymbol.Aspirated -> Indelvi.Speech.SpeechSymbol
+static readonly Indelvi.Speech.SpeechSymbol.BreathyVoiced -> Indelvi.Speech.SpeechSymbol
+static readonly Indelvi.Speech.SpeechSymbol.Centralized -> Indelvi.Speech.SpeechSymbol
+static readonly Indelvi.Speech.SpeechSymbol.CloseBackRounded -> Indelvi.Speech.SpeechSymbol
+static readonly Indelvi.Speech.SpeechSymbol.CloseBackUnrounded -> Indelvi.Speech.SpeechSymbol
+static readonly Indelvi.Speech.SpeechSymbol.CloseCentralRounded -> Indelvi.Speech.SpeechSymbol
+static readonly Indelvi.Speech.SpeechSymbol.CloseCentralUnrounded -> Indelvi.Speech.SpeechSymbol
+static readonly Indelvi.Speech.SpeechSymbol.CloseFrontRounded -> Indelvi.Speech.SpeechSymbol
+static readonly Indelvi.Speech.SpeechSymbol.CloseFrontUnrounded -> Indelvi.Speech.SpeechSymbol
+static readonly Indelvi.Speech.SpeechSymbol.CloseMidBackRounded -> Indelvi.Speech.SpeechSymbol
+static readonly Indelvi.Speech.SpeechSymbol.CloseMidBackUnrounded -> Indelvi.Speech.SpeechSymbol
+static readonly Indelvi.Speech.SpeechSymbol.CloseMidCentralRounded -> Indelvi.Speech.SpeechSymbol
+static readonly Indelvi.Speech.SpeechSymbol.CloseMidCentralUnrounded -> Indelvi.Speech.SpeechSymbol
+static readonly Indelvi.Speech.SpeechSymbol.CloseMidFrontRounded -> Indelvi.Speech.SpeechSymbol
+static readonly Indelvi.Speech.SpeechSymbol.CloseMidFrontUnrounded -> Indelvi.Speech.SpeechSymbol
+static readonly Indelvi.Speech.SpeechSymbol.CreakyVoiced -> Indelvi.Speech.SpeechSymbol
+static readonly Indelvi.Speech.SpeechSymbol.Dental -> Indelvi.Speech.SpeechSymbol
+static readonly Indelvi.Speech.SpeechSymbol.Downstep -> Indelvi.Speech.SpeechSymbol
+static readonly Indelvi.Speech.SpeechSymbol.Ejective -> Indelvi.Speech.SpeechSymbol
+static readonly Indelvi.Speech.SpeechSymbol.EpiglottalPlosive -> Indelvi.Speech.SpeechSymbol
+static readonly Indelvi.Speech.SpeechSymbol.ExtraHighTone -> Indelvi.Speech.SpeechSymbol
+static readonly Indelvi.Speech.SpeechSymbol.ExtraHighToneAlt -> Indelvi.Speech.SpeechSymbol
+static readonly Indelvi.Speech.SpeechSymbol.ExtraLowTone -> Indelvi.Speech.SpeechSymbol
+static readonly Indelvi.Speech.SpeechSymbol.ExtraLowToneAlt -> Indelvi.Speech.SpeechSymbol
+static readonly Indelvi.Speech.SpeechSymbol.ExtraShort -> Indelvi.Speech.SpeechSymbol
+static readonly Indelvi.Speech.SpeechSymbol.Falling -> Indelvi.Speech.SpeechSymbol
+static readonly Indelvi.Speech.SpeechSymbol.FallingRising -> Indelvi.Speech.SpeechSymbol
+static readonly Indelvi.Speech.SpeechSymbol.GlobalFallDown -> Indelvi.Speech.SpeechSymbol
+static readonly Indelvi.Speech.SpeechSymbol.GlobalFallDownRight -> Indelvi.Speech.SpeechSymbol
+static readonly Indelvi.Speech.SpeechSymbol.GlobalRiseUp -> Indelvi.Speech.SpeechSymbol
+static readonly Indelvi.Speech.SpeechSymbol.GlobalRiseUpRight -> Indelvi.Speech.SpeechSymbol
+static readonly Indelvi.Speech.SpeechSymbol.HalfLong -> Indelvi.Speech.SpeechSymbol
+static readonly Indelvi.Speech.SpeechSymbol.HighFalling -> Indelvi.Speech.SpeechSymbol
+static readonly Indelvi.Speech.SpeechSymbol.HighRising -> Indelvi.Speech.SpeechSymbol
+static readonly Indelvi.Speech.SpeechSymbol.HighTone -> Indelvi.Speech.SpeechSymbol
+static readonly Indelvi.Speech.SpeechSymbol.HighToneAlt -> Indelvi.Speech.SpeechSymbol
+static readonly Indelvi.Speech.SpeechSymbol.Labialized -> Indelvi.Speech.SpeechSymbol
+static readonly Indelvi.Speech.SpeechSymbol.Laminal -> Indelvi.Speech.SpeechSymbol
+static readonly Indelvi.Speech.SpeechSymbol.LateralRelease -> Indelvi.Speech.SpeechSymbol
+static readonly Indelvi.Speech.SpeechSymbol.LaxCloseBackRounded -> Indelvi.Speech.SpeechSymbol
+static readonly Indelvi.Speech.SpeechSymbol.LaxCloseFrontRounded -> Indelvi.Speech.SpeechSymbol
+static readonly Indelvi.Speech.SpeechSymbol.LaxCloseFrontUnrounded -> Indelvi.Speech.SpeechSymbol
+static readonly Indelvi.Speech.SpeechSymbol.LessRounded -> Indelvi.Speech.SpeechSymbol
+static readonly Indelvi.Speech.SpeechSymbol.Linguolabial -> Indelvi.Speech.SpeechSymbol
+static readonly Indelvi.Speech.SpeechSymbol.LinkingAbsenceOfABreak -> Indelvi.Speech.SpeechSymbol
+static readonly Indelvi.Speech.SpeechSymbol.Long -> Indelvi.Speech.SpeechSymbol
+static readonly Indelvi.Speech.SpeechSymbol.Lowered -> Indelvi.Speech.SpeechSymbol
+static readonly Indelvi.Speech.SpeechSymbol.LoweredSchwa -> Indelvi.Speech.SpeechSymbol
+static readonly Indelvi.Speech.SpeechSymbol.LowFalling -> Indelvi.Speech.SpeechSymbol
+static readonly Indelvi.Speech.SpeechSymbol.LowRising -> Indelvi.Speech.SpeechSymbol
+static readonly Indelvi.Speech.SpeechSymbol.LowTone -> Indelvi.Speech.SpeechSymbol
+static readonly Indelvi.Speech.SpeechSymbol.LowToneAlt -> Indelvi.Speech.SpeechSymbol
+static readonly Indelvi.Speech.SpeechSymbol.MajorGroupBreakIntonation -> Indelvi.Speech.SpeechSymbol
+static readonly Indelvi.Speech.SpeechSymbol.MidCentralized -> Indelvi.Speech.SpeechSymbol
+static readonly Indelvi.Speech.SpeechSymbol.MidCentralSchwa -> Indelvi.Speech.SpeechSymbol
+static readonly Indelvi.Speech.SpeechSymbol.MidTone -> Indelvi.Speech.SpeechSymbol
+static readonly Indelvi.Speech.SpeechSymbol.MidToneAlt -> Indelvi.Speech.SpeechSymbol
+static readonly Indelvi.Speech.SpeechSymbol.MinorGroupBreakFoot -> Indelvi.Speech.SpeechSymbol
+static readonly Indelvi.Speech.SpeechSymbol.MoreRounded -> Indelvi.Speech.SpeechSymbol
+static readonly Indelvi.Speech.SpeechSymbol.Nasalized -> Indelvi.Speech.SpeechSymbol
+static readonly Indelvi.Speech.SpeechSymbol.NasalRelease -> Indelvi.Speech.SpeechSymbol
+static readonly Indelvi.Speech.SpeechSymbol.NoAudibleRelease -> Indelvi.Speech.SpeechSymbol
+static readonly Indelvi.Speech.SpeechSymbol.NonSyllabic -> Indelvi.Speech.SpeechSymbol
+static readonly Indelvi.Speech.SpeechSymbol.OpenBackRounded -> Indelvi.Speech.SpeechSymbol
+static readonly Indelvi.Speech.SpeechSymbol.OpenBackUnrounded -> Indelvi.Speech.SpeechSymbol
+static readonly Indelvi.Speech.SpeechSymbol.OpenFrontRounded -> Indelvi.Speech.SpeechSymbol
+static readonly Indelvi.Speech.SpeechSymbol.OpenFrontUnrounded -> Indelvi.Speech.SpeechSymbol
+static readonly Indelvi.Speech.SpeechSymbol.OpenMidBackRounded -> Indelvi.Speech.SpeechSymbol
+static readonly Indelvi.Speech.SpeechSymbol.OpenMidBackUnrounded -> Indelvi.Speech.SpeechSymbol
+static readonly Indelvi.Speech.SpeechSymbol.OpenMidCentralRounded -> Indelvi.Speech.SpeechSymbol
+static readonly Indelvi.Speech.SpeechSymbol.OpenMidCentralUnrounded -> Indelvi.Speech.SpeechSymbol
+static readonly Indelvi.Speech.SpeechSymbol.OpenMidFrontRounded -> Indelvi.Speech.SpeechSymbol
+static readonly Indelvi.Speech.SpeechSymbol.OpenMidFrontUnrounded -> Indelvi.Speech.SpeechSymbol
+static readonly Indelvi.Speech.SpeechSymbol.Palatalized -> Indelvi.Speech.SpeechSymbol
+static readonly Indelvi.Speech.SpeechSymbol.Pharyngealized -> Indelvi.Speech.SpeechSymbol
+static readonly Indelvi.Speech.SpeechSymbol.PrimaryStress -> Indelvi.Speech.SpeechSymbol
+static readonly Indelvi.Speech.SpeechSymbol.Raised -> Indelvi.Speech.SpeechSymbol
+static readonly Indelvi.Speech.SpeechSymbol.RaisedOpenFrontUnrounded -> Indelvi.Speech.SpeechSymbol
+static readonly Indelvi.Speech.SpeechSymbol.Retracted -> Indelvi.Speech.SpeechSymbol
+static readonly Indelvi.Speech.SpeechSymbol.RetractedTongueRoot -> Indelvi.Speech.SpeechSymbol
+static readonly Indelvi.Speech.SpeechSymbol.Rhotacized -> Indelvi.Speech.SpeechSymbol
+static readonly Indelvi.Speech.SpeechSymbol.Rising -> Indelvi.Speech.SpeechSymbol
+static readonly Indelvi.Speech.SpeechSymbol.RisingFalling -> Indelvi.Speech.SpeechSymbol
+static readonly Indelvi.Speech.SpeechSymbol.SecondaryStress -> Indelvi.Speech.SpeechSymbol
+static readonly Indelvi.Speech.SpeechSymbol.SimultaneousVoicelessPostalveolarVelarFricative -> Indelvi.Speech.SpeechSymbol
+static readonly Indelvi.Speech.SpeechSymbol.Syllabic -> Indelvi.Speech.SpeechSymbol
+static readonly Indelvi.Speech.SpeechSymbol.SyllableBreak -> Indelvi.Speech.SpeechSymbol
+static readonly Indelvi.Speech.SpeechSymbol.TieBar -> Indelvi.Speech.SpeechSymbol
+static readonly Indelvi.Speech.SpeechSymbol.TieBarBelow -> Indelvi.Speech.SpeechSymbol
+static readonly Indelvi.Speech.SpeechSymbol.Upstep -> Indelvi.Speech.SpeechSymbol
+static readonly Indelvi.Speech.SpeechSymbol.Velarized -> Indelvi.Speech.SpeechSymbol
+static readonly Indelvi.Speech.SpeechSymbol.VelarizedOrPharyngealized -> Indelvi.Speech.SpeechSymbol
+static readonly Indelvi.Speech.SpeechSymbol.Voiced -> Indelvi.Speech.SpeechSymbol
+static readonly Indelvi.Speech.SpeechSymbol.VoicedAlveolarApproximant -> Indelvi.Speech.SpeechSymbol
+static readonly Indelvi.Speech.SpeechSymbol.VoicedAlveolarFricative -> Indelvi.Speech.SpeechSymbol
+static readonly Indelvi.Speech.SpeechSymbol.VoicedAlveolarLateralApproximant -> Indelvi.Speech.SpeechSymbol
+static readonly Indelvi.Speech.SpeechSymbol.VoicedAlveolarLateralFlap -> Indelvi.Speech.SpeechSymbol
+static readonly Indelvi.Speech.SpeechSymbol.VoicedAlveolarLateralFricative -> Indelvi.Speech.SpeechSymbol
+static readonly Indelvi.Speech.SpeechSymbol.VoicedAlveolarNasal -> Indelvi.Speech.SpeechSymbol
+static readonly Indelvi.Speech.SpeechSymbol.VoicedAlveolarPlosive -> Indelvi.Speech.SpeechSymbol
+static readonly Indelvi.Speech.SpeechSymbol.VoicedAlveolarTap -> Indelvi.Speech.SpeechSymbol
+static readonly Indelvi.Speech.SpeechSymbol.VoicedAlveolarTrill -> Indelvi.Speech.SpeechSymbol
+static readonly Indelvi.Speech.SpeechSymbol.VoicedAlveoloPalatalFricative -> Indelvi.Speech.SpeechSymbol
+static readonly Indelvi.Speech.SpeechSymbol.VoicedBilabialFricative -> Indelvi.Speech.SpeechSymbol
+static readonly Indelvi.Speech.SpeechSymbol.VoicedBilabialImplosive -> Indelvi.Speech.SpeechSymbol
+static readonly Indelvi.Speech.SpeechSymbol.VoicedBilabialNasal -> Indelvi.Speech.SpeechSymbol
+static readonly Indelvi.Speech.SpeechSymbol.VoicedBilabialPlosive -> Indelvi.Speech.SpeechSymbol
+static readonly Indelvi.Speech.SpeechSymbol.VoicedBilabialTrill -> Indelvi.Speech.SpeechSymbol
+static readonly Indelvi.Speech.SpeechSymbol.VoicedDentalAlveolarImplosive -> Indelvi.Speech.SpeechSymbol
+static readonly Indelvi.Speech.SpeechSymbol.VoicedDentalFricative -> Indelvi.Speech.SpeechSymbol
+static readonly Indelvi.Speech.SpeechSymbol.VoicedEpiglottalFricative -> Indelvi.Speech.SpeechSymbol
+static readonly Indelvi.Speech.SpeechSymbol.VoicedGlottalFricative -> Indelvi.Speech.SpeechSymbol
+static readonly Indelvi.Speech.SpeechSymbol.VoicedLabialPalatalApproximant -> Indelvi.Speech.SpeechSymbol
+static readonly Indelvi.Speech.SpeechSymbol.VoicedLabialVelarApproximant -> Indelvi.Speech.SpeechSymbol
+static readonly Indelvi.Speech.SpeechSymbol.VoicedLabiodentalApproximant -> Indelvi.Speech.SpeechSymbol
+static readonly Indelvi.Speech.SpeechSymbol.VoicedLabiodentalFlap -> Indelvi.Speech.SpeechSymbol
+static readonly Indelvi.Speech.SpeechSymbol.VoicedLabiodentalFricative -> Indelvi.Speech.SpeechSymbol
+static readonly Indelvi.Speech.SpeechSymbol.VoicedLabiodentalNasal -> Indelvi.Speech.SpeechSymbol
+static readonly Indelvi.Speech.SpeechSymbol.VoicedPalatalApproximant -> Indelvi.Speech.SpeechSymbol
+static readonly Indelvi.Speech.SpeechSymbol.VoicedPalatalFricative -> Indelvi.Speech.SpeechSymbol
+static readonly Indelvi.Speech.SpeechSymbol.VoicedPalatalImplosive -> Indelvi.Speech.SpeechSymbol
+static readonly Indelvi.Speech.SpeechSymbol.VoicedPalatalLateralApproximant -> Indelvi.Speech.SpeechSymbol
+static readonly Indelvi.Speech.SpeechSymbol.VoicedPalatalNasal -> Indelvi.Speech.SpeechSymbol
+static readonly Indelvi.Speech.SpeechSymbol.VoicedPalatalPlosive -> Indelvi.Speech.SpeechSymbol
+static readonly Indelvi.Speech.SpeechSymbol.VoicedPharyngealFricative -> Indelvi.Speech.SpeechSymbol
+static readonly Indelvi.Speech.SpeechSymbol.VoicedPostalveolarFricative -> Indelvi.Speech.SpeechSymbol
+static readonly Indelvi.Speech.SpeechSymbol.VoicedRetroflexApproximant -> Indelvi.Speech.SpeechSymbol
+static readonly Indelvi.Speech.SpeechSymbol.VoicedRetroflexFricative -> Indelvi.Speech.SpeechSymbol
+static readonly Indelvi.Speech.SpeechSymbol.VoicedRetroflexLateralApproximant -> Indelvi.Speech.SpeechSymbol
+static readonly Indelvi.Speech.SpeechSymbol.VoicedRetroflexNasal -> Indelvi.Speech.SpeechSymbol
+static readonly Indelvi.Speech.SpeechSymbol.VoicedRetroflexPlosive -> Indelvi.Speech.SpeechSymbol
+static readonly Indelvi.Speech.SpeechSymbol.VoicedRetroflexTap -> Indelvi.Speech.SpeechSymbol
+static readonly Indelvi.Speech.SpeechSymbol.VoicedUvularFricative -> Indelvi.Speech.SpeechSymbol
+static readonly Indelvi.Speech.SpeechSymbol.VoicedUvularImplosive -> Indelvi.Speech.SpeechSymbol
+static readonly Indelvi.Speech.SpeechSymbol.VoicedUvularNasal -> Indelvi.Speech.SpeechSymbol
+static readonly Indelvi.Speech.SpeechSymbol.VoicedUvularPlosive -> Indelvi.Speech.SpeechSymbol
+static readonly Indelvi.Speech.SpeechSymbol.VoicedUvularTrill -> Indelvi.Speech.SpeechSymbol
+static readonly Indelvi.Speech.SpeechSymbol.VoicedVelarApproximant -> Indelvi.Speech.SpeechSymbol
+static readonly Indelvi.Speech.SpeechSymbol.VoicedVelarFricative -> Indelvi.Speech.SpeechSymbol
+static readonly Indelvi.Speech.SpeechSymbol.VoicedVelarImplosive -> Indelvi.Speech.SpeechSymbol
+static readonly Indelvi.Speech.SpeechSymbol.VoicedVelarLateralApproximant -> Indelvi.Speech.SpeechSymbol
+static readonly Indelvi.Speech.SpeechSymbol.VoicedVelarNasal -> Indelvi.Speech.SpeechSymbol
+static readonly Indelvi.Speech.SpeechSymbol.VoicedVelarPlosive -> Indelvi.Speech.SpeechSymbol
+static readonly Indelvi.Speech.SpeechSymbol.VoicedVelarPlosiveAlt -> Indelvi.Speech.SpeechSymbol
+static readonly Indelvi.Speech.SpeechSymbol.Voiceless -> Indelvi.Speech.SpeechSymbol
+static readonly Indelvi.Speech.SpeechSymbol.VoicelessAlt -> Indelvi.Speech.SpeechSymbol
+static readonly Indelvi.Speech.SpeechSymbol.VoicelessAlveolarFricative -> Indelvi.Speech.SpeechSymbol
+static readonly Indelvi.Speech.SpeechSymbol.VoicelessAlveolarLateralClick -> Indelvi.Speech.SpeechSymbol
+static readonly Indelvi.Speech.SpeechSymbol.VoicelessAlveolarLateralFricative -> Indelvi.Speech.SpeechSymbol
+static readonly Indelvi.Speech.SpeechSymbol.VoicelessAlveolarPlosive -> Indelvi.Speech.SpeechSymbol
+static readonly Indelvi.Speech.SpeechSymbol.VoicelessAlveoloPalatalFricative -> Indelvi.Speech.SpeechSymbol
+static readonly Indelvi.Speech.SpeechSymbol.VoicelessBilabialClick -> Indelvi.Speech.SpeechSymbol
+static readonly Indelvi.Speech.SpeechSymbol.VoicelessBilabialFricative -> Indelvi.Speech.SpeechSymbol
+static readonly Indelvi.Speech.SpeechSymbol.VoicelessBilabialPlosive -> Indelvi.Speech.SpeechSymbol
+static readonly Indelvi.Speech.SpeechSymbol.VoicelessDentalClick -> Indelvi.Speech.SpeechSymbol
+static readonly Indelvi.Speech.SpeechSymbol.VoicelessDentalFricative -> Indelvi.Speech.SpeechSymbol
+static readonly Indelvi.Speech.SpeechSymbol.VoicelessEpiglottalFricative -> Indelvi.Speech.SpeechSymbol
+static readonly Indelvi.Speech.SpeechSymbol.VoicelessGlottalFricative -> Indelvi.Speech.SpeechSymbol
+static readonly Indelvi.Speech.SpeechSymbol.VoicelessGlottalPlosive -> Indelvi.Speech.SpeechSymbol
+static readonly Indelvi.Speech.SpeechSymbol.VoicelessLabialVelarFricative -> Indelvi.Speech.SpeechSymbol
+static readonly Indelvi.Speech.SpeechSymbol.VoicelessLabiodentalFricative -> Indelvi.Speech.SpeechSymbol
+static readonly Indelvi.Speech.SpeechSymbol.VoicelessPalatalFricative -> Indelvi.Speech.SpeechSymbol
+static readonly Indelvi.Speech.SpeechSymbol.VoicelessPalatalPlosive -> Indelvi.Speech.SpeechSymbol
+static readonly Indelvi.Speech.SpeechSymbol.VoicelessPalatoalveolarClick -> Indelvi.Speech.SpeechSymbol
+static readonly Indelvi.Speech.SpeechSymbol.VoicelessPharyngealFricative -> Indelvi.Speech.SpeechSymbol
+static readonly Indelvi.Speech.SpeechSymbol.VoicelessPostalveolarClick -> Indelvi.Speech.SpeechSymbol
+static readonly Indelvi.Speech.SpeechSymbol.VoicelessPostalveolarFricative -> Indelvi.Speech.SpeechSymbol
+static readonly Indelvi.Speech.SpeechSymbol.VoicelessRetroflexFricative -> Indelvi.Speech.SpeechSymbol
+static readonly Indelvi.Speech.SpeechSymbol.VoicelessRetroflexPlosive -> Indelvi.Speech.SpeechSymbol
+static readonly Indelvi.Speech.SpeechSymbol.VoicelessUvularFricative -> Indelvi.Speech.SpeechSymbol
+static readonly Indelvi.Speech.SpeechSymbol.VoicelessUvularPlosive -> Indelvi.Speech.SpeechSymbol
+static readonly Indelvi.Speech.SpeechSymbol.VoicelessVelarFricative -> Indelvi.Speech.SpeechSymbol
+static readonly Indelvi.Speech.SpeechSymbol.VoicelessVelarPlosive -> Indelvi.Speech.SpeechSymbol
+static readonly Indelvi.Speech.SpeechSymbol.WordBreak -> Indelvi.Speech.SpeechSymbol
+static readonly Indelvi.Speech.SpeechTranscription.Empty -> Indelvi.Speech.SpeechTranscription
+~override Indelvi.Speech.SpeechTranscription.Equals(object obj) -> bool

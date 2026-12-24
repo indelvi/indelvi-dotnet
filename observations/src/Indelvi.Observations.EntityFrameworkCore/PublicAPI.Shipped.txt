@@ -1,0 +1,48 @@
+#nullable enable
+Indelvi.Observations.EntityFrameworkCore.AmountToDecimalConverter
+Indelvi.Observations.EntityFrameworkCore.AmountToDecimalConverter.AmountToDecimalConverter() -> void
+Indelvi.Observations.EntityFrameworkCore.BehaviorFrequencyToByteConverter
+Indelvi.Observations.EntityFrameworkCore.BehaviorFrequencyToByteConverter.BehaviorFrequencyToByteConverter() -> void
+Indelvi.Observations.EntityFrameworkCore.BinaryToBooleanConverter
+Indelvi.Observations.EntityFrameworkCore.BinaryToBooleanConverter.BinaryToBooleanConverter() -> void
+Indelvi.Observations.EntityFrameworkCore.CompletenessToByteConverter
+Indelvi.Observations.EntityFrameworkCore.CompletenessToByteConverter.CompletenessToByteConverter() -> void
+Indelvi.Observations.EntityFrameworkCore.CountToInt64Converter
+Indelvi.Observations.EntityFrameworkCore.CountToInt64Converter.CountToInt64Converter() -> void
+Indelvi.Observations.EntityFrameworkCore.MeasureIdToInt64Converter
+Indelvi.Observations.EntityFrameworkCore.MeasureIdToInt64Converter.MeasureIdToInt64Converter() -> void
+Indelvi.Observations.EntityFrameworkCore.ObservationIdToInt64Converter
+Indelvi.Observations.EntityFrameworkCore.ObservationIdToInt64Converter.ObservationIdToInt64Converter() -> void
+Indelvi.Observations.EntityFrameworkCore.SpeechClarityToByteConverter
+Indelvi.Observations.EntityFrameworkCore.SpeechClarityToByteConverter.SpeechClarityToByteConverter() -> void
+Indelvi.Observations.EntityFrameworkCore.YesNoToBooleanConverter
+Indelvi.Observations.EntityFrameworkCore.YesNoToBooleanConverter.YesNoToBooleanConverter() -> void
+static Indelvi.Observations.EntityFrameworkCore.AmountToDecimalConverter.ConvertFrom(decimal value) -> Indelvi.Observations.Amount
+static Indelvi.Observations.EntityFrameworkCore.AmountToDecimalConverter.ConvertTo(Indelvi.Observations.Amount value) -> decimal
+static Indelvi.Observations.EntityFrameworkCore.BehaviorFrequencyToByteConverter.ConvertFrom(byte value) -> Indelvi.Observations.BehaviorFrequency
+static Indelvi.Observations.EntityFrameworkCore.BehaviorFrequencyToByteConverter.ConvertTo(Indelvi.Observations.BehaviorFrequency value) -> byte
+static Indelvi.Observations.EntityFrameworkCore.BinaryToBooleanConverter.ConvertFrom(bool value) -> Indelvi.Observations.Binary
+static Indelvi.Observations.EntityFrameworkCore.BinaryToBooleanConverter.ConvertTo(Indelvi.Observations.Binary value) -> bool
+static Indelvi.Observations.EntityFrameworkCore.CompletenessToByteConverter.ConvertFrom(byte value) -> Indelvi.Observations.Completeness
+static Indelvi.Observations.EntityFrameworkCore.CompletenessToByteConverter.ConvertTo(Indelvi.Observations.Completeness value) -> byte
+static Indelvi.Observations.EntityFrameworkCore.CountToInt64Converter.ConvertFrom(long value) -> Indelvi.Observations.Count
+static Indelvi.Observations.EntityFrameworkCore.CountToInt64Converter.ConvertTo(Indelvi.Observations.Count value) -> long
+static Indelvi.Observations.EntityFrameworkCore.MeasureIdToInt64Converter.ConvertFrom(long value) -> Indelvi.Observations.MeasureId
+static Indelvi.Observations.EntityFrameworkCore.MeasureIdToInt64Converter.ConvertTo(Indelvi.Observations.MeasureId value) -> long
+static Indelvi.Observations.EntityFrameworkCore.MeasureIdToInt64Converter.WithZeroSentinel.get -> Microsoft.EntityFrameworkCore.Storage.ValueConversion.ValueConverter<Indelvi.Observations.MeasureId, long>!
+static Indelvi.Observations.EntityFrameworkCore.ObservationIdToInt64Converter.ConvertFrom(long value) -> Indelvi.Observations.ObservationId
+static Indelvi.Observations.EntityFrameworkCore.ObservationIdToInt64Converter.ConvertTo(Indelvi.Observations.ObservationId value) -> long
+static Indelvi.Observations.EntityFrameworkCore.ObservationIdToInt64Converter.WithZeroSentinel.get -> Microsoft.EntityFrameworkCore.Storage.ValueConversion.ValueConverter<Indelvi.Observations.ObservationId, long>!
+static Indelvi.Observations.EntityFrameworkCore.SpeechClarityToByteConverter.ConvertFrom(byte value) -> Indelvi.Observations.SpeechClarity
+static Indelvi.Observations.EntityFrameworkCore.SpeechClarityToByteConverter.ConvertTo(Indelvi.Observations.SpeechClarity value) -> byte
+static Indelvi.Observations.EntityFrameworkCore.YesNoToBooleanConverter.ConvertFrom(bool value) -> Indelvi.Observations.YesNo
+static Indelvi.Observations.EntityFrameworkCore.YesNoToBooleanConverter.ConvertTo(Indelvi.Observations.YesNo value) -> bool
+static readonly Indelvi.Observations.EntityFrameworkCore.AmountToDecimalConverter.Default -> Indelvi.Observations.EntityFrameworkCore.AmountToDecimalConverter!
+static readonly Indelvi.Observations.EntityFrameworkCore.BehaviorFrequencyToByteConverter.Default -> Indelvi.Observations.EntityFrameworkCore.BehaviorFrequencyToByteConverter!
+static readonly Indelvi.Observations.EntityFrameworkCore.BinaryToBooleanConverter.Default -> Indelvi.Observations.EntityFrameworkCore.BinaryToBooleanConverter!
+static readonly Indelvi.Observations.EntityFrameworkCore.CompletenessToByteConverter.Default -> Indelvi.Observations.EntityFrameworkCore.CompletenessToByteConverter!
+static readonly Indelvi.Observations.EntityFrameworkCore.CountToInt64Converter.Default -> Indelvi.Observations.EntityFrameworkCore.CountToInt64Converter!
+static readonly Indelvi.Observations.EntityFrameworkCore.MeasureIdToInt64Converter.Default -> Indelvi.Observations.EntityFrameworkCore.MeasureIdToInt64Converter!
+static readonly Indelvi.Observations.EntityFrameworkCore.ObservationIdToInt64Converter.Default -> Indelvi.Observations.EntityFrameworkCore.ObservationIdToInt64Converter!
+static readonly Indelvi.Observations.EntityFrameworkCore.SpeechClarityToByteConverter.Default -> Indelvi.Observations.EntityFrameworkCore.SpeechClarityToByteConverter!
+static readonly Indelvi.Observations.EntityFrameworkCore.YesNoToBooleanConverter.Default -> Indelvi.Observations.EntityFrameworkCore.YesNoToBooleanConverter!

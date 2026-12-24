@@ -1,0 +1,152 @@
+#nullable enable
+Indelvi.Observations.Numerics.ApproximateProjection
+Indelvi.Observations.Numerics.ApproximateProjection.Column.get -> Axiotypic.Measurements.Numerics.ColumnProjection<double>!
+Indelvi.Observations.Numerics.ApproximateProjection.Exact.get -> Indelvi.Observations.Numerics.AssessmentProjection<decimal>!
+Indelvi.Observations.Numerics.ApproximateProjection.Report.get -> Indelvi.Observations.Numerics.AssessmentReport!
+Indelvi.Observations.Numerics.AssessmentAlignment
+Indelvi.Observations.Numerics.AssessmentAlignment<TLeft, TRight>
+Indelvi.Observations.Numerics.AssessmentAlignment<TLeft, TRight>.Left.get -> Indelvi.Observations.Numerics.AssessmentCohort<TLeft>!
+Indelvi.Observations.Numerics.AssessmentAlignment<TLeft, TRight>.Project(string! leftName, string! rightName, Axiotypic.Measurements.Numerics.MissingPolicy missingPolicy) -> Axiotypic.Measurements.Numerics.MeasuredFrame!
+Indelvi.Observations.Numerics.AssessmentAlignment<TLeft, TRight>.Right.get -> Indelvi.Observations.Numerics.AssessmentCohort<TRight>!
+Indelvi.Observations.Numerics.AssessmentAlignment<TLeft, TRight>.Rows.get -> System.Collections.Generic.IReadOnlyList<Indelvi.Observations.Numerics.AssessmentMatch!>!
+Indelvi.Observations.Numerics.AssessmentCohort
+Indelvi.Observations.Numerics.AssessmentCohort<T>
+Indelvi.Observations.Numerics.AssessmentCohort<T>.Aggregation.get -> Indelvi.Observations.AggregationRule!
+Indelvi.Observations.Numerics.AssessmentCohort<T>.ExclusionAt(int sourceIndex) -> Indelvi.Observations.Numerics.AssessmentExclusion?
+Indelvi.Observations.Numerics.AssessmentCohort<T>.Measure.get -> Indelvi.Observations.Measure!
+Indelvi.Observations.Numerics.AssessmentCohort<T>.Project(string! name, Axiotypic.Measurements.Numerics.MissingPolicy missingPolicy) -> Indelvi.Observations.Numerics.AssessmentProjection<T>!
+Indelvi.Observations.Numerics.AssessmentCohort<T>.Selection.get -> Indelvi.Observations.Numerics.AssessmentSelection!
+Indelvi.Observations.Numerics.AssessmentCohort<T>.Source.get -> Axiotypic.Observations.ObservationBatch<T>!
+Indelvi.Observations.Numerics.AssessmentExclusion
+Indelvi.Observations.Numerics.AssessmentExclusion.Ineligible = 3 -> Indelvi.Observations.Numerics.AssessmentExclusion
+Indelvi.Observations.Numerics.AssessmentExclusion.Missing = 5 -> Indelvi.Observations.Numerics.AssessmentExclusion
+Indelvi.Observations.Numerics.AssessmentExclusion.OtherCase = 0 -> Indelvi.Observations.Numerics.AssessmentExclusion
+Indelvi.Observations.Numerics.AssessmentExclusion.OtherProcedure = 1 -> Indelvi.Observations.Numerics.AssessmentExclusion
+Indelvi.Observations.Numerics.AssessmentExclusion.OtherTarget = 2 -> Indelvi.Observations.Numerics.AssessmentExclusion
+Indelvi.Observations.Numerics.AssessmentExclusion.Retransmission = 4 -> Indelvi.Observations.Numerics.AssessmentExclusion
+Indelvi.Observations.Numerics.AssessmentMatch
+Indelvi.Observations.Numerics.AssessmentMatch.<Clone>$() -> Indelvi.Observations.Numerics.AssessmentMatch!
+Indelvi.Observations.Numerics.AssessmentMatch.AssessmentMatch(Indelvi.Observations.Numerics.AttemptKey! Key, int? LeftIndex, int? RightIndex, Axiotypic.Observations.MissingReason? LeftMissing, Axiotypic.Observations.MissingReason? RightMissing) -> void
+Indelvi.Observations.Numerics.AssessmentMatch.Complete.get -> bool
+Indelvi.Observations.Numerics.AssessmentMatch.Deconstruct(out Indelvi.Observations.Numerics.AttemptKey! Key, out int? LeftIndex, out int? RightIndex, out Axiotypic.Observations.MissingReason? LeftMissing, out Axiotypic.Observations.MissingReason? RightMissing) -> void
+Indelvi.Observations.Numerics.AssessmentMatch.Equals(Indelvi.Observations.Numerics.AssessmentMatch? other) -> bool
+Indelvi.Observations.Numerics.AssessmentMatch.Key.get -> Indelvi.Observations.Numerics.AttemptKey!
+Indelvi.Observations.Numerics.AssessmentMatch.Key.init -> void
+Indelvi.Observations.Numerics.AssessmentMatch.LeftIndex.get -> int?
+Indelvi.Observations.Numerics.AssessmentMatch.LeftIndex.init -> void
+Indelvi.Observations.Numerics.AssessmentMatch.LeftMissing.get -> Axiotypic.Observations.MissingReason?
+Indelvi.Observations.Numerics.AssessmentMatch.LeftMissing.init -> void
+Indelvi.Observations.Numerics.AssessmentMatch.Matched.get -> bool
+Indelvi.Observations.Numerics.AssessmentMatch.RightIndex.get -> int?
+Indelvi.Observations.Numerics.AssessmentMatch.RightIndex.init -> void
+Indelvi.Observations.Numerics.AssessmentMatch.RightMissing.get -> Axiotypic.Observations.MissingReason?
+Indelvi.Observations.Numerics.AssessmentMatch.RightMissing.init -> void
+Indelvi.Observations.Numerics.AssessmentProjection<T>
+Indelvi.Observations.Numerics.AssessmentProjection<T>.Cohort.get -> Indelvi.Observations.Numerics.AssessmentCohort<T>!
+Indelvi.Observations.Numerics.AssessmentProjection<T>.Column.get -> Axiotypic.Measurements.Numerics.ColumnProjection<T>!
+Indelvi.Observations.Numerics.AssessmentProjection<T>.Report.get -> Indelvi.Observations.Numerics.AssessmentReport!
+Indelvi.Observations.Numerics.AssessmentReport
+Indelvi.Observations.Numerics.AssessmentReport.Rows.get -> System.Collections.Generic.IReadOnlyList<Indelvi.Observations.Numerics.AssessmentRow!>!
+Indelvi.Observations.Numerics.AssessmentRow
+Indelvi.Observations.Numerics.AssessmentRow.<Clone>$() -> Indelvi.Observations.Numerics.AssessmentRow!
+Indelvi.Observations.Numerics.AssessmentRow.AssessmentRow(int SourceIndex, Axiotypic.Observations.ObservationContext! Context, Axiotypic.Observations.MissingReason? MissingReason, int? OutputIndex, Indelvi.Observations.Numerics.AssessmentExclusion? Exclusion) -> void
+Indelvi.Observations.Numerics.AssessmentRow.Context.get -> Axiotypic.Observations.ObservationContext!
+Indelvi.Observations.Numerics.AssessmentRow.Context.init -> void
+Indelvi.Observations.Numerics.AssessmentRow.Deconstruct(out int SourceIndex, out Axiotypic.Observations.ObservationContext! Context, out Axiotypic.Observations.MissingReason? MissingReason, out int? OutputIndex, out Indelvi.Observations.Numerics.AssessmentExclusion? Exclusion) -> void
+Indelvi.Observations.Numerics.AssessmentRow.Equals(Indelvi.Observations.Numerics.AssessmentRow? other) -> bool
+Indelvi.Observations.Numerics.AssessmentRow.Exclusion.get -> Indelvi.Observations.Numerics.AssessmentExclusion?
+Indelvi.Observations.Numerics.AssessmentRow.Exclusion.init -> void
+Indelvi.Observations.Numerics.AssessmentRow.MissingReason.get -> Axiotypic.Observations.MissingReason?
+Indelvi.Observations.Numerics.AssessmentRow.MissingReason.init -> void
+Indelvi.Observations.Numerics.AssessmentRow.OutputIndex.get -> int?
+Indelvi.Observations.Numerics.AssessmentRow.OutputIndex.init -> void
+Indelvi.Observations.Numerics.AssessmentRow.SourceIndex.get -> int
+Indelvi.Observations.Numerics.AssessmentRow.SourceIndex.init -> void
+Indelvi.Observations.Numerics.AssessmentSelection
+Indelvi.Observations.Numerics.AssessmentSelection.AssessmentSelection(string! procedureKey, System.Collections.Generic.IEnumerable<string!>! caseKeys, System.Func<Axiotypic.Observations.ObservationContext!, bool>! isEligible, string? targetKey = null, string? populationKey = null) -> void
+Indelvi.Observations.Numerics.AssessmentSelection.CaseKeys.get -> System.Collections.Generic.IReadOnlySet<string!>!
+Indelvi.Observations.Numerics.AssessmentSelection.PopulationKey.get -> string?
+Indelvi.Observations.Numerics.AssessmentSelection.ProcedureKey.get -> string!
+Indelvi.Observations.Numerics.AssessmentSelection.TargetKey.get -> string?
+Indelvi.Observations.Numerics.AssessmentSummary
+Indelvi.Observations.Numerics.AttemptKey
+Indelvi.Observations.Numerics.AttemptKey.<Clone>$() -> Indelvi.Observations.Numerics.AttemptKey!
+Indelvi.Observations.Numerics.AttemptKey.Attempt.get -> string!
+Indelvi.Observations.Numerics.AttemptKey.Attempt.init -> void
+Indelvi.Observations.Numerics.AttemptKey.AttemptKey(string! CaseKey, string? TargetKey, string! Attempt) -> void
+Indelvi.Observations.Numerics.AttemptKey.CaseKey.get -> string!
+Indelvi.Observations.Numerics.AttemptKey.CaseKey.init -> void
+Indelvi.Observations.Numerics.AttemptKey.Deconstruct(out string! CaseKey, out string? TargetKey, out string! Attempt) -> void
+Indelvi.Observations.Numerics.AttemptKey.Equals(Indelvi.Observations.Numerics.AttemptKey? other) -> bool
+Indelvi.Observations.Numerics.AttemptKey.TargetKey.get -> string?
+Indelvi.Observations.Numerics.AttemptKey.TargetKey.init -> void
+Indelvi.Observations.Numerics.AttemptMap
+Indelvi.Observations.Numerics.AttemptMap.AttemptMap(string! leftProcedure, string! rightProcedure, System.Func<string!, string!, string!>! leftAttempt, System.Func<string!, string!, string!>! rightAttempt) -> void
+Indelvi.Observations.Numerics.AttemptMap.LeftProcedure.get -> string!
+Indelvi.Observations.Numerics.AttemptMap.RightProcedure.get -> string!
+Indelvi.Observations.Numerics.CoverageStatus
+Indelvi.Observations.Numerics.CoverageStatus.Complete = 1 -> Indelvi.Observations.Numerics.CoverageStatus
+Indelvi.Observations.Numerics.CoverageStatus.Partial = 0 -> Indelvi.Observations.Numerics.CoverageStatus
+Indelvi.Observations.Numerics.CoveredSession
+Indelvi.Observations.Numerics.CoveredSession.<Clone>$() -> Indelvi.Observations.Numerics.CoveredSession!
+Indelvi.Observations.Numerics.CoveredSession.CoveredSession(int SourceIndex, Axiotypic.Observations.EffectiveTime! Interval) -> void
+Indelvi.Observations.Numerics.CoveredSession.Deconstruct(out int SourceIndex, out Axiotypic.Observations.EffectiveTime! Interval) -> void
+Indelvi.Observations.Numerics.CoveredSession.Equals(Indelvi.Observations.Numerics.CoveredSession? other) -> bool
+Indelvi.Observations.Numerics.CoveredSession.Interval.get -> Axiotypic.Observations.EffectiveTime!
+Indelvi.Observations.Numerics.CoveredSession.Interval.init -> void
+Indelvi.Observations.Numerics.CoveredSession.SourceIndex.get -> int
+Indelvi.Observations.Numerics.CoveredSession.SourceIndex.init -> void
+Indelvi.Observations.Numerics.DurationCoverage
+Indelvi.Observations.Numerics.DurationCoverage.DurationCoverage(string! protocolKey, Axiotypic.Observations.EffectiveTime! window, System.Func<string!, string!, Axiotypic.Observations.EffectiveTime?>! intervalFor) -> void
+Indelvi.Observations.Numerics.DurationCoverage.ProtocolKey.get -> string!
+Indelvi.Observations.Numerics.DurationCoverage.Window.get -> Axiotypic.Observations.EffectiveTime!
+Indelvi.Observations.Numerics.DurationSummary
+Indelvi.Observations.Numerics.DurationSummary.ContributingCount.get -> int
+Indelvi.Observations.Numerics.DurationSummary.Coverage.get -> Indelvi.Observations.Numerics.CoverageStatus
+Indelvi.Observations.Numerics.DurationSummary.Projection.get -> Indelvi.Observations.Numerics.AssessmentProjection<decimal>!
+Indelvi.Observations.Numerics.DurationSummary.Sessions.get -> System.Collections.Generic.IReadOnlyList<Indelvi.Observations.Numerics.CoveredSession!>!
+Indelvi.Observations.Numerics.DurationSummary.Total.get -> Axiotypic.Values.Units.DecimalQuantity!
+Indelvi.Observations.Numerics.DurationSummary.Window.get -> Axiotypic.Observations.EffectiveTime!
+Indelvi.Observations.Numerics.TrialCoverage
+Indelvi.Observations.Numerics.TrialCoverage.Expected.get -> System.Collections.Generic.IReadOnlySet<Indelvi.Observations.Numerics.AttemptKey!>!
+Indelvi.Observations.Numerics.TrialCoverage.Mapping.get -> Indelvi.Observations.Numerics.AttemptMap!
+Indelvi.Observations.Numerics.TrialCoverage.ProtocolKey.get -> string!
+Indelvi.Observations.Numerics.TrialCoverage.TrialCoverage(string! protocolKey, Indelvi.Observations.Numerics.AttemptMap! mapping, System.Collections.Generic.IEnumerable<Indelvi.Observations.Numerics.AttemptKey!>! expected) -> void
+Indelvi.Observations.Numerics.TrialSummary
+Indelvi.Observations.Numerics.TrialSummary.Absent.get -> System.Collections.Generic.IReadOnlyList<Indelvi.Observations.Numerics.AttemptKey!>!
+Indelvi.Observations.Numerics.TrialSummary.Alignment.get -> Indelvi.Observations.Numerics.AssessmentAlignment<ulong, ulong>!
+Indelvi.Observations.Numerics.TrialSummary.ContributingCount.get -> int
+Indelvi.Observations.Numerics.TrialSummary.Coverage.get -> Indelvi.Observations.Numerics.CoverageStatus
+Indelvi.Observations.Numerics.TrialSummary.MeanSessionFraction.get -> decimal?
+Indelvi.Observations.Numerics.TrialSummary.Opportunities.get -> ulong
+Indelvi.Observations.Numerics.TrialSummary.PooledFraction.get -> decimal?
+Indelvi.Observations.Numerics.TrialSummary.Successes.get -> ulong
+Indelvi.Observations.Numerics.TrialSummary.ZeroTrialCount.get -> int
+override Indelvi.Observations.Numerics.AssessmentMatch.Equals(object? obj) -> bool
+override Indelvi.Observations.Numerics.AssessmentMatch.GetHashCode() -> int
+override Indelvi.Observations.Numerics.AssessmentMatch.ToString() -> string!
+override Indelvi.Observations.Numerics.AssessmentRow.Equals(object? obj) -> bool
+override Indelvi.Observations.Numerics.AssessmentRow.GetHashCode() -> int
+override Indelvi.Observations.Numerics.AssessmentRow.ToString() -> string!
+override Indelvi.Observations.Numerics.AttemptKey.Equals(object? obj) -> bool
+override Indelvi.Observations.Numerics.AttemptKey.GetHashCode() -> int
+override Indelvi.Observations.Numerics.AttemptKey.ToString() -> string!
+override Indelvi.Observations.Numerics.CoveredSession.Equals(object? obj) -> bool
+override Indelvi.Observations.Numerics.CoveredSession.GetHashCode() -> int
+override Indelvi.Observations.Numerics.CoveredSession.ToString() -> string!
+static Indelvi.Observations.Numerics.AssessmentAlignment.Create<TLeft, TRight>(Indelvi.Observations.Numerics.AssessmentCohort<TLeft>! left, Indelvi.Observations.Numerics.AssessmentCohort<TRight>! right, Indelvi.Observations.Numerics.AttemptMap! mapping) -> Indelvi.Observations.Numerics.AssessmentAlignment<TLeft, TRight>!
+static Indelvi.Observations.Numerics.AssessmentCohort.ProjectDouble(this Indelvi.Observations.Numerics.AssessmentCohort<decimal>! cohort, string! name, Axiotypic.Measurements.Numerics.MissingPolicy missingPolicy) -> Indelvi.Observations.Numerics.ApproximateProjection!
+static Indelvi.Observations.Numerics.AssessmentCohort.Select<TValue, T>(Indelvi.Observations.RegisteredMeasure<TValue, T>! handle, Axiotypic.Observations.ObservationBatch<T>! batch, Indelvi.Observations.Numerics.AssessmentSelection! selection) -> Indelvi.Observations.Numerics.AssessmentCohort<T>!
+static Indelvi.Observations.Numerics.AssessmentCohort.Select<TValue, TParam, T>(Indelvi.Observations.RegisteredMeasure<TValue, TParam, T>! handle, Axiotypic.Observations.ObservationBatch<T>! batch, Indelvi.Observations.Numerics.AssessmentSelection! selection) -> Indelvi.Observations.Numerics.AssessmentCohort<T>!
+static Indelvi.Observations.Numerics.AssessmentMatch.operator !=(Indelvi.Observations.Numerics.AssessmentMatch? left, Indelvi.Observations.Numerics.AssessmentMatch? right) -> bool
+static Indelvi.Observations.Numerics.AssessmentMatch.operator ==(Indelvi.Observations.Numerics.AssessmentMatch? left, Indelvi.Observations.Numerics.AssessmentMatch? right) -> bool
+static Indelvi.Observations.Numerics.AssessmentRow.operator !=(Indelvi.Observations.Numerics.AssessmentRow? left, Indelvi.Observations.Numerics.AssessmentRow? right) -> bool
+static Indelvi.Observations.Numerics.AssessmentRow.operator ==(Indelvi.Observations.Numerics.AssessmentRow? left, Indelvi.Observations.Numerics.AssessmentRow? right) -> bool
+static Indelvi.Observations.Numerics.AssessmentSummary.DistinctTargets<T>(System.Collections.Generic.IEnumerable<Indelvi.Observations.Numerics.AssessmentCohort<T>!>! cohorts, System.Func<T, bool>! qualifies) -> System.Collections.Generic.IReadOnlySet<string!>!
+static Indelvi.Observations.Numerics.AssessmentSummary.PoolTrials(Indelvi.Observations.Numerics.AssessmentCohort<ulong>! successes, Indelvi.Observations.Numerics.AssessmentCohort<ulong>! opportunities, Indelvi.Observations.Numerics.TrialCoverage! coverage) -> Indelvi.Observations.Numerics.TrialSummary!
+static Indelvi.Observations.Numerics.AssessmentSummary.Rate(ulong events, Axiotypic.Values.Units.DecimalQuantity! exposure) -> decimal
+static Indelvi.Observations.Numerics.AssessmentSummary.TotalDuration(Indelvi.Observations.Numerics.AssessmentCohort<decimal>! cohort, Indelvi.Observations.Numerics.DurationCoverage! coverage) -> Indelvi.Observations.Numerics.DurationSummary!
+static Indelvi.Observations.Numerics.AttemptKey.operator !=(Indelvi.Observations.Numerics.AttemptKey? left, Indelvi.Observations.Numerics.AttemptKey? right) -> bool
+static Indelvi.Observations.Numerics.AttemptKey.operator ==(Indelvi.Observations.Numerics.AttemptKey? left, Indelvi.Observations.Numerics.AttemptKey? right) -> bool
+static Indelvi.Observations.Numerics.CoveredSession.operator !=(Indelvi.Observations.Numerics.CoveredSession? left, Indelvi.Observations.Numerics.CoveredSession? right) -> bool
+static Indelvi.Observations.Numerics.CoveredSession.operator ==(Indelvi.Observations.Numerics.CoveredSession? left, Indelvi.Observations.Numerics.CoveredSession? right) -> bool

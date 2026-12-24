@@ -323,6 +323,9 @@ public abstract class Measure : IMeasure, IEquatable<Measure>
 public sealed class Measure<TValue> : Measure, IMeasure<TValue>
     where TValue : struct, IEquatable<TValue>, IObservationValue
 {
+    // RS0026 keeps a call from matching two overloads if a later release adds an optional parameter to one of them.
+    // Here the types of the first two required parameters decide first.
+#pragma warning disable RS0026 // Do not add multiple public overloads with optional parameters
     /// <summary>
     /// Initializes a new <see cref="Measure{TValue}"/> with an identifier derived from <paramref name="uri"/>.
     /// </summary>
@@ -429,6 +432,7 @@ public sealed class Measure<TValue> : Measure, IMeasure<TValue>
             fromJson: true)
     {
     }
+#pragma warning restore RS0026
 
     /// <summary>
     /// Creates a new <see cref="Observation{TValue}"/> for this measure with the specified value
@@ -467,6 +471,9 @@ public sealed class Measure<TValue, TParam> : Measure, IMeasure<TValue, TParam>
     where TValue : struct, IEquatable<TValue>, IObservationValue
     where TParam : struct, IEquatable<TParam>
 {
+    // RS0026 keeps a call from matching two overloads if a later release adds an optional parameter to one of them.
+    // Here the types of the first two required parameters decide first.
+#pragma warning disable RS0026 // Do not add multiple public overloads with optional parameters
     /// <summary>
     /// Initializes a new <see cref="Measure{TValue, TParam}"/> with an identifier derived from <paramref name="uri"/>.
     /// </summary>
@@ -573,6 +580,7 @@ public sealed class Measure<TValue, TParam> : Measure, IMeasure<TValue, TParam>
             fromJson: true)
     {
     }
+#pragma warning restore RS0026
 
     /// <summary>
     /// Creates a new <see cref="Observation{TValue, TParam}"/> for this measure with the specified

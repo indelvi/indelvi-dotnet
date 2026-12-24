@@ -33,6 +33,8 @@ try {
   if ($LASTEXITCODE) { throw 'Cannot list the release tags.' }
   Assert-VersionAdvance $version @($tags | Where-Object { $_ -cne $Tag })
 
+  Assert-ApiShipped
+
   Write-Output "Releasing $version from $commit"
   if ($env:GITHUB_OUTPUT) { "version=$version" >> $env:GITHUB_OUTPUT }
 } finally {
