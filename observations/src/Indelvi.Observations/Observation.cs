@@ -245,6 +245,7 @@ public abstract class Observation : IObservation, IEquatable<Observation>, IRepe
     /// </summary>
     [JsonPropertyName("i")]
     [JsonPropertyOrder(-91000)]
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
     public ObservationId Id { get; }
 
     /// <summary>
@@ -253,6 +254,7 @@ public abstract class Observation : IObservation, IEquatable<Observation>, IRepe
     [JsonPropertyName("t")]
     [JsonPropertyOrder(-89800)]
     [JsonConverter(typeof(UnixTimeMillisecondsJsonConverter))]
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
     public DateTimeOffset Time
     {
         get; private set => field = TruncateToMillisecond(value.ToUniversalTime());
@@ -277,6 +279,7 @@ public abstract class Observation : IObservation, IEquatable<Observation>, IRepe
     /// </summary>
     [JsonPropertyName("m")]
     [JsonPropertyOrder(-88000)]
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
     public MeasureId MeasureId { get; }
 
 #pragma warning disable CA1033 // Subclasses supply these boxed values through the protected Get*Core methods.
@@ -343,12 +346,17 @@ public abstract class Observation : IObservation, IEquatable<Observation>, IRepe
         return HashCode.Combine(MeasureId);
     }
 
-    // The measurement comparer groups observations with these. A type with a parameter overrides them to avoid
-    // boxing it. The results match those from the boxed IObservation.Parameter, so that other implementations
-    // of IObservation can share a set.
+    // The measurement comparers group and order observations with these. A type with a parameter overrides them
+    // to avoid boxing it. The results match those from the boxed IObservation.Parameter, so that other
+    // implementations of IObservation can share a set.
     internal virtual bool HasSameParameter(Observation other)
     {
         return Equals(GetParameterCore(), other.GetParameterCore());
+    }
+
+    internal virtual int CompareParameter(Observation other)
+    {
+        return ObservationComparer.CompareParameters(GetParameterCore(), other.GetParameterCore());
     }
 
     internal virtual int GetMeasurementKeyHashCode()
@@ -532,6 +540,8 @@ public abstract class Observation : IObservation, IEquatable<Observation>, IRepe
     /// <see cref="Recorded"/> and <see cref="MeasureId"/>. Derived types extend this to also
     /// include the value and any parameter.
     /// </summary>
+    /// <exception cref="InvalidOperationException">The type of the value or parameter does not support repeatable
+    /// hashing.</exception>
     public virtual ulong GetRepeatableHashCode()
     {
         var recordedHash = Recorded.HasValue
@@ -885,6 +895,18 @@ public sealed class Observation<TValue, TParam>
         return other is Observation<TValue, TParam> same
             ? Parameter.Equals(same.Parameter)
             : base.HasSameParameter(other);
+    }
+
+    internal override int CompareParameter(Observation other)
+    {
+        if (other is not Observation<TValue, TParam> same)
+        {
+            return base.CompareParameter(other);
+        }
+
+        return Parameter.Equals(same.Parameter)
+            ? 0
+            : ObservationComparer.OrderUnequalParameters(Parameter, same.Parameter);
     }
 
     internal override int GetMeasurementKeyHashCode()

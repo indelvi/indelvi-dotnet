@@ -46,7 +46,7 @@ public readonly partial struct SpeechSymbol
     /// Initializes a new <see cref="SpeechSymbol"/> from the specified character.
     /// </summary>
     /// <exception cref="ArgumentOutOfRangeException">
-    /// <paramref name="value"/> is not a valid IPA symbol.
+    /// <paramref name="value"/> is not in <see cref="StrictIpa"/>.
     /// </exception>
     public SpeechSymbol(char value) : this(value, false)
     {
@@ -133,12 +133,12 @@ public readonly partial struct SpeechSymbol
     }
 
     /// <summary>
-    /// Determines if all of characters in the specified sequence are 'strict' IPA characters.
+    /// Determines if all of the characters in the specified sequence are 'strict' IPA characters.
     /// Returns <see langword="true"/> if the sequence is empty. Strict-IPA represents a strongly
     /// constrained subset of IPA geared toward uniqueness of encoding.
     /// </summary>
     /// <param name="chars">The sequence of characters to evaluate.</param>
-    /// <returns><see langword="true"/> if all of characters in the specified sequence are 'strict'
+    /// <returns><see langword="true"/> if all of the characters in the specified sequence are 'strict'
     /// IPA characters or the sequence is empty; otherwise <see langword="false"/>.</returns>
     public static bool AllStrictIpa(ReadOnlySpan<char> chars)
     {
@@ -285,6 +285,12 @@ public readonly partial struct SpeechSymbol
     public static bool IsConsonantOrVowel(char symbol, SpeechSymbolComparison comparison = SpeechSymbolComparison.Exact)
     {
         return Contains(s_consonantsAndVowels, symbol, comparison);
+    }
+
+    // The keyboard letter g is valid IPA and stands for a consonant, but the set of consonants holds only strict IPA.
+    internal static bool StandsForConsonant(SpeechSymbol symbol)
+    {
+        return IsConsonant(symbol) || symbol == VoicedVelarPlosiveAlt;
     }
 
     private static bool Contains(FrozenSet<uint> symbols, char c, SpeechSymbolComparison comparison)
@@ -1293,7 +1299,6 @@ public readonly partial struct SpeechSymbol
     [
         VoicelessPostalveolarFricative, // ʃ
         VoicedPostalveolarFricative, // ʒ
-        VoicedRetroflexTap, // ɽ
     ]);
 
     /// <summary>
@@ -1342,7 +1347,8 @@ public readonly partial struct SpeechSymbol
     ]);
 
     /// <summary>
-    /// Gets a set of Unicode values for the uvular consonant symbols in the IPA.
+    /// Gets a set of Unicode values for the uvular consonant symbols in the IPA. This set includes the implosive ʛ. The
+    /// other sets for a place of articulation leave out their implosives.
     /// </summary>
     public static IReadOnlySet<uint> UvularConsonants { get; } = FrozenSet.ToFrozenSet<uint>(
     [
@@ -1654,16 +1660,14 @@ public readonly partial struct SpeechSymbol
     /// </summary>
     public static IReadOnlySet<uint> ValidIpa => s_validIpa;
 
-    // All valid IPA except the consonants, the vowels and the keyboard letter g, which stands for a consonant.
-    private static readonly FrozenSet<uint> s_marks = s_strictIpa
-        .Union(s_validIpa)
-        .Except([.. s_consonantsAndVowels, VoicedVelarPlosiveAlt])
-        .ToFrozenSet();
-
-    // These search a whole span faster than a set lookup for each character.
+    // Search values find a character faster than a set of integers does, one at a time or in a whole span.
     private static readonly SearchValues<char> s_strictIpaChars = ToSearchValues(s_strictIpa);
     private static readonly SearchValues<char> s_validIpaChars = ToSearchValues(s_strictIpa.Union(s_validIpa));
     private static readonly SearchValues<char> s_consonantAndVowelChars = ToSearchValues(s_consonantsAndVowels);
+
+    // All valid IPA except the consonants, the vowels and the keyboard letter g, which stands for a consonant.
+    private static readonly SearchValues<char> s_marks = ToSearchValues(
+        s_strictIpa.Union(s_validIpa).Except([.. s_consonantsAndVowels, VoicedVelarPlosiveAlt]));
 
     private static SearchValues<char> ToSearchValues(IEnumerable<uint> values)
     {

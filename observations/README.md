@@ -55,16 +55,17 @@ if (restored is Observation<Count> count)
 
 Serialize through `Observation` or `Measure` to include the numeric discriminator. Its JSON
 property is `d` for an observation and `type` for a measure, and it must come first when read.
-JSON written through `IObservation` has no discriminator. Observations store times in UTC and
-write them as Unix milliseconds. Both `Observation` and `IObservation` include the recording time
-(`r`) for historical observations.
+JSON written through `IObservation`, or through `IObservation<TValue>` and `IObservation<TValue, TParam>`,
+has no discriminator. Observations store times in UTC and write them as Unix milliseconds. Every
+form includes the recording time (`r`) for historical observations.
 
 Every compact answer requires `v`. A parameterized answer also requires `p`. An explicit
 zero, false or Never remains a present answer. Reuse the options from `CreateJsonOptions`
 when reading archives. They reject duplicate properties and a missing discriminator with a
 `JsonException`, and allow omitted recording times and default measure sequence numbers.
 With your own options, set `AllowDuplicateProperties` to `false` to prevent a later value from
-overwriting an earlier one.
+overwriting an earlier one. Leave `RespectRequiredConstructorParameters` as `false`, because the
+compact form leaves out these optional values. `JsonSerializerOptions.Strict` sets it to `true`.
 
 A `GroundPoint` reads only from JSON that holds both coordinates. Version `0.3.0-preview.3` and
 earlier left out a zero coordinate when the options ignored default values, and read a missing one

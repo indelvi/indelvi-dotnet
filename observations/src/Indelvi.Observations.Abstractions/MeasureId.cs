@@ -138,16 +138,14 @@ public readonly partial struct MeasureId
         return (long)value._value;
     }
 
-#pragma warning disable CA5394 // This identifier is a lookup key. It grants no access.
     /// <summary>
     /// Returns a randomly generated <see cref="MeasureId"/> in the inclusive range
     /// <see cref="MinIdValue"/> to <see cref="MaxIdValue"/>.
     /// </summary>
     public static MeasureId GetRandomId()
     {
-        return (MeasureId)(ulong)Random.Shared.NextInt64((long)MinIdValue, (long)MaxIdValue + 1);
+        return (MeasureId)IdentifierValue.GetRandom(MinIdValue, MaxIdValue);
     }
-#pragma warning restore CA5394 // Do not use insecure randomness
 
     /// <summary>
     /// Derives a <see cref="MeasureId"/> from the specified URI.

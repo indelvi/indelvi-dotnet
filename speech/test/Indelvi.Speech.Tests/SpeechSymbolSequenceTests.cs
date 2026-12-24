@@ -72,6 +72,27 @@ public sealed class SpeechSymbolSequenceTests
         Assert.Equal(sequence[..3], initialSound);
     }
 
+    // Only the named symbol gives the keyboard letter g, because the parser and the constructor refuse it.
+    [Theory]
+    [InlineData("ga", "g")]
+    [InlineData("ˈgɹa", "g")]
+    [InlineData("gʰa", "gʰ")]
+    [InlineData("g\u0361ba", "g\u0361b")]
+    [InlineData("n\u0361ga", "n\u0361g")]
+    [InlineData("ng", "n")]
+    [InlineData("ag", "a")]
+    public void GetInitialSound_TreatsTheKeyboardLetterAsAConsonant(string symbols, string expected)
+    {
+        var sequence = new SpeechSymbolSequence(symbols.Select(
+            static c => c == 'g' ? SpeechSymbol.VoicedVelarPlosiveAlt : new SpeechSymbol(c)));
+
+        var initialSound = sequence.GetInitialSound();
+
+        Assert.Equal(expected, initialSound.ToString());
+        Assert.Equal(expected is not ['a', ..], SpeechSound.IsConsonant(initialSound));
+        Assert.Equal(expected is ['a', ..], SpeechSound.IsVowel(initialSound));
+    }
+
     [Theory]
     [InlineData("dɹˈɛs", "d")]
     [InlineData("tsuː", "t")]
@@ -731,5 +752,52 @@ public sealed class SpeechSymbolSequenceTests
 
         Assert.Equal("kætɪ", new string(chars, to, charCount));
         Assert.Equal("kætɪ", new SpeechSymbolSequence(symbols.AsSpan(to, symbolCount)).ToString());
+    }
+
+    [Fact]
+    public void CopyConsonantsAndVowels_IntoAShortBuffer_Throws()
+    {
+        var word = SpeechSymbolSequence.ParseInvariant("ˈkæt");
+
+        _ = Assert.Throws<ArgumentException>(() =>
+            SpeechSymbolSequence.CopyConsonantsAndVowels(word.AsSpan(), new SpeechSymbol[2], out _));
+        _ = Assert.Throws<ArgumentException>(() =>
+            SpeechSymbolSequence.CopyConsonantsAndVowels(word.AsCharSpan(), new char[2], out _));
+    }
+
+    [Fact]
+    public void Addition_JoinsTheSymbols()
+    {
+        var joined = SpeechSymbolSequence.ParseInvariant("ˈkæ") + SpeechSymbolSequence.ParseInvariant("tɪ");
+
+        Assert.Equal("ˈkætɪ", joined.ToString());
+        Assert.Equal("t", (default(SpeechSymbolSequence) + SpeechSymbolSequence.ParseInvariant("t")).ToString());
+    }
+
+    [Fact]
+    public void ConversionFromAString_ParsesIt()
+    {
+        Assert.Equal(SpeechSymbolSequence.ParseInvariant("ˈkæt"), (SpeechSymbolSequence)"ˈkæt");
+        _ = Assert.Throws<FormatException>(() => (SpeechSymbolSequence)"cat!");
+    }
+
+    // Only CreateUnsafe shares memory with the caller.
+    [Fact]
+    public void Constructors_CopyTheSymbolsButCreateUnsafeDoesNot()
+    {
+        var symbols = SpeechSymbolSequence.ParseInvariant("kæt").AsMemory().ToArray();
+        SpeechSymbolSequence[] copies =
+        [
+            new(symbols.AsEnumerable()),
+            new(symbols.AsSpan()),
+            new(symbols.AsMemory()),
+            SpeechSymbolSequence.Create(symbols),
+        ];
+        var shared = SpeechSymbolSequence.CreateUnsafe(symbols);
+
+        symbols[0] = SpeechSymbol.VoicedBilabialPlosive;
+
+        Assert.All(copies, static copy => Assert.Equal("kæt", copy.ToString()));
+        Assert.Equal("bæt", shared.ToString());
     }
 }

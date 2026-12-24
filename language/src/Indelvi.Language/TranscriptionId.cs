@@ -35,6 +35,8 @@ public readonly partial struct TranscriptionId
     /// Initializes a new <see cref="TranscriptionId"/> from the given <see cref="ulong"/>.
     /// </summary>
     /// <param name="value">The id value.</param>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="value"/> is
+    /// outside the valid range.</exception>
     public TranscriptionId(ulong value) : this(value, false)
     {
     }

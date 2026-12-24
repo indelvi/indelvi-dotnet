@@ -217,6 +217,24 @@ public sealed class ObservationShapeRegistryTests
         _ = Assert.IsType<Measure<Completeness, WordId>>(JsonSerializer.Deserialize<Measure>(json, options));
     }
 
+    [Fact]
+    public void AddTo_KeepsTheApplicationsMetadataForATypeThatBothResolversKnow()
+    {
+        var own = new DefaultJsonTypeInfoResolver();
+        own.Modifiers.Add(static info =>
+        {
+            if (info.Type == typeof(Observation<Binary, WordId>))
+            {
+                info.UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow;
+            }
+        });
+        var options = new JsonSerializerOptions { TypeInfoResolver = LanguageObservationShapes.AddTo(own) };
+
+        Assert.Equal(
+            JsonUnmappedMemberHandling.Disallow,
+            options.GetTypeInfo<Observation<Binary, WordId>>().UnmappedMemberHandling);
+    }
+
     private static JsonSerializerOptions GetOptions(string resolver)
     {
         return resolver == "reflection" ? s_reflectedOptions : s_sourceGeneratedOptions;

@@ -106,6 +106,7 @@ public sealed class LabelTests
 
             Assert.Equal($"\"{label}\"", JsonSerializer.Serialize(value));
             Assert.Equal(value, JsonSerializer.Deserialize<T>($"\"{label}\""));
+            AssertJson.IsKey(value, label);
         }
 
         foreach (var text in new[] { "", "unknown", labels[0].ToUpperInvariant(), labels[0] + " " })
@@ -118,5 +119,9 @@ public sealed class LabelTests
             Assert.False(T.TryParse(text, null, out _));
             _ = Assert.Throws<JsonException>(() => JsonSerializer.Deserialize<T>($"\"{text}\""));
         }
+
+        // The text becomes ASCII before the check of the label.
+        _ = Assert.Throws<FormatException>(() => create("é"));
+        _ = Assert.Throws<FormatException>(() => cast("é"));
     }
 }

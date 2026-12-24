@@ -156,6 +156,34 @@ public sealed class ObservationMigrationTests
         Assert.Equal([ObservationId.FromInt64(2), ObservationId.FromInt64(3)], report.Rows.Select(r => r.Local!.Id));
     }
 
+    // JSON cannot hold half of a surrogate pair. The dry run must find it, because the write would name no row.
+    [Fact]
+    public async Task TextThatJsonCannotHoldIsRejectedBeforeTheWrite()
+    {
+        var item = new Measure<Completeness, TextParameter>(new Uri("https://example.org/item"), MeasurementLevel.Ordinal,
+            "Item", "Item completion");
+        var shapes = s_shapes.WithShapes([ObservationShape.Create<Completeness, TextParameter>(MeasureType.CompletenessWord)]);
+        var manifest = BindingManifest.Create(MeasureCatalog.Create(shapes, MeasureBinding.Completeness(item,
+            new DefinitionId("complete", 1), "single", TargetCodec.Text("item-v1", id => new TextParameter(id)))), s_scope.SourceKey, 1);
+        Observation Answer(long id, string text)
+        {
+            return new Observation<Completeness, TextParameter>(ObservationId.FromInt64(id), s_time, null, item.Id,
+                new TextParameter(text), Completeness.Complete);
+        }
+
+        var preview = ObservationMigration.Inspect(manifest, 1, [item])
+            .DryRun([Answer(1, "a\uD800"), Answer(2, "a\U0001F600")], _ => s_scope);
+        Assert.Equal(AssessmentIssueCodes.InvalidTarget, preview.Rows[0].Issue!.Code);
+        Assert.Equal(1, preview.AcceptedCount);
+        using var data = new MemoryStream();
+        using var metadata = new MemoryStream();
+        await preview.WriteAsync(data, metadata, allowPartial: true, Cancellation);
+        Assert.NotEqual(0, data.Length);
+
+        _ = Assert.Throws<ArgumentException>("caseKey", () => new ExchangeScope("child\uD800", "clinic"));
+        _ = Assert.Throws<ArgumentException>("sourceKey", () => new ExchangeScope("child", "\uDC00clinic"));
+    }
+
     [Fact]
     public void AConflictingTimeOrCaseBlocksTheIdentifierButAnUntrustedCopyDoesNot()
     {
@@ -163,11 +191,14 @@ public sealed class ObservationMigrationTests
         var first = Row(1, 90);
         var later = new Observation<Amount>(first.Id, s_time.AddSeconds(1), first.Recorded, s_seconds.Id, first.Value);
         var otherCase = new ExchangeScope("other", s_scope.SourceKey);
-        var preview = plan.DryRun([first, later, Row(2, 30), Row(2, 30), Row(3, 60), Row(3, 90)],
-            i => i switch { 3 => otherCase, 5 => null, _ => s_scope });
+        var otherSource = new ExchangeScope(s_scope.CaseKey, "elsewhere");
+        var preview = plan.DryRun(
+            [first, later, Row(2, 30), Row(2, 30), Row(3, 60), Row(3, 90), Row(4, 60), Row(4, 90)],
+            i => i switch { 3 => otherCase, 5 => null, 7 => otherSource, _ => s_scope });
         Assert.Equal(4, preview.IssueCounts[AssessmentIssueCodes.RecordConflict]);
         Assert.Equal(AssessmentIssueCodes.UnknownScope, preview.Rows[5].Issue!.Code);
-        Assert.Equal(4, Assert.Single(preview.Rows, row => row.Candidate is not null).SourceIndex);
+        Assert.Equal(AssessmentIssueCodes.ScopeMismatch, preview.Rows[7].Issue!.Code);
+        Assert.Equal([4, 6], preview.Rows.Where(row => row.Candidate is not null).Select(row => row.SourceIndex));
     }
 
     [Fact]
@@ -176,7 +207,9 @@ public sealed class ObservationMigrationTests
         var reused = Duration("v1", "min");
         Assert.Equal(s_seconds.Id, reused.Id);
         var plan = ObservationMigration.Inspect(Manifest(), 1, [s_seconds, reused, s_seconds], Mappings());
-        Assert.Equal(MigrationStatus.Conflicting, Assert.Single(plan.Inventory).Status);
+        var entry = Assert.Single(plan.Inventory);
+        Assert.Equal(MigrationStatus.Conflicting, entry.Status);
+        Assert.Same(s_minutes, entry.Destination);
         var preview = plan.DryRun([Row(1, 1), Row(2, 60)], _ => s_scope);
         Assert.Equal(2, preview.IssueCounts[AssessmentIssueCodes.DefinitionConflict]);
         Assert.Empty(preview.Dataset.Batches);

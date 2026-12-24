@@ -29,14 +29,14 @@ public sealed class CohortTests
     }
 
     private static RegisteredMeasure<SpeechClarity, Word, byte> Clarity(string scheme = "word", string procedure = "speech",
-        string path = "clarity")
+        string path = "clarity", Func<ulong, Word>? decode = null)
     {
         var measure = new Measure<SpeechClarity, Word>(new Uri("https://example.org/" + path), MeasurementLevel.Ordinal,
             "Clarity", "How clear was the word?");
         var shapes = ObservationShapeRegistry.Default.WithShapes(
             [ObservationShape.Create<SpeechClarity, Word>(MeasureType.SpeechClarityWord)]);
         var binding = MeasureBinding.SpeechClarity(measure, new DefinitionId("clarity", 1), procedure,
-            TargetCodec.Integer(scheme, id => new Word(id)));
+            TargetCodec.Integer(scheme, decode ?? (id => new Word(id))));
         return MeasureCatalog.Create(shapes, binding).Resolve<SpeechClarity, Word, byte>(measure.Id);
     }
 
@@ -87,11 +87,48 @@ public sealed class CohortTests
         var handle = Clarity();
         var batch = ObservationBatch.Create(handle.Variable);
         _ = Assert.Throws<ArgumentException>(() => AssessmentCohort.Select(handle, batch, new("speech", [], _ => true)));
-        _ = Assert.Throws<ArgumentException>(() => AssessmentCohort.Select(handle, batch, new("speech", [], _ => true, "word:01")));
+        _ = Assert.Throws<ArgumentException>("selection", () =>
+            AssessmentCohort.Select(handle, batch, new("speech", [], _ => true, "word:01")));
         _ = Assert.Throws<ArgumentException>(() => AssessmentCohort.Select(handle, batch, new("other", [], _ => true, "word:1")));
         var other = Variable.Numeric(new DefinitionId("clarity", 2), MeasurementScale.Absolute, new NumericDomain<byte>(0, 99));
         _ = Assert.Throws<ArgumentException>(() => AssessmentCohort.Select(handle, ObservationBatch.Create(other),
             new("speech", [], _ => true, "word:1")));
+    }
+
+    [Fact]
+    public void ATargetThatTheDecoderRejectsIsAnInvalidSelection()
+    {
+        Exception[] rejections = [new ArgumentOutOfRangeException(), new FormatException(), new OverflowException(),
+            new ParameterTypeMismatchException()];
+        foreach (var rejection in rejections)
+        {
+            var handle = Clarity(decode: _ => throw rejection);
+            var error = Assert.Throws<ArgumentException>("selection", () => AssessmentCohort.Select(handle,
+                ObservationBatch.Create(handle.Variable), new("speech", [], _ => true, "word:1")));
+            Assert.Same(rejection, error.InnerException);
+        }
+
+        var broken = Clarity(decode: _ => throw new InvalidOperationException());
+        _ = Assert.Throws<InvalidOperationException>(() => AssessmentCohort.Select(broken,
+            ObservationBatch.Create(broken.Variable), new("speech", [], _ => true, "word:1")));
+    }
+
+    [Fact]
+    public void AlignmentNeedsTheSameTarget()
+    {
+        var handle = Clarity();
+        var v = handle.Variable;
+        var batch = ObservationBatch.Create(v,
+            Shared.RecordStored(v, Context("a"), (byte)90), Shared.RecordStored(v, Context("b", "word:2"), (byte)10));
+        AssessmentCohort<byte> WordCohort(string word)
+        {
+            return AssessmentCohort.Select(handle, batch, new("speech", ["child"], _ => true, word));
+        }
+
+        var mapping = new AttemptMap("speech", "speech", (_, _) => "attempt", (_, _) => "attempt");
+        _ = Assert.Single(AssessmentAlignment.Create(WordCohort("word:1"), WordCohort("word:1"), mapping).Rows);
+        _ = Assert.Throws<ArgumentException>("mapping", () =>
+            AssessmentAlignment.Create(WordCohort("word:1"), WordCohort("word:2"), mapping));
     }
 
     [Fact]

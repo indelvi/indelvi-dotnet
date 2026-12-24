@@ -14,5 +14,6 @@
     <PackageReference Include="CommunityToolkit.Diagnostics" />
     <PackageReference Include="System.IO.Hashing" />
     <Using Include="CommunityToolkit.Diagnostics" />
+    <Compile Include="../../../observations/src/Shared/IdentifierValue.cs" LinkBase="Shared" />
   </ItemGroup>
 </Project>

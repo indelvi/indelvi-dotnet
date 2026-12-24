@@ -50,6 +50,8 @@ public readonly partial struct ChecklistItemId
     /// Initializes a new <see cref="ChecklistItemId"/> from the given <see cref="ulong"/>.
     /// </summary>
     /// <param name="value">The id value.</param>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="value"/> is
+    /// outside the valid range.</exception>
     public ChecklistItemId(ulong value) : this(value, false)
     {
     }

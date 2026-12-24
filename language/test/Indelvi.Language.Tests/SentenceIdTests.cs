@@ -67,7 +67,7 @@ public sealed class SentenceIdTests
         Assert.Equal(expectedId, SentenceId.FromSentence(meaning, tag, "Run.").ToUInt64());
     }
 
-    // The longest tag and the longest number of a meaning fill the space for both.
+    // The longest tag and the longest number of a meaning must fit in the buffer that holds both.
     [Fact]
     public void FromSentence_accepts_the_longest_language_tag()
     {

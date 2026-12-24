@@ -15,7 +15,8 @@ namespace Indelvi.Observations;
 /// </summary>
 /// <remarks>
 /// Arithmetic throws an <see cref="OverflowException"/> or <see cref="ArgumentOutOfRangeException"/> when the
-/// result is below zero or above <see cref="MaxCountValue"/>.
+/// result is below zero or above <see cref="MaxCountValue"/>. Division drops the remainder, so 7 divided by 2 is
+/// 3. Division by zero throws a <see cref="DivideByZeroException"/>.
 /// </remarks>
 [DivisibleValue]
 [JsonConverter(typeof(JsonUInt64ValueConverter<Count>))]

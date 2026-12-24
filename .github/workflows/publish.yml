@@ -14,10 +14,11 @@ on:
 permissions:
   contents: read
 
-# Rehearsals and releases run one at a time.
+# Rehearsals and releases run one at a time. Without queue: max, a new run cancels the one that is waiting.
 concurrency:
   group: publish
   cancel-in-progress: false
+  queue: max
 
 defaults:
   run:

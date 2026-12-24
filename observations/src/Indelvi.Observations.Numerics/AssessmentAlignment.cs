@@ -114,6 +114,9 @@ public sealed class AssessmentAlignment<TLeft, TRight>
     /// <summary>Projects matched attempts together. Omit excludes both sides of an incomplete pair.</summary>
     /// <remarks>Each output source index addresses <see cref="Rows"/>. Unmatched attempts are
     /// outside the joint population under every missingness policy.</remarks>
+    /// <exception cref="ArgumentException">The two columns would share a name.</exception>
+    /// <exception cref="ProjectionException">The missing policy does not allow a matched attempt that has no value on
+    /// one side. The exception's source index addresses <see cref="Rows"/>.</exception>
     public MeasuredFrame Project(string leftName, string rightName, MissingPolicy missingPolicy)
     {
         var selected = new bool[Rows.Count];

@@ -70,8 +70,8 @@ followed by one of two labels.
 
 ## Publish a release
 
-1. Open a pull request titled `chore: release <version>`. In it, set `IndelviVersion` in `eng/Version.props`. Merge
-   it into `main`.
+1. Open a pull request titled `chore: release <version>`. In it, set `IndelviVersion` in `eng/Version.props`. Run
+   the two checks that [CI does not make](measurement-plan.md#release-the-packages), then merge it into `main`.
 2. Optionally, rehearse the release. In Actions, run **Publish** from `main`. The run makes every check, validates
    and stages every package and compares them with the feed, but pushes nothing.
 3. Tag the merge commit `v<version>` and push the tag:
@@ -94,8 +94,7 @@ followed by one of two labels.
 5. Edit the GitHub release to describe breaking changes and how to upgrade.
 6. In a follow-up pull request, set the `BaselineVersion` of every package in the
    [consumer pins](../observations/test/PackageConsumers/Directory.Packages.props) to the new version, and add one to
-   a package that this release was the first to include. Remove each `BaselineCommit` and delete each
-   `CompatibilitySuppressions.xml`.
+   a package that this release was the first to include. Delete each `CompatibilitySuppressions.xml`.
 
 The follow-up pull request must cover every package, including one that was new in the release and has no
 `BaselineVersion` yet. Until it merges, CI warns that packages are compared with an older API or not at all. The

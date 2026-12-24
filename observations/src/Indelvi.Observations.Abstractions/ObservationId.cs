@@ -151,7 +151,7 @@ public readonly partial struct ObservationId
     /// </summary>
     public static ObservationId GetRandomId()
     {
-        return (ObservationId)ObservationsRandom.GetUInt64Value(MinIdValue, MaxIdValue + 1);
+        return (ObservationId)IdentifierValue.GetRandom(MinIdValue, MaxIdValue);
     }
 
     /// <inheritdoc/>

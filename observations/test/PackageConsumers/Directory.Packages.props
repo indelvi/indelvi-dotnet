@@ -7,8 +7,7 @@
   </PropertyGroup>
   <ItemGroup>
     <!-- Every package, at the repository version. List dependencies first: releases publish them in this
-         order. BaselineVersion is the package's most recent published version, built from its v<version> tag.
-         A release without a tag needs BaselineCommit, the full source commit in its published manifest. -->
+         order. BaselineVersion is the package's most recent published version, built from its v<version> tag. -->
     <PackageVersion Include="Indelvi.Observations.Abstractions" Version="$(IndelviVersion)"
                     BaselineVersion="0.3.0-preview.3" />
     <PackageVersion Include="Indelvi.Speech" Version="$(IndelviVersion)" BaselineVersion="0.3.0-preview.3" />

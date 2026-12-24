@@ -20,6 +20,13 @@ public sealed class PhonemesTests
         Assert.Equal(English.All.Count, English.All.DistinctBy(p => p.Abstraction).Count());
     }
 
+    // Applications store values computed from this hash, so it must not change.
+    [Fact]
+    public void EnglishPhoneme_HasAPinnedRepeatableHash()
+    {
+        Assert.Equal(5562845251190013733ul, English.p.GetRepeatableHashCode());
+    }
+
     [Fact]
     public void EnglishConsonantsCount()
     {

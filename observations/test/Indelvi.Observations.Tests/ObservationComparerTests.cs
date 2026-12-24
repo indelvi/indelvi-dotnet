@@ -76,6 +76,102 @@ public sealed class ObservationComparerTests
             first with { Parameter = new object() }, second with { Parameter = new object() }));
     }
 
+    // An observation orders its own parameter without boxing it. Another IObservation is ordered by the boxed
+    // parameter, and a set can hold both, so the two must agree.
+    [Fact]
+    public void Measurement_OrdersTheSameWithAndWithoutBoxing()
+    {
+        Parameter[] parameters = [new(2), new(10), new(2, "Z"), new(3, "a"), new(4, "ab")];
+        var measure = new Measure<Binary, Parameter>(
+            new Uri("https://example.org/ordered"), MeasurementLevel.Nominal, "name", "statement");
+
+        foreach (var left in parameters)
+        {
+            foreach (var right in parameters)
+            {
+                IObservation x = Observation.Create(measure, left, true);
+                IObservation y = Observation.Create(measure, right, true);
+                var boxedX = new TestObservation(measure.Id, left);
+                var boxedY = new TestObservation(measure.Id, right);
+
+                var expected = Math.Sign(ObservationComparer.Measurement.Compare(boxedX, boxedY));
+
+                Assert.Equal(left == right, expected == 0);
+                Assert.Equal(expected, Math.Sign(ObservationComparer.Measurement.Compare(x, y)));
+                Assert.Equal(expected, Math.Sign(ObservationComparer.Measurement.Compare(x, boxedY)));
+                Assert.Equal(expected, Math.Sign(ObservationComparer.Measurement.Compare(boxedX, y)));
+            }
+        }
+    }
+
+    [Fact]
+    public void Measurement_ParametersWithoutAnIdentifier_OrderByIComparable()
+    {
+        var measure = new Measure<Binary, int>(
+            new Uri("https://example.org/comparable"), MeasurementLevel.Nominal, "name", "statement");
+        var first = Observation.Create(measure, -5, true);
+        var second = Observation.Create(measure, 3, true);
+
+        Assert.True(ObservationComparer.Measurement.Compare(first, second) < 0);
+        Assert.True(ObservationComparer.Measurement.Compare(second, first) > 0);
+        Assert.Equal(0, ObservationComparer.Measurement.Compare(first, Observation.Create(measure, -5, false)));
+    }
+
+    [Fact]
+    public void Measurement_ObservationsWhoseParametersHaveNoOrder_RequireCustomComparer()
+    {
+        var text = new Measure<Binary, Parameter>(
+            new Uri("https://example.org/ambiguous"), MeasurementLevel.Nominal, "name", "statement");
+        var plain = new Measure<Binary, Unordered>(
+            new Uri("https://example.org/unordered"), MeasurementLevel.Nominal, "name", "statement");
+
+        _ = Assert.Throws<InvalidOperationException>(() => ObservationComparer.Measurement.Compare(
+            Observation.Create(text, new Parameter(1, "same"), true),
+            Observation.Create(text, new Parameter(2, "same"), true)));
+        _ = Assert.Throws<InvalidOperationException>(() => ObservationComparer.Measurement.Compare(
+            Observation.Create(plain, new Unordered(1), true),
+            Observation.Create(plain, new Unordered(2), true)));
+    }
+
+#if !DEBUG
+    // Only optimized code avoids the box, so this waits for the just-in-time compiler to optimize the comparison.
+    [Fact]
+    public void Measurement_DoesNotAllocateForAParameter()
+    {
+        var measure = new Measure<Binary, Parameter>(
+            new Uri("https://example.org/ordered"), MeasurementLevel.Nominal, "name", "statement");
+        var one = Observation.Create(measure, new Parameter(1), true);
+        var two = Observation.Create(measure, new Parameter(2), true);
+        var a = Observation.Create(measure, new Parameter(3, "a"), true);
+        var b = Observation.Create(measure, new Parameter(3, "b"), true);
+        var deadline = Environment.TickCount64 + 30_000;
+        long allocated;
+
+        do
+        {
+            Thread.Sleep(10);
+            allocated = AllocatedByComparisons();
+        }
+        while (allocated > 0 && Environment.TickCount64 < deadline);
+
+        Assert.Equal(0, allocated);
+
+        long AllocatedByComparisons()
+        {
+            var before = GC.GetAllocatedBytesForCurrentThread();
+            for (var i = 0; i < 1000; i++)
+            {
+                _ = ObservationComparer.Measurement.Compare(one, two);
+                _ = ObservationComparer.Measurement.Compare(a, b);
+            }
+
+            return GC.GetAllocatedBytesForCurrentThread() - before;
+        }
+    }
+#endif
+
+    private readonly record struct Unordered(int Number);
+
     private readonly record struct Parameter(ulong Number, string? Text = null) : IObservationParameter
     {
         public MeasurementParameterType ParameterType =>

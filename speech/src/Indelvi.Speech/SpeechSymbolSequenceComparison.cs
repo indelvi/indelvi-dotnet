@@ -14,9 +14,10 @@ public enum SpeechSymbolSequenceComparison
     Exact,
 
     /// <summary>
-    /// Only the consonant and vowel symbols are compared. Suprasegmental symbols
-    /// and diacritics are ignored. In text, a character that is not an IPA symbol, such as the
-    /// 'g' on a keyboard (U+0067), is not ignored and matches nothing.
+    /// Only the consonant and vowel symbols are compared. Every other IPA symbol is ignored, such as a stress mark, a
+    /// diacritic, a tie bar, the ejective mark or a space. The 'g' on a keyboard (U+0067) is not ignored, and does
+    /// not equal 'ɡ' (U+0261). In text, any other character that is not an IPA symbol is not ignored and matches
+    /// nothing.
     /// </summary>
     ConsonantsAndVowels
 }

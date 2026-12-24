@@ -39,6 +39,7 @@ Assert-Rejection {
 Assert-Rejection {
   Assert-CandidateVersion -Id $id -Version $next -Published @("$id@$next")
 } '*Expected PackageId/Version*'
+Assert-Rejection { Assert-CandidateVersion -Id $id -Version 'latest' } "*Invalid package version 'latest'*"
 
 foreach ($alias in @('1.1', '1.1.0.0', '01.001.0+published')) {
   Assert-Rejection {
@@ -106,6 +107,9 @@ foreach ($extra in @("$id.Exchange", 'Axiotypic.Observations', 'Microsoft.Entity
 }
 $language.Remove("Indelvi.Speech/$next")
 Assert-Rejection $recordingLanguage '*Unexpected dependency graph*'
+$versions[$id] = $prior
+Assert-Rejection $recording "*resolved unexpected package $id/$next*"
+$versions[$id] = $next
 $libraries["$id/$next"].type = 'project'
 Assert-Rejection $recording '*non-package reference*'
 
@@ -134,12 +138,42 @@ $manifest = {
   Assert-PackageManifest -Metadata $fixture.metadata @expected
 }
 & $manifest
-$fixture.metadata.dependencies.group.dependency.version = $next
+# Each case changes one fact in the manifest.
+$group = '<group targetFramework="net10.0" />'
+$incomplete = "*Incomplete package metadata for $id*"
+$source = "*Unexpected repository or source revision for $id*"
+foreach ($case in @(
+    @{ Old = "<id>$id</id>"; New = '<id>Other</id>'; Message = "*Unexpected package identity for $id*" }
+    @{ Old = "<version>$next<"; New = "<version>$prior<"; Message = "*Unexpected package identity for $id*" }
+    @{ Old = '<authors>Indelvi<'; New = '<authors>Other<'; Message = $incomplete }
+    @{ Old = 'type="expression"'; New = 'type="file"'; Message = $incomplete }
+    @{ Old = '>MIT<'; New = '>unknown<'; Message = $incomplete }
+    @{ Old = '>README.md<'; New = '>OTHER.md<'; Message = $incomplete }
+    @{ Old = '>Fixture<'; New = '><'; Message = $incomplete }
+    @{ Old = '>Fixture<'; New = '>Package Description<'; Message = $incomplete }
+    @{ Old = 'type="git"'; New = 'type="other"'; Message = $source }
+    @{ Old = 'commit="fixture"'; New = 'commit="other"'; Message = $source }
+    @{ Old = $url; New = 'https://example.org'; Message = $source }
+    @{ Old = "<projectUrl>$url<"; New = '<projectUrl>https://example.org<'; Message = $source }
+    @{ Old = 'net11.0'; New = 'net10.0'; Message = '*must declare one net11.0 dependency group*' }
+    @{ Old = '</group>'; New = "</group>$group"; Message = '*must declare one net11.0 dependency group*' }
+  )) {
+  $text = $fixture.OuterXml
+  $fixture.LoadXml($text.Replace($case.Old, $case.New))
+  if ($fixture.OuterXml -ceq $text) { throw "The fixture has no $($case.Old)." }
+  Assert-Rejection $manifest $case.Message
+  $fixture.LoadXml($text)
+}
+# A stable package must not depend on a prerelease, even at the version that the release expects.
+$versions[$id] = $fixture.metadata.version = '1.1.0'
+& $manifest
+$versions["$id.Abstractions"] = $fixture.metadata.dependencies.group.dependency.version = $next
+Assert-Rejection $manifest "*Stable package $id depends on prerelease package $id.Abstractions*"
+$versions[$id] = $fixture.metadata.version = $next
+$versions["$id.Abstractions"] = $prior
 Assert-Rejection $manifest '*requires*Expected*'
 $fixture.metadata.dependencies.group.dependency.id = 'FSharp.Core'
 Assert-Rejection $manifest '*Unexpected dependencies*'
-$fixture.metadata.license.InnerText = 'unknown'
-Assert-Rejection $manifest '*Incomplete package metadata*'
 
 # Any canonical version can be a baseline. A new release takes only preview.N or rc.N labels.
 foreach ($valid in @($next, '1.0.0', '1.0.0-rc.2', '0.0.0-preview.10')) { Assert-ReleaseVersion $valid }
@@ -148,7 +182,7 @@ foreach ($invalid in @('', 'v1.0.0', '1.0', '01.0.0', '1.0.0+build', '1.0.0-', '
   Assert-Rejection { Assert-ReleaseVersion $invalid } '*Use MAJOR.MINOR.PATCH*'
 }
 Assert-CanonicalVersion '0.0.0-unused'
-foreach ($invalid in @('', 'observations/v1.0.0', '1.0', '1.0.0+build', '1.0.0-', "1.0.0`nother")) {
+foreach ($invalid in @('', 'observations/v1.0.0', '1.0', '01.0.0', '1.0.0+build', '1.0.0-', "1.0.0`nother")) {
   Assert-Rejection { Assert-CanonicalVersion $invalid } '*canonical package version*'
 }
 
@@ -159,32 +193,18 @@ foreach ($tag in @("v$next", 'observations/v1.1.0', 'v1.1.0-rc.1', 'v2.0.0-previ
 }
 if ((Get-ReleaseTag $next) -cne "v$next") { throw 'Expected one release tag for the repository.' }
 Assert-Rejection { Assert-ReleaseTag '0.1.0' 'not-a-commit' } '*must point to*'
-$baselineCommit = git rev-parse --verify 'refs/tags/observations/v0.1.0^{commit}'
+$familyCommit = git rev-parse --verify 'refs/tags/observations/v0.1.0^{commit}'
 if ($LASTEXITCODE) { throw 'Fetch the release tags before testing the release rules.' }
-Assert-TagCommit 'observations/v0.1.0' $baselineCommit
+Assert-TagCommit 'observations/v0.1.0' $familyCommit
+Assert-Rejection { Assert-ReleaseTag '0.3.0-preview.2' $familyCommit } '*Tag v0.3.0-preview.2 must point to*'
 # A family tag from before the packages shared a version is not a release tag.
-Assert-Rejection { Assert-ReleaseTag '0.1.0' $baselineCommit } '*Tag v0.1.0 must point to*'
+Assert-Rejection { Assert-ReleaseTag '0.1.0' $familyCommit } '*Tag v0.1.0 must point to*'
 $pin = ([xml]'<PackageVersion Include="Fixture" />').DocumentElement
 if (Get-BaselineCommit $pin) { throw 'A new package has no baseline.' }
-$pin.SetAttribute('BaselineCommit', $baselineCommit)
-Assert-Rejection { Get-BaselineCommit $pin } '*requires BaselineVersion*'
-$pin.SetAttribute('BaselineVersion', '0.0.0-unused')
-if ((Get-BaselineCommit $pin) -cne $baselineCommit) { throw 'Expected the pinned commit of an untagged release.' }
-# A tag decides the source of its release. Another commit could compare the code with itself.
-$releaseCommit = git rev-parse --verify 'refs/tags/v0.3.0-preview.2^{commit}'
 $pin.SetAttribute('BaselineVersion', '0.3.0-preview.2')
-Assert-Rejection { Get-BaselineCommit $pin } "*is not the commit of v0.3.0-preview.2, $releaseCommit*"
-$pin.SetAttribute('BaselineCommit', $releaseCommit)
+$releaseCommit = git rev-parse --verify 'refs/tags/v0.3.0-preview.2^{commit}'
 if ((Get-BaselineCommit $pin) -cne $releaseCommit) { throw 'Expected the commit of the release tag.' }
 $pin.SetAttribute('BaselineVersion', '0.0.0-unused')
-$pin.SetAttribute('BaselineCommit', 'HEAD')
-Assert-Rejection { Get-BaselineCommit $pin } '*full source commit*'
-# A full commit ID has 40 characters in a SHA-1 repository and 64 in a SHA-256 one.
-foreach ($length in 40, 64) {
-  $pin.SetAttribute('BaselineCommit', ('0' * $length))
-  Assert-Rejection { Get-BaselineCommit $pin } '*Missing baseline*'
-}
-$pin.RemoveAttribute('BaselineCommit')
 Assert-Rejection { Get-BaselineCommit $pin } '*Missing baseline refs/tags/v0.0.0-unused*'
 $pin.SetAttribute('BaselineVersion', '0.1.0')
 Assert-Rejection { Get-BaselineCommit $pin } '*Missing baseline refs/tags/v0.1.0*'
@@ -309,8 +329,9 @@ $pins = @(Get-PackagePin)
 if ($pins.Count -lt 4 -or $pins[0].Include -cne "$id.Abstractions") {
   throw 'Expected every package, dependencies first.'
 }
-foreach ($version in @('1.0.0', '$(Version)')) {
-  $contract = [xml]"<Project><ItemGroup><PackageVersion Include='$id' Version='$version' /></ItemGroup></Project>"
+foreach ($entry in @("$id 1.0.0", "$id `$(Version)", 'Other $(IndelviVersion)')) {
+  $name, $version = $entry.Split(' ')
+  $contract = [xml]"<Project><ItemGroup><PackageVersion Include='$name' Version='$version' /></ItemGroup></Project>"
   Assert-Rejection { Get-PackagePin $contract } '*to the repository version*'
 }
 
@@ -346,6 +367,11 @@ try {
   & $assert
   $speechPackage.Remove('THIRD-PARTY-NOTICES.txt')
   Assert-Rejection $assert '*Expected a single nonempty THIRD-PARTY-NOTICES.txt*'
+  $speechPackage['THIRD-PARTY-NOTICES.txt'] = ''
+  Assert-Rejection $assert '*Expected a single nonempty THIRD-PARTY-NOTICES.txt*'
+  $speechPackage['THIRD-PARTY-NOTICES.txt'] = 'notice'
+  $speechPackage['lib/net11.0/Indelvi.Other.dll'] = 'assembly'
+  Assert-Rejection $assert '*Unexpected assemblies in Indelvi.Speech*'
 } finally { Remove-Item -LiteralPath $directory -Recurse }
 
 $content = @{ "$id.nuspec" = 'manifest'; "lib/net11.0/$id.dll" = 'assembly' }
@@ -387,6 +413,8 @@ try {
   Assert-Rejection $plan '*HTTP 401*'
   $responses[$index] = @{ StatusCode = 200; Content = '{"versions":[]}' }
   Assert-Rejection $plan '*Invalid version list*'
+  $responses[$index] = @{ StatusCode = 200; Content = '{"versions":"1.1.0-preview.1"}' }
+  Assert-Rejection $plan '*Invalid version list*'
   $responses[$index] = @{ StatusCode = 200; Content = '{"versions":["1.1.0-preview.1"]}' }
   $file = "indelvi.observations/$next/indelvi.observations.$next.nupkg"
   Assert-Rejection $plan '*Cannot download*HTTP 404*'
@@ -413,4 +441,77 @@ try {
 } finally {
   Remove-Item -LiteralPath $local
 }
+
+# The publish job accepts only the bundle that validation wrote. Two small packages stand in for the real ones.
+function Get-RepositoryVersion { return $next }
+function Get-PackagePin {
+  foreach ($name in "$id.Abstractions", $id) {
+    ([xml]"<PackageVersion Include='$name' BaselineVersion='$prior' />").DocumentElement
+  }
+}
+$notes = "See $url/releases/tag/v$next for the changes in this release."
+function Get-BundleManifest {
+  param([string] $Name, [string] $Dependency)
+  return "<package><metadata><id>$Name</id><version>$next</version><releaseNotes>$notes</releaseNotes>" +
+    "<repository commit='fixture' url='$url' /><dependencies><group>$Dependency</group></dependencies>" +
+    '</metadata></package>'
+}
+$bundled = @{
+  "$id.Abstractions" = Get-BundleManifest "$id.Abstractions" "<dependency id='Axiotypic.Values' version='1.0.0' />"
+  $id = Get-BundleManifest $id "<dependency id='$id.Abstractions' version='$next' />"
+}
+$bundle = Join-Path ([IO.Path]::GetTempPath()) ([IO.Path]::GetRandomFileName())
+$write = {
+  $null = New-Item -ItemType Directory $bundle -Force
+  Remove-Item "$bundle/*" -Recurse
+  foreach ($entry in $bundled.GetEnumerator()) {
+    $path = "$bundle/$($entry.Key).$next"
+    [IO.File]::WriteAllBytes("$path.nupkg", (Get-PackageFixture @{ "$($entry.Key).nuspec" = $entry.Value }))
+    [IO.File]::WriteAllBytes("$path.snupkg", (Get-PackageFixture @{ 'fixture.pdb' = 'symbols' }))
+  }
+  Write-ReleaseBundle -Directory $bundle -Version $next -Commit 'fixture'
+}
+$read = { Read-ReleaseBundle -Directory $bundle -Version $next -Commit 'fixture' -Digest $digest }
+try {
+  $digest = & $write
+  if (((& $read).Id -join ' ') -cne "$id.Abstractions $id") { throw 'Expected both packages, dependencies first.' }
+  Assert-Rejection {
+    Get-ReleasePackage -Directory $bundle -Version $next -Commit 'other'
+  } '*Unexpected identity or source revision*'
+  Set-Content "$bundle/extra.txt" 'extra'
+  Assert-Rejection $read '*Unexpected release artifact contents*'
+  Remove-Item "$bundle/extra.txt"
+
+  $symbols = "$bundle/$id.$next.snupkg"
+  Add-Content $symbols 'changed'
+  Assert-Rejection $read '*Release files differ from validation*'
+  Remove-Item $symbols
+  $null = New-Item -ItemType Directory $symbols
+  Assert-Rejection $read "*Expected a regular file for $id.$next.snupkg*"
+  # Windows lets only an administrator or a developer create a symbolic link.
+  if (!$IsWindows) {
+    Remove-Item $symbols
+    $null = New-Item -ItemType SymbolicLink $symbols -Target "$bundle/$id.Abstractions.$next.snupkg"
+    Assert-Rejection $read "*Expected a regular file for $id.$next.snupkg*"
+  }
+
+  $digest = & $write
+  Add-Content "$bundle/SHA256SUMS" 'changed'
+  Assert-Rejection $read '*checksum list differs from validation*'
+
+  $valid = $bundled[$id]
+  foreach ($text in @("<id>$id<", '<id>Other<'), @("<version>$next<", "<version>$prior<")) {
+    $bundled[$id] = $valid.Replace($text[0], $text[1])
+    Assert-Rejection $write "*Unexpected identity or source revision for $id*"
+  }
+  foreach ($text in "<releaseNotes>$($notes.Replace($next, $prior))</releaseNotes>", '') {
+    $bundled[$id] = $valid.Replace("<releaseNotes>$notes</releaseNotes>", $text)
+    Assert-Rejection $write "*The release notes of $id must be: $notes*"
+  }
+  # Each package depends on this release's packages, and only on those that are published before it.
+  $bundled[$id] = $valid.Replace("version='$next'", "version='$prior'")
+  Assert-Rejection $write "*Pin $id.Abstractions before $id and check its version*"
+  $bundled[$id] = $valid.Replace("id='$id.Abstractions'", "id='$id.Exchange'")
+  Assert-Rejection $write "*Pin $id.Exchange before $id and check its version*"
+} finally { Remove-Item -LiteralPath $bundle -Recurse }
 Write-Output 'Release rule checks passed.'

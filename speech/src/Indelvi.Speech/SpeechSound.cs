@@ -263,7 +263,7 @@ public readonly partial struct SpeechSound
         var symbols = WithoutInitialStress(sound);
 
         return !symbols.IsEmpty
-            && SpeechSymbol.IsConsonant(symbols[0])
+            && SpeechSymbol.StandsForConsonant(symbols[0])
             && !StartsWithYoo(symbols);
     }
 

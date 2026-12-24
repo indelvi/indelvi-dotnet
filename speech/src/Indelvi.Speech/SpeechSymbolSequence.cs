@@ -182,7 +182,7 @@ public readonly struct SpeechSymbolSequence
         {
             if (type is null)
             {
-                if (SpeechSymbol.IsConsonant(s))
+                if (SpeechSymbol.StandsForConsonant(s))
                 {
                     type = SpeechSoundType.Consonant;
                 }
@@ -220,7 +220,7 @@ public readonly struct SpeechSymbolSequence
                 }
                 else if ((s == 'ʃ' && buffer[i - 1] == 't')
                     || (s == 'ʒ' && buffer[i - 1] == 'd')
-                    || (openTieBar is not null && SpeechSymbol.IsConsonant(s)))
+                    || (openTieBar is not null && SpeechSymbol.StandsForConsonant(s)))
                 {
                     Append(buffer, ref i, s);
                     openTieBar = null;
@@ -491,8 +491,8 @@ public readonly struct SpeechSymbolSequence
                 return -1;
             }
 
-            // Copy both without their marks and let .NET search. To compare from each later start in turn would
-            // compare the same symbols many times when the text repeats.
+            // Copy both without their marks and let .NET search. To compare from each later start in turn, one symbol
+            // at a time, takes much longer when the text repeats.
             const int MaxStackLength = 256;
 
             var length = value.Length + chars.Length;

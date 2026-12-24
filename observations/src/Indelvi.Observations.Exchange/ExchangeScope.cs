@@ -9,10 +9,14 @@ namespace Indelvi.Observations;
 public sealed record ExchangeScope
 {
     /// <summary>Sets the required case and source keys.</summary>
+    /// <exception cref="ArgumentException">A key is blank or contains an unpaired UTF-16 surrogate, which JSON
+    /// cannot hold.</exception>
     public ExchangeScope(string caseKey, string sourceKey)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(caseKey);
         ArgumentException.ThrowIfNullOrWhiteSpace(sourceKey);
+        ExchangeText.ThrowIfUnpairedSurrogate(caseKey, nameof(caseKey));
+        ExchangeText.ThrowIfUnpairedSurrogate(sourceKey, nameof(sourceKey));
         CaseKey = caseKey;
         SourceKey = sourceKey;
     }

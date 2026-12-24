@@ -14,8 +14,9 @@ public enum SpeechSymbolComparison
     Exact,
 
     /// <summary>
-    /// Symbols that are equivalent are considered equal. For example, the symbols
-    /// 'g' (U+0067) and 'ɡ' (U+0261) are considered equal.
+    /// The symbols are compared by character code value, but each of three keyboard characters equals the IPA symbol
+    /// that it stands for: 'g' (U+0067) equals 'ɡ' (U+0261), the apostrophe (U+0027) equals the ejective mark
+    /// 'ʼ' (U+02BC), and '!' (U+0021) equals the click 'ǃ' (U+01C3).
     /// </summary>
     Permissive
 }

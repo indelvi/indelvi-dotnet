@@ -5,13 +5,11 @@ on:
   pull_request:
     paths:
       - "language/**"
-      # The projects that the packages reference, and their build settings.
+      # The projects that the packages reference.
       - "observations/src/Indelvi.Observations/**"
       - "observations/src/Indelvi.Observations.Abstractions/**"
       - "observations/src/Shared/**"
-      - observations/Directory.Build.props
       - "speech/src/Indelvi.Speech/**"
-      - speech/Directory.Build.props
       - .github/workflows/build.yml
       - .github/workflows/language.yml
       - .editorconfig

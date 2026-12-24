@@ -75,7 +75,9 @@ public static class LanguageObservationShapes
     /// <remarks>
     /// This changes the resolver only. If JSON has the same property twice, default options use the last one. To
     /// refuse such JSON, as <see cref="ObservationShapeRegistry.CreateJsonOptions"/> does, set
-    /// <see cref="System.Text.Json.JsonSerializerOptions.AllowDuplicateProperties"/> to <see langword="false"/>.
+    /// <see cref="System.Text.Json.JsonSerializerOptions.AllowDuplicateProperties"/> to <see langword="false"/>. Leave
+    /// <see cref="System.Text.Json.JsonSerializerOptions.RespectRequiredConstructorParameters"/> as
+    /// <see langword="false"/>, because the compact form leaves out optional values.
     /// </remarks>
     /// <param name="resolver">The resolver to extend. Its metadata takes precedence, and
     /// <see cref="TypeInfoResolver"/> supplies the shapes' types when it has none.</param>

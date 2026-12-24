@@ -13,6 +13,7 @@
     <PackageReference Include="CommunityToolkit.Diagnostics" />
     <PackageReference Include="System.IO.Hashing" />
     <Using Include="CommunityToolkit.Diagnostics" />
+    <Compile Include="../Shared/IdentifierValue.cs" LinkBase="Shared" />
     <Compile Include="../Shared/ObservationValueNumber.cs" LinkBase="Shared" />
   </ItemGroup>
 </Project>

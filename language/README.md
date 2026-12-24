@@ -11,7 +11,7 @@ converter for `Sign` is in `Indelvi.Language.Serialization`.
 | Package | When to use it |
 | --- | --- |
 | `Indelvi.Language` | Identify and label words, sentences, checklist items and signs. Depends on `Indelvi.Observations.Abstractions`, so that an observation can record an item. |
-| `Indelvi.Language.Observations` | Record ratings and binary answers about a speech sound, word, sentence or checklist item as compact JSON. Depends on `Indelvi.Observations` and `Indelvi.Speech`. |
+| `Indelvi.Language.Observations` | Record ratings and binary answers about a speech sound, word, sentence or checklist item as compact JSON. Depends on `Indelvi.Language`, `Indelvi.Observations` and `Indelvi.Speech`. |
 
 | Type | What it holds |
 | --- | --- |
@@ -114,15 +114,23 @@ An uninitialized identifier, word or label, such as `default(WordId)`, has no te
 `InvalidOperationException`. `ToInt64` returns zero for it, and `FromInt64` refuses zero.
 
 A `WordText` has at most 32 UTF-16 characters. An accent or vowel sign can be a separate character, as in many Hindi and
-Thai words, and counts toward the limit. A letter beyond U+FFFF counts as two. The type's documentation has the full
-rule.
-
-A stored word can contain a line break, so the type accepts one. Before you create a new word, such as one that a person
-enters, check the text with `WordText.IsValidNewValue`, which refuses a line break.
+Thai words, and counts toward the limit. A letter or mark beyond U+FFFF counts as two. The type's documentation has the
+full rule.
 
 The library keeps the characters of a word as they are. "é" can be one character or two, and the two forms give
-different words and different identifiers. Call `string.Normalize()` on new text before you create a word, but leave
-stored words as they are.
+different words and different identifiers. Before you create a new word, such as one that a person enters:
+
+1. **Call `string.Normalize()` on the text.** It throws `ArgumentException` for text with half of a surrogate pair, such
+   as an emoji cut in two.
+2. **Check the result with `WordText.IsValidNewValue`.** The first step can make text longer. This one also refuses
+   a line break, which a stored word can contain.
+
+The first step needs .NET's globalization data. In
+[invariant globalization mode](https://learn.microsoft.com/dotnet/core/runtime-config/globalization#invariant-mode),
+which its Alpine container images turn on, `Normalize` leaves "é" as two characters and accepts half of a surrogate
+pair. The second step still refuses the half pair, but the two forms of "é" stay different words.
+
+Leave stored words as they are.
 
 ## Upgrade from 0.3.0-preview.3
 
@@ -167,3 +175,9 @@ case, nothing changes. Otherwise, update the stored identifiers:
 4. **In stored observations, check the measure type first.** Change the parameter, `p`, only where the measure type, `d`,
    is in `LanguageObservationShapes.Registry.ForParameter<WordId>()` for words, or `ForParameter<SentenceId>()` for
    sentences. The same number with another measure type can be a checklist item.
+
+### New words
+
+`WordText` now accepts words with separate accents or vowel signs and letters beyond U+FFFF. Version 0.3.0-preview.3
+refuses them, and it throws when it reads one from JSON. Update every application that reads your words before you store
+these.
