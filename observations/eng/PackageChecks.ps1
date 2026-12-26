@@ -65,22 +65,28 @@ function Assert-ArchiveContent {
   if ($missing.Count) { throw "Missing package entries: $($missing -join ', ')." }
 }
 
-function Assert-PackageManifest {
-  param($Metadata, [string] $Id, [hashtable] $Versions, [string[]] $Dependencies, [string] $Commit)
-  if ($Metadata.id -cne $Id -or $Metadata.version -cne $Versions[$Id]) {
+# The library and symbol archives have different manifests but must identify the same build.
+function Assert-PackageIdentity {
+  param($Metadata, [string] $Id, [string] $Version, [string] $Commit)
+  if (!$Id.Equals($Metadata.id) -or !$Version.Equals($Metadata.version)) {
     throw "Unexpected package identity for $Id."
   }
+  $props = [xml](Get-Content "$PSScriptRoot/../../Directory.Build.props" -Raw)
+  $repository = $props.SelectSingleNode('/Project/PropertyGroup/RepositoryUrl').InnerText
+  if ($Metadata.repository.type -ne 'git' -or !$Commit.Equals($Metadata.repository.commit) -or
+      $Metadata.repository.url -ne $repository -or
+      $Metadata.projectUrl -ne $Metadata.repository.url) {
+    throw "Unexpected repository or source revision for $Id."
+  }
+}
+
+function Assert-PackageManifest {
+  param($Metadata, [string] $Id, [hashtable] $Versions, [string[]] $Dependencies, [string] $Commit)
+  Assert-PackageIdentity -Metadata $Metadata -Id $Id -Version $Versions[$Id] -Commit $Commit
   if ($Metadata.authors -cne 'Indelvi' -or $Metadata.license.type -ne 'expression' -or
       $Metadata.license.InnerText -cne 'MIT' -or $Metadata.readme -cne 'README.md' -or
       [string]::IsNullOrWhiteSpace($Metadata.description) -or $Metadata.description -eq 'Package Description') {
     throw "Incomplete package metadata for $Id."
-  }
-  $props = [xml](Get-Content "$PSScriptRoot/../../Directory.Build.props" -Raw)
-  $repository = $props.SelectSingleNode('/Project/PropertyGroup/RepositoryUrl').InnerText
-  if ($Metadata.repository.type -ne 'git' -or $Metadata.repository.commit -ne $Commit -or
-      $Metadata.repository.url -ne $repository -or
-      $Metadata.projectUrl -ne $Metadata.repository.url) {
-    throw "Unexpected repository or source revision for $Id."
   }
 
   $groups = @($Metadata.dependencies.group)
@@ -152,7 +158,13 @@ function Assert-Package {
   }
 
   $symbols = [System.IO.Compression.ZipFile]::OpenRead("$path.snupkg")
-  try { Assert-ArchiveContent $symbols @("$Id.nuspec", "lib/net11.0/$Id.pdb") } finally { $symbols.Dispose() }
+  try {
+    Assert-ArchiveContent $symbols @("$Id.nuspec", "lib/net11.0/$Id.pdb")
+    $metadata = Read-PackageManifest $symbols $Id
+    Assert-PackageIdentity -Metadata $metadata -Id $Id -Version $Versions[$Id] -Commit $Commit
+  } finally {
+    $symbols.Dispose()
+  }
 }
 
 # The Indelvi packages that each consumer restores, a pattern for the packages it must not, and whether it runs as a

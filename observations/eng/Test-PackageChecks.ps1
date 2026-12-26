@@ -417,8 +417,11 @@ try {
     Assert-Package -Directory $directory @expected
   }
   $symbols = @{ 'Indelvi.Speech.nuspec' = $speechManifest; 'lib/net11.0/Indelvi.Speech.pdb' = 'symbols' }
-  [IO.File]::WriteAllBytes("$path.snupkg", (Get-PackageFixture $symbols))
-  & $assert
+  $checkSymbols = {
+    [IO.File]::WriteAllBytes("$path.snupkg", (Get-PackageFixture $symbols))
+    & $assert
+  }
+  & $checkSymbols
   $speechPackage.Remove('THIRD-PARTY-NOTICES.txt')
   Assert-Rejection $assert '*Missing package entries: THIRD-PARTY-NOTICES.txt*'
   $speechPackage['THIRD-PARTY-NOTICES.txt'] = ''
@@ -429,9 +432,14 @@ try {
     Assert-Rejection $assert "*Unexpected package entry $extra*"
     $speechPackage.Remove($extra)
   }
+  # The same file names can occur in a symbol archive from another build.
+  $symbols['Indelvi.Speech.nuspec'] = $speechManifest.Replace($next, $prior)
+  Assert-Rejection $checkSymbols '*Unexpected package identity for Indelvi.Speech*'
+  $symbols['Indelvi.Speech.nuspec'] = $speechManifest.Replace('commit="fixture"', 'commit="other"')
+  Assert-Rejection $checkSymbols '*Unexpected repository or source revision for Indelvi.Speech*'
+  $symbols['Indelvi.Speech.nuspec'] = $speechManifest
   $symbols['source.cs'] = 'source'
-  [IO.File]::WriteAllBytes("$path.snupkg", (Get-PackageFixture $symbols))
-  Assert-Rejection $assert '*Unexpected package entry source.cs*'
+  Assert-Rejection $checkSymbols '*Unexpected package entry source.cs*'
 } finally { Remove-Item -LiteralPath $directory -Recurse }
 
 $content = @{ "$id.nuspec" = 'manifest'; "lib/net11.0/$id.dll" = 'assembly' }
