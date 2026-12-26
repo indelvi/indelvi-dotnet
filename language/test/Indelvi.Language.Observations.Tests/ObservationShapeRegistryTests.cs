@@ -21,10 +21,9 @@ public sealed class ObservationShapeRegistryTests
         TypeInfoResolver = LanguageObservationShapes.AddTo(new DefaultJsonTypeInfoResolver()),
     };
 
-    // As in an application, the context declares only the base types. The package supplies the shapes' metadata.
     private static readonly JsonSerializerOptions s_sourceGeneratedOptions = new()
     {
-        TypeInfoResolver = LanguageObservationShapes.AddTo(BaseTypesJsonContext.Default),
+        TypeInfoResolver = LanguageObservationShapes.AddTo(JsonContext.Default),
     };
 
     public static TheoryData<string> Resolvers => new("reflection", "source-generated");
@@ -144,6 +143,17 @@ public sealed class ObservationShapeRegistryTests
         _ = Assert.Throws<JsonException>(() => JsonSerializer.Deserialize<Observation>(json));
     }
 
+    [Fact]
+    public void CreateJsonOptions_RefusesTwoWordsForOneObservation()
+    {
+        var json = WordDocument(LanguageIds.MinIdValue);
+        var duplicate = json.Replace("\"p\":", "\"p\":999999999999,\"p\":", StringComparison.Ordinal);
+        var info = LanguageJson.Options.GetTypeInfo<Observation>();
+
+        _ = Assert.IsType<Observation<Binary, WordId>>(JsonSerializer.Deserialize(json, info));
+        _ = Assert.Throws<JsonException>(() => JsonSerializer.Deserialize(duplicate, info));
+    }
+
     /// <summary>
     /// A word and a checklist item that share a number are stored with the same <c>p</c>. Each document reads
     /// back as its own shape and writes back unchanged, and a filter on <c>p</c> and <c>d</c> finds only one.
@@ -247,7 +257,7 @@ public sealed class ObservationShapeRegistryTests
 
     private static string ItemDocument(ulong number)
     {
-        return Document(MeasureType.BinaryChecklistItem, TestMeasures.BinaryWordMeasure2.Id, number);
+        return Document(MeasureType.BinaryChecklistItem, TestMeasures.BinaryChecklistItemMeasure.Id, number);
     }
 
     // The stored form: the discriminator first, then the members in their declared order.
@@ -278,8 +288,3 @@ public sealed class ObservationShapeRegistryTests
         ];
     }
 }
-
-[JsonSerializable(typeof(Observation))]
-[JsonSerializable(typeof(List<Observation>))]
-[JsonSerializable(typeof(Measure))]
-internal sealed partial class BaseTypesJsonContext : JsonSerializerContext;

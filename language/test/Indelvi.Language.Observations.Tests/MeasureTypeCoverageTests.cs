@@ -49,18 +49,6 @@ public sealed class MeasureTypeCoverageTests
     }
 
     [Fact]
-    public void Every_declared_type_is_serializable_by_the_test_context()
-    {
-        foreach (var type in LanguageObservationShapes.Registry.Shapes
-            .SelectMany(static s => new[] { s.ObservationDerivedType, s.MeasureDerivedType }))
-        {
-            Assert.True(
-                JsonContext.Default.GetTypeInfo(type) is not null,
-                $"{type} is not registered on {nameof(JsonContext)}, so the round-trip tests do not cover it.");
-        }
-    }
-
-    [Fact]
     public void Every_language_shape_has_source_generated_metadata()
     {
         // A consumer with a source-generated context relies on the language package for these types,

@@ -17,10 +17,9 @@ namespace Indelvi.Language;
 /// </para>
 /// <para>
 /// To read and write these shapes as a <see cref="Measure"/> or an <see cref="Observation"/>, create the JSON
-/// options with <see cref="ObservationShapeRegistry.CreateJsonOptions"/> on <see cref="Registry"/>. A
-/// source-generated context of your own has no metadata for the shapes, so combine it with
-/// <see cref="TypeInfoResolver"/> first. To change options that you already have, wrap their type-info resolver
-/// with <see cref="AddTo"/>.
+/// options with <see cref="ObservationShapeRegistry.CreateJsonOptions"/> on <see cref="Registry"/>. If your
+/// source-generated context declares only the base types, combine it with <see cref="TypeInfoResolver"/> first
+/// to supply the language shapes. To change existing options, wrap their type-info resolver with <see cref="AddTo"/>.
 /// </para>
 /// <para>
 /// Take the type info from the options, for example with <c>options.GetTypeInfo(typeof(Observation))</c>. A
@@ -86,7 +85,7 @@ public static class LanguageObservationShapes
     {
         ArgumentNullException.ThrowIfNull(resolver);
 
-        return JsonTypeInfoResolver.Combine(resolver, LanguageObservationJsonContext.Default)
+        return JsonTypeInfoResolver.Combine(resolver, TypeInfoResolver)
             .WithAddedModifier(Registry.ModifyJsonTypeInfo);
     }
 }
