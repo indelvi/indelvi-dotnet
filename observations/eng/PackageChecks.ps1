@@ -44,12 +44,25 @@ function Assert-CandidateVersion {
   }
 }
 
-function Assert-ArchiveEntry {
-  param([System.IO.Compression.ZipArchive] $Archive, [string] $Name)
-  $entries = @($Archive.Entries | Where-Object FullName -CEQ $Name)
-  if ($entries.Count -ne 1 -or $entries[0].Length -eq 0) {
-    throw "Expected a single nonempty $Name in the package."
+# Packing metadata can change between builds. A feed can also add a repository signature.
+function Get-PackageContent {
+  param([IO.Compression.ZipArchive] $Archive)
+  foreach ($entry in $Archive.Entries) {
+    if (@('_rels/.rels', '[Content_Types].xml', '.signature.p7s').Contains($entry.FullName) -or
+        $entry.FullName -cmatch '^package/services/metadata/core-properties/[^/]+\.psmdcp\z') { continue }
+    $entry
   }
+}
+
+# Require each file exactly once. In particular, a package must not add build targets to a consumer.
+function Assert-ArchiveContent {
+  param([IO.Compression.ZipArchive] $Archive, [string[]] $Expected)
+  $missing = [Collections.Generic.HashSet[string]]::new($Expected, [StringComparer]::Ordinal)
+  foreach ($entry in Get-PackageContent $Archive) {
+    if (!$missing.Remove($entry.FullName)) { throw "Unexpected package entry $($entry.FullName)." }
+    if (!$entry.Length) { throw "Expected a nonempty $($entry.FullName) in the package." }
+  }
+  if ($missing.Count) { throw "Missing package entries: $($missing -join ', ')." }
 }
 
 function Assert-PackageManifest {
@@ -90,8 +103,6 @@ function Assert-PackageManifest {
 }
 
 function Get-PackageEntry {
-  # Hash what a package delivers. Leave out the packaging parts that change each time a package is packed, and
-  # a repository signature that a feed may add.
   param([IO.Stream] $Stream, [string] $Name)
   try {
     $archive = [IO.Compression.ZipArchive]::new($Stream, [IO.Compression.ZipArchiveMode]::Read, $true)
@@ -99,9 +110,7 @@ function Get-PackageEntry {
     throw "Cannot read $Name as a package. $($_.Exception.Message)"
   }
   try {
-    foreach ($entry in $archive.Entries | Sort-Object FullName -CaseSensitive) {
-      if ($entry.FullName -cin @('_rels/.rels', '[Content_Types].xml', '.signature.p7s') -or
-          $entry.FullName -cmatch '^package/services/metadata/core-properties/[^/]+\.psmdcp\z') { continue }
+    foreach ($entry in Get-PackageContent $archive) {
       $content = $entry.Open()
       try { $hash = (Get-FileHash -InputStream $content -Algorithm SHA256).Hash } finally { $content.Dispose() }
       "$hash  $($entry.FullName)"
@@ -111,10 +120,13 @@ function Get-PackageEntry {
 
 function Test-SamePackage {
   param([IO.Stream] $Stream, [string] $Name, [string] $Path)
-  $other = @(Get-PackageEntry $Stream $Name)
+  $other = [string[]] @(Get-PackageEntry $Stream $Name)
   $file = [IO.File]::OpenRead($Path)
-  try { $local = @(Get-PackageEntry $file $Path) } finally { $file.Dispose() }
-  return $other.Count -gt 0 -and !(Compare-Object $local $other -CaseSensitive -SyncWindow 0)
+  try { $local = [string[]] @(Get-PackageEntry $file $Path) } finally { $file.Dispose() }
+  if (!$other.Count -or $other.Count -ne $local.Count) { return $false }
+  [Array]::Sort($local, [StringComparer]::Ordinal)
+  [Array]::Sort($other, [StringComparer]::Ordinal)
+  return [Linq.Enumerable]::SequenceEqual($local, $other, [StringComparer]::Ordinal)
 }
 
 function Read-PackageManifest {
@@ -129,13 +141,10 @@ function Assert-Package {
   $path = Join-Path $Directory "$Id.$($Versions[$Id])"
   $package = [System.IO.Compression.ZipFile]::OpenRead("$path.nupkg")
   try {
-    foreach ($name in @("$Id.nuspec", 'LICENSE', 'README.md', "lib/net11.0/$Id.dll", "lib/net11.0/$Id.xml")) {
-      Assert-ArchiveEntry $package $name
-    }
-    # These packages contain data whose license requires a notice.
-    if ($Id -cin @('Indelvi.Speech')) { Assert-ArchiveEntry $package 'THIRD-PARTY-NOTICES.txt' }
-    $dlls = @($package.Entries | Where-Object Name -Like '*.dll')
-    if ($dlls.Count -ne 1) { throw "Unexpected assemblies in $Id." }
+    $expected = @("$Id.nuspec", 'LICENSE', 'README.md', "lib/net11.0/$Id.dll", "lib/net11.0/$Id.xml")
+    # The speech data license requires a notice.
+    if ($Id -ceq 'Indelvi.Speech') { $expected += 'THIRD-PARTY-NOTICES.txt' }
+    Assert-ArchiveContent $package $expected
     $metadata = Read-PackageManifest $package $Id
     Assert-PackageManifest -Metadata $metadata -Id $Id -Versions $Versions -Dependencies $Dependencies -Commit $Commit
   } finally {
@@ -143,7 +152,7 @@ function Assert-Package {
   }
 
   $symbols = [System.IO.Compression.ZipFile]::OpenRead("$path.snupkg")
-  try { Assert-ArchiveEntry $symbols "lib/net11.0/$Id.pdb" } finally { $symbols.Dispose() }
+  try { Assert-ArchiveContent $symbols @("$Id.nuspec", "lib/net11.0/$Id.pdb") } finally { $symbols.Dispose() }
 }
 
 # The Indelvi packages that each consumer restores, a pattern for the packages it must not, and whether it runs as a

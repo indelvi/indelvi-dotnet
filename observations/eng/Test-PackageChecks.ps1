@@ -416,15 +416,22 @@ try {
     $expected = @{ Id = 'Indelvi.Speech'; Versions = $versions; Dependencies = "$id.Abstractions"; Commit = 'fixture' }
     Assert-Package -Directory $directory @expected
   }
-  [IO.File]::WriteAllBytes("$path.snupkg", (Get-PackageFixture @{ 'lib/net11.0/Indelvi.Speech.pdb' = 'symbols' }))
+  $symbols = @{ 'Indelvi.Speech.nuspec' = $speechManifest; 'lib/net11.0/Indelvi.Speech.pdb' = 'symbols' }
+  [IO.File]::WriteAllBytes("$path.snupkg", (Get-PackageFixture $symbols))
   & $assert
   $speechPackage.Remove('THIRD-PARTY-NOTICES.txt')
-  Assert-Rejection $assert '*Expected a single nonempty THIRD-PARTY-NOTICES.txt*'
+  Assert-Rejection $assert '*Missing package entries: THIRD-PARTY-NOTICES.txt*'
   $speechPackage['THIRD-PARTY-NOTICES.txt'] = ''
-  Assert-Rejection $assert '*Expected a single nonempty THIRD-PARTY-NOTICES.txt*'
+  Assert-Rejection $assert '*Expected a nonempty THIRD-PARTY-NOTICES.txt*'
   $speechPackage['THIRD-PARTY-NOTICES.txt'] = 'notice'
-  $speechPackage['lib/net11.0/Indelvi.Other.dll'] = 'assembly'
-  Assert-Rejection $assert '*Unexpected assemblies in Indelvi.Speech*'
+  foreach ($extra in @('build/Indelvi.Speech.targets', 'settings.json', 'lib/net11.0/Indelvi.Other.dll')) {
+    $speechPackage[$extra] = 'unexpected'
+    Assert-Rejection $assert "*Unexpected package entry $extra*"
+    $speechPackage.Remove($extra)
+  }
+  $symbols['source.cs'] = 'source'
+  [IO.File]::WriteAllBytes("$path.snupkg", (Get-PackageFixture $symbols))
+  Assert-Rejection $assert '*Unexpected package entry source.cs*'
 } finally { Remove-Item -LiteralPath $directory -Recurse }
 
 $content = @{ "$id.nuspec" = 'manifest'; "lib/net11.0/$id.dll" = 'assembly' }
@@ -441,6 +448,9 @@ try {
   $same = { param($Entries) Test-SamePackage ([IO.MemoryStream]::new((Get-PackageFixture $Entries))) 'fixture' $local }
   if (!(& $same $signed)) { throw 'A repository signature or new packing metadata must not count as a change.' }
   if ((& $same $changed) -or (& $same @{})) { throw 'Different or missing contents must count as a change.' }
+  # A linguistic comparison can ignore a soft hyphen in an otherwise identical path.
+  $renamed = @{ "$id.nuspec" = 'manifest'; "lib/net11.0/$id.`u{00ad}dll" = 'assembly' }
+  if (& $same $renamed) { throw 'Package entry names must match exactly.' }
   Assert-Rejection { Test-SamePackage ([IO.MemoryStream]::new()) 'empty' $local } '*Cannot read empty as a package*'
 
   # Exercise the real inventory and retry logic against in-memory NuGet responses.
