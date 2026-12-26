@@ -148,10 +148,9 @@ public readonly partial struct WordMeaningId
     /// <summary>
     /// Gets an id for a word meaning specified by the given label, universal POS tag and treebank POS tag.
     /// </summary>
-    /// <param name="label">The label of the meaning. A different spelling or case gives a different
-    /// identifier.</param>
-    /// <param name="pos">The universal part-of-speech tag, such as <c>VERB</c>. Any ASCII text is accepted, and
-    /// a different case gives a different identifier.</param>
+    /// <param name="label">The case-sensitive label of the meaning.</param>
+    /// <param name="pos">The universal part-of-speech tag, such as <c>VERB</c>. The method accepts any ASCII
+    /// text and preserves its case.</param>
     /// <param name="altPos">The treebank part-of-speech tag, such as <c>VB</c>, or
     /// <see langword="null"/>.</param>
     /// <returns>A <see cref="WordMeaningId"/> derived from the inputs.</returns>

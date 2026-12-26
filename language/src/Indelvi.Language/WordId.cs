@@ -21,8 +21,8 @@ namespace Indelvi.Language;
 /// and its language.
 /// </para>
 /// <para>
-/// The case of the language tag makes no difference, so <c>en-GB</c> and <c>en-gb</c> give the same identifier. Any
-/// other difference does, so <c>en</c> and <c>en-GB</c> give different ones.
+/// The calculation uses the standard form of the language tag. It treats <c>en-GB</c> and <c>en-gb</c> alike
+/// and distinguishes both from <c>en</c>.
 /// </para>
 /// <para>
 /// Two words can give the same identifier, so check that identifiers are unique when you add a word to a
@@ -181,7 +181,8 @@ public readonly partial struct WordId
     /// Gets an id for a word specified by the given meaning id, UTF-8-encoded word bytes and language.
     /// </summary>
     /// <param name="meaningId">The word meaning id.</param>
-    /// <param name="wordUtf8">The UTF-8-encoded bytes of the word.</param>
+    /// <param name="wordUtf8">The UTF-8 bytes of the word. The method hashes the bytes as supplied, without
+    /// validating the encoding.</param>
     /// <param name="language">The language of the word.</param>
     /// <returns>A <see cref="WordId"/> derived from the inputs.</returns>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="wordUtf8"/> is empty or white space, or

@@ -142,8 +142,7 @@ public readonly partial struct SentenceMeaningId
     /// <summary>
     /// Derives a repeatable identifier from the sentence meaning's definition.
     /// </summary>
-    /// <param name="definition">A definition of the sentence meaning. A different wording or spelling gives a
-    /// different identifier.</param>
+    /// <param name="definition">The exact wording of the definition, including case and punctuation.</param>
     /// <returns>An identifier derived from the definition.</returns>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="definition"/> is empty or white space.</exception>
     public static SentenceMeaningId FromDefinition(ReadOnlySpan<char> definition)
