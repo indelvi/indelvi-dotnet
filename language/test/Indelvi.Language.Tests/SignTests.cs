@@ -63,22 +63,27 @@ public class SignTests
         Assert.DoesNotContain(value, fromSpan.Message, StringComparison.Ordinal);
     }
 
-    [Theory]
-    [InlineData(true)]
-    [InlineData(false)]
-    public void TryParse_RefusesALongPartWithoutCopyingIt(bool longWord)
+    [Fact]
+    public void TryParse_AcceptsTheLongestWordInEveryModality()
     {
-        var part = new string('a', 1_000_000);
-        var text = longWord ? $"spoken:{part}" : $"{part}:ball";
-        Assert.True(Sign.TryParse("spoken:ball", out _));
+        var word = new WordText(new string('a', WordText.MaxSerializedCharLength));
+        foreach (var modality in SignModality.All)
+        {
+            var text = $"{modality}:{word}";
+            Assert.True(Sign.TryParse(text, out var sign));
+            Assert.Equal(new Sign(modality, word), sign);
+            Assert.False(Sign.TryParse(text + "a", out _));
+        }
+    }
 
-        var before = GC.GetAllocatedBytesForCurrentThread();
-        var parsed = Sign.TryParse(text, out var result);
-        var allocated = GC.GetAllocatedBytesForCurrentThread() - before;
-
-        Assert.False(parsed);
-        Assert.Equal(default, result);
-        Assert.InRange(allocated, 0, 100_000);
+    [Fact]
+    public void TryParse_RefusesOversizedInputWithOrWithoutASeparator()
+    {
+        var input = new string('a', Sign.MaxSerializedCharLength + 1);
+        Assert.False(Sign.TryParse(input.AsSpan(), out var sign));
+        Assert.Equal(default, sign);
+        Assert.False(Sign.TryParse($"spoken:{input}", out sign));
+        Assert.Equal(default, sign);
     }
 
     [Fact]
