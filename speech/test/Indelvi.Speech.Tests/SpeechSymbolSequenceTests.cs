@@ -164,6 +164,18 @@ public sealed class SpeechSymbolSequenceTests
     }
 
     [Fact]
+    public void StressMarksAloneDoNotMakeAnInitialSound()
+    {
+        var stress = new string('ˈ', SpeechSound.MaxLength + 2);
+        var marks = SpeechSymbolSequence.ParseInvariant(stress);
+        var stressed = SpeechSymbolSequence.ParseInvariant(stress + "k");
+
+        Assert.Equal(SpeechSound.Empty, marks.GetInitialSound(includeInitialStressMarkers: true));
+        Assert.Equal(SpeechSound.VoicelessVelarPlosive, stressed.GetInitialSound());
+        _ = Assert.Throws<InvalidOperationException>(() => stressed.GetInitialSound(includeInitialStressMarkers: true));
+    }
+
+    [Fact]
     public void GetInitialSound_JoinsEveryPairOfConsonantsThatATieBarJoins()
     {
         SpeechSymbol[] consonants = [.. SpeechSymbolSequence.ParseInvariant(
@@ -521,6 +533,18 @@ public sealed class SpeechSymbolSequenceTests
 
         // Text that is already strict IPA needs no normalization, so it has no limit.
         Assert.True(SpeechSymbolSequence.TryParse("i" + string.Concat(Enumerable.Repeat(pair, 100)), out _));
+    }
+
+    [Fact]
+    public void TryParse_RejectsAnInvalidAsciiCharacterWithoutCopyingTheText()
+    {
+        var text = "ĩ" + new string('a', 100_000) + "g";
+        _ = SpeechSymbolSequence.TryParse("g", out _);
+
+        var before = GC.GetAllocatedBytesForCurrentThread();
+        Assert.False(SpeechSymbolSequence.TryParse(text, out var result));
+        Assert.True(GC.GetAllocatedBytesForCurrentThread() - before < text.Length);
+        Assert.True(result.IsEmpty);
     }
 
     [Fact]
