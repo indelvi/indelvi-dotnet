@@ -256,8 +256,9 @@ public sealed class SpeechSoundTests
         "ʌ", // open-mid back unrounded vowel
         "ɔ", // open-mid back rounded vowel
 
-        // Near-Open Vowel
+        // Near-Open Vowels
         "æ", // near-open front unrounded vowel
+        "ɐ", // near-open central vowel
 
         // Open (Low) Vowels
         "a", // open front unrounded vowel
@@ -283,7 +284,6 @@ public sealed class SpeechSoundTests
         "ɔː",
         "ɑː",
         "ɑːr",
-        "æ",
     ];
 
     private static readonly string[] s_consonants =
@@ -346,8 +346,8 @@ public sealed class SpeechSoundTests
         "ŋ", // velar nasal
         "x", // voiceless velar fricative
         "ɣ", // voiced velar fricative
-        "w", // velar approximant
-        "ɰ", // velar non-sibilant fricative
+        "w", // labial-velar approximant
+        "ɰ", // velar approximant
 
         // Uvulars
         "q", // voiceless uvular plosive
