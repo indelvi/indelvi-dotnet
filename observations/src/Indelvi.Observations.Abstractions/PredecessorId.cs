@@ -162,8 +162,8 @@ public readonly partial struct PredecessorId
     /// Derives a <see cref="PredecessorId"/> from the specified URI.
     /// </summary>
     /// <param name="urn">The URI from which to derive the identifier.</param>
-    /// <remarks>An absolute URI gives the same identifier as <see cref="FromUri(Uri)"/> gives for that text. Any
-    /// other text gives an identifier for the exact text.</remarks>
+    /// <remarks>Text starting with a slash is hashed as written on every platform. Otherwise, an absolute URI
+    /// gives the same identifier as <see cref="FromUri(Uri)"/>. Other text is hashed as written.</remarks>
     public static PredecessorId FromUri(ReadOnlySpan<char> urn)
     {
         return (PredecessorId)ObservationsHashedId.FromUri(urn, MinIdValue, MaxIdValue);

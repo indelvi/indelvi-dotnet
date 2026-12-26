@@ -48,7 +48,9 @@ public static class AssessmentIssueCodes
     /// <summary>The procedure differs from the registered protocol.</summary>
     public const string ProcedureMismatch = nameof(ProcedureMismatch);
 
-    /// <summary>One source and record key identify different answers. Every copy receives this code.</summary>
+    /// <summary>
+    /// One source and record key identify different answers. Every copy with a verified scope receives this code.
+    /// </summary>
     public const string RecordConflict = nameof(RecordConflict);
 
     /// <summary>The case or source differs from the expected scope.</summary>

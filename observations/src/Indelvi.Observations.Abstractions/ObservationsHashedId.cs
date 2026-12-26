@@ -18,8 +18,7 @@ internal static class ObservationsHashedId
     }
 
     /// <summary>
-    /// Derives the identifier of the equivalent <see cref="Uri"/> when <paramref name="text"/> is an absolute
-    /// URI. Derives it from any other text as written.
+    /// Hashes a path starting with a slash as written. Otherwise, normalizes an absolute URI before hashing it.
     /// </summary>
     public static ulong FromUri(ReadOnlySpan<char> text, ulong minimum, ulong maximum)
     {

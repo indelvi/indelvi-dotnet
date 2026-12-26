@@ -9,8 +9,8 @@ namespace Indelvi.Observations.EntityFrameworkCore;
 /// Converts <see cref="Amount"/> values to and from <see cref="decimal"/> for storage.
 /// </summary>
 /// <remarks>
-/// A column has a precision of 28 and a scale of 16 unless the property sets its own precision or column type.
-/// That holds the whole part of every amount and 16 fractional digits.
+/// The converter suggests a precision of 28 and a scale of 16. On SQL Server that allows 12 whole digits
+/// and 16 fractional digits. For finer values, configure both precision and scale or specify the column type.
 /// </remarks>
 public sealed class AmountToDecimalConverter : ValueConverter<Amount, decimal>
 {
