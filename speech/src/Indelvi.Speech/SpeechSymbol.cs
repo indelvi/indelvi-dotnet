@@ -72,19 +72,7 @@ public readonly partial struct SpeechSymbol
     /// </summary>
     public static bool TryCreate(char value, SpeechSymbolComparison comparison, out SpeechSymbol symbol)
     {
-        if (IsValidValue(value))
-        {
-            symbol = new(value, true);
-            return true;
-        }
-
-        if (comparison == SpeechSymbolComparison.Exact)
-        {
-            symbol = default;
-            return false;
-        }
-
-        value = ToStrictIpa(value);
+        value = GetComparisonValue(value, comparison);
 
         if (IsValidValue(value))
         {
@@ -196,8 +184,7 @@ public readonly partial struct SpeechSymbol
     /// </summary>
     public bool Equals(char c, SpeechSymbolComparison comparison = SpeechSymbolComparison.Exact)
     {
-        return _value == c
-            || (comparison != SpeechSymbolComparison.Exact && ToStrictIpa(_value) == ToStrictIpa(c));
+        return GetComparisonValue(_value, comparison) == GetComparisonValue(c, comparison);
     }
 
     /// <summary>
@@ -295,8 +282,7 @@ public readonly partial struct SpeechSymbol
 
     private static bool Contains(FrozenSet<uint> symbols, char c, SpeechSymbolComparison comparison)
     {
-        return symbols.Contains(c)
-            || (comparison != SpeechSymbolComparison.Exact && symbols.Contains(ToStrictIpa(c)));
+        return symbols.Contains(GetComparisonValue(c, comparison));
     }
 
     /// <summary>
@@ -307,15 +293,20 @@ public readonly partial struct SpeechSymbol
         return s_marks.Contains(c);
     }
 
-    // Maps a keyboard character to the strict-IPA character it stands for in a permissive comparison.
-    private static char ToStrictIpa(char c)
+    // Only a permissive comparison maps keyboard characters to their strict IPA equivalents.
+    private static char GetComparisonValue(char c, SpeechSymbolComparison comparison)
     {
-        return c switch
+        return comparison switch
         {
-            'g' => '\u0261',  // voiced velar plosive
-            '\'' => '\u02BC', // ejective
-            '!' => '\u01C3',  // voiceless postalveolar click
-            _ => c,
+            SpeechSymbolComparison.Exact => c,
+            SpeechSymbolComparison.Permissive => c switch
+            {
+                'g' => '\u0261',  // voiced velar plosive
+                '\'' => '\u02BC', // ejective
+                '!' => '\u01C3',  // voiceless postalveolar click
+                _ => c,
+            },
+            _ => ThrowHelper.ThrowArgumentOutOfRangeException<char>(nameof(comparison)),
         };
     }
 

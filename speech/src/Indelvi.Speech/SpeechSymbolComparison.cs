@@ -6,6 +6,7 @@ namespace Indelvi.Speech;
 /// <summary>
 /// Specifies how <see cref="SpeechSymbol"/> values are compared.
 /// </summary>
+/// <remarks>Passing an undefined value throws <see cref="ArgumentOutOfRangeException"/>.</remarks>
 public enum SpeechSymbolComparison
 {
     /// <summary>
