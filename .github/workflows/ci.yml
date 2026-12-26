@@ -85,7 +85,7 @@ jobs:
         shell: pwsh
         run: ./observations/eng/Validate-Packages.ps1 -CheckOnly
 
-      - name: Run the F# guide's examples
+      - name: Run the C# and F# guide examples
         if: ${{ !cancelled() }}
         shell: pwsh
         run: ./observations/eng/Test-GuideExamples.ps1

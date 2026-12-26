@@ -90,7 +90,7 @@ followed by one of two labels.
    `eng/Version.props`, advances past every earlier release and leaves no unshipped API changes. It runs the
    [full checks](../.github/workflows/full.yml) on the tagged commit. They build and test the solution on Linux and
    every family on Windows, [validate every package](measurement-plan.md#validate-the-packages) against its last
-   release, and run the standalone consumers and the F# guide's examples. They also run each night, so look at the
+   release, and run the standalone consumers and the C# and F# guide examples. They also run each night, so check the
    last run before you tag.
 
    When everything passes, it pushes the packages to feedz.io in dependency order, checks each one on the feed and
@@ -142,12 +142,14 @@ depend on Axiotypic's, which come from Axiotypic's feed:
 ```xml
 <configuration>
   <packageSources>
+    <clear />
     <add key="nuget.org" value="https://api.nuget.org/v3/index.json" protocolVersion="3" />
     <add key="axiotypic" value="https://f.feedz.io/axiotypic/axiotypic-dotnet/nuget/index.json"
          protocolVersion="3" />
     <add key="indelvi" value="https://f.feedz.io/indelvi/indelvi-dotnet/nuget/index.json" protocolVersion="3" />
   </packageSources>
   <packageSourceMapping>
+    <clear />
     <packageSource key="nuget.org">
       <package pattern="*" />
     </packageSource>
