@@ -63,6 +63,24 @@ public class SignTests
         Assert.DoesNotContain(value, fromSpan.Message, StringComparison.Ordinal);
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void TryParse_RefusesALongPartWithoutCopyingIt(bool longWord)
+    {
+        var part = new string('a', 1_000_000);
+        var text = longWord ? $"spoken:{part}" : $"{part}:ball";
+        Assert.True(Sign.TryParse("spoken:ball", out _));
+
+        var before = GC.GetAllocatedBytesForCurrentThread();
+        var parsed = Sign.TryParse(text, out var result);
+        var allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+
+        Assert.False(parsed);
+        Assert.Equal(default, result);
+        Assert.InRange(allocated, 0, 100_000);
+    }
+
     [Fact]
     public void Constructor_WithMixedDefaultAndNonDefault_ThrowsArgumentException()
     {
