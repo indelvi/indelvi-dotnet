@@ -184,6 +184,7 @@ public sealed class ObservationExchangeTests
     [InlineData("missing", AssessmentIssueCodes.MissingResult)]
     [InlineData("null", AssessmentIssueCodes.InvalidRecordKey)]
     [InlineData("padding", AssessmentIssueCodes.InvalidRecordKey)]
+    [InlineData("trailingNull", AssessmentIssueCodes.InvalidRecordKey)]
     [InlineData("zero", AssessmentIssueCodes.InvalidRecordKey)]
     [InlineData("large", AssessmentIssueCodes.InvalidRecordKey)]
     [InlineData("interval", AssessmentIssueCodes.UnrepresentableTime)]
@@ -204,7 +205,15 @@ public sealed class ObservationExchangeTests
         };
         var context = new Shared.ObservationContext(
             change == "case" ? "wrong" : s_scope.CaseKey,
-            change switch { "null" => null, "padding" => "01", "zero" => "0", "large" => "9007199254740992", _ => "1" },
+            change switch
+            {
+                "null" => null,
+                "padding" => "01",
+                "trailingNull" => "1\0",
+                "zero" => "0",
+                "large" => "9007199254740992",
+                _ => "1",
+            },
             change switch
             {
                 "interval" => Shared.EffectiveTime.During(s_now, s_now.AddMinutes(1)),

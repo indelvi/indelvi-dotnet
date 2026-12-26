@@ -78,13 +78,14 @@ public sealed class ObservationTests
         var observation = new Observation<BehaviorFrequency, SpeechSound>(
             id,
             timeProvider.GetUtcNow(),
-            TestMeasures.BinaryMeasure.Id,
+            TestMeasures.BehaviorFrequencySpeechSoundMeasure.Id,
             Phonemes.English.ay.Abstraction,
             BehaviorFrequency.Achieved,
             timeProvider);
 
         // Act
-        var json = JsonSerializer.Serialize(observation, JsonContext.Default.ObservationBehaviorFrequencySpeechSound);
+        var info = LanguageJson.Options.GetTypeInfo<Observation<BehaviorFrequency, SpeechSound>>();
+        var json = JsonSerializer.Serialize(observation, info);
 
         // Assert
         Assert.Equal(expected, json);
@@ -102,13 +103,13 @@ public sealed class ObservationTests
         var observation = new Observation<BehaviorFrequency, SpeechSound>(
             id,
             timeProvider.GetUtcNow(),
-            TestMeasures.BinaryMeasure.Id,
+            TestMeasures.BehaviorFrequencySpeechSoundMeasure.Id,
             Phonemes.English.ay.Abstraction,
             BehaviorFrequency.Achieved,
             timeProvider);
 
         // Act
-        var json = JsonSerializer.Serialize(observation, JsonContext.Default.IObservation);
+        var json = JsonSerializer.Serialize(observation, LanguageJson.Options.GetTypeInfo<IObservation>());
 
         // Assert
         Assert.Equal(expected, json);
@@ -121,8 +122,9 @@ public sealed class ObservationTests
         var observation = Observation.Create(TestMeasures.BinarySpeechSoundMeasure, Phonemes.English.ay.Abstraction, Binary.True);
 
         // Act
-        var json = JsonSerializer.Serialize(observation, JsonContext.Default.IObservation);
-        var deserialized = JsonSerializer.Deserialize(json, JsonContext.Default.ObservationBinarySpeechSound);
+        var json = JsonSerializer.Serialize(observation, LanguageJson.Options.GetTypeInfo<IObservation>());
+        var deserialized = JsonSerializer.Deserialize(
+            json, LanguageJson.Options.GetTypeInfo<Observation<Binary, SpeechSound>>());
 
         // Assert
         Assert.Equal(observation, deserialized);

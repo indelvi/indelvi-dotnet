@@ -6,6 +6,23 @@ namespace Indelvi.Speech;
 public sealed class SpeechSymbolPermissiveTests
 {
     [Theory]
+    [InlineData('ɡ')]
+    [InlineData('g')]
+    [InlineData('?')]
+    public void AnUndefinedComparisonIsRejected(char value)
+    {
+        const SpeechSymbolComparison comparison = (SpeechSymbolComparison)99;
+
+        _ = Assert.Throws<ArgumentOutOfRangeException>(() => SpeechSymbol.TryCreate(value, comparison, out _));
+        _ = Assert.Throws<ArgumentOutOfRangeException>(() => SpeechSymbol.VoicedVelarPlosive.Equals(value, comparison));
+        _ = Assert.Throws<ArgumentOutOfRangeException>(() => SpeechSymbol.IsConsonant(value, comparison));
+        _ = Assert.Throws<ArgumentOutOfRangeException>(() => SpeechSymbol.IsVowel(value, comparison));
+        _ = Assert.Throws<ArgumentOutOfRangeException>(() => SpeechSymbol.IsConsonantOrVowel(value, comparison));
+        _ = Assert.Throws<ArgumentOutOfRangeException>(() => SpeechSymbol.IsDiacritic(value, comparison));
+        _ = Assert.Throws<ArgumentOutOfRangeException>(() => SpeechSymbol.IsSuprasegmental(value, comparison));
+    }
+
+    [Theory]
     [InlineData('p')]
     [InlineData('t')]
     [InlineData('k')]

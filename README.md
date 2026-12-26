@@ -13,8 +13,8 @@ Indelvi licenses the code under the [MIT license](LICENSE).
 | [Speech](speech/README.md) | International Phonetic Alphabet symbols, speech sounds, transcriptions, English phonemes and an optional EF Core adapter |
 | [Language](language/README.md) | Identifiers and labels for words, sentences, checklist items and signs, and shapes for observations about them |
 
-See the [Observations packages](docs/measurement-plan.md#package-decisions)
-for their dependencies. The [API guide](docs/observations.md)
+See the [Observations package guide](docs/measurement-plan.md#package-decisions)
+for the dependencies of each Observations package. The [API guide](docs/observations.md)
 covers developmental measures, exchange and cohort analysis. The [F# examples](docs/measurement-fsharp.md)
 show measured quantities, and the [migration and release guide](docs/measurement-plan.md)
 explains how to adopt the packages and convert existing records.
@@ -69,14 +69,15 @@ dotnet build Indelvi.slnx
 dotnet test --solution Indelvi.slnx
 ```
 
-CI also [validates every package](docs/measurement-plan.md#release-checks) against its last release and runs
-standalone consumers, most of them trimmed.
+CI also [validates every package](docs/measurement-plan.md#release-checks) against its last release,
+runs standalone consumers and tests the C# and F# examples in the guides.
 Use a checkout with full history, the release tags and PowerShell 7.2 or later.
 
 ```powershell
 git fetch origin --tags
 ./observations/eng/Test-PackageChecks.ps1
 ./observations/eng/Validate-Packages.ps1 -CheckOnly
+./observations/eng/Test-GuideExamples.ps1
 ```
 
 To publish to the feed, follow the [release steps](docs/versioning.md#publish-a-release). Pushing the tag
@@ -132,7 +133,8 @@ file type to `cspell.yaml`.
 - **Public inputs only.** Packages come from nuget.org and Axiotypic's public feed, and the lint tools from
   the npm registry and the PowerShell Gallery. Actions are public and pinned by commit. The SDK is a public
   release. Add no private feed, package, workflow, URL or internal identifier.
-- **Warnings are errors.** All .NET analyzers are on, with the severities in `eng/analyzers.globalconfig`.
+- **Warnings are errors.** NuGet audit advisories remain warnings. The build enables the .NET analyzers
+  with the severities in `eng/analyzers.globalconfig`.
   The code-style rules in `.editorconfig` are warnings too, so the build fails on a missing brace, a badly
   named field or a missing license header. Public APIs need XML documentation.
 - **Formatting follows `.editorconfig`.** Run `dotnet format Indelvi.slnx` before you push. It fixes most style

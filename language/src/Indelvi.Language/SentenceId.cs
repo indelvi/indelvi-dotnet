@@ -19,8 +19,8 @@ namespace Indelvi.Language;
 /// <see cref="FromSentence"/> derives the identifier from the sentence, its meaning and its language.
 /// </para>
 /// <para>
-/// The case of the language tag makes no difference, so <c>en-GB</c> and <c>en-gb</c> give the same identifier. Any
-/// other difference does, so <c>en</c> and <c>en-GB</c> give different ones.
+/// The calculation uses the standard form of the language tag. It treats <c>en-GB</c> and <c>en-gb</c> alike
+/// and distinguishes both from <c>en</c>.
 /// </para>
 /// <para>
 /// Two sentences can give the same identifier, so check that identifiers are unique when you add a sentence to a

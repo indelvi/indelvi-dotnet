@@ -67,9 +67,9 @@ With your own options, set `AllowDuplicateProperties` to `false` to prevent a la
 overwriting an earlier one. Leave `RespectRequiredConstructorParameters` as `false`, because the
 compact form leaves out these optional values. `JsonSerializerOptions.Strict` sets it to `true`.
 
-A `GroundPoint` reads only from JSON that holds both coordinates. Version `0.3.0-preview.3` and
-earlier left out a zero coordinate when the options ignored default values, and read a missing one
-as zero. If you stored points with such options, add the missing zeros before you read them.
+A `GroundPoint` requires both coordinates. Its optional `accuracy` defaults to zero, even with
+`JsonSerializerOptions.Strict`. Version `0.3.0-preview.3` and earlier omitted zero coordinates when
+the options ignored default values. Add those zeros back before reading affected points.
 
 An observation needs a valid measure identifier and a time on or after 1 January 2000 UTC.
 Use a named value for `Completeness` and `SpeechClarity`. Their default is invalid. An

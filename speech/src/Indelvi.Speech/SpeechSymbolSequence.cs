@@ -15,9 +15,8 @@ using Indelvi.Speech.Serialization;
 namespace Indelvi.Speech;
 
 /// <summary>
-/// An immutable ordered sequence of <see cref="SpeechSymbol"/> values: an IPA
-/// transcription of one or more speech sounds. Supports comparison either exactly
-/// or ignoring suprasegmental markers and diacritics via
+/// An immutable sequence of zero or more <see cref="SpeechSymbol"/> values. Compare it exactly
+/// or ignore suprasegmental markers and diacritics with
 /// <see cref="SpeechSymbolSequenceComparison.ConsonantsAndVowels"/>.
 /// </summary>
 [JsonConverter(typeof(JsonStringSpeechSymbolSequenceConverter))]
@@ -151,7 +150,7 @@ public readonly struct SpeechSymbolSequence
     }
 
     /// <summary>
-    /// Returns the initial sound of this <see cref="SpeechSymbolSequence"/>.
+    /// Returns the initial sound, or <see cref="SpeechSound.Empty"/> if there is no consonant or vowel.
     /// </summary>
     /// <remarks>
     /// Two vowels in a row are one sound, a diphthong. Consonants are separate sounds, except for the affricates
@@ -192,8 +191,9 @@ public readonly struct SpeechSymbolSequence
                     v++;
                 }
 
+                // Stress marks alone are not a sound. Once the buffer is full, only a letter can make it too long.
                 if (type is not null
-                    || (includeInitialStressMarkers
+                    || (includeInitialStressMarkers && i < buffer.Length
                     && (s == SpeechSymbol.PrimaryStress || s == SpeechSymbol.SecondaryStress)))
                 {
                     Append(buffer, ref i, s);
@@ -507,7 +507,8 @@ public readonly struct SpeechSymbolSequence
 
             if (rented is not null)
             {
-                ArrayPool<char>.Shared.Return(rented);
+                // Do not leave the transcription or the search text in a shared buffer.
+                ArrayPool<char>.Shared.Return(rented, clearArray: true);
             }
 
             return index < 0 ? -1 : start + GetPositionWithMarks(value, index);
@@ -799,6 +800,12 @@ public readonly struct SpeechSymbolSequence
 
             foreach (var c in s)
             {
+                // Normalization cannot turn an invalid ASCII character into a strict IPA symbol.
+                if (char.IsAscii(c) && !SpeechSymbol.IsStrictIpaSymbol(c))
+                {
+                    return false;
+                }
+
                 // string.Normalize throws for a lone surrogate and, on some platforms, for a noncharacter such as
                 // U+FFFE. No strict-IPA symbol needs a surrogate pair, so text with either is never IPA.
                 if (char.IsSurrogate(c) || c is (>= '\uFDD0' and <= '\uFDEF') or '\uFFFE' or '\uFFFF')

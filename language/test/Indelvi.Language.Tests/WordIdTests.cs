@@ -12,6 +12,7 @@ public sealed class WordIdTests
     // [meaning, 8 bytes little-endian][word, UTF-8][language in its standard form, ASCII].
     [Theory]
     [InlineData(100000000001ul, "run", "en-GB", 472822766454ul)]
+    [InlineData(334926270592ul, "run", "en-GB", 819665079228ul)]
     [InlineData(500000000042ul, "correr", "es-ES", 297543461288ul)]
     public void FromWord_produces_platform_pinned_id(
         ulong meaningIdValue,

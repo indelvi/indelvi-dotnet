@@ -14,10 +14,10 @@ namespace Indelvi.Language;
 /// </summary>
 public sealed class ShapeRoundTripTests
 {
-    private static readonly JsonSerializerOptions s_reflectedOptions = new()
-    {
-        TypeInfoResolver = LanguageObservationShapes.AddTo(new DefaultJsonTypeInfoResolver()),
-    };
+    private static readonly JsonSerializerOptions s_reflectedOptions =
+        LanguageObservationShapes.Registry.CreateJsonOptions(new DefaultJsonTypeInfoResolver());
+
+    private static readonly JsonSerializerOptions s_concreteOptions = new() { TypeInfoResolver = LanguageJson.Resolver };
 
     private static readonly FakeTimeProvider s_time = new(new DateTimeOffset(2025, 6, 1, 9, 30, 15, 250, TimeSpan.Zero));
 
@@ -95,7 +95,7 @@ public sealed class ShapeRoundTripTests
         }
 
         // As the shape's own type, which needs neither the registry nor the discriminator.
-        foreach (var options in new[] { JsonSerializerOptions.Default, JsonContext.Default.Options })
+        foreach (var options in new[] { JsonSerializerOptions.Default, s_concreteOptions })
         {
             var json = JsonSerializer.Serialize(value, shape, options);
 

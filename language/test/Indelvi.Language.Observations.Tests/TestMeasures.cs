@@ -8,9 +8,7 @@ namespace Indelvi.Language;
 
 internal static class TestMeasures
 {
-    // Pin the ID used in stored JSON independently of the test URI.
     public static readonly Measure<Binary> BinaryMeasure = new(
-        new MeasureId(203189995833),
         new Uri("https://example.test/measures/binary-measure"),
         MeasurementLevel.Nominal,
         "Test measure",
@@ -31,8 +29,8 @@ internal static class TestMeasures
         "[subject] does something",
         100005050);
 
-    public static readonly Measure<Binary, WordId> BinaryWordMeasure2 = new(
-        new Uri("https://example.test/measures/binary-word-measure-2"),
+    public static readonly Measure<Binary, ChecklistItemId> BinaryChecklistItemMeasure = new(
+        new Uri("https://example.test/measures/binary-checklist-item-measure"),
         MeasurementLevel.Nominal,
         "Test measure",
         "[subject] does something",
@@ -46,7 +44,9 @@ internal static class TestMeasures
         80500,
         unit: "min");
 
+    // Pin the ID used in stored JSON independently of the test URI.
     public static readonly Measure<BehaviorFrequency, SpeechSound> BehaviorFrequencySpeechSoundMeasure = new(
+        new MeasureId(203189995833),
         new Uri("https://example.test/measures/frequency-speech-sound-measure"),
         MeasurementLevel.Ordinal,
         "Test measure",

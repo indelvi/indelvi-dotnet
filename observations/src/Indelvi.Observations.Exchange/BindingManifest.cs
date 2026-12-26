@@ -1,6 +1,7 @@
 // Licensed to Indelvi under one or more agreements.
 // Indelvi licenses this file to you under the MIT license.
 
+using System.Text;
 using System.Text.Json;
 using Axiotypic.Measurements;
 using Shared = Axiotypic.Observations;
@@ -144,10 +145,9 @@ public sealed class BindingManifest
 
     private void Verify(MemoryStream content, int maxDepth)
     {
-        using var reference = JsonDocument.Parse(Serialize());
         try
         {
-            using var actual = JsonDocument.Parse(content, new JsonDocumentOptions
+            using var actual = JsonDocument.Parse(JsonBytes(content), new JsonDocumentOptions
             {
                 MaxDepth = maxDepth,
                 AllowDuplicateProperties = false,
@@ -159,6 +159,7 @@ public sealed class BindingManifest
                 throw new JsonException("Expected binding manifest format 1.", "$.format", null, null);
             }
 
+            using var reference = JsonDocument.Parse(JsonBytes(Serialize()));
             if (!JsonElement.DeepEquals(root, reference.RootElement))
             {
                 throw new JsonException("The binding manifest differs from the trusted mapping.", "$", null, null);
@@ -169,6 +170,14 @@ public sealed class BindingManifest
             // The parser accepts an escaped lone surrogate and a number with a huge exponent. Comparing them then fails.
             throw new JsonException("The binding manifest contains invalid text or an invalid number.", exception);
         }
+    }
+
+    // Both streams own their buffers. Parse them in place, skipping the same UTF-8 preamble as the stream reader.
+    private static ReadOnlyMemory<byte> JsonBytes(MemoryStream content)
+    {
+        var bytes = content.GetBuffer().AsMemory(0, checked((int)content.Length));
+        var preamble = Encoding.UTF8.Preamble;
+        return bytes.Span.StartsWith(preamble) ? bytes[preamble.Length..] : bytes;
     }
 
     internal IExchangeRegistration? Find(MeasureId id)

@@ -21,7 +21,7 @@ credentials. Their Axiotypic dependencies come from Axiotypic's public feed,
 | `SpeechSound` | One sound, of one to eight symbols, such as `t͡ʃ` |
 | `SpeechTranscription` | A sequence and its notation: `[phonetic]`, `/phonemic/`, `{prosodic}` and others |
 | `Phoneme` | A language, the sound that stands for the phoneme and the other ways to pronounce it |
-| `Phonemes.English` | The 26 consonants and 24 vowels of English, named by common spellings such as `ch` |
+| `Phonemes.English` | 26 consonants and 24 vowels across English accents, named by common spellings such as `ch` |
 
 ## Read a transcription
 
@@ -44,7 +44,7 @@ Console.WriteLine(kitten.Symbols.Equals("kɪtən", ignoreMarks)); // True
 ```
 
 `GetInitialSound` joins two vowels into a diphthong. It joins consonants only in `tʃ` and `dʒ`, or when a tie bar joins
-them, as in `t͡s` and `k͡p`.
+them, as in `t͡s` and `k͡p`. It returns `SpeechSound.Empty` if the sequence has no consonant or vowel.
 
 ## Accepted characters
 
@@ -62,6 +62,9 @@ global rise and global fall have two arrows each. Three rules can surprise you:
   high tone as `˦` and not as an accent.
 - **Characters that join two symbols.** `ɚ`, `ɝ`, `ɫ`, `ʧ` and `ʤ` are not in the set. Write `ə˞`, `ɜ˞`, `l̴`, `t͡ʃ`
   and `d͡ʒ`.
+
+When the text needs Unicode normalization, parsing rejects runs of more than 30 combining marks to bound the
+cost of reordering them. This limit does not apply to text already in strict IPA.
 
 ## Store and serialize
 
@@ -83,7 +86,9 @@ Do not serialize these values, because they do not come back from JSON:
 - **A transcription without delimiters that starts or ends with a space.** It reads back without that space.
 
 In JSON, a sequence or transcription can have up to 16,384 symbols, which is `SpeechSymbolSequence.MaxJsonLength`.
-Reading or writing a longer one throws `JsonException`. `Parse` and `ToString` have no limit.
+Reading or writing a longer one throws `JsonException`. On input the converter also limits the decoded text to
+32,768 characters for a sequence or 32,770 for a transcription, including delimiters and surrounding whitespace.
+These JSON limits do not apply to `Parse` or `ToString`.
 
 ## Store with EF Core
 

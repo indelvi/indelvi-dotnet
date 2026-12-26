@@ -496,6 +496,21 @@ public sealed class BatchExchangeTests
     }
 
     [Fact]
+    public async Task ManifestAcceptsAByteOrderMarkWithinTheByteLimit()
+    {
+        var manifest = BindingManifest.Create(Catalog(), "clinic", 7);
+        using var stream = new MemoryStream();
+        stream.Write(Encoding.UTF8.Preamble);
+        await manifest.WriteAsync(stream, Cancellation);
+        var bytes = checked((int)stream.Length);
+
+        stream.Position = 0;
+        await manifest.VerifyAsync(stream, bytes, 3, Cancellation);
+        stream.Position = 0;
+        _ = await Assert.ThrowsAnyAsync<JsonException>(() => manifest.VerifyAsync(stream, bytes - 1, 3, Cancellation));
+    }
+
+    [Fact]
     public async Task ManifestAndDatasetBudgetsAreIndependentAndCumulative()
     {
         var catalog = Catalog();

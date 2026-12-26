@@ -133,6 +133,13 @@ public readonly record struct Sign
             return true;
         }
 
+        // Bound the search for the separator even when the input has none.
+        if (s.Length > MaxSerializedCharLength)
+        {
+            result = default;
+            return false;
+        }
+
         var i = s.IndexOf(':');
 
         if (i > 0

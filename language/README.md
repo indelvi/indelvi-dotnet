@@ -48,8 +48,8 @@ Console.WriteLine(word); // 819665079228
 Console.WriteLine(item); // 965675051366
 ```
 
-- **The content is exact.** A change of case, spelling, language or meaning gives another identifier. Only the case of
-  the language tag makes no difference: `en-GB` and `en-gb` give the same identifier, but `en` gives another.
+- **The calculation preserves case and spelling.** It uses the exact word and meaning and the standard form of the
+  language tag. It treats `en-GB` and `en-gb` alike and distinguishes both from `en`.
 - **Two items can share an identifier.** Check for it when you add an item. The chance that it happens by accident
   somewhere in a collection is about 0.006% for 10,000 items, 0.6% for 100,000 and 43% for a million.
 - **Some pairs always share an identifier.** The library joins the parts of an item with nothing between them, so "cats"
@@ -111,7 +111,10 @@ JSON's quotation marks and escapes. For an integer column, use `ToInt64` and `Fr
 a number unless you ask for it, with `ToInt64`, `ToUInt64` or a cast.
 
 An uninitialized identifier, word or label, such as `default(WordId)`, has no text. Writing one throws
-`InvalidOperationException`. `ToInt64` returns zero for it, and `FromInt64` refuses zero.
+`InvalidOperationException`. For an uninitialized identifier, `ToInt64()`, `ToUInt64()` and a cast to `long` return
+zero. A cast to `ulong` throws `InvalidOperationException`. Both `FromInt64` and `FromUInt64` refuse zero.
+
+`Sign.Empty` is a valid sign with no modality or word. It serializes as the empty JSON string `""`.
 
 A `WordText` has at most 32 UTF-16 characters. An accent or vowel sign can be a separate character, as in many Hindi and
 Thai words, and counts toward the limit. A letter or mark beyond U+FFFF counts as two. The type's documentation has the

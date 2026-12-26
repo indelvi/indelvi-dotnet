@@ -39,6 +39,7 @@ words:
   - finalizer
   - finalizers
   - globalconfig
+  - katex
   - lastexitcode
   - linq
   - nameof

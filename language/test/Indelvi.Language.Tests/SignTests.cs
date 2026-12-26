@@ -64,6 +64,29 @@ public class SignTests
     }
 
     [Fact]
+    public void TryParse_AcceptsTheLongestWordInEveryModality()
+    {
+        var word = new WordText(new string('a', WordText.MaxSerializedCharLength));
+        foreach (var modality in SignModality.All)
+        {
+            var text = $"{modality}:{word}";
+            Assert.True(Sign.TryParse(text, out var sign));
+            Assert.Equal(new Sign(modality, word), sign);
+            Assert.False(Sign.TryParse(text + "a", out _));
+        }
+    }
+
+    [Fact]
+    public void TryParse_RefusesOversizedInputWithOrWithoutASeparator()
+    {
+        var input = new string('a', Sign.MaxSerializedCharLength + 1);
+        Assert.False(Sign.TryParse(input.AsSpan(), out var sign));
+        Assert.Equal(default, sign);
+        Assert.False(Sign.TryParse($"spoken:{input}", out sign));
+        Assert.Equal(default, sign);
+    }
+
+    [Fact]
     public void Constructor_WithMixedDefaultAndNonDefault_ThrowsArgumentException()
     {
         _ = Assert.Throws<ArgumentException>(() => new Sign(SignModality.Spoken, default));

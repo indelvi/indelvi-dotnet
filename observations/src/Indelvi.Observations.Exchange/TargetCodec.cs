@@ -64,7 +64,9 @@ public sealed class TargetCodec<TParam> where TParam : struct, IEquatable<TParam
     /// <exception cref="ParameterTypeMismatchException">The target has no identifier.</exception>
     public string Encode(TParam parameter)
     {
-        var key = Format(parameter, nameof(parameter));
+        var key = _integer is not null
+            ? _prefix + IntegerId(parameter, nameof(parameter)).ToString(CultureInfo.InvariantCulture)
+            : string.Concat(_prefix, TextId(parameter, nameof(parameter)));
         if (!Decode(key, nameof(parameter)).Equals(parameter))
         {
             throw new ArgumentException("The target does not round-trip.", nameof(parameter));
@@ -73,7 +75,7 @@ public sealed class TargetCodec<TParam> where TParam : struct, IEquatable<TParam
         return key;
     }
 
-    /// <summary>Decodes a canonical key for this scheme and verifies its spelling.</summary>
+    /// <summary>Checks the spelling before calling the decoder, then verifies the returned identifier.</summary>
     /// <remarks>An exception from the decoder is not caught.</remarks>
     /// <exception cref="ArgumentException">The key has another scheme or is not canonical.</exception>
     public TParam Decode(string key)
@@ -125,48 +127,54 @@ public sealed class TargetCodec<TParam> where TParam : struct, IEquatable<TParam
         }
 
         var suffix = key.AsSpan(_prefix.Length);
-        TParam result;
         if (_integer is not null)
         {
-            if (!ulong.TryParse(suffix, NumberStyles.None, CultureInfo.InvariantCulture, out var id)
-                || id > IObservationParameter.MaxIntegerId)
+            if (!ExchangeText.TryParseId(suffix, out var id) || id > IObservationParameter.MaxIntegerId)
             {
                 throw new ArgumentException("Invalid integer identifier.", argument);
             }
 
-            result = _integer(id);
+            var result = _integer(id);
+            if (IntegerId(result, argument) == id)
+            {
+                return result;
+            }
         }
         else
         {
             CheckText(suffix, argument);
-            result = _text!(suffix.ToString());
+            var result = _text!(suffix.ToString());
+            if (suffix.SequenceEqual(TextId(result, argument)))
+            {
+                return result;
+            }
         }
 
-        if (!string.Equals(Format(result, argument), key, StringComparison.Ordinal))
-        {
-            throw new ArgumentException("Noncanonical target key.", argument);
-        }
-
-        return result;
+        throw new ArgumentException("The decoder returned another identifier.", argument);
     }
 
-    private string Format(TParam parameter, string argument)
+    private static ulong IntegerId(TParam parameter, string argument)
     {
-        if (_integer is not null && parameter.ParameterType == MeasurementParameterType.Integer)
+        if (parameter.ParameterType != MeasurementParameterType.Integer)
         {
-            var id = parameter.GetIntegerId();
-            ArgumentOutOfRangeException.ThrowIfGreaterThan(id, IObservationParameter.MaxIntegerId, argument);
-            return _prefix + id.ToString(CultureInfo.InvariantCulture);
+            throw new ArgumentException("Expected an integer identifier.", argument);
         }
 
-        if (_text is not null && parameter.ParameterType == MeasurementParameterType.Text)
+        var id = parameter.GetIntegerId();
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(id, IObservationParameter.MaxIntegerId, argument);
+        return id;
+    }
+
+    private static ReadOnlySpan<char> TextId(TParam parameter, string argument)
+    {
+        if (parameter.ParameterType != MeasurementParameterType.Text)
         {
-            var text = parameter.GetTextId();
-            CheckText(text, argument);
-            return string.Concat(_prefix, text);
+            throw new ArgumentException("Expected a text identifier.", argument);
         }
 
-        throw new ArgumentException("The parameter has the wrong identifier type.", argument);
+        var text = parameter.GetTextId();
+        CheckText(text, argument);
+        return text;
     }
 
     private static void CheckText(ReadOnlySpan<char> text, string argument)

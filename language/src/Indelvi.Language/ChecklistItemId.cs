@@ -187,7 +187,8 @@ public readonly partial struct ChecklistItemId
     /// <summary>
     /// Derives the id of the checklist item with the given UTF-8-encoded public reference.
     /// </summary>
-    /// <param name="referenceUtf8">The UTF-8-encoded bytes of the item's public reference.</param>
+    /// <param name="referenceUtf8">The UTF-8 bytes of the item's public reference. The method hashes the bytes
+    /// as supplied, without validating the encoding.</param>
     /// <returns>A <see cref="ChecklistItemId"/> derived from the reference.</returns>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="referenceUtf8"/> is empty or
     /// white space.</exception>

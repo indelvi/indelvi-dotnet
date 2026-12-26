@@ -57,6 +57,18 @@ public sealed partial class GroundPointTests
     }
 
     [Fact]
+    public void StrictJsonStillTreatsOnlyAccuracyAsOptional()
+    {
+        var point = new GroundPoint(51.5, 0, Length.Zero);
+        var json = JsonSerializer.Serialize(point, s_ignoreDefaults);
+
+        Assert.Equal(/*lang=json,strict*/ """{"latitude":51.5,"longitude":0}""", json);
+        Assert.Equal(point, JsonSerializer.Deserialize<GroundPoint>(json, JsonSerializerOptions.Strict));
+        _ = Assert.Throws<JsonException>(() =>
+            JsonSerializer.Deserialize<GroundPoint>("""{"latitude":51.5}""", JsonSerializerOptions.Strict));
+    }
+
+    [Fact]
     public void Json_FollowsTheCallersOptions()
     {
         const string text = /*lang=json,strict*/ """{"Latitude":"51.5","LONGITUDE":-0.25}""";

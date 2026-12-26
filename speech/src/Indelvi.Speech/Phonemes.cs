@@ -282,7 +282,6 @@ public static class Phonemes
         public static readonly Phoneme a = Create(SpeechSound.NearOpenFrontUnroundedVowel,
         [
             SpeechSound.OpenFrontUnroundedVowel,
-            // See also https://en.wikipedia.org/wiki/Open_central_unrounded_vowel
         ]);
 
         /// <summary>
@@ -350,13 +349,8 @@ public static class Phonemes
         /// The English phoneme /ɑː/ as in ⟨father⟩. (See also <see cref="ar"/>.)
         /// </summary>
         /// <remarks>
-        /// <para>
-        /// The distinction between /ɑːr/ and /ɑː/ is subtle.
-        /// </para>
-        /// <para>
         /// Speakers with both the <see href="https://en.wikipedia.org/wiki/Cot%E2%80%93caught_merger">cot–caught merger</see>
         /// and the father–bother merger pronounce the vowels of ⟨palm⟩, ⟨pot⟩ and ⟨thought⟩ the same.
-        /// </para>
         /// </remarks>
         public static readonly Phoneme ah = Create(SpeechSound.ParseInvariant("ɑː"),
         [
@@ -414,12 +408,12 @@ public static class Phonemes
         ]);
 
         /// <summary>
-        /// The English phoneme /ɑːr/ as in ⟨arm⟩. (See also <see cref="ah"/>.)
+        /// The English phoneme /ɑːr/ as in ⟨arm⟩.
         /// </summary>
         /// <remarks>
-        /// The distinction between /ɑːr/ and /ɑː/ is subtle.
+        /// The sound /ɑː/ matches both this phoneme and <see cref="ah"/>.
         /// </remarks>
-        public static readonly Phoneme ar = Create(SpeechSound.ParseInvariant("ɑːr"), // distinguish from ah,
+        public static readonly Phoneme ar = Create(SpeechSound.ParseInvariant("ɑːr"),
         [
             SpeechSound.ParseInvariant("ɑr"),
             SpeechSound.ParseInvariant("ɑː"),
@@ -429,7 +423,7 @@ public static class Phonemes
         /// <summary>
         /// The English phoneme /ɔːr/ as in ⟨north⟩ and ⟨force⟩.
         /// </summary>
-        public static readonly Phoneme or = Create(SpeechSound.ParseInvariant("ɔːr"), // distinguish from aw,
+        public static readonly Phoneme or = Create(SpeechSound.ParseInvariant("ɔːr"),
         [
             SpeechSound.ParseInvariant("oʊr"),
         ]);

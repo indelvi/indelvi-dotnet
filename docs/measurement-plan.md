@@ -10,7 +10,7 @@ for measured inputs and reductions.
 These .NET 11 packages share one version and are released together to Indelvi's
 public feed. See [versioning and releases](versioning.md) for the feed, the versioning
 policy and the earlier versions on GitHub Packages. Map `Indelvi.*` and `Axiotypic.*`
-to their owners' public feeds, as the [repository dependencies](../README.md#dependencies) describe.
+to their owners' public feeds, as the [NuGet example](versioning.md#use-the-feed) shows.
 
 | Indelvi package | Use it for |
 | --- | --- |
@@ -231,9 +231,9 @@ Each package's baseline is the previous release, built from its `v<version>` tag
 [pins](../observations/test/PackageConsumers/Directory.Packages.props)
 name it as `BaselineVersion`. After each release, a follow-up pull request moves every
 baseline to the new version, as [versioning and releases](versioning.md#publish-a-release)
-describes. The validator also checks each current package's version,
-dependencies, target framework, assembly, XML documentation, license, README,
-symbols and repository commit.
+describes. The validator checks the version, dependencies, target framework and repository
+commit. It requires the manifest, assembly, XML documentation, license, README and any
+required notices. It rejects extra files in both the package and its symbol archive.
 
 Before it builds anything, the validator reads the last release from the `v<version>` tags,
 up to the repository version. It fails when a baseline is not that release, or when a package
@@ -264,7 +264,7 @@ package files with the selected builds before running the consumers.
 | Speech | Fully trimmed C# executable with reflection-based JSON disabled, transcriptions and stored sounds, without the recording package or EF Core |
 | Language | Fully trimmed C# executable with reflection-based JSON disabled, a derived word identifier and observations of a sound, word, sentence and checklist item, without Numerics or EF Core |
 
-For a disconnected rehearsal, run `./observations/eng/Validate-Packages.ps1 -Offline`.
+For a disconnected check, run `./observations/eng/Validate-Packages.ps1 -CheckOnly -Offline`.
 The local NuGet cache must already contain the third-party dependencies of every
 baseline and the current build, including the runtime and trimming tools. Run without
 `-Offline` to verify feed access.
@@ -279,8 +279,9 @@ the repository version to `-ReleaseVersion`. Supply known additional identities 
 `PackageId/Version` strings to `-Published` to reject those versions locally. The
 validator never contacts a publishing endpoint.
 
-CI also runs each example in the [F# guide](measurement-fsharp.md) and checks that the compiler
-rejects a [unit mismatch](measurement-fsharp.md#check-the-unit-boundary). To run them yourself, use
+CI runs the C# programs in this guide and the [API guide](observations.md), runs the
+[F# examples](measurement-fsharp.md) and checks that the compiler rejects a
+[unit mismatch](measurement-fsharp.md#check-the-unit-boundary). To run them yourself, use
 [`Test-GuideExamples.ps1`](../observations/eng/Test-GuideExamples.ps1). The solution tests
 pin compact JSON, the default binding manifest, derived identifiers and repeatable hashes.
 Applications can store all four, so changing one is a breaking change. Its release notes

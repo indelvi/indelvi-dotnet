@@ -67,7 +67,7 @@ public sealed class GroundPointJsonConverter : JsonConverter<GroundPoint>
 internal sealed record GroundPointJson(
     [property: JsonRequired, JsonPropertyName("latitude"), JsonIgnore(Condition = JsonIgnoreCondition.Never)] double Latitude,
     [property: JsonRequired, JsonPropertyName("longitude"), JsonIgnore(Condition = JsonIgnoreCondition.Never)] double Longitude,
-    [property: JsonPropertyName("accuracy")] Length Accuracy);
+    [property: JsonPropertyName("accuracy")] Length Accuracy = default);
 
 [JsonSerializable(typeof(GroundPointJson))]
 internal sealed partial class GroundPointJsonContext : JsonSerializerContext;

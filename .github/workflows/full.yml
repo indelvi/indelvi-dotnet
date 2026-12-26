@@ -64,6 +64,6 @@ jobs:
       - name: Pack, validate and run isolated consumers
         run: ./observations/eng/Validate-Packages.ps1 -CheckOnly
 
-      - name: Run the F# guide's examples
+      - name: Run the C# and F# guide examples
         if: ${{ !cancelled() }}
         run: ./observations/eng/Test-GuideExamples.ps1
