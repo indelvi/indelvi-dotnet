@@ -135,14 +135,28 @@ public sealed class MeasureCatalogTests
 
     [Theory]
     [InlineData("other:1")]
+    [InlineData("word:")]
     [InlineData("word:01")]
+    [InlineData("word:00000000000000001")]
     [InlineData("word:+1")]
+    [InlineData("word:1\0")]
     [InlineData("word:1:2")]
     [InlineData("word:9007199254740992")]
-    public void IntegerTargetsRejectOtherSchemesAndNoncanonicalIdentifiers(string key)
+    public void InvalidIntegerTargetsNeverReachTheDecoder(string key)
     {
-        var codec = TargetCodec.Integer("word", id => new TestParameter(id));
+        var codec = TargetCodec.Integer<TestParameter>("word", _ => throw new InvalidOperationException());
         _ = Assert.ThrowsAny<ArgumentException>(() => codec.Decode(key));
+    }
+
+    [Theory]
+    [InlineData("word:0", 0UL)]
+    [InlineData("word:9007199254740991", IObservationParameter.MaxIntegerId)]
+    public void IntegerTargetsRoundTripAtBothLimits(string key, ulong id)
+    {
+        var codec = TargetCodec.Integer("word", value => new TestParameter(value));
+        var parameter = new TestParameter(id);
+        Assert.Equal(parameter, codec.Decode(key));
+        Assert.Equal(key, codec.Encode(parameter));
     }
 
     [Fact]
@@ -177,6 +191,8 @@ public sealed class MeasureCatalogTests
         Assert.Equal("item:\U0001F600", text.Encode(new TextParameter("\U0001F600")));
         var lossy = TargetCodec.Integer("word", id => new TestParameter(id % 10));
         _ = Assert.Throws<ArgumentException>(() => lossy.Encode(new TestParameter(17)));
+        var changed = TargetCodec.Text("item", _ => new TextParameter("00:ab"));
+        _ = Assert.Throws<ArgumentException>("key", () => changed.Decode("item:00:Ab"));
         _ = Assert.Throws<ArgumentException>(() => TargetCodec.Text("bad:key", id => new TextParameter(id)));
     }
 }

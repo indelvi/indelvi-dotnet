@@ -221,8 +221,7 @@ public static partial class ObservationExchange
             return new(AssessmentIssueCodes.MissingResult, "value", "A missing result has no compact observation.");
         }
 
-        if (!long.TryParse(context.RecordKey, NumberStyles.None, CultureInfo.InvariantCulture, out var key)
-            || !ObservationId.TryFromInt64(key, out id) || RecordKey(id) != context.RecordKey)
+        if (!ExchangeText.TryParseId(context.RecordKey, out var key) || !ObservationId.TryFromValue(key, out id))
         {
             return new(AssessmentIssueCodes.InvalidRecordKey, "context.recordKey", "Expected a canonical observation identifier.");
         }
