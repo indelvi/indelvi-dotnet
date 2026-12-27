@@ -43,8 +43,11 @@ means a new feature, `fix` and `perf` mean a fix, and `!` after the type or a `B
 breaking change. The most significant commit since the last release decides the next version.
 
 Before 1.0.0 the APIs are still settling, so a breaking change only increments MINOR. It is still marked and
-described in the release notes. Only the latest release is supported. Fixes go into the next release, and there are
-no maintenance branches.
+described in the release notes.
+
+Only the latest release is supported, and most fixes go into the next one. When a fix cannot wait for callers to take
+a new MINOR or MAJOR version, the maintainers can [release it for an older line](#fix-an-older-line). A line is the
+releases that share a MAJOR and MINOR version, such as 0.3.
 
 ## Pre-releases
 
@@ -108,6 +111,31 @@ next release pull request [fails without it](measurement-plan.md#validate-the-pa
 
 The `release` environment holds the `FEEDZ_PUBLISH_TOKEN` secret and accepts only `v*` tags. Only the job that pushes
 the packages uses that environment.
+
+### Fix an older line
+
+A fix to an older line increments PATCH, such as from `0.3.0` to `0.3.1` after `0.4.0` is out. The version need only be
+later than the others in its line. A new feature or a breaking change is never released this way.
+
+1. Fix `main` first, unless `main` no longer has the problem.
+2. If the line has no branch yet, create one from its last release and push it:
+
+   ```shell
+   git push origin 'v0.3.0^{commit}:refs/heads/release/0.3'
+   ```
+
+   The line has no branch until it needs a fix. An organization owner can protect it with the same rules as `main`.
+3. Open a pull request to that branch. Cherry-pick the fix, and set every `BaselineVersion` to the line's last release,
+   as the follow-up pull request of a release does.
+4. [Publish it](#publish-a-release) in the same way, with `release/0.3` in place of `main`. The workflow accepts the tag
+   only if the line's first release came from `main` and the version is later than every other in the line. The GitHub
+   release is not marked as the latest.
+
+A tag runs the workflow and the release rules of its own commit. The branch of a line that began before 0.4.0 has the
+older rules, which accept only `main`, so first cherry-pick the change that added this section.
+
+The next release from `main` must still be later than every release, including the fixes to older lines. If a line is
+fixed while `main` still declares that line's version, the next release from `main` takes the fix as its baseline.
 
 ### Recover from a failed release
 

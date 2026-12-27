@@ -1,6 +1,7 @@
 #Requires -Version 7.2
-# Check that the checkout can be released, and print its version. A tag run needs the tag v<version> on a commit
-# on main. A run without a tag rehearses the version that main declares.
+# Check that the checkout can be released, and print its version. The commit must be on main or, for a fix to an older
+# line, on that line's branch, such as release/0.3. A tag run needs the tag v<version> on that commit. A run without a
+# tag rehearses the version that the branch declares.
 [CmdletBinding()]
 param([string] $Tag)
 
@@ -17,8 +18,11 @@ try {
 
   $commit = git rev-parse --verify HEAD
   if ($LASTEXITCODE) { throw 'A release requires a Git checkout.' }
-  git merge-base --is-ancestor HEAD refs/remotes/origin/main
-  if ($LASTEXITCODE) { throw 'Release a commit on main.' }
+  $branch = "release/$(Get-VersionLine $version)"
+  $isOnMain = Test-RemoteBranch main
+  if (!$isOnMain -and !(Test-RemoteBranch $branch)) {
+    throw "Release a commit on main, or on $branch for a fix to that line."
+  }
 
   if ($Tag) {
     Assert-TagCommit $Tag $commit
@@ -31,12 +35,17 @@ try {
 
   $tags = @(git tag --list)
   if ($LASTEXITCODE) { throw 'Cannot list the release tags.' }
-  Assert-VersionAdvance $version @($tags | Where-Object { $_ -cne $Tag })
+  $others = @($tags | Where-Object { $_ -cne $Tag })
+  if ($isOnMain) { Assert-VersionAdvance $version $others } else { Assert-VersionFix $version $others }
 
   Assert-ApiShipped
 
   Write-Output "Releasing $version from $commit"
-  if ($env:GITHUB_OUTPUT) { "version=$version" >> $env:GITHUB_OUTPUT }
+  if ($env:GITHUB_OUTPUT) {
+    $position = Get-ReleasePosition $version $others
+    $latest = $position.IsLatest ? 'true' : 'false'
+    "version=$version", "previous=$($position.Previous)", "latest=$latest" >> $env:GITHUB_OUTPUT
+  }
 } finally {
   Pop-Location
 }
