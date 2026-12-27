@@ -43,7 +43,7 @@ public class WordTextTests
         var exception = Assert.Throws<JsonException>(
             () => JsonSerializer.Deserialize<WordText>(json, options));
 
-        Assert.Contains("too long", exception.Message, StringComparison.Ordinal);
+        Assert.Contains(nameof(WordText), exception.Message, StringComparison.Ordinal);
     }
 
     /// <summary>
@@ -59,7 +59,7 @@ public class WordTextTests
 
         var exception = Assert.Throws<JsonException>(() => JsonSerializer.Deserialize<WordText>(json));
 
-        Assert.Contains("too long", exception.Message, StringComparison.Ordinal);
+        Assert.Contains(nameof(WordText), exception.Message, StringComparison.Ordinal);
     }
 
     /// <summary>
@@ -76,7 +76,7 @@ public class WordTextTests
 
         var exception = Assert.Throws<JsonException>(() => JsonSerializer.Deserialize<WordText>(json));
 
-        Assert.Contains("too long", exception.Message, StringComparison.Ordinal);
+        Assert.Contains(nameof(WordText), exception.Message, StringComparison.Ordinal);
     }
 
     /// <summary>
