@@ -4,7 +4,7 @@
        docs/versioning.md describes. The release tag is v followed by this version. The package consumers import
        this file too. -->
   <PropertyGroup>
-    <IndelviVersion>0.3.0-preview.6</IndelviVersion>
+    <IndelviVersion>0.3.0</IndelviVersion>
   </PropertyGroup>
 
 </Project>
