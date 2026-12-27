@@ -364,9 +364,16 @@ Use this pattern only when the database does not generate a default for the prop
 Otherwise EF Core could omit a real answer that equals the sentinel. A nullable property
 can use null as its sentinel.
 
+## Upgrade from 0.3.0-preview.5
+
+The packages now need Axiotypic `0.23.0`, so move every Axiotypic package that you reference to that version
+too. It has breaking changes of its own, mostly in `Axiotypic.Numerics`, which its
+[release notes](https://github.com/axiotypic/axiotypic-dotnet/releases/tag/v0.23.0) describe. Indelvi's public API
+does not change. Compact JSON, manifests and repeatable hashes do not change either.
+
 ## Upgrade from 0.3.0-preview.4
 
-The packages now need Axiotypic `0.22.0`, so move every Axiotypic package that you reference to that version
+The packages need Axiotypic `0.22.0`, so move every Axiotypic package that you reference to that version
 too. Indelvi's API does not change. Compact JSON, manifests and repeatable hashes do not change either.
 
 ## Upgrade from 0.3.0-preview.3
