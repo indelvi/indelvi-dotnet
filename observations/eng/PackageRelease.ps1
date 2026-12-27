@@ -65,6 +65,13 @@ function Get-TagVersion {
   }
 }
 
+# The MAJOR.MINOR that a version shares with its fixes.
+function Get-VersionLine {
+  param([semver] $Version)
+  return "$($Version.Major).$($Version.Minor)"
+}
+
+# A release from main is later than every other one, including the fixes to older lines.
 function Assert-VersionAdvance {
   param([string] $Version, [string[]] $Tags)
   $parsed = [semver] $Version
@@ -72,6 +79,45 @@ function Assert-VersionAdvance {
     $earlier = Get-TagVersion $tag
     if ($earlier -and $earlier -ge $parsed) { throw "$Version must advance past the earlier release $tag." }
   }
+}
+
+# A release from a line's own branch is a fix: main released the line, and the version is later than every release in
+# it. Later lines do not count.
+function Assert-VersionFix {
+  param([string] $Version, [string[]] $Tags)
+  $line = Get-VersionLine $Version
+  $releases = @($Tags | Where-Object {
+      $release = Get-TagVersion $_
+      $release -and (Get-VersionLine $release) -ceq $line
+    })
+  if ($releases -cnotcontains "v$line.0") { throw "Release $line.0 from main before a fix to it." }
+  Assert-VersionAdvance $Version $releases
+}
+
+# The tag of the release that the notes of a new one start from, or nothing for the first, and whether the new one is
+# the latest. A stable release follows the last stable one, and a pre-release follows the last release of either kind.
+# A fix to an older line is not the latest. Family tags do not count.
+function Get-ReleasePosition {
+  param([string] $Version, [string[]] $Tags)
+  $parsed = [semver] $Version
+  $releases = @($Tags | Where-Object { $_ -cmatch '^v[0-9]' } | ForEach-Object { Get-TagVersion $_ })
+  $stable = @($releases | Where-Object { !$_.PreReleaseLabel })
+  $earlier = @(($parsed.PreReleaseLabel ? $releases : $stable) | Where-Object { $_ -lt $parsed } | Sort-Object)
+  return [pscustomobject]@{
+    Previous = $earlier ? (Get-ReleaseTag $earlier[-1]) : ''
+    IsLatest = !$parsed.PreReleaseLabel -and !@($stable | Where-Object { $_ -gt $parsed })
+  }
+}
+
+# Whether the current commit is on a branch of the remote. A branch that does not exist holds nothing.
+function Test-RemoteBranch {
+  param([string] $Branch)
+  $name = "refs/remotes/origin/$Branch"
+  git show-ref --verify --quiet $name
+  if ($LASTEXITCODE) { return $false }
+  git merge-base --is-ancestor HEAD $name
+  if ($LASTEXITCODE -gt 1) { throw "Cannot compare this commit with $Branch." }
+  return !$LASTEXITCODE
 }
 
 # The commit of the release that a package is compared with, or nothing for a package without a baseline.

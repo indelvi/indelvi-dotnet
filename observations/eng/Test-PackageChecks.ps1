@@ -191,6 +191,46 @@ Assert-VersionAdvance $next @('v1.0.0', 'observations/v1.1.0-preview.0', 'verifi
 foreach ($tag in @("v$next", 'observations/v1.1.0', 'v1.1.0-rc.1', 'v2.0.0-preview.1')) {
   Assert-Rejection { Assert-VersionAdvance $next @('v1.0.0', $tag) } "*advance past the earlier release $tag*"
 }
+
+# A line's own branch releases only fixes to it, whatever later lines there are.
+$lines = @('v0.22.0-rc.1', 'v0.23.0', 'v0.23.1', 'v0.24.0', 'v1.2.0', 'observations/v0.23.9-other')
+foreach ($fix in @('0.23.10', '0.24.1-rc.1', '1.2.1')) { Assert-VersionFix $fix $lines }
+foreach ($case in @(
+    @('0.23.1', '0.23.1 must advance past the earlier release v0.23.1.')
+    @('0.23.2', '0.23.2 must advance past the earlier release observations/v0.23.9-other.')
+    @('0.22.1', 'Release 0.22.0 from main before a fix to it.')
+    @('0.25.0', 'Release 0.25.0 from main before a fix to it.'))) {
+  Assert-Rejection { Assert-VersionFix $case[0] $lines } "*$($case[1])*"
+}
+$lines += 'v1.3.0-preview.1'
+foreach ($case in @(
+    @('1.3.0', 'v1.2.0', $true), @('1.2.1', 'v1.2.0', $true), @('0.23.2', 'v0.23.1', $false)
+    @('1.3.0-preview.2', 'v1.3.0-preview.1', $false), @('0.22.0', '', $false))) {
+  $position = Get-ReleasePosition $case[0] $lines
+  if ($position.Previous -cne $case[1] -or $position.IsLatest -ne $case[2]) {
+    throw "Unexpected place for $($case[0]) after $($position.Previous)."
+  }
+}
+
+# The whole check, on a fix from the branch of its line and on a commit that is on neither branch.
+$fixture = Join-Path ([IO.Path]::GetTempPath()) "release-$([guid]::NewGuid())"
+try {
+  $null = New-Item -ItemType Directory -Path $fixture
+  Push-Location $fixture
+  $git = @('-c', 'user.name=Test', '-c', 'user.email=test@example.invalid', '-c', 'commit.gpgSign=false')
+  git init --quiet --initial-branch=main
+  git @git commit --quiet --allow-empty --message 'main'
+  git update-ref refs/remotes/origin/main HEAD
+  git @git commit --quiet --allow-empty --message 'fix'
+  git update-ref refs/remotes/origin/release/1.0 HEAD
+  $found = @('main', 'release/1.0', 'release/1.1' | Where-Object { Test-RemoteBranch $_ })
+  if ("$found" -cne 'release/1.0') { throw "Expected the fix only on release/1.0, not on '$found'." }
+  git checkout --quiet --detach refs/remotes/origin/main
+  if (!(Test-RemoteBranch main)) { throw 'Expected the commit on main.' }
+} finally {
+  Pop-Location
+  Remove-Item -LiteralPath $fixture -Recurse -Force
+}
 if ((Get-ReleaseTag $next) -cne "v$next") { throw 'Expected one release tag for the repository.' }
 Assert-Rejection { Assert-ReleaseTag '0.1.0' 'not-a-commit' } '*must point to*'
 $familyCommit = git rev-parse --verify 'refs/tags/observations/v0.1.0^{commit}'
