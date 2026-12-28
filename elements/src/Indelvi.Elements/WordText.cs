@@ -2,6 +2,7 @@
 // Indelvi licenses this file to you under the MIT license.
 
 using System.Buffers;
+using System.Diagnostics.CodeAnalysis;
 using System.Runtime.InteropServices;
 using System.Text;
 using System.Text.Json.Serialization;
@@ -63,9 +64,12 @@ public readonly partial struct WordText
     /// Initializes a new <see cref="WordText"/> from a <see cref="string"/>.
     /// </summary>
     /// <param name="word">The characters of the word.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="word"/> is null.</exception>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="word"/> is not a valid word or template.</exception>
-    public WordText(string word) : this((CharSequence)word)
+    public WordText(string word)
     {
+        ArgumentNullException.ThrowIfNull(word);
+        this = FromWord((CharSequence)word);
     }
 
     /// <summary>
@@ -74,8 +78,16 @@ public readonly partial struct WordText
     /// </summary>
     /// <param name="word">The characters of the word.</param>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="word"/> is not a valid word or template.</exception>
-    public WordText(ReadOnlyMemory<char> word) : this(new CharSequence(word))
+    public WordText(ReadOnlyMemory<char> word)
     {
+        this = FromWord(new CharSequence(word));
+    }
+
+    private static WordText FromWord(CharSequence word)
+    {
+        return TryFromValue(word, out var result)
+            ? result
+            : throw new ArgumentOutOfRangeException(nameof(word), "Invalid WordText value.");
     }
 
     /// <summary>
@@ -238,7 +250,7 @@ public readonly partial struct WordText
     /// Indicates whether this word equals the specified <see cref="string"/>
     /// using ordinal comparison.
     /// </summary>
-    public bool Equals(string other)
+    public bool Equals([NotNullWhen(true)] string? other)
     {
         return Equals(other, StringComparison.Ordinal);
     }
@@ -247,9 +259,9 @@ public readonly partial struct WordText
     /// Indicates whether this word equals the specified <see cref="string"/>
     /// using the given <see cref="StringComparison"/>.
     /// </summary>
-    public bool Equals(string other, StringComparison stringComparison)
+    public bool Equals([NotNullWhen(true)] string? other, StringComparison stringComparison)
     {
-        return _value.Equals(other, stringComparison);
+        return other is not null && _value.Equals(other, stringComparison);
     }
 
 #pragma warning disable CA2225 // Operator overloads have named alternates
@@ -285,7 +297,7 @@ public readonly partial struct WordText
     /// Returns <see langword="true"/> if the <see cref="WordText"/> is equal
     /// to the specified <see cref="string"/> using ordinal comparison.
     /// </summary>
-    public static bool operator ==(WordText left, string right)
+    public static bool operator ==(WordText left, [NotNullWhen(true)] string? right)
     {
         return left.Equals(right, StringComparison.Ordinal);
     }
@@ -294,7 +306,7 @@ public readonly partial struct WordText
     /// Returns <see langword="true"/> if the <see cref="WordText"/> is not
     /// equal to the specified <see cref="string"/> using ordinal comparison.
     /// </summary>
-    public static bool operator !=(WordText left, string right)
+    public static bool operator !=(WordText left, [NotNullWhen(false)] string? right)
     {
         return !left.Equals(right, StringComparison.Ordinal);
     }

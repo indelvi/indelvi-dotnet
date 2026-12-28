@@ -272,7 +272,14 @@ public class WordTextTests
     {
         Assert.False(WordText.TryParse(value, CultureInfo.InvariantCulture, out _));
         _ = Assert.Throws<FormatException>(() => WordText.Parse(value, CultureInfo.InvariantCulture));
-        _ = Assert.Throws<ArgumentOutOfRangeException>(() => new WordText(value));
+        _ = Assert.Throws<ArgumentOutOfRangeException>("word", () => new WordText(value));
+        _ = Assert.Throws<ArgumentOutOfRangeException>("word", () => new WordText(value.AsMemory()));
+    }
+
+    [Fact]
+    public void Constructor_RejectsNullWord()
+    {
+        _ = Assert.Throws<ArgumentNullException>("word", () => new WordText((string)null!));
     }
 
     [Theory]
@@ -382,9 +389,10 @@ public class WordTextTests
         Assert.False(word != "cat");
         Assert.False(word == "Cat");
         Assert.True(word != "Cat");
-        Assert.False(word == null!);
-        Assert.True(word != null!);
-        Assert.False(default(WordText) == null!);
+        Assert.False(word == null);
+        Assert.True(word != null);
+        Assert.False(default(WordText) == null);
+        Assert.False(word.Equals(null, StringComparison.OrdinalIgnoreCase));
     }
 
     [Fact]

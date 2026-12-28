@@ -228,6 +228,11 @@ public readonly record struct Sign
             return true;
         }
 
+        if (format is ['G' or 'g'])
+        {
+            format = default;
+        }
+
         if (!Modality.TryFormat(destination, out var modalityLength, format, provider)
             || modalityLength == destination.Length
             || !Word.TryFormat(destination[(modalityLength + 1)..], out var wordLength, format, provider))
