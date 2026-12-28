@@ -141,8 +141,10 @@ public sealed class ValueConverterTests
     }
 
     [Fact]
-    public void DefaultConvertersRejectZeroIdentifiers()
+    public void DefaultConvertersWriteUninitializedIdentifiersAsZeroButRejectZeroOnRead()
     {
+        Assert.Equal(0L, ObservationIdToInt64Converter.Default.ConvertToProvider(default(ObservationId)));
+        Assert.Equal(0L, MeasureIdToInt64Converter.Default.ConvertToProvider(default(MeasureId)));
         _ = Assert.Throws<InvalidOperationException>(() => ObservationIdToInt64Converter.Default.ConvertFromProvider(0L));
         _ = Assert.Throws<InvalidOperationException>(() => MeasureIdToInt64Converter.Default.ConvertFromProvider(0L));
     }

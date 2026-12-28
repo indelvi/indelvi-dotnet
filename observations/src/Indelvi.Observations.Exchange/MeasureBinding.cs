@@ -77,6 +77,14 @@ public sealed class MeasureBinding
         return _register(shape, Aggregation);
     }
 
+    // Measure.Equals compares identifiers alone. Check how each measure represents an answer as well.
+    internal static bool HasSameDefinition(Measure left, Measure right)
+    {
+        return left.GetType() == right.GetType() && left.Uri.ToString() == right.Uri.ToString() &&
+            left.MeasurementLevel == right.MeasurementLevel && left.IsExtensive == right.IsExtensive &&
+            left.Unit == right.Unit;
+    }
+
     /// <summary>Binds a duration with inclusive bounds from zero through the maximum in the declared unit.</summary>
     /// <exception cref="ArgumentException">The measure has no known duration unit, or the maximum is not a valid
     /// <see cref="Amount"/>.</exception>

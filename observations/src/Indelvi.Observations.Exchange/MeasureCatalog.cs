@@ -7,7 +7,9 @@ using Axiotypic.Measurements;
 namespace Indelvi.Observations;
 
 /// <summary>Checks local shapes, identifiers and protocols before issuing typed registrations.</summary>
-/// <remarks>Build a new immutable catalog for each configuration revision.</remarks>
+/// <remarks>Build a new immutable catalog for each configuration revision. Resolving a typed measure
+/// checks its URI, measurement level, unit and <see cref="Measure.IsExtensive"/> flag against the registration.
+/// The name, statement and sequence may differ.</remarks>
 public sealed class MeasureCatalog
 {
     private readonly Dictionary<MeasureId, IExchangeRegistration> _handles = [];
@@ -67,6 +69,97 @@ public sealed class MeasureCatalog
         ArgumentNullException.ThrowIfNull(shapes);
         ArgumentNullException.ThrowIfNull(bindings);
         return new MeasureCatalog(shapes, bindings);
+    }
+
+    /// <summary>Gets the registration for a duration after checking its definition.</summary>
+    /// <exception cref="AssessmentIssueException">The measure is unknown or its shape or definition differs.</exception>
+    public RegisteredMeasure<Amount, decimal> Resolve(Measure<Amount> measure)
+    {
+        return ResolveMeasure<RegisteredMeasure<Amount, decimal>>(measure);
+    }
+
+    /// <summary>Gets the registration for a frequency rating after checking its definition.</summary>
+    /// <exception cref="AssessmentIssueException">The measure is unknown or its shape or definition differs.</exception>
+    public RegisteredMeasure<BehaviorFrequency, byte> Resolve(Measure<BehaviorFrequency> measure)
+    {
+        return ResolveMeasure<RegisteredMeasure<BehaviorFrequency, byte>>(measure);
+    }
+
+    /// <summary>Gets the registration for a binary answer after checking its definition.</summary>
+    /// <exception cref="AssessmentIssueException">The measure is unknown or its shape or definition differs.</exception>
+    public RegisteredMeasure<Binary, bool> Resolve(Measure<Binary> measure)
+    {
+        return ResolveMeasure<RegisteredMeasure<Binary, bool>>(measure);
+    }
+
+    /// <summary>Gets the registration for a completeness rating after checking its definition.</summary>
+    /// <exception cref="AssessmentIssueException">The measure is unknown or its shape or definition differs.</exception>
+    public RegisteredMeasure<Completeness, byte> Resolve(Measure<Completeness> measure)
+    {
+        return ResolveMeasure<RegisteredMeasure<Completeness, byte>>(measure);
+    }
+
+    /// <summary>Gets the registration for an absolute count after checking its definition.</summary>
+    /// <exception cref="AssessmentIssueException">The measure is unknown or its shape or definition differs.</exception>
+    public RegisteredMeasure<Count, ulong> Resolve(Measure<Count> measure)
+    {
+        return ResolveMeasure<RegisteredMeasure<Count, ulong>>(measure);
+    }
+
+    /// <summary>Gets the registration for a speech clarity rating after checking its definition.</summary>
+    /// <exception cref="AssessmentIssueException">The measure is unknown or its shape or definition differs.</exception>
+    public RegisteredMeasure<SpeechClarity, byte> Resolve(Measure<SpeechClarity> measure)
+    {
+        return ResolveMeasure<RegisteredMeasure<SpeechClarity, byte>>(measure);
+    }
+
+    /// <summary>Gets the registration for a targeted frequency rating after checking its definition.</summary>
+    /// <exception cref="AssessmentIssueException">The measure is unknown or its shape or definition differs.</exception>
+    public RegisteredMeasure<BehaviorFrequency, TParam, byte> Resolve<TParam>(Measure<BehaviorFrequency, TParam> measure)
+        where TParam : struct, IEquatable<TParam>, IObservationParameter
+    {
+        return ResolveMeasure<RegisteredMeasure<BehaviorFrequency, TParam, byte>>(measure);
+    }
+
+    /// <summary>Gets the registration for a targeted binary answer after checking its definition.</summary>
+    /// <exception cref="AssessmentIssueException">The measure is unknown or its shape or definition differs.</exception>
+    public RegisteredMeasure<Binary, TParam, bool> Resolve<TParam>(Measure<Binary, TParam> measure)
+        where TParam : struct, IEquatable<TParam>, IObservationParameter
+    {
+        return ResolveMeasure<RegisteredMeasure<Binary, TParam, bool>>(measure);
+    }
+
+    /// <summary>Gets the registration for a targeted completeness rating after checking its definition.</summary>
+    /// <exception cref="AssessmentIssueException">The measure is unknown or its shape or definition differs.</exception>
+    public RegisteredMeasure<Completeness, TParam, byte> Resolve<TParam>(Measure<Completeness, TParam> measure)
+        where TParam : struct, IEquatable<TParam>, IObservationParameter
+    {
+        return ResolveMeasure<RegisteredMeasure<Completeness, TParam, byte>>(measure);
+    }
+
+    /// <summary>Gets the registration for a targeted speech clarity rating after checking its definition.</summary>
+    /// <exception cref="AssessmentIssueException">The measure is unknown or its shape or definition differs.</exception>
+    public RegisteredMeasure<SpeechClarity, TParam, byte> Resolve<TParam>(Measure<SpeechClarity, TParam> measure)
+        where TParam : struct, IEquatable<TParam>, IObservationParameter
+    {
+        return ResolveMeasure<RegisteredMeasure<SpeechClarity, TParam, byte>>(measure);
+    }
+
+    private THandle ResolveMeasure<THandle>(Measure measure) where THandle : class, IExchangeRegistration
+    {
+        ArgumentNullException.ThrowIfNull(measure);
+        if (!TryGet<THandle>(measure.Id, out var handle, out var issue))
+        {
+            throw issue.ToException();
+        }
+
+        if (!MeasureBinding.HasSameDefinition(measure, handle.Measure))
+        {
+            throw new AssessmentIssueException(new(AssessmentIssueCodes.DefinitionConflict, "measure",
+                "The local definition differs from the registered measure."));
+        }
+
+        return handle;
     }
 
     /// <summary>Gets a registered plain measure with the requested wrapper and stored type.</summary>

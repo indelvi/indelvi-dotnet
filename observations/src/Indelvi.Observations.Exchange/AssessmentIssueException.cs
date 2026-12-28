@@ -30,8 +30,17 @@ public sealed class AssessmentIssueException : ArgumentException
         Issue = issue;
     }
 
+    internal AssessmentIssueException(AssessmentIssue issue, int rowIndex)
+        : this(issue)
+    {
+        RowIndex = rowIndex;
+    }
+
     /// <summary>The issue that the operation reported.</summary>
     public AssessmentIssue Issue { get; }
+
+    /// <summary>The zero-based row that failed during batch export, or <see langword="null"/> otherwise.</summary>
+    public int? RowIndex { get; }
 
     private static string GetMessage(AssessmentIssue issue)
     {

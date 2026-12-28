@@ -84,7 +84,13 @@ public sealed class TargetCodec<TParam> where TParam : struct, IEquatable<TParam
         return Decode(key, nameof(key));
     }
 
-    internal bool TryEncode(TParam parameter, [NotNullWhen(true)] out string? key)
+    /// <summary>Attempts to encode a target and verify that decoding the key restores it.</summary>
+    /// <param name="parameter">The target to encode.</param>
+    /// <param name="key">The canonical key on success, or <see langword="null"/> on failure.</param>
+    /// <returns>Whether the target has a valid, reversible identifier for this scheme.</returns>
+    /// <remarks>Argument, format, overflow and parameter type mismatch exceptions indicate rejected input.
+    /// Other exceptions from the parameter or decoder propagate to the caller.</remarks>
+    public bool TryEncode(TParam parameter, [NotNullWhen(true)] out string? key)
     {
         try
         {
@@ -98,11 +104,23 @@ public sealed class TargetCodec<TParam> where TParam : struct, IEquatable<TParam
         }
     }
 
-    internal bool TryDecode(string? key, out TParam parameter)
+    /// <summary>Attempts to decode a canonical key and verify the target's identifier.</summary>
+    /// <param name="key">The key, including its scheme.</param>
+    /// <param name="parameter">The decoded target on success, or its default value on failure.</param>
+    /// <returns>Whether the key is non-null, canonical and accepted by this scheme.</returns>
+    /// <remarks>Argument, format, overflow and parameter type mismatch exceptions indicate rejected input.
+    /// Other exceptions from the parameter or decoder propagate to the caller.</remarks>
+    public bool TryDecode([NotNullWhen(true)] string? key, out TParam parameter)
     {
+        if (key is null)
+        {
+            parameter = default;
+            return false;
+        }
+
         try
         {
-            parameter = Decode(key ?? string.Empty);
+            parameter = Decode(key);
             return true;
         }
         catch (Exception exception) when (IsRejection(exception))

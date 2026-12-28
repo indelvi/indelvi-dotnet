@@ -76,6 +76,27 @@ Use a named value for `Completeness` and `SpeechClarity`. Their default is inval
 observation also refuses an uninitialized parameter that has no identifier, such as a default
 `WordId` from `Indelvi.Elements`, because it could not be written as JSON and read back.
 
+When rebuilding a definition, use `Measure<Count>.FromStoredDefinition(id, uri, level, name, statement, sequence)`
+to keep the original identifier. The ordinary constructor derives one from the URI. The parameterized measure
+offers the same factory. Both report invalid arguments by name, while the JSON reader reports invalid data with
+`JsonException`.
+
+Omit the clock to record the current time from `TimeProvider.System`. When supplying a clock to
+`Observation.Create`, `Observation.CreateHistorical` or an `IMeasure`, pass a non-null `TimeProvider`.
+On a concrete measure, the optional `timeProvider` argument also accepts `null` for the system clock.
+
+## Parse and inspect values
+
+Use `Count.Parse(text.AsSpan())` or `Count.TryParse("12"u8, out var count)` with the default format provider.
+Use `count.TryFormat(destination, out var written)` with a character or UTF-8 byte span. Pass an explicit
+provider when the culture is part of the data contract.
+
+For values that reject their default, such as `MeasureId`, `MeasurementLevel` and `SpeechClarity`, check
+`IsInitialized` before formatting for diagnostics. The default of `Count`, `Amount`, `Binary` or
+`BehaviorFrequency` is already a valid answer. For identifiers, `TryFromInt64` and `TryFromUInt64`
+reject out-of-range input. The instance methods `ToInt64()` and `ToUInt64()` return zero for an
+uninitialized identifier so EF Core can use zero as a sentinel.
+
 ## Add a parameter
 
 `ObservationShapeRegistry.Default` provides six value types without parameters. These are
@@ -83,6 +104,12 @@ observation also refuses an uninitialized parameter that has no identifier, such
 They are the only value types that a measure or observation can carry, and `Count` and `Amount`
 cannot take a parameter. Creating one with another combination, or with another value type such
 as `YesNo` or `Proportion`, throws `NotSupportedException`.
+
+Look up a discriminator with `registry.TryGetShape<Count>(out var shape)` or
+`registry.TryGetShape<SpeechClarity, WordId>(out var shape)`. The lookup checks the exact types in
+that registry. For example, a `Guid` can qualify a binary answer in memory, but it lacks the
+`IObservationParameter` identifier needed to register a shape. A registration describes the compact
+JSON shape. Exchange also requires a binding, and repeatable hashing requires support for the parameter type.
 
 To distinguish individual items within a measure, implement `IObservationParameter` and use
 `ObservationShape.Create<TValue, TParam>` with the measure type that names the value and the
@@ -95,6 +122,13 @@ no parameter. Add the shape with `WithShapes`.
 Call `CreateJsonOptions` on the resulting registry with your resolver. If you generate
 JSON metadata at build time, include both derived types in the context, pass that context
 to `CreateJsonOptions` and serialize through the returned options.
+
+## Compare observations
+
+Use ordinary equality for complete observations. Use `ObservationEqualityComparer.Measurement`
+to group answers by measure identifier and parameter across different values and times. For built-in
+observations, `GetMeasurementHashCode()` returns the same process-local hash as this comparer.
+Keep it in memory. `GetRepeatableHashCode()` covers the full observation, including the answer and times.
 
 `ObservationComparer.Measurement` orders parameters of the same type by their integer or
 ordinal text identifiers. If distinct parameters can share an identifier, supply your own
