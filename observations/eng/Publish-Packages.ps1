@@ -22,11 +22,12 @@ $apiKey = $env:FEEDZ_PUBLISH_TOKEN
 $env:FEEDZ_PUBLISH_TOKEN = $null
 if (($Mode -eq 'Publish') -ne [bool]$apiKey) { throw 'Publish requires FEEDZ_PUBLISH_TOKEN. Other modes refuse it.' }
 
-# A tag push releases. A manual run from main only rehearses.
+# A tag push releases. A manual run from main, or from the branch of the version's line, only rehearses.
 $release = $env:GITHUB_EVENT_NAME -ceq 'push' -and $env:GITHUB_REF -ceq "refs/tags/$(Get-ReleaseTag $Version)"
-$rehearsal = $env:GITHUB_EVENT_NAME -ceq 'workflow_dispatch' -and $env:GITHUB_REF -ceq 'refs/heads/main'
+$branches = 'refs/heads/main', "refs/heads/release/$(Get-VersionLine $Version)"
+$rehearsal = $env:GITHUB_EVENT_NAME -ceq 'workflow_dispatch' -and $branches -ccontains $env:GITHUB_REF
 if ($env:GITHUB_REPOSITORY -cne 'indelvi/indelvi-dotnet' -or !($release -or ($rehearsal -and $Mode -eq 'Check'))) {
-  throw 'Push the release tag v<version> to publish, or run the workflow from main to rehearse.'
+  throw 'Push the release tag v<version> to publish, or run the workflow from main or a release branch to rehearse.'
 }
 
 $commit = git rev-parse HEAD
