@@ -248,12 +248,10 @@ instead of failing, and holds the pins to the release before. The warning become
 when the next release pull request changes the version, or when some pins name the new
 release and others do not.
 
-The [consumer projects](../observations/test/PackageConsumers) first run against the
-current packages. When the version still matches a baseline, between a release and
-the next version increase, they run again with the rebuilt release packages. This tests the original
-dependency declarations alongside any new packages. Each run has its own feed and
-fresh cache. Only that feed can supply `Indelvi.*`. The validator compares the restored
-package files with the selected builds before running the consumers.
+The [consumer projects](../observations/test/PackageConsumers) run against the current
+packages, with their own feed and a fresh cache. Only that feed can supply `Indelvi.*`.
+The validator compares the restored package files with the packages it built before
+running the consumers.
 
 | Consumer | What it exercises |
 | --- | --- |
