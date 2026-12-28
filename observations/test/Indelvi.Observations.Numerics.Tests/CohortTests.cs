@@ -47,6 +47,29 @@ public sealed class CohortTests
     }
 
     [Fact]
+    public void ExclusionAtChecksBothEndsOfTheSource()
+    {
+        var handle = Clarity();
+        var batch = ObservationBatch.Create(handle.Variable,
+            Shared.RecordStored(handle.Variable, Context("a"), (byte)10),
+            Shared.RecordStored(handle.Variable, Context("b", "word:2"), (byte)90));
+        var cohort = AssessmentCohort.Select(handle, batch, new("speech", ["child"], _ => true, "word:1"));
+
+        Assert.Null(cohort.ExclusionAt(0));
+        Assert.Equal(AssessmentExclusion.OtherTarget, cohort.ExclusionAt(batch.Count - 1));
+        _ = Assert.Throws<ArgumentOutOfRangeException>("sourceIndex", () => cohort.ExclusionAt(-1));
+        _ = Assert.Throws<ArgumentOutOfRangeException>("sourceIndex", () => cohort.ExclusionAt(batch.Count));
+    }
+
+    [Fact]
+    public void InvalidElementsIdentifyTheCollection()
+    {
+        _ = Assert.Throws<ArgumentException>("caseKeys", () => new AssessmentSelection("speech", [" "], _ => true));
+        _ = Assert.Throws<ArgumentException>("caseKeys", () => new AssessmentSelection("speech", [null!], _ => true));
+        _ = Assert.Throws<ArgumentException>("cohorts", () => AssessmentSummary.DistinctTargets<byte>([null!], _ => true));
+    }
+
+    [Fact]
     public void SelectionPrecedesMissingnessAndRetainsOrderedLevelsAndAttempts()
     {
         var handle = Clarity();

@@ -53,9 +53,10 @@ public readonly partial struct Completeness
     }
 
     /// <inheritdoc/>
+    /// <exception cref="InvalidOperationException">The rating is uninitialized.</exception>
     public byte GetCategory()
     {
-        return _value;
+        return (byte)this;
     }
 
     /// <summary>

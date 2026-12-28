@@ -218,6 +218,15 @@ public sealed class TrialTests
     }
 
     [Fact]
+    public void InvalidTrialGroupsIdentifyTheExpectedCollection()
+    {
+        _ = Assert.Throws<ArgumentException>("expected", () => Coverage([null!]));
+        _ = Assert.Throws<ArgumentException>("expected", () => Coverage(new AttemptKey(" ", null, "a")));
+        _ = Assert.Throws<ArgumentException>("expected", () => Coverage(new AttemptKey("one", "", "a")));
+        _ = Assert.Throws<ArgumentException>("expected", () => Coverage(new AttemptKey("one", null, " ")));
+    }
+
+    [Fact]
     public void CheckedPoolingRefusesToWrapTheDenominator()
     {
         var keys = Enumerable.Range(0, checked((int)(ulong.MaxValue / Count.MaxCountValue) + 1))

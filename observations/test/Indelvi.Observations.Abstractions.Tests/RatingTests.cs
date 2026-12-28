@@ -26,6 +26,24 @@ public abstract class RatingTests<TRating>(params (byte Code, TRating Rating)[] 
     }
 
     [Fact]
+    public void DefaultConvertsToZeroOnlyWhenZeroIsAValidRating()
+    {
+        var rating = default(TRating);
+        if (TRating.IsDefaultValid)
+        {
+            Assert.Equal(0, rating.GetCategory());
+            Assert.Equal(0m, rating.ConvertToDecimal());
+            Assert.Equal(0d, rating.ConvertToDouble());
+        }
+        else
+        {
+            _ = Assert.Throws<InvalidOperationException>(() => rating.GetCategory());
+            _ = Assert.Throws<InvalidOperationException>(() => rating.ConvertToDecimal());
+            _ = Assert.Throws<InvalidOperationException>(() => rating.ConvertToDouble());
+        }
+    }
+
+    [Fact]
     public void EachRatingKeepsItsCodeInJson()
     {
         foreach (var (code, rating) in ratings)

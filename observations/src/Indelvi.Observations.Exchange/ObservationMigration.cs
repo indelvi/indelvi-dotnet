@@ -59,7 +59,11 @@ public static class ObservationMigration
         var entries = new OrderedDictionary<MeasureId, MigrationEntry>();
         foreach (var original in definitions)
         {
-            ArgumentNullException.ThrowIfNull(original);
+            if (original is null)
+            {
+                throw new ArgumentException("A measure definition is null.", nameof(definitions));
+            }
+
             if (entries.TryGetValue(original.Id, out var previous))
             {
                 if (!Equivalent(previous.Original, original))

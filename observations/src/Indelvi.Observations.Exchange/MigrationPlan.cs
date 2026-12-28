@@ -47,7 +47,11 @@ public sealed class MigrationPlan
         var records = new Dictionary<ObservationId, (string Case, Observation Row)?>();
         foreach (var row in rows)
         {
-            ArgumentNullException.ThrowIfNull(row);
+            if (row is null)
+            {
+                throw new ArgumentException("An archive row is null.", nameof(rows));
+            }
+
             var scope = scopeForRow(archive.Count);
             archive.Add((row, scope));
             if (scope is null || scope.SourceKey != Manifest.SourceKey)
