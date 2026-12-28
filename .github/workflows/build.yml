@@ -1,32 +1,33 @@
 name: Build
 
-# Restores, builds and tests a solution or solution filter. ci.yml calls it for the whole repository,
-# a family's own workflow calls it for the family's solution filter, and full.yml calls it for both.
+# Restores, builds and tests the solution on one runner image. ci.yml calls it for every pull request and commit on
+# main, and platforms.yml calls it for the other platforms.
 
 on:
   workflow_call:
     inputs:
-      windows:
-        description: Use the GitHub-hosted Windows image.
-        type: boolean
-        default: false
-      solution:
-        description: The solution or solution filter to build and test.
+      runner:
+        description: The GitHub-hosted runner image.
         required: true
         type: string
+      format:
+        description: Check the formatting too. It does not depend on the platform, so one caller is enough.
+        type: boolean
+        default: false
 
 permissions:
   contents: read
 
 jobs:
   build:
-    name: ${{ inputs.solution }} on ${{ inputs.windows && 'Windows' || 'Linux' }}
-    runs-on: ${{ inputs.windows && 'windows-2025-vs2026' || 'ubuntu-26.04' }}
+    # The rules for main require the check that ci.yml gets from this name, "build / Indelvi.slnx on Linux".
+    name: Indelvi.slnx on ${{ startsWith(inputs.runner, 'windows-') && 'Windows' || 'Linux' }}
+    runs-on: ${{ inputs.runner }}
+    timeout-minutes: 15
     defaults:
       run:
         shell: bash
     env:
-      SOLUTION: ${{ inputs.solution }}
       DOTNET_NOLOGO: true
       DOTNET_CLI_TELEMETRY_OPTOUT: true
     steps:
@@ -39,16 +40,20 @@ jobs:
           global-json-file: global.json
 
       - name: Restore
-        run: dotnet restore "$SOLUTION"
-
-      # Formatting does not depend on the platform, so check it once, on Linux. The build itself fails on
-      # code-style warnings; this also checks whitespace and the order of using directives.
-      - name: Check formatting
-        if: ${{ !inputs.windows }}
-        run: dotnet format "$SOLUTION" --verify-no-changes --no-restore
+        run: dotnet restore Indelvi.slnx
 
       - name: Build
-        run: dotnet build "$SOLUTION" --no-restore --configuration Release
+        id: build
+        run: dotnet build Indelvi.slnx --no-restore --configuration Release
 
       - name: Test
-        run: dotnet test --solution "$SOLUTION" --no-build --configuration Release
+        run: dotnet test --solution Indelvi.slnx --no-build --configuration Release
+
+      # The build fails on analyzer warnings and most style rules, so this skips dotnet format's analyzers, half of
+      # its time. The rest finds what a build cannot: a missing final newline, the order of using directives and a few
+      # style rules, such as IDE0049. It runs even when a test fails, so one run reports both.
+      - name: Check formatting
+        if: ${{ !cancelled() && inputs.format && steps.build.outcome == 'success' }}
+        run: |
+          dotnet format whitespace Indelvi.slnx --verify-no-changes --no-restore
+          dotnet format style Indelvi.slnx --verify-no-changes --no-restore

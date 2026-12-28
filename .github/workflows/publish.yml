@@ -3,9 +3,10 @@ name: Publish
 # Publishes every package to Indelvi's feed on feedz.io when a release tag, v<version>, is pushed. The tag must match
 # eng/Version.props and be on main or, for a fix to an older line, on that line's branch, as docs/versioning.md
 # describes. Only the publish job can push, because the release environment holds the feed's API key and accepts only
-# v* tags. Only the release job can write to the repository. Nothing is pushed until the full checks pass on the tagged
-# commit. A manual run from either branch rehearses the release: it makes the same checks, stages every package and
-# compares the packages with the feed, but pushes nothing.
+# v* tags. Only the release job can write to the repository. Nothing is pushed until the solution's tests pass on x64
+# Linux and Windows and the package checks pass, all on the tagged commit. A manual run from either branch rehearses
+# the release: it makes the same checks, stages every package and compares the packages with the feed, but pushes
+# nothing.
 
 on:
   push:
@@ -34,6 +35,7 @@ jobs:
     name: Check the version
     if: github.repository == 'indelvi/indelvi-dotnet' && !github.event.deleted
     runs-on: ubuntu-26.04
+    timeout-minutes: 10
     outputs:
       latest: ${{ steps.version.outputs.latest }}
       previous: ${{ steps.version.outputs.previous }}
@@ -60,16 +62,16 @@ jobs:
           TAG: ${{ github.event_name == 'push' && github.ref_name || '' }}
         run: ./observations/eng/Read-ReleaseVersion.ps1 -Tag $env:TAG
 
-  # The solution on Linux, every family on Windows, the package checks and the guide's examples.
-  full:
-    name: Full checks
+  platforms:
+    name: Platforms
     needs: version
-    uses: ./.github/workflows/full.yml
+    uses: ./.github/workflows/platforms.yml
 
   prepare:
     name: Validate, stage and compare with the feed
     needs: version
     runs-on: ubuntu-26.04
+    timeout-minutes: 15
     outputs:
       artifact: ${{ steps.upload.outputs.artifact-id }}
       digest: ${{ steps.bundle.outputs.digest }}
@@ -90,6 +92,9 @@ jobs:
         id: bundle
         run: ./observations/eng/Validate-Packages.ps1 -ReleaseVersion $env:VERSION
 
+      - name: Run the C# and F# guide examples
+        run: ./observations/eng/Test-GuideExamples.ps1
+
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         id: upload
         with:
@@ -109,10 +114,12 @@ jobs:
   publish:
     name: Push to feedz.io
     if: github.event_name == 'push'
-    needs: [version, full, prepare]
+    needs: [version, platforms, prepare]
     permissions:
       contents: read
     runs-on: ubuntu-26.04
+    # The feed can take up to five minutes to show each package.
+    timeout-minutes: 60
     environment: release
     env:
       VERSION: ${{ needs.version.outputs.version }}
@@ -152,6 +159,7 @@ jobs:
     name: Restore from the feed and run the consumers
     needs: [version, prepare, publish]
     runs-on: ubuntu-26.04
+    timeout-minutes: 60
     env:
       VERSION: ${{ needs.version.outputs.version }}
     steps:
@@ -180,6 +188,7 @@ jobs:
     name: Create the GitHub release
     needs: [version, publish, verify]
     runs-on: ubuntu-26.04
+    timeout-minutes: 10
     permissions:
       contents: write
     steps:

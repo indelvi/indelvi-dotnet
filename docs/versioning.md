@@ -90,11 +90,11 @@ followed by one of two labels.
    one. Check the version and the commit before you push.
 
 4. Check the [Publish workflow](../.github/workflows/publish.yml). It checks that the tag is on `main`, matches
-   `eng/Version.props`, advances past every earlier release and leaves no unshipped API changes. It runs the
-   [full checks](../.github/workflows/full.yml) on the tagged commit. They build and test the solution on Linux and
-   every family on Windows, [validate every package](measurement-plan.md#validate-the-packages) against its last
-   release, and run the standalone consumers and the C# and F# guide examples. They also run each night, so check the
-   last run before you tag.
+   `eng/Version.props`, advances past every earlier release and leaves no unshipped API changes. It
+   [builds and tests the solution](../.github/workflows/platforms.yml) on x64 Linux and Windows,
+   [validates every package](measurement-plan.md#validate-the-packages) against its last release, and runs the
+   standalone consumers and the C# and F# guide examples, all on the tagged commit. **CI** and **Platforms** make
+   these checks each night too, so check their last runs before you tag.
 
    When everything passes, it pushes the packages to feedz.io in dependency order, checks each one on the feed and
    pushes their symbols. A verification job then restores every package anonymously from the feed and runs the

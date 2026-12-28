@@ -11,8 +11,8 @@ identifier, and never commit a secret.
   project, and change it only in a release pull request, as the [versioning policy](docs/versioning.md) describes.
 - **Warnings are errors.** Fix the code rather than suppress a rule. Where a suppression is right, keep it
   narrow and say why.
-- **Formatting and style:** run `dotnet format Indelvi.slnx` before committing; CI runs it with
-  `--verify-no-changes`. Style rules are warnings, so a violation fails the build.
+- **Formatting and style:** run `dotnet format Indelvi.slnx` before committing; CI fails if it would change
+  anything. Style rules are warnings, so a violation fails the build.
   Start each C# file with the license header that `.editorconfig` sets.
 - **Spelling and lint:** use US English in names, comments and documentation. Run `pnpm install` once, then
   `pnpm lint` before committing. Fix the text rather than add a word. Add a name or domain term to
