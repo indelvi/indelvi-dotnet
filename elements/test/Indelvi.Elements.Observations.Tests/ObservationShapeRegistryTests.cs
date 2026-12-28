@@ -144,12 +144,23 @@ public sealed class ObservationShapeRegistryTests
     }
 
     [Fact]
-    public void CreateJsonOptions_RefusesTwoWordsForOneObservation()
+    public void CreateJsonOptions_RefusesANullResolver()
+    {
+        _ = Assert.Throws<ArgumentNullException>("resolver", () => LanguageObservationShapes.CreateJsonOptions(null!));
+    }
+
+    [Theory]
+    [MemberData(nameof(Resolvers))]
+    public void CreateJsonOptions_RefusesTwoWordsForOneObservation(string resolver)
     {
         var json = WordDocument(LanguageIds.MinIdValue);
         var duplicate = json.Replace("\"p\":", "\"p\":999999999999,\"p\":", StringComparison.Ordinal);
-        var info = LanguageJson.Options.GetTypeInfo<Observation>();
+        var options = resolver == "reflection"
+            ? LanguageObservationShapes.CreateJsonOptions(new DefaultJsonTypeInfoResolver())
+            : LanguageJson.Options;
+        var info = options.GetTypeInfo<Observation>();
 
+        Assert.False(options.RespectRequiredConstructorParameters);
         _ = Assert.IsType<Observation<Binary, WordId>>(JsonSerializer.Deserialize(json, info));
         _ = Assert.Throws<JsonException>(() => JsonSerializer.Deserialize(duplicate, info));
     }
@@ -228,7 +239,7 @@ public sealed class ObservationShapeRegistryTests
     }
 
     [Fact]
-    public void AddTo_KeepsTheApplicationsMetadataForATypeThatBothResolversKnow()
+    public void BothFactories_KeepTheApplicationsMetadataForATypeThatBothResolversKnow()
     {
         var own = new DefaultJsonTypeInfoResolver();
         own.Modifiers.Add(static info =>
@@ -243,6 +254,10 @@ public sealed class ObservationShapeRegistryTests
         Assert.Equal(
             JsonUnmappedMemberHandling.Disallow,
             options.GetTypeInfo<Observation<Binary, WordId>>().UnmappedMemberHandling);
+        Assert.Equal(
+            JsonUnmappedMemberHandling.Disallow,
+            LanguageObservationShapes.CreateJsonOptions(own)
+                .GetTypeInfo<Observation<Binary, WordId>>().UnmappedMemberHandling);
     }
 
     private static JsonSerializerOptions GetOptions(string resolver)

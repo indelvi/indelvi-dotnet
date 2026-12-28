@@ -31,11 +31,10 @@ namespace Indelvi.Elements;
 /// U+200C and U+200D, are not valid.
 /// </para>
 /// <para>
-/// The characters are kept as they are. An accented letter can be one character, or a letter and a mark. The two look
-/// the same, but they make different words with different identifiers. <see cref="string.Normalize()"/> returns the
-/// form with one character for most accented letters, so call it on new text before you create a word. It can also make
-/// text longer, so check the result with <see cref="IsValidNewValue"/>. In invariant globalization mode it does not
-/// join a letter and a mark.
+/// The constructors, <c>Parse</c> and the JSON converter preserve the original characters. An accented letter can
+/// be one character, or a letter and a mark. These forms give different words and different identifiers. Use
+/// <see cref="CreateNew"/> or <see cref="TryCreateNew"/> to normalize new input before checking its length and
+/// allowed characters. In invariant globalization mode, normalization leaves the characters unchanged.
 /// </para>
 /// <para>
 /// A template such as <c>{{ child_name }}</c> stands for a word that is filled in later, such as a name. Between
@@ -54,11 +53,20 @@ public readonly partial struct WordText
     // Every character that Unicode treats as a line break.
     private static readonly SearchValues<char> s_lineBreaks = SearchValues.Create("\n\v\f\r\u0085\u2028\u2029");
 
+    /// <summary>Parses a stored word without normalizing it. Use <see cref="CreateNew"/> for new input.</summary>
+    public static WordText Parse(ReadOnlySpan<char> s)
+    {
+        return Parse(s, null);
+    }
+
     /// <summary>
     /// The maximum number of characters used to serialize a
     /// <see cref="WordText"/> value.
     /// </summary>
     public static int MaxSerializedCharLength => 32;
+
+    /// <summary>Gets whether this value has been initialized and can be formatted or serialized.</summary>
+    public bool IsInitialized => !_value.IsEmpty;
 
     /// <summary>
     /// Initializes a new <see cref="WordText"/> from a <see cref="string"/>.
@@ -112,6 +120,59 @@ public readonly partial struct WordText
     public ReadOnlySpan<char> Span => _value.Span;
 
     /// <summary>
+    /// Normalizes and validates a new word or template, rejecting line breaks.
+    /// </summary>
+    /// <param name="word">The text entered for a new word or template.</param>
+    /// <returns>The word or template after <see cref="string.Normalize()"/>.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="word"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="word"/> contains invalid Unicode or the
+    /// normalized text fails <see cref="IsValidNewValue"/>.</exception>
+    /// <remarks>Use <c>Parse</c> for a stored word so that its characters and identifier stay the same.</remarks>
+    public static WordText CreateNew(string word)
+    {
+        ArgumentNullException.ThrowIfNull(word);
+
+        return TryCreateNew(word, out var result)
+            ? result
+            : throw new ArgumentOutOfRangeException(nameof(word), "Expected a valid word or template on one line.");
+    }
+
+    /// <summary>
+    /// Tries to normalize and validate a new word or template, rejecting line breaks.
+    /// </summary>
+    /// <param name="word">The text entered for a new word or template.</param>
+    /// <param name="result">The normalized word or template on success, or the default value on failure.</param>
+    /// <returns><see langword="true"/> if the text can be normalized and passes <see cref="IsValidNewValue"/>,
+    /// otherwise <see langword="false"/>.</returns>
+    public static bool TryCreateNew([NotNullWhen(true)] string? word, out WordText result)
+    {
+        result = default;
+        if (word is null)
+        {
+            return false;
+        }
+
+        CharSequence normalized;
+        try
+        {
+            normalized = word.Normalize();
+        }
+        catch (ArgumentException)
+        {
+            // Normalize rejects malformed UTF-16, such as half of a surrogate pair.
+            return false;
+        }
+
+        if (!IsValidNewValue(normalized))
+        {
+            return false;
+        }
+
+        result = new WordText(normalized, skipValidation: true);
+        return true;
+    }
+
+    /// <summary>
     /// Returns <see langword="true"/> if <paramref name="value"/> is a valid
     /// <see cref="WordText"/> value: a word or a template, as the remarks on the type describe.
     /// </summary>
@@ -130,7 +191,7 @@ public readonly partial struct WordText
 
     /// <summary>
     /// Returns <see langword="true"/> if <paramref name="value"/> is a valid <see cref="WordText"/> value with no
-    /// line break. Check a new word with this method, such as one that a person enters.
+    /// line break. This checks the characters as supplied. <see cref="TryCreateNew"/> normalizes them first.
     /// </summary>
     /// <remarks>
     /// The constructors, <c>Parse</c> and the JSON converter accept a line break, because they also read the words

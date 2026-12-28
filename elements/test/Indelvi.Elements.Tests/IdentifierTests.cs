@@ -20,12 +20,15 @@ public sealed class IdentifierTests
 
     private delegate bool TryFromInt64<TId>(long value, out TId id);
 
+    private delegate bool TryFromUInt64<TId>(ulong value, out TId id);
+
     [Fact]
     public void ChecklistItemId_ConvertsItsNumber()
     {
         AssertConverts(
             ChecklistItemId.IsValidValue, ChecklistItemId.IsValidValue,
             ChecklistItemId.FromInt64, ChecklistItemId.FromUInt64, ChecklistItemId.TryFromInt64,
+            ChecklistItemId.TryFromUInt64,
             static value => (ChecklistItemId)value,
             static id => id.ToInt64(), static id => id.ToUInt64(), static id => (long)id, static id => (ulong)id);
     }
@@ -36,6 +39,7 @@ public sealed class IdentifierTests
         AssertConverts(
             SentenceId.IsValidValue, SentenceId.IsValidValue,
             SentenceId.FromInt64, SentenceId.FromUInt64, SentenceId.TryFromInt64,
+            SentenceId.TryFromUInt64,
             static value => (SentenceId)value,
             static id => id.ToInt64(), static id => id.ToUInt64(), static id => (long)id, static id => (ulong)id);
     }
@@ -46,6 +50,7 @@ public sealed class IdentifierTests
         AssertConverts(
             SentenceMeaningId.IsValidValue, SentenceMeaningId.IsValidValue,
             SentenceMeaningId.FromInt64, SentenceMeaningId.FromUInt64, SentenceMeaningId.TryFromInt64,
+            SentenceMeaningId.TryFromUInt64,
             static value => (SentenceMeaningId)value,
             static id => id.ToInt64(), static id => id.ToUInt64(), static id => (long)id, static id => (ulong)id);
     }
@@ -56,6 +61,7 @@ public sealed class IdentifierTests
         AssertConverts(
             TranscriptionId.IsValidValue, TranscriptionId.IsValidValue,
             TranscriptionId.FromInt64, TranscriptionId.FromUInt64, TranscriptionId.TryFromInt64,
+            TranscriptionId.TryFromUInt64,
             static value => (TranscriptionId)value,
             static id => id.ToInt64(), static id => id.ToUInt64(), static id => (long)id, static id => (ulong)id);
     }
@@ -66,6 +72,7 @@ public sealed class IdentifierTests
         AssertConverts(
             WordId.IsValidValue, WordId.IsValidValue,
             WordId.FromInt64, WordId.FromUInt64, WordId.TryFromInt64,
+            WordId.TryFromUInt64,
             static value => (WordId)value,
             static id => id.ToInt64(), static id => id.ToUInt64(), static id => (long)id, static id => (ulong)id);
     }
@@ -76,6 +83,7 @@ public sealed class IdentifierTests
         AssertConverts(
             WordMeaningId.IsValidValue, WordMeaningId.IsValidValue,
             WordMeaningId.FromInt64, WordMeaningId.FromUInt64, WordMeaningId.TryFromInt64,
+            WordMeaningId.TryFromUInt64,
             static value => (WordMeaningId)value,
             static id => id.ToInt64(), static id => id.ToUInt64(), static id => (long)id, static id => (ulong)id);
     }
@@ -116,6 +124,7 @@ public sealed class IdentifierTests
         Func<long, TId> fromInt64,
         Func<ulong, TId> fromUInt64,
         TryFromInt64<TId> tryFromInt64,
+        TryFromUInt64<TId> tryFromUInt64,
         Func<long, TId> castFromInt64,
         Func<TId, long> toInt64,
         Func<TId, ulong> toUInt64,
@@ -138,6 +147,8 @@ public sealed class IdentifierTests
             Assert.Equal(id, castFromInt64(number));
             Assert.True(tryFromInt64(number, out var tried));
             Assert.Equal(id, tried);
+            Assert.True(tryFromUInt64((ulong)number, out var triedUnsigned));
+            Assert.Equal(id, triedUnsigned);
 
             Assert.Equal(number, toInt64(id));
             Assert.Equal((ulong)number, toUInt64(id));
@@ -158,6 +169,8 @@ public sealed class IdentifierTests
             Assert.False(isValidUInt64(unsigned));
             Assert.False(tryFromInt64(number, out var tried));
             Assert.Equal(default, tried);
+            Assert.False(tryFromUInt64(unsigned, out var triedUnsigned));
+            Assert.Equal(default, triedUnsigned);
 
             Assert.Equal("value", Assert.Throws<ArgumentOutOfRangeException>(() => fromInt64(number)).ParamName);
             Assert.Equal("value", Assert.Throws<ArgumentOutOfRangeException>(() => fromUInt64(unsigned)).ParamName);
