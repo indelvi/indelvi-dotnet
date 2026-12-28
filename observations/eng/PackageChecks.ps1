@@ -198,9 +198,9 @@ function Get-ConsumerContract {
       Forbidden = '^(FSharp\.Core|Microsoft\.EntityFrameworkCore|Axiotypic\.(Observations|Measurements|Numerics))'
       Trimmed = $true
     }
-    'Language.Tests' = @{
-      Packages = 'Indelvi.Observations.Abstractions', 'Indelvi.Observations', 'Indelvi.Speech', 'Indelvi.Language',
-        'Indelvi.Language.Observations'
+    'Elements.Tests' = @{
+      Packages = 'Indelvi.Observations.Abstractions', 'Indelvi.Observations', 'Indelvi.Speech', 'Indelvi.Elements',
+        'Indelvi.Elements.Observations'
       Forbidden = '^(FSharp\.Core|Microsoft\.EntityFrameworkCore|Axiotypic\.(Observations|Measurements|Numerics))'
       Trimmed = $true
     }

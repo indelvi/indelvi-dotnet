@@ -1,0 +1,14 @@
+{
+  "solution": {
+    "path": "../Indelvi.slnx",
+    "projects": [
+      "elements/src/Indelvi.Elements.Observations/Indelvi.Elements.Observations.csproj",
+      "elements/src/Indelvi.Elements/Indelvi.Elements.csproj",
+      "elements/test/Indelvi.Elements.Observations.Tests/Indelvi.Elements.Observations.Tests.csproj",
+      "elements/test/Indelvi.Elements.Tests/Indelvi.Elements.Tests.csproj",
+      "observations/src/Indelvi.Observations.Abstractions/Indelvi.Observations.Abstractions.csproj",
+      "observations/src/Indelvi.Observations/Indelvi.Observations.csproj",
+      "speech/src/Indelvi.Speech/Indelvi.Speech.csproj"
+    ]
+  }
+}

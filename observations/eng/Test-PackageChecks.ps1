@@ -92,21 +92,21 @@ foreach ($extra in @($id, 'Axiotypic.Numerics', 'Microsoft.EntityFrameworkCore')
   Assert-Rejection $speaking '*Unexpected dependency graph*'
   $speech.Remove("$extra/$next")
 }
-$language = @{ "$id.Abstractions/$prior" = @{ type = 'package' } }
-foreach ($name in @($id, 'Indelvi.Speech', 'Indelvi.Language', 'Indelvi.Language.Observations')) {
+$elements = @{ "$id.Abstractions/$prior" = @{ type = 'package' } }
+foreach ($name in @($id, 'Indelvi.Speech', 'Indelvi.Elements', 'Indelvi.Elements.Observations')) {
   $versions[$name] = $next
-  $language["$name/$next"] = @{ type = 'package' }
+  $elements["$name/$next"] = @{ type = 'package' }
 }
-$recordingLanguage = { Assert-ConsumerGraph -Libraries $language -Consumer 'Language.Tests' -Versions $versions }
-& $recordingLanguage
+$recordingElements = { Assert-ConsumerGraph -Libraries $elements -Consumer 'Elements.Tests' -Versions $versions }
+& $recordingElements
 foreach ($extra in @("$id.Exchange", 'Axiotypic.Observations', 'Microsoft.EntityFrameworkCore')) {
   $versions[$extra] = $next
-  $language["$extra/$next"] = @{ type = 'package' }
-  Assert-Rejection $recordingLanguage '*Unexpected dependency graph*'
-  $language.Remove("$extra/$next")
+  $elements["$extra/$next"] = @{ type = 'package' }
+  Assert-Rejection $recordingElements '*Unexpected dependency graph*'
+  $elements.Remove("$extra/$next")
 }
-$language.Remove("Indelvi.Speech/$next")
-Assert-Rejection $recordingLanguage '*Unexpected dependency graph*'
+$elements.Remove("Indelvi.Speech/$next")
+Assert-Rejection $recordingElements '*Unexpected dependency graph*'
 $versions[$id] = $prior
 Assert-Rejection $recording "*resolved unexpected package $id/$next*"
 $versions[$id] = $next

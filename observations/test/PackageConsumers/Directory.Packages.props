@@ -17,9 +17,8 @@
     <PackageVersion Include="Indelvi.Observations" Version="$(IndelviVersion)" BaselineVersion="0.3.0" />
     <PackageVersion Include="Indelvi.Speech.EntityFrameworkCore" Version="$(IndelviVersion)"
                     BaselineVersion="0.3.0" />
-    <PackageVersion Include="Indelvi.Language" Version="$(IndelviVersion)" BaselineVersion="0.3.0" />
-    <PackageVersion Include="Indelvi.Language.Observations" Version="$(IndelviVersion)"
-                    BaselineVersion="0.3.0" />
+    <PackageVersion Include="Indelvi.Elements" Version="$(IndelviVersion)" />
+    <PackageVersion Include="Indelvi.Elements.Observations" Version="$(IndelviVersion)" />
     <PackageVersion Include="Indelvi.Observations.Exchange" Version="$(IndelviVersion)"
                     BaselineVersion="0.3.0" />
     <PackageVersion Include="Indelvi.Observations.Numerics" Version="$(IndelviVersion)"

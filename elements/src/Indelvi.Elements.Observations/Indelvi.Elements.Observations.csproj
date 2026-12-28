@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFrameworks>$(LibraryTargetFrameworks)</TargetFrameworks>
+    <RootNamespace>Indelvi.Elements</RootNamespace>
+    <Description>Observation shapes and JSON metadata for ratings and binary answers about a speech sound, word, sentence or checklist item.</Description>
+    <PackageTags>language;observations;measures;words;sentences</PackageTags>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../../observations/src/Indelvi.Observations/Indelvi.Observations.csproj" />
+    <ProjectReference Include="../../../speech/src/Indelvi.Speech/Indelvi.Speech.csproj" />
+    <ProjectReference Include="../Indelvi.Elements/Indelvi.Elements.csproj" />
+  </ItemGroup>
+</Project>

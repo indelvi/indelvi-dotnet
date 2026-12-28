@@ -74,7 +74,7 @@ the options ignored default values. Add those zeros back before reading affected
 An observation needs a valid measure identifier and a time on or after 1 January 2000 UTC.
 Use a named value for `Completeness` and `SpeechClarity`. Their default is invalid. An
 observation also refuses an uninitialized parameter that has no identifier, such as a default
-`WordId` from `Indelvi.Language`, because it could not be written as JSON and read back.
+`WordId` from `Indelvi.Elements`, because it could not be written as JSON and read back.
 
 ## Add a parameter
 
@@ -88,7 +88,7 @@ To distinguish individual items within a measure, implement `IObservationParamet
 `ObservationShape.Create<TValue, TParam>` with the measure type that names the value and the
 kind of item, such as `MeasureType.SpeechClarityWord`. Ratings and binary answers each have
 one for a speech sound, a word, a sentence and a checklist item.
-[`Indelvi.Language.Observations`](https://github.com/indelvi/indelvi-dotnet/blob/main/language/README.md)
+[`Indelvi.Elements.Observations`](https://github.com/indelvi/indelvi-dotnet/blob/main/elements/README.md)
 has a ready-made shape for each. `MeasureType` is a closed set, because stored JSON holds its
 number. `Create` rejects a number without a name, and a measure type for another value or for
 no parameter. Add the shape with `WithShapes`.
