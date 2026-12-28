@@ -1,1 +1,3 @@
 #nullable enable
+*REMOVED*Indelvi.Speech.SpeechSymbolSequence.Equals(string! value, Indelvi.Speech.SpeechSymbolSequenceComparison comparison = Indelvi.Speech.SpeechSymbolSequenceComparison.Exact) -> bool
+Indelvi.Speech.SpeechSymbolSequence.Equals(string? value, Indelvi.Speech.SpeechSymbolSequenceComparison comparison = Indelvi.Speech.SpeechSymbolSequenceComparison.Exact) -> bool

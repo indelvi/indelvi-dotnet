@@ -339,7 +339,7 @@ public readonly struct SpeechSymbolSequence
     /// <paramref name="value"/>, using the specified <paramref name="comparison"/>.
     /// </summary>
     public bool Equals(
-        string value,
+        [NotNullWhen(true)] string? value,
         SpeechSymbolSequenceComparison comparison = SpeechSymbolSequenceComparison.Exact)
     {
         return value is not null && Equals(value.AsSpan(), comparison);
