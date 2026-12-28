@@ -30,7 +30,11 @@ public sealed class AssessmentSelection
         var cases = new HashSet<string>(StringComparer.Ordinal);
         foreach (var key in caseKeys)
         {
-            ArgumentException.ThrowIfNullOrWhiteSpace(key);
+            if (string.IsNullOrWhiteSpace(key))
+            {
+                throw new ArgumentException("A case key is null, empty or white space.", nameof(caseKeys));
+            }
+
             _ = cases.Add(key);
         }
 

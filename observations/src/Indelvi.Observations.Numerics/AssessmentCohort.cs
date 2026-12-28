@@ -138,8 +138,11 @@ public sealed class AssessmentCohort<T> where T : notnull, IEquatable<T>
     internal bool[] Eligibility { get; }
 
     /// <summary>The protocol exclusion at an original index, or null if eligible.</summary>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="sourceIndex"/> is outside the source batch.</exception>
     public AssessmentExclusion? ExclusionAt(int sourceIndex)
     {
+        ArgumentOutOfRangeException.ThrowIfNegative(sourceIndex);
+        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(sourceIndex, _exclusions.Length);
         return _exclusions[sourceIndex];
     }
 

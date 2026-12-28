@@ -179,7 +179,11 @@ public static class AssessmentSummary
         AssessmentCohort<T>? first = null;
         foreach (var cohort in cohorts)
         {
-            ArgumentNullException.ThrowIfNull(cohort);
+            if (cohort is null)
+            {
+                throw new ArgumentException("A cohort is null.", nameof(cohorts));
+            }
+
             first ??= cohort;
             var match = DefinitionCompatibility.Compare(first.Source.Definition, cohort.Source.Definition);
             if (!match.HasSameId || !match.HasSameRepresentation || first.TargetScheme != cohort.TargetScheme ||

@@ -279,8 +279,8 @@ public sealed class SpeechSymbolSequenceTests
     [Fact]
     public void Equals_WithNullText_IsFalse()
     {
-        Assert.False(default(SpeechSymbolSequence).Equals((string)null!));
-        Assert.False(SpeechSymbolSequence.ParseInvariant("k").Equals((string)null!));
+        Assert.False(default(SpeechSymbolSequence).Equals((string?)null));
+        Assert.False(SpeechSymbolSequence.ParseInvariant("k").Equals((string?)null));
         Assert.True(default(SpeechSymbolSequence).Equals(""));
     }
 

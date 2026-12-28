@@ -26,6 +26,7 @@ public static class ObservationValueExtensions
     /// <paramref name="value"/> reports a <see cref="MeasurementValueType"/>
     /// not handled by this method.
     /// </exception>
+    /// <exception cref="InvalidOperationException">The value is uninitialized and its default is invalid.</exception>
     public static double ConvertToDouble(this IObservationValue value)
     {
         ArgumentNullException.ThrowIfNull(value);
@@ -48,6 +49,7 @@ public static class ObservationValueExtensions
     /// <paramref name="value"/> reports a <see cref="MeasurementValueType"/>
     /// not handled by this method.
     /// </exception>
+    /// <exception cref="InvalidOperationException">The value is uninitialized and its default is invalid.</exception>
     public static decimal ConvertToDecimal(this IObservationValue value)
     {
         ArgumentNullException.ThrowIfNull(value);

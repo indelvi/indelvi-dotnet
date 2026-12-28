@@ -101,6 +101,7 @@ public class SignTests
         var sign = Sign.Parse(value, CultureInfo.InvariantCulture);
 
         Assert.Equal($"[{value}]", string.Create(CultureInfo.InvariantCulture, $"[{sign}]"));
+        Assert.Equal($"[{value}]", string.Create(CultureInfo.InvariantCulture, $"[{sign:G}]"));
     }
 
     // A setter would allow a sign with only one of its parts. TryFormat could never write it, and interpolation asks
@@ -111,6 +112,22 @@ public class SignTests
     public void Parts_CannotBeSetSeparately(string property)
     {
         Assert.False(typeof(Sign).GetProperty(property)!.CanWrite);
+    }
+
+    [Theory]
+    [InlineData("G")]
+    [InlineData("g")]
+    public void GeneralFormatPreservesTheModalityAndWord(string format)
+    {
+        const string text = "spoken:Cat";
+        var sign = Sign.Parse(text, CultureInfo.InvariantCulture);
+        Assert.Equal(text, sign.ToString(format, CultureInfo.InvariantCulture));
+
+        Span<char> buffer = stackalloc char[text.Length];
+        Assert.False(sign.TryFormat(buffer[..^1], out var none, format, CultureInfo.InvariantCulture));
+        Assert.Equal(0, none);
+        Assert.True(sign.TryFormat(buffer, out var written, format, CultureInfo.InvariantCulture));
+        Assert.Equal(text, buffer[..written].ToString());
     }
 
     [Fact]

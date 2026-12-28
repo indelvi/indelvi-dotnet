@@ -46,6 +46,16 @@ public sealed class ObservationMigrationTests
     }
 
     [Fact]
+    public void NullElementsIdentifyTheArchiveCollection()
+    {
+        var manifest = Manifest();
+        _ = Assert.Throws<ArgumentException>("definitions", () => ObservationMigration.Inspect(manifest, 1, [null!]));
+
+        var plan = ObservationMigration.Inspect(manifest, 1, [s_seconds]);
+        _ = Assert.Throws<ArgumentException>("rows", () => plan.DryRun([null!], _ => s_scope));
+    }
+
+    [Fact]
     public void CompactArchiveRequiresAnExplicitValueAndPreservesLegacyZero()
     {
         var options = ObservationShapeRegistry.Default.CreateJsonOptions(JsonContext.Default);

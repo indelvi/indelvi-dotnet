@@ -17,12 +17,11 @@ public sealed class TrialCoverage
         var keys = new HashSet<AttemptKey>();
         foreach (var key in expected)
         {
-            ArgumentNullException.ThrowIfNull(key);
-            ArgumentException.ThrowIfNullOrWhiteSpace(key.CaseKey);
-            ArgumentException.ThrowIfNullOrWhiteSpace(key.Attempt);
-            if (key.TargetKey is not null)
+            if (key is null || string.IsNullOrWhiteSpace(key.CaseKey) || string.IsNullOrWhiteSpace(key.Attempt)
+                || (key.TargetKey is not null && string.IsNullOrWhiteSpace(key.TargetKey)))
             {
-                ArgumentException.ThrowIfNullOrWhiteSpace(key.TargetKey);
+                throw new ArgumentException(
+                    "Each group needs a case and an attempt. A target, if supplied, cannot be blank.", nameof(expected));
             }
 
             if (!keys.Add(key))

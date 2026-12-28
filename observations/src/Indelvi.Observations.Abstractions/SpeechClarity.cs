@@ -59,9 +59,10 @@ public readonly partial struct SpeechClarity
     }
 
     /// <inheritdoc/>
+    /// <exception cref="InvalidOperationException">The rating is uninitialized.</exception>
     public byte GetCategory()
     {
-        return _value;
+        return (byte)this;
     }
 
     /// <summary>

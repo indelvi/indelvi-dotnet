@@ -169,8 +169,8 @@ Indelvi.Elements.WordText.Equals(Axiotypic.CharSequence other) -> bool
 Indelvi.Elements.WordText.Equals(Axiotypic.CharSequence other, System.StringComparison stringComparison) -> bool
 Indelvi.Elements.WordText.Equals(Indelvi.Elements.WordText other) -> bool
 Indelvi.Elements.WordText.Equals(Indelvi.Elements.WordText other, System.StringComparison stringComparison) -> bool
-Indelvi.Elements.WordText.Equals(string! other) -> bool
-Indelvi.Elements.WordText.Equals(string! other, System.StringComparison stringComparison) -> bool
+Indelvi.Elements.WordText.Equals(string? other) -> bool
+Indelvi.Elements.WordText.Equals(string? other, System.StringComparison stringComparison) -> bool
 Indelvi.Elements.WordText.GetId(Indelvi.Elements.WordMeaningId meaningId, Axiotypic.Globalization.LanguageTag language) -> Indelvi.Elements.WordId
 Indelvi.Elements.WordText.GetRepeatableHashCode() -> ulong
 Indelvi.Elements.WordText.IsTemplate.get -> bool
@@ -525,13 +525,13 @@ static Indelvi.Elements.WordText.MaxSerializedCharLength.get -> int
 static Indelvi.Elements.WordText.operator !=(Indelvi.Elements.WordText left, Axiotypic.CharSequence right) -> bool
 static Indelvi.Elements.WordText.operator !=(Indelvi.Elements.WordText left, Axiotypic.Language.Annotations.TokenText right) -> bool
 static Indelvi.Elements.WordText.operator !=(Indelvi.Elements.WordText left, Indelvi.Elements.WordText right) -> bool
-static Indelvi.Elements.WordText.operator !=(Indelvi.Elements.WordText left, string! right) -> bool
+static Indelvi.Elements.WordText.operator !=(Indelvi.Elements.WordText left, string? right) -> bool
 static Indelvi.Elements.WordText.operator <(Indelvi.Elements.WordText left, Indelvi.Elements.WordText right) -> bool
 static Indelvi.Elements.WordText.operator <=(Indelvi.Elements.WordText left, Indelvi.Elements.WordText right) -> bool
 static Indelvi.Elements.WordText.operator ==(Indelvi.Elements.WordText left, Axiotypic.CharSequence right) -> bool
 static Indelvi.Elements.WordText.operator ==(Indelvi.Elements.WordText left, Axiotypic.Language.Annotations.TokenText right) -> bool
 static Indelvi.Elements.WordText.operator ==(Indelvi.Elements.WordText left, Indelvi.Elements.WordText right) -> bool
-static Indelvi.Elements.WordText.operator ==(Indelvi.Elements.WordText left, string! right) -> bool
+static Indelvi.Elements.WordText.operator ==(Indelvi.Elements.WordText left, string? right) -> bool
 static Indelvi.Elements.WordText.operator >(Indelvi.Elements.WordText left, Indelvi.Elements.WordText right) -> bool
 static Indelvi.Elements.WordText.operator >=(Indelvi.Elements.WordText left, Indelvi.Elements.WordText right) -> bool
 static Indelvi.Elements.WordText.Parse(string! s) -> Indelvi.Elements.WordText
