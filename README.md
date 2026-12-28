@@ -104,6 +104,11 @@ type or nullability is a removal and an addition, and so is a renamed parameter.
 explain them in the pull request. To remove an API that has not shipped, delete its line. A library that sets
 `IsPackable` to `false` needs no lists.
 
+For a new value that uses Axiotypic's UTF-8 parser, include the type name in the project's
+`Utf8Value` items. The build uses [the shared template](eng/ValueText.cs.template) to add overloads
+for character and UTF-8 spans that omit the format provider. Cover the type in the family's
+`ValueTextTests` and record the overloads in the API list.
+
 ## Spelling and lint
 
 CI also checks spelling, Markdown, YAML and PowerShell. You need Node.js 22.18 or later, [pnpm](https://pnpm.io)

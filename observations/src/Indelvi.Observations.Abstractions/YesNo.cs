@@ -29,6 +29,9 @@ public readonly partial struct YesNo
     /// </summary>
     public static int MaxSerializedCharLength => 3;
 
+    /// <summary>Gets whether this value has been initialized and can be formatted or serialized.</summary>
+    public bool IsInitialized => !_value.IsEmpty;
+
     /// <summary>
     /// Gets the maximum length, in bytes, of the serialized representation of a <see cref="YesNo"/>.
     /// </summary>
