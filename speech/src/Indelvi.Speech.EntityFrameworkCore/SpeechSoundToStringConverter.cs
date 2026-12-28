@@ -35,7 +35,7 @@ public sealed class SpeechSoundToStringConverter : ValueConverter<SpeechSound, s
             throw new InvalidOperationException("Cannot store an empty SpeechSound.");
         }
 
-        if (!SpeechSymbolSequence.IsValidValue(value.AsCharSpan()))
+        if (!SpeechStorage.CanRoundTripText(value))
         {
             throw new InvalidOperationException("Cannot store a SpeechSound with a symbol outside strict IPA.");
         }

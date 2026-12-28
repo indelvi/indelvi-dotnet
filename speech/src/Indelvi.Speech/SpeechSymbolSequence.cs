@@ -293,7 +293,7 @@ public readonly struct SpeechSymbolSequence
         {
             // Every alternate symbol except the letter g is a combining mark.
             return SpeechSymbol.IsDiacritic(s)
-                || (s != SpeechSymbol.VoicedVelarPlosiveAlt && SpeechSymbol.ValidIpa.Contains(s))
+                || (s != SpeechSymbol.VoicedVelarPlosiveAlt && SpeechSymbol.AlternativeIpa.Contains(s))
                 || s == SpeechSymbol.Long
                 || s == SpeechSymbol.HalfLong
                 || s == SpeechSymbol.ExtraShort
@@ -890,6 +890,12 @@ public readonly struct SpeechSymbolSequence
         return ToString();
     }
 
+    /// <summary>Attempts to write the default representation to a character span.</summary>
+    public bool TryFormat(Span<char> destination, out int charsWritten)
+    {
+        return TryFormat(destination, out charsWritten, default, null);
+    }
+
     /// <inheritdoc/>
     public bool TryFormat(
         Span<char> destination,
@@ -900,6 +906,13 @@ public readonly struct SpeechSymbolSequence
         var copied = AsCharSpan().TryCopyTo(destination);
         charsWritten = copied ? Length : 0;
         return copied;
+    }
+
+    /// <summary>Attempts to write the default representation as UTF-8 text.</summary>
+    [OverloadResolutionPriority(-1)]
+    public bool TryFormat(Span<byte> utf8Destination, out int bytesWritten)
+    {
+        return TryFormat(utf8Destination, out bytesWritten, default, null);
     }
 
     /// <inheritdoc/>

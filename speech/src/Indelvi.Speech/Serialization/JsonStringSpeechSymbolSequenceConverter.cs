@@ -22,6 +22,12 @@ public class JsonStringSpeechSymbolSequenceConverter : SpanParsableCharWritingJs
     public static readonly JsonStringSpeechSymbolSequenceConverter Default = new();
 
     /// <summary>
+    /// Gets a converter that reads the same JSON as <see cref="Default"/> and throws <see cref="JsonException"/>
+    /// before writing a value that <see cref="SpeechStorage.CanRoundTripJson(SpeechSymbolSequence)"/> rejects.
+    /// </summary>
+    public static JsonStringSpeechSymbolSequenceConverter Strict { get; } = new StrictConverter();
+
+    /// <summary>
     /// Gets the maximum number of characters to read: two for each of the
     /// <see cref="SpeechSymbolSequence.MaxJsonLength"/> symbols. A longer string is refused, and
     /// the limit also bounds the buffer.
@@ -56,5 +62,18 @@ public class JsonStringSpeechSymbolSequenceConverter : SpanParsableCharWritingJs
         }
 
         base.Write(writer, value, options);
+    }
+
+    private sealed class StrictConverter : JsonStringSpeechSymbolSequenceConverter
+    {
+        public override void Write(Utf8JsonWriter writer, SpeechSymbolSequence value, JsonSerializerOptions options)
+        {
+            if (!SpeechStorage.CanRoundTripJson(value))
+            {
+                throw new JsonException("Cannot write a SpeechSymbolSequence that would not read back unchanged.");
+            }
+
+            base.Write(writer, value, options);
+        }
     }
 }
