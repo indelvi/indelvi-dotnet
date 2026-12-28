@@ -82,7 +82,7 @@ Indelvi.Speech.SpeechSymbolSequence.Enumerator.Enumerator() -> void
 Indelvi.Speech.SpeechSymbolSequence.Enumerator.MoveNext() -> bool
 Indelvi.Speech.SpeechSymbolSequence.Equals(Axiotypic.CharSequence chars, Indelvi.Speech.SpeechSymbolSequenceComparison comparison = Indelvi.Speech.SpeechSymbolSequenceComparison.Exact) -> bool
 Indelvi.Speech.SpeechSymbolSequence.Equals(Indelvi.Speech.SpeechSymbolSequence other) -> bool
-Indelvi.Speech.SpeechSymbolSequence.Equals(string! value, Indelvi.Speech.SpeechSymbolSequenceComparison comparison = Indelvi.Speech.SpeechSymbolSequenceComparison.Exact) -> bool
+Indelvi.Speech.SpeechSymbolSequence.Equals(string? value, Indelvi.Speech.SpeechSymbolSequenceComparison comparison = Indelvi.Speech.SpeechSymbolSequenceComparison.Exact) -> bool
 Indelvi.Speech.SpeechSymbolSequence.Equals(System.ReadOnlyMemory<Indelvi.Speech.SpeechSymbol> other) -> bool
 Indelvi.Speech.SpeechSymbolSequence.Equals(System.ReadOnlySpan<char> chars, Indelvi.Speech.SpeechSymbolSequenceComparison comparison = Indelvi.Speech.SpeechSymbolSequenceComparison.Exact) -> bool
 Indelvi.Speech.SpeechSymbolSequence.Equals(System.ReadOnlySpan<Indelvi.Speech.SpeechSymbol> other) -> bool
