@@ -32,7 +32,7 @@ jobs:
         solution:
           - observations/observations.slnf
           - speech/speech.slnf
-          - language/language.slnf
+          - elements/elements.slnf
     uses: ./.github/workflows/build.yml
     with:
       solution: ${{ matrix.solution }}

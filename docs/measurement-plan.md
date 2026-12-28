@@ -262,7 +262,7 @@ package files with the selected builds before running the consumers.
 | Analysis | F# measured input and mean, cohort selection and retransmission handling through the Numerics package |
 | Persistence | EF Core converters for observations and speech with in-memory SQLite, without the recording or Numerics packages |
 | Speech | Fully trimmed C# executable with reflection-based JSON disabled, transcriptions and stored sounds, without the recording package or EF Core |
-| Language | Fully trimmed C# executable with reflection-based JSON disabled, a derived word identifier and observations of a sound, word, sentence and checklist item, without Numerics or EF Core |
+| Elements | Fully trimmed C# executable with reflection-based JSON disabled, a derived word identifier and observations of a sound, word, sentence and checklist item, without Numerics or EF Core |
 
 For a disconnected check, run `./observations/eng/Validate-Packages.ps1 -CheckOnly -Offline`.
 The local NuGet cache must already contain the third-party dependencies of every

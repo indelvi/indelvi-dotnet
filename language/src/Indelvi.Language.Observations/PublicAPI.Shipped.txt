@@ -1,6 +1,0 @@
-#nullable enable
-Indelvi.Language.LanguageObservationShapes
-static Indelvi.Language.LanguageObservationShapes.AddTo(System.Text.Json.Serialization.Metadata.IJsonTypeInfoResolver! resolver) -> System.Text.Json.Serialization.Metadata.IJsonTypeInfoResolver!
-static Indelvi.Language.LanguageObservationShapes.Registry.get -> Indelvi.Observations.ObservationShapeRegistry!
-static Indelvi.Language.LanguageObservationShapes.Shapes.get -> System.Collections.Generic.IReadOnlyList<Indelvi.Observations.ObservationShape!>!
-static Indelvi.Language.LanguageObservationShapes.TypeInfoResolver.get -> System.Text.Json.Serialization.Metadata.IJsonTypeInfoResolver!

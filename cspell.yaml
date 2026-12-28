@@ -112,7 +112,7 @@ overrides:
     ignoreRegExpList:
       # A transcription: a word with a phonetic letter, a modifier letter or a combining mark.
       - /[\p{L}\p{M}]*[æðøœŋβθχⱱ\u0250-\u036f][\p{L}\p{M}]*/gu
-  - filename: language/test/**
+  - filename: elements/test/**
     ignoreWords:
       # Words in several languages and scripts, which the tests store and identify.
       - Geschwindigkeitsüberschreitung

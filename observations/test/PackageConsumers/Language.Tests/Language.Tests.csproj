@@ -1,6 +1,0 @@
-<Project Sdk="Microsoft.NET.Sdk">
-  <Import Project="../Trimmed.props" />
-  <ItemGroup>
-    <PackageReference Include="Indelvi.Language.Observations" />
-  </ItemGroup>
-</Project>

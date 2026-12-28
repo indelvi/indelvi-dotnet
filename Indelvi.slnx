@@ -1,9 +1,9 @@
 <Solution>
-  <Folder Name="/Language/">
-    <Project Path="language/src/Indelvi.Language.Observations/Indelvi.Language.Observations.csproj" />
-    <Project Path="language/src/Indelvi.Language/Indelvi.Language.csproj" />
-    <Project Path="language/test/Indelvi.Language.Observations.Tests/Indelvi.Language.Observations.Tests.csproj" />
-    <Project Path="language/test/Indelvi.Language.Tests/Indelvi.Language.Tests.csproj" />
+  <Folder Name="/Elements/">
+    <Project Path="elements/src/Indelvi.Elements.Observations/Indelvi.Elements.Observations.csproj" />
+    <Project Path="elements/src/Indelvi.Elements/Indelvi.Elements.csproj" />
+    <Project Path="elements/test/Indelvi.Elements.Observations.Tests/Indelvi.Elements.Observations.Tests.csproj" />
+    <Project Path="elements/test/Indelvi.Elements.Tests/Indelvi.Elements.Tests.csproj" />
   </Folder>
   <Folder Name="/Observations/">
     <Project Path="observations/src/Indelvi.Observations.Abstractions/Indelvi.Observations.Abstractions.csproj" />

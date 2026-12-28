@@ -59,8 +59,8 @@ try {
                         'Axiotypic.Numerics' + 'Axiotypic.Collections' + 'System.Numerics.Tensors'
     'Indelvi.Speech' = $values + $text + "$core.Abstractions"
     'Indelvi.Speech.EntityFrameworkCore' = $values + $text + 'Indelvi.Speech' + 'Microsoft.EntityFrameworkCore'
-    'Indelvi.Language' = $values + $text + "$core.Abstractions" + 'Axiotypic.Language.Annotations'
-    'Indelvi.Language.Observations' = $values + $text + $core + 'Indelvi.Speech' + 'Indelvi.Language' +
+    'Indelvi.Elements' = $values + $text + "$core.Abstractions" + 'Axiotypic.Language.Annotations'
+    'Indelvi.Elements.Observations' = $values + $text + $core + 'Indelvi.Speech' + 'Indelvi.Elements' +
                                       'Axiotypic.Language.Annotations'
   }
   $projects = @{}
