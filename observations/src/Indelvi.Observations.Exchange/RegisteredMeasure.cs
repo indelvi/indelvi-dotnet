@@ -10,7 +10,7 @@ internal sealed record ValueCodec<TValue, TStored>(Func<TValue, TStored> Encode,
 
 /// <summary>A plain measure validated against a catalog and a wire shape.</summary>
 public sealed class RegisteredMeasure<TValue, TStored> : IExchangeRegistration
-    where TValue : struct, IEquatable<TValue>, IObservationValue
+    where TValue : struct, IEquatable<TValue>, IMeasureValue
     where TStored : notnull
 {
     internal RegisteredMeasure(Measure<TValue> measure, VariableDefinition<TStored> variable,
@@ -68,7 +68,7 @@ public sealed class RegisteredMeasure<TValue, TStored> : IExchangeRegistration
 
 /// <summary>A parameterized measure validated against a catalog and a wire shape.</summary>
 public sealed class RegisteredMeasure<TValue, TParam, TStored> : IExchangeRegistration
-    where TValue : struct, IEquatable<TValue>, IObservationValue
+    where TValue : struct, IEquatable<TValue>, IParameterizedMeasureValue
     where TParam : struct, IEquatable<TParam>, IObservationParameter
     where TStored : notnull
 {

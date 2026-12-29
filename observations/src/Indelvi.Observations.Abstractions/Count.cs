@@ -25,7 +25,7 @@ public readonly partial struct Count
     : IDivisibleValue<Count, ulong>,
       IUtf8SpanSerializable<Count>,
       IRepeatableHash64,
-      IObservationValue
+      IMeasureValue
 {
     /// <summary>
     /// The largest number that a <see cref="Count"/> can hold, 2^53 - 1. A JSON reader that uses doubles

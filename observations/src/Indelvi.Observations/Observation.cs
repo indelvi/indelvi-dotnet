@@ -188,7 +188,7 @@ public abstract class Observation : IObservation, IEquatable<Observation>, IRepe
     }
 
     private protected static TValue ValidateValue<TValue>(TValue value, bool hasParameter, bool fromJson = false)
-        where TValue : struct, IEquatable<TValue>, IObservationValue
+        where TValue : struct, IEquatable<TValue>, IMeasureValue
     {
         MeasureTypeShapes.EnsureSupported<TValue>(hasParameter);
         if (!TValue.IsDefaultValid && value.Equals(default))
@@ -405,7 +405,7 @@ public abstract class Observation : IObservation, IEquatable<Observation>, IRepe
     public static Observation<TValue> Create<TValue>(
         IMeasure<TValue> measure,
         TValue value)
-        where TValue : struct, IEquatable<TValue>, IObservationValue
+        where TValue : struct, IEquatable<TValue>, IMeasureValue
     {
         return Create(measure, value, TimeProvider.System);
     }
@@ -418,7 +418,7 @@ public abstract class Observation : IObservation, IEquatable<Observation>, IRepe
         IMeasure<TValue> measure,
         TValue value,
         TimeProvider timeProvider)
-        where TValue : struct, IEquatable<TValue>, IObservationValue
+        where TValue : struct, IEquatable<TValue>, IMeasureValue
     {
         return new Observation<TValue>(measure, value, timeProvider);
     }
@@ -436,7 +436,7 @@ public abstract class Observation : IObservation, IEquatable<Observation>, IRepe
         IMeasure<TValue> measure,
         TValue value,
         DateTimeOffset time)
-        where TValue : struct, IEquatable<TValue>, IObservationValue
+        where TValue : struct, IEquatable<TValue>, IMeasureValue
     {
         return CreateHistorical(measure, value, time, TimeProvider.System);
     }
@@ -456,7 +456,7 @@ public abstract class Observation : IObservation, IEquatable<Observation>, IRepe
         TValue value,
         DateTimeOffset time,
         TimeProvider timeProvider)
-        where TValue : struct, IEquatable<TValue>, IObservationValue
+        where TValue : struct, IEquatable<TValue>, IMeasureValue
     {
         return new Observation<TValue>(measure, value, time, timeProvider);
     }
@@ -469,7 +469,7 @@ public abstract class Observation : IObservation, IEquatable<Observation>, IRepe
         IMeasure<TValue, TParam> measure,
         TParam parameter,
         TValue value)
-        where TValue : struct, IEquatable<TValue>, IObservationValue
+        where TValue : struct, IEquatable<TValue>, IParameterizedMeasureValue
         where TParam : struct, IEquatable<TParam>
     {
         return Create(measure, parameter, value, TimeProvider.System);
@@ -484,7 +484,7 @@ public abstract class Observation : IObservation, IEquatable<Observation>, IRepe
         TParam parameter,
         TValue value,
         TimeProvider timeProvider)
-        where TValue : struct, IEquatable<TValue>, IObservationValue
+        where TValue : struct, IEquatable<TValue>, IParameterizedMeasureValue
         where TParam : struct, IEquatable<TParam>
     {
         return new Observation<TValue, TParam>(measure, parameter, value, timeProvider);
@@ -506,7 +506,7 @@ public abstract class Observation : IObservation, IEquatable<Observation>, IRepe
         TParam parameter,
         TValue value,
         DateTimeOffset time)
-        where TValue : struct, IEquatable<TValue>, IObservationValue
+        where TValue : struct, IEquatable<TValue>, IParameterizedMeasureValue
         where TParam : struct, IEquatable<TParam>
     {
         return CreateHistorical(measure, parameter, value, time, TimeProvider.System);
@@ -530,7 +530,7 @@ public abstract class Observation : IObservation, IEquatable<Observation>, IRepe
         TValue value,
         DateTimeOffset time,
         TimeProvider timeProvider)
-        where TValue : struct, IEquatable<TValue>, IObservationValue
+        where TValue : struct, IEquatable<TValue>, IParameterizedMeasureValue
         where TParam : struct, IEquatable<TParam>
     {
         return new Observation<TValue, TParam>(measure, parameter, value, time, timeProvider);
@@ -580,7 +580,7 @@ public sealed class Observation<TValue>
     : Observation,
       IObservation<TValue>,
       IEquatable<Observation<TValue>>
-    where TValue : struct, IEquatable<TValue>, IObservationValue
+    where TValue : struct, IEquatable<TValue>, IMeasureValue
 {
     /// <summary>
     /// Initializes a new <see cref="Observation{TValue}"/> with a value and a timestamp obtained
@@ -722,7 +722,7 @@ public sealed class Observation<TValue, TParam>
     : Observation,
       IObservation<TValue, TParam>,
       IEquatable<Observation<TValue, TParam>>
-    where TValue : struct, IEquatable<TValue>, IObservationValue
+    where TValue : struct, IEquatable<TValue>, IParameterizedMeasureValue
     where TParam : struct, IEquatable<TParam>
 {
     /// <summary>
