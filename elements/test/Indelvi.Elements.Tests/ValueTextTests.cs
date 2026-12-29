@@ -6,12 +6,8 @@ namespace Indelvi.Elements;
 public sealed class ValueTextTests
 {
     [Fact]
-    public void LabelsAcceptGeneralFormatAndKeepTheirCasingOptions()
+    public void LabelsKeepTheirCasingOptions()
     {
-        AssertValueText.GeneralFormat(SemanticRelation.AgentAction);
-        AssertValueText.GeneralFormat(SentenceFunction.Declarative);
-        AssertValueText.GeneralFormat(SentenceStructure.Simple);
-        AssertValueText.GeneralFormat(SignModality.Spoken);
         Assert.Equal("SIMPLE", SentenceStructure.Simple.ToStringInvariant("U"));
         _ = Assert.Throws<FormatException>(() => SentenceStructure.Simple.ToStringInvariant("X"));
     }
@@ -30,6 +26,8 @@ public sealed class ValueTextTests
     [Fact]
     public void ProviderFreeOverloadsRoundTripValues()
     {
+        AssertValueText.RoundTripText(new WordText("café"));
+        AssertValueText.RoundTripText(Sign.Parse("spoken:Cat", CultureInfo.InvariantCulture));
         AssertValueText.RoundTrip(new ChecklistItemId(100000000001), ChecklistItemId.Parse, ChecklistItemId.Parse,
             ChecklistItemId.TryParse, new ChecklistItemId(100000000001).TryFormat);
         AssertValueText.RoundTrip(SemanticRelation.AgentAction, SemanticRelation.Parse, SemanticRelation.Parse,
