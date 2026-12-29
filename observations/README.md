@@ -400,13 +400,18 @@ Use this pattern only when the database does not generate a default for the prop
 Otherwise EF Core could omit a real answer that equals the sentinel. A nullable property
 can use null as its sentinel.
 
-## Upgrade from 0.4.0
+## Upgrade from 0.5.0
 
 Upgrade the Indelvi packages together, update any direct Axiotypic references to `0.25.0` and rebuild callers.
 Axiotypic `0.25.0` splits `Axiotypic.Numerics`: series and data frames are now in `Axiotypic.DataFrames`, and statistics
 are in `Axiotypic.Statistics`. Its [README](https://github.com/axiotypic/axiotypic-dotnet#packages-with-new-names)
 lists the new names. `Indelvi.Observations.Numerics` now depends on `Axiotypic.DataFrames`.
 
+Indelvi's API, stored values, identifiers and repeatable hashes do not change.
+
+## Upgrade from 0.4.0
+
+Upgrade the Indelvi packages together, update any direct Axiotypic references to `0.24.0` and rebuild callers.
 Use `TryGetValue` to read an identifier, `SpeechClarity` or `Completeness` when it might be uninitialized.
 For example, `default(MeasureId).TryGetValue(out _)` returns `false`.
 
