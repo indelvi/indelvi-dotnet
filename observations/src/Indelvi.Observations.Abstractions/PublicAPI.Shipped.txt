@@ -30,6 +30,7 @@ Indelvi.Observations.Amount.StrongestLevel.get -> Indelvi.Observations.Measureme
 Indelvi.Observations.Amount.ToString(string? format, System.IFormatProvider? formatProvider) -> string!
 Indelvi.Observations.Amount.ToStringInvariant() -> string!
 Indelvi.Observations.Amount.ToStringInvariant(string? format) -> string!
+Indelvi.Observations.Amount.TryFormat(System.Span<byte> utf8Destination, out int bytesWritten) -> bool
 Indelvi.Observations.Amount.TryFormat(System.Span<byte> utf8Destination, out int bytesWritten, System.ReadOnlySpan<char> format, System.IFormatProvider? provider) -> bool
 Indelvi.Observations.Amount.TryFormat(System.Span<char> destination, out int charsWritten) -> bool
 Indelvi.Observations.Amount.TryFormat(System.Span<char> destination, out int charsWritten, System.ReadOnlySpan<char> format, System.IFormatProvider? provider) -> bool
@@ -47,6 +48,7 @@ Indelvi.Observations.BehaviorFrequency.StrongestLevel.get -> Indelvi.Observation
 Indelvi.Observations.BehaviorFrequency.ToString(string? format, System.IFormatProvider? formatProvider) -> string!
 Indelvi.Observations.BehaviorFrequency.ToStringInvariant() -> string!
 Indelvi.Observations.BehaviorFrequency.ToStringInvariant(string? format) -> string!
+Indelvi.Observations.BehaviorFrequency.TryFormat(System.Span<byte> utf8Destination, out int bytesWritten) -> bool
 Indelvi.Observations.BehaviorFrequency.TryFormat(System.Span<byte> utf8Destination, out int bytesWritten, System.ReadOnlySpan<char> format, System.IFormatProvider? provider) -> bool
 Indelvi.Observations.BehaviorFrequency.TryFormat(System.Span<char> destination, out int charsWritten) -> bool
 Indelvi.Observations.BehaviorFrequency.TryFormat(System.Span<char> destination, out int charsWritten, System.ReadOnlySpan<char> format, System.IFormatProvider? provider) -> bool
@@ -64,6 +66,7 @@ Indelvi.Observations.Binary.ToBoolean() -> bool
 Indelvi.Observations.Binary.ToString(string? format, System.IFormatProvider? formatProvider) -> string!
 Indelvi.Observations.Binary.ToStringInvariant() -> string!
 Indelvi.Observations.Binary.ToStringInvariant(string? format) -> string!
+Indelvi.Observations.Binary.TryFormat(System.Span<byte> utf8Destination, out int bytesWritten) -> bool
 Indelvi.Observations.Binary.TryFormat(System.Span<byte> utf8Destination, out int bytesWritten, System.ReadOnlySpan<char> format, System.IFormatProvider? provider) -> bool
 Indelvi.Observations.Binary.TryFormat(System.Span<char> destination, out int charsWritten) -> bool
 Indelvi.Observations.Binary.TryFormat(System.Span<char> destination, out int charsWritten, System.ReadOnlySpan<char> format, System.IFormatProvider? provider) -> bool
@@ -77,10 +80,12 @@ Indelvi.Observations.Completeness.Completeness() -> void
 Indelvi.Observations.Completeness.Equals(Indelvi.Observations.Completeness other) -> bool
 Indelvi.Observations.Completeness.GetCategory() -> byte
 Indelvi.Observations.Completeness.GetRepeatableHashCode() -> ulong
+Indelvi.Observations.Completeness.IsInitialized.get -> bool
 Indelvi.Observations.Completeness.StrongestLevel.get -> Indelvi.Observations.MeasurementLevel
 Indelvi.Observations.Completeness.ToString(string? format, System.IFormatProvider? formatProvider) -> string!
 Indelvi.Observations.Completeness.ToStringInvariant() -> string!
 Indelvi.Observations.Completeness.ToStringInvariant(string? format) -> string!
+Indelvi.Observations.Completeness.TryFormat(System.Span<byte> utf8Destination, out int bytesWritten) -> bool
 Indelvi.Observations.Completeness.TryFormat(System.Span<byte> utf8Destination, out int bytesWritten, System.ReadOnlySpan<char> format, System.IFormatProvider? provider) -> bool
 Indelvi.Observations.Completeness.TryFormat(System.Span<char> destination, out int charsWritten) -> bool
 Indelvi.Observations.Completeness.TryFormat(System.Span<char> destination, out int charsWritten, System.ReadOnlySpan<char> format, System.IFormatProvider? provider) -> bool
@@ -101,6 +106,7 @@ Indelvi.Observations.Count.StrongestLevel.get -> Indelvi.Observations.Measuremen
 Indelvi.Observations.Count.ToString(string? format, System.IFormatProvider? formatProvider) -> string!
 Indelvi.Observations.Count.ToStringInvariant() -> string!
 Indelvi.Observations.Count.ToStringInvariant(string? format) -> string!
+Indelvi.Observations.Count.TryFormat(System.Span<byte> utf8Destination, out int bytesWritten) -> bool
 Indelvi.Observations.Count.TryFormat(System.Span<byte> utf8Destination, out int bytesWritten, System.ReadOnlySpan<char> format, System.IFormatProvider? provider) -> bool
 Indelvi.Observations.Count.TryFormat(System.Span<char> destination, out int charsWritten) -> bool
 Indelvi.Observations.Count.TryFormat(System.Span<char> destination, out int charsWritten, System.ReadOnlySpan<char> format, System.IFormatProvider? provider) -> bool
@@ -169,6 +175,7 @@ Indelvi.Observations.LegacyMeasurementLevelJsonConverter.LegacyMeasurementLevelJ
 Indelvi.Observations.MeasureId
 Indelvi.Observations.MeasureId.Equals(Indelvi.Observations.MeasureId other) -> bool
 Indelvi.Observations.MeasureId.GetRepeatableHashCode() -> ulong
+Indelvi.Observations.MeasureId.IsInitialized.get -> bool
 Indelvi.Observations.MeasureId.MeasureId() -> void
 Indelvi.Observations.MeasureId.MeasureId(ulong value) -> void
 Indelvi.Observations.MeasureId.ToInt64() -> long
@@ -176,6 +183,7 @@ Indelvi.Observations.MeasureId.ToString(string? format, System.IFormatProvider? 
 Indelvi.Observations.MeasureId.ToStringInvariant() -> string!
 Indelvi.Observations.MeasureId.ToStringInvariant(string? format) -> string!
 Indelvi.Observations.MeasureId.ToUInt64() -> ulong
+Indelvi.Observations.MeasureId.TryFormat(System.Span<byte> utf8Destination, out int bytesWritten) -> bool
 Indelvi.Observations.MeasureId.TryFormat(System.Span<byte> utf8Destination, out int bytesWritten, System.ReadOnlySpan<char> format, System.IFormatProvider? provider) -> bool
 Indelvi.Observations.MeasureId.TryFormat(System.Span<char> destination, out int charsWritten) -> bool
 Indelvi.Observations.MeasureId.TryFormat(System.Span<char> destination, out int charsWritten, System.ReadOnlySpan<char> format, System.IFormatProvider? provider) -> bool
@@ -187,6 +195,7 @@ Indelvi.Observations.MeasurementLevel.CompareTo(Indelvi.Observations.Measurement
 Indelvi.Observations.MeasurementLevel.Equals(Indelvi.Observations.MeasurementLevel other) -> bool
 Indelvi.Observations.MeasurementLevel.GetRepeatableHashCode() -> ulong
 Indelvi.Observations.MeasurementLevel.HasFixedUnit.get -> bool
+Indelvi.Observations.MeasurementLevel.IsInitialized.get -> bool
 Indelvi.Observations.MeasurementLevel.IsNoStrongerThan(Indelvi.Observations.MeasurementLevel strongest) -> bool
 Indelvi.Observations.MeasurementLevel.IsValidFor(Indelvi.Observations.MeasurementValueType valueType) -> bool
 Indelvi.Observations.MeasurementLevel.IsValidFor(Indelvi.Observations.MeasureType measureType) -> bool
@@ -198,6 +207,7 @@ Indelvi.Observations.MeasurementLevel.SupportsRatios.get -> bool
 Indelvi.Observations.MeasurementLevel.ToString(string? format, System.IFormatProvider? formatProvider) -> string!
 Indelvi.Observations.MeasurementLevel.ToStringInvariant() -> string!
 Indelvi.Observations.MeasurementLevel.ToStringInvariant(string? format) -> string!
+Indelvi.Observations.MeasurementLevel.TryFormat(System.Span<byte> utf8Destination, out int bytesWritten) -> bool
 Indelvi.Observations.MeasurementLevel.TryFormat(System.Span<byte> utf8Destination, out int bytesWritten, System.ReadOnlySpan<char> format, System.IFormatProvider? provider) -> bool
 Indelvi.Observations.MeasurementLevel.TryFormat(System.Span<char> destination, out int charsWritten) -> bool
 Indelvi.Observations.MeasurementLevel.TryFormat(System.Span<char> destination, out int charsWritten, System.ReadOnlySpan<char> format, System.IFormatProvider? provider) -> bool
@@ -242,12 +252,15 @@ Indelvi.Observations.MeasureTypeExtensions
 Indelvi.Observations.ObservationId
 Indelvi.Observations.ObservationId.Equals(Indelvi.Observations.ObservationId other) -> bool
 Indelvi.Observations.ObservationId.GetRepeatableHashCode() -> ulong
+Indelvi.Observations.ObservationId.IsInitialized.get -> bool
 Indelvi.Observations.ObservationId.ObservationId() -> void
 Indelvi.Observations.ObservationId.ObservationId(ulong value) -> void
 Indelvi.Observations.ObservationId.ToInt64() -> long
 Indelvi.Observations.ObservationId.ToString(string? format, System.IFormatProvider? formatProvider) -> string!
 Indelvi.Observations.ObservationId.ToStringInvariant() -> string!
 Indelvi.Observations.ObservationId.ToStringInvariant(string? format) -> string!
+Indelvi.Observations.ObservationId.ToUInt64() -> ulong
+Indelvi.Observations.ObservationId.TryFormat(System.Span<byte> utf8Destination, out int bytesWritten) -> bool
 Indelvi.Observations.ObservationId.TryFormat(System.Span<byte> utf8Destination, out int bytesWritten, System.ReadOnlySpan<char> format, System.IFormatProvider? provider) -> bool
 Indelvi.Observations.ObservationId.TryFormat(System.Span<char> destination, out int charsWritten) -> bool
 Indelvi.Observations.ObservationId.TryFormat(System.Span<char> destination, out int charsWritten, System.ReadOnlySpan<char> format, System.IFormatProvider? provider) -> bool
@@ -269,6 +282,7 @@ Indelvi.Observations.Percent.ToSignedRatio() -> Indelvi.Observations.SignedRatio
 Indelvi.Observations.Percent.ToString(string? format, System.IFormatProvider? formatProvider) -> string!
 Indelvi.Observations.Percent.ToStringInvariant() -> string!
 Indelvi.Observations.Percent.ToStringInvariant(string? format) -> string!
+Indelvi.Observations.Percent.TryFormat(System.Span<byte> utf8Destination, out int bytesWritten) -> bool
 Indelvi.Observations.Percent.TryFormat(System.Span<byte> utf8Destination, out int bytesWritten, System.ReadOnlySpan<char> format, System.IFormatProvider? provider) -> bool
 Indelvi.Observations.Percent.TryFormat(System.Span<char> destination, out int charsWritten) -> bool
 Indelvi.Observations.Percent.TryFormat(System.Span<char> destination, out int charsWritten, System.ReadOnlySpan<char> format, System.IFormatProvider? provider) -> bool
@@ -278,6 +292,7 @@ Indelvi.Observations.Percent.TryFormatInvariant(System.Span<char> destination, o
 Indelvi.Observations.PredecessorId
 Indelvi.Observations.PredecessorId.Equals(Indelvi.Observations.PredecessorId other) -> bool
 Indelvi.Observations.PredecessorId.GetRepeatableHashCode() -> ulong
+Indelvi.Observations.PredecessorId.IsInitialized.get -> bool
 Indelvi.Observations.PredecessorId.PredecessorId() -> void
 Indelvi.Observations.PredecessorId.PredecessorId(ulong value) -> void
 Indelvi.Observations.PredecessorId.ToInt64() -> long
@@ -285,6 +300,7 @@ Indelvi.Observations.PredecessorId.ToString(string? format, System.IFormatProvid
 Indelvi.Observations.PredecessorId.ToStringInvariant() -> string!
 Indelvi.Observations.PredecessorId.ToStringInvariant(string? format) -> string!
 Indelvi.Observations.PredecessorId.ToUInt64() -> ulong
+Indelvi.Observations.PredecessorId.TryFormat(System.Span<byte> utf8Destination, out int bytesWritten) -> bool
 Indelvi.Observations.PredecessorId.TryFormat(System.Span<byte> utf8Destination, out int bytesWritten, System.ReadOnlySpan<char> format, System.IFormatProvider? provider) -> bool
 Indelvi.Observations.PredecessorId.TryFormat(System.Span<char> destination, out int charsWritten) -> bool
 Indelvi.Observations.PredecessorId.TryFormat(System.Span<char> destination, out int charsWritten, System.ReadOnlySpan<char> format, System.IFormatProvider? provider) -> bool
@@ -302,6 +318,7 @@ Indelvi.Observations.Proportion.StrongestLevel.get -> Indelvi.Observations.Measu
 Indelvi.Observations.Proportion.ToString(string? format, System.IFormatProvider? formatProvider) -> string!
 Indelvi.Observations.Proportion.ToStringInvariant() -> string!
 Indelvi.Observations.Proportion.ToStringInvariant(string? format) -> string!
+Indelvi.Observations.Proportion.TryFormat(System.Span<byte> utf8Destination, out int bytesWritten) -> bool
 Indelvi.Observations.Proportion.TryFormat(System.Span<byte> utf8Destination, out int bytesWritten, System.ReadOnlySpan<char> format, System.IFormatProvider? provider) -> bool
 Indelvi.Observations.Proportion.TryFormat(System.Span<char> destination, out int charsWritten) -> bool
 Indelvi.Observations.Proportion.TryFormat(System.Span<char> destination, out int charsWritten, System.ReadOnlySpan<char> format, System.IFormatProvider? provider) -> bool
@@ -321,6 +338,7 @@ Indelvi.Observations.SignedRatio.ToPercent() -> Indelvi.Observations.Percent
 Indelvi.Observations.SignedRatio.ToString(string? format, System.IFormatProvider? formatProvider) -> string!
 Indelvi.Observations.SignedRatio.ToStringInvariant() -> string!
 Indelvi.Observations.SignedRatio.ToStringInvariant(string? format) -> string!
+Indelvi.Observations.SignedRatio.TryFormat(System.Span<byte> utf8Destination, out int bytesWritten) -> bool
 Indelvi.Observations.SignedRatio.TryFormat(System.Span<byte> utf8Destination, out int bytesWritten, System.ReadOnlySpan<char> format, System.IFormatProvider? provider) -> bool
 Indelvi.Observations.SignedRatio.TryFormat(System.Span<char> destination, out int charsWritten) -> bool
 Indelvi.Observations.SignedRatio.TryFormat(System.Span<char> destination, out int charsWritten, System.ReadOnlySpan<char> format, System.IFormatProvider? provider) -> bool
@@ -333,11 +351,13 @@ Indelvi.Observations.SpeechClarity.CompareTo(Indelvi.Observations.SpeechClarity 
 Indelvi.Observations.SpeechClarity.Equals(Indelvi.Observations.SpeechClarity other) -> bool
 Indelvi.Observations.SpeechClarity.GetCategory() -> byte
 Indelvi.Observations.SpeechClarity.GetRepeatableHashCode() -> ulong
+Indelvi.Observations.SpeechClarity.IsInitialized.get -> bool
 Indelvi.Observations.SpeechClarity.SpeechClarity() -> void
 Indelvi.Observations.SpeechClarity.StrongestLevel.get -> Indelvi.Observations.MeasurementLevel
 Indelvi.Observations.SpeechClarity.ToString(string? format, System.IFormatProvider? formatProvider) -> string!
 Indelvi.Observations.SpeechClarity.ToStringInvariant() -> string!
 Indelvi.Observations.SpeechClarity.ToStringInvariant(string? format) -> string!
+Indelvi.Observations.SpeechClarity.TryFormat(System.Span<byte> utf8Destination, out int bytesWritten) -> bool
 Indelvi.Observations.SpeechClarity.TryFormat(System.Span<byte> utf8Destination, out int bytesWritten, System.ReadOnlySpan<char> format, System.IFormatProvider? provider) -> bool
 Indelvi.Observations.SpeechClarity.TryFormat(System.Span<char> destination, out int charsWritten) -> bool
 Indelvi.Observations.SpeechClarity.TryFormat(System.Span<char> destination, out int charsWritten, System.ReadOnlySpan<char> format, System.IFormatProvider? provider) -> bool
@@ -355,11 +375,13 @@ Indelvi.Observations.YesNo
 Indelvi.Observations.YesNo.Equals(Indelvi.Observations.YesNo other) -> bool
 Indelvi.Observations.YesNo.GetBinary() -> bool
 Indelvi.Observations.YesNo.GetRepeatableHashCode() -> ulong
+Indelvi.Observations.YesNo.IsInitialized.get -> bool
 Indelvi.Observations.YesNo.StrongestLevel.get -> Indelvi.Observations.MeasurementLevel
 Indelvi.Observations.YesNo.ToBoolean() -> bool
 Indelvi.Observations.YesNo.ToString(string? format, System.IFormatProvider? formatProvider) -> string!
 Indelvi.Observations.YesNo.ToStringInvariant() -> string!
 Indelvi.Observations.YesNo.ToStringInvariant(string? format) -> string!
+Indelvi.Observations.YesNo.TryFormat(System.Span<byte> utf8Destination, out int bytesWritten) -> bool
 Indelvi.Observations.YesNo.TryFormat(System.Span<byte> utf8Destination, out int bytesWritten, System.ReadOnlySpan<char> format, System.IFormatProvider? provider) -> bool
 Indelvi.Observations.YesNo.TryFormat(System.Span<char> destination, out int charsWritten) -> bool
 Indelvi.Observations.YesNo.TryFormat(System.Span<char> destination, out int charsWritten, System.ReadOnlySpan<char> format, System.IFormatProvider? provider) -> bool
@@ -371,9 +393,11 @@ Indelvi.Observations.YesNo.YesNo() -> void
 Indelvi.Observations.YesNoExtensions
 Indelvi.Observations.YesNoUnsure
 Indelvi.Observations.YesNoUnsure.Equals(Indelvi.Observations.YesNoUnsure other) -> bool
+Indelvi.Observations.YesNoUnsure.IsInitialized.get -> bool
 Indelvi.Observations.YesNoUnsure.ToString(string? format, System.IFormatProvider? formatProvider) -> string!
 Indelvi.Observations.YesNoUnsure.ToStringInvariant() -> string!
 Indelvi.Observations.YesNoUnsure.ToStringInvariant(string? format) -> string!
+Indelvi.Observations.YesNoUnsure.TryFormat(System.Span<byte> utf8Destination, out int bytesWritten) -> bool
 Indelvi.Observations.YesNoUnsure.TryFormat(System.Span<byte> utf8Destination, out int bytesWritten, System.ReadOnlySpan<char> format, System.IFormatProvider? provider) -> bool
 Indelvi.Observations.YesNoUnsure.TryFormat(System.Span<char> destination, out int charsWritten) -> bool
 Indelvi.Observations.YesNoUnsure.TryFormat(System.Span<char> destination, out int charsWritten, System.ReadOnlySpan<char> format, System.IFormatProvider? provider) -> bool
@@ -436,9 +460,9 @@ override Indelvi.Observations.YesNo.ToString() -> string!
 override Indelvi.Observations.YesNoUnsure.Equals(object? obj) -> bool
 override Indelvi.Observations.YesNoUnsure.GetHashCode() -> int
 override Indelvi.Observations.YesNoUnsure.ToString() -> string!
+static Indelvi.Observations.Amount.explicit operator decimal(Indelvi.Observations.Amount value) -> decimal
 static Indelvi.Observations.Amount.explicit operator Indelvi.Observations.Amount(decimal value) -> Indelvi.Observations.Amount
 static Indelvi.Observations.Amount.FromValue(decimal value) -> Indelvi.Observations.Amount
-static Indelvi.Observations.Amount.implicit operator decimal(Indelvi.Observations.Amount value) -> decimal
 static Indelvi.Observations.Amount.IsValidValue(decimal value) -> bool
 static Indelvi.Observations.Amount.MaxSerializedByteLength.get -> int
 static Indelvi.Observations.Amount.MaxSerializedCharLength.get -> int
@@ -459,13 +483,16 @@ static Indelvi.Observations.Amount.operator >(Indelvi.Observations.Amount left, 
 static Indelvi.Observations.Amount.operator >=(Indelvi.Observations.Amount left, Indelvi.Observations.Amount right) -> bool
 static Indelvi.Observations.Amount.Parse(string! s) -> Indelvi.Observations.Amount
 static Indelvi.Observations.Amount.Parse(string! s, System.IFormatProvider? provider) -> Indelvi.Observations.Amount
+static Indelvi.Observations.Amount.Parse(System.ReadOnlySpan<byte> utf8Source) -> Indelvi.Observations.Amount
 static Indelvi.Observations.Amount.Parse(System.ReadOnlySpan<byte> utf8Source, System.IFormatProvider? provider) -> Indelvi.Observations.Amount
+static Indelvi.Observations.Amount.Parse(System.ReadOnlySpan<char> s) -> Indelvi.Observations.Amount
 static Indelvi.Observations.Amount.Parse(System.ReadOnlySpan<char> s, System.IFormatProvider? provider) -> Indelvi.Observations.Amount
 static Indelvi.Observations.Amount.ParseInvariant(string! s) -> Indelvi.Observations.Amount
 static Indelvi.Observations.Amount.ParseInvariant(System.ReadOnlySpan<char> s) -> Indelvi.Observations.Amount
 static Indelvi.Observations.Amount.TryFromValue(decimal value, out Indelvi.Observations.Amount result) -> bool
 static Indelvi.Observations.Amount.TryParse(string? s, out Indelvi.Observations.Amount result) -> bool
 static Indelvi.Observations.Amount.TryParse(string? s, System.IFormatProvider? provider, out Indelvi.Observations.Amount result) -> bool
+static Indelvi.Observations.Amount.TryParse(System.ReadOnlySpan<byte> utf8Source, out Indelvi.Observations.Amount result) -> bool
 static Indelvi.Observations.Amount.TryParse(System.ReadOnlySpan<byte> utf8Source, System.IFormatProvider? provider, out Indelvi.Observations.Amount result) -> bool
 static Indelvi.Observations.Amount.TryParse(System.ReadOnlySpan<char> s, out Indelvi.Observations.Amount result) -> bool
 static Indelvi.Observations.Amount.TryParse(System.ReadOnlySpan<char> s, System.IFormatProvider? provider, out Indelvi.Observations.Amount result) -> bool
@@ -475,9 +502,9 @@ static Indelvi.Observations.Amount.Zero.get -> Indelvi.Observations.Amount
 static Indelvi.Observations.BehaviorFrequency.Achieved.get -> Indelvi.Observations.BehaviorFrequency
 static Indelvi.Observations.BehaviorFrequency.Developing.get -> Indelvi.Observations.BehaviorFrequency
 static Indelvi.Observations.BehaviorFrequency.Emerging.get -> Indelvi.Observations.BehaviorFrequency
+static Indelvi.Observations.BehaviorFrequency.explicit operator byte(Indelvi.Observations.BehaviorFrequency value) -> byte
 static Indelvi.Observations.BehaviorFrequency.explicit operator Indelvi.Observations.BehaviorFrequency(byte value) -> Indelvi.Observations.BehaviorFrequency
 static Indelvi.Observations.BehaviorFrequency.FromValue(byte value) -> Indelvi.Observations.BehaviorFrequency
-static Indelvi.Observations.BehaviorFrequency.implicit operator byte(Indelvi.Observations.BehaviorFrequency value) -> byte
 static Indelvi.Observations.BehaviorFrequency.IsValidValue(byte value) -> bool
 static Indelvi.Observations.BehaviorFrequency.MaxSerializedByteLength.get -> int
 static Indelvi.Observations.BehaviorFrequency.MaxSerializedCharLength.get -> int
@@ -490,23 +517,26 @@ static Indelvi.Observations.BehaviorFrequency.operator >(Indelvi.Observations.Be
 static Indelvi.Observations.BehaviorFrequency.operator >=(Indelvi.Observations.BehaviorFrequency left, Indelvi.Observations.BehaviorFrequency right) -> bool
 static Indelvi.Observations.BehaviorFrequency.Parse(string! s) -> Indelvi.Observations.BehaviorFrequency
 static Indelvi.Observations.BehaviorFrequency.Parse(string! s, System.IFormatProvider? provider) -> Indelvi.Observations.BehaviorFrequency
+static Indelvi.Observations.BehaviorFrequency.Parse(System.ReadOnlySpan<byte> utf8Source) -> Indelvi.Observations.BehaviorFrequency
 static Indelvi.Observations.BehaviorFrequency.Parse(System.ReadOnlySpan<byte> utf8Source, System.IFormatProvider? provider) -> Indelvi.Observations.BehaviorFrequency
+static Indelvi.Observations.BehaviorFrequency.Parse(System.ReadOnlySpan<char> s) -> Indelvi.Observations.BehaviorFrequency
 static Indelvi.Observations.BehaviorFrequency.Parse(System.ReadOnlySpan<char> s, System.IFormatProvider? provider) -> Indelvi.Observations.BehaviorFrequency
 static Indelvi.Observations.BehaviorFrequency.ParseInvariant(string! s) -> Indelvi.Observations.BehaviorFrequency
 static Indelvi.Observations.BehaviorFrequency.ParseInvariant(System.ReadOnlySpan<char> s) -> Indelvi.Observations.BehaviorFrequency
 static Indelvi.Observations.BehaviorFrequency.TryFromValue(byte value, out Indelvi.Observations.BehaviorFrequency result) -> bool
 static Indelvi.Observations.BehaviorFrequency.TryParse(string? s, out Indelvi.Observations.BehaviorFrequency result) -> bool
 static Indelvi.Observations.BehaviorFrequency.TryParse(string? s, System.IFormatProvider? provider, out Indelvi.Observations.BehaviorFrequency result) -> bool
+static Indelvi.Observations.BehaviorFrequency.TryParse(System.ReadOnlySpan<byte> utf8Source, out Indelvi.Observations.BehaviorFrequency result) -> bool
 static Indelvi.Observations.BehaviorFrequency.TryParse(System.ReadOnlySpan<byte> utf8Source, System.IFormatProvider? provider, out Indelvi.Observations.BehaviorFrequency result) -> bool
 static Indelvi.Observations.BehaviorFrequency.TryParse(System.ReadOnlySpan<char> s, out Indelvi.Observations.BehaviorFrequency result) -> bool
 static Indelvi.Observations.BehaviorFrequency.TryParse(System.ReadOnlySpan<char> s, System.IFormatProvider? provider, out Indelvi.Observations.BehaviorFrequency result) -> bool
 static Indelvi.Observations.BehaviorFrequency.TryParseInvariant(string? s, out Indelvi.Observations.BehaviorFrequency result) -> bool
 static Indelvi.Observations.BehaviorFrequency.TryParseInvariant(System.ReadOnlySpan<char> s, out Indelvi.Observations.BehaviorFrequency result) -> bool
+static Indelvi.Observations.Binary.explicit operator bool(Indelvi.Observations.Binary value) -> bool
+static Indelvi.Observations.Binary.explicit operator byte(Indelvi.Observations.Binary value) -> byte
 static Indelvi.Observations.Binary.explicit operator Indelvi.Observations.Binary(byte value) -> Indelvi.Observations.Binary
 static Indelvi.Observations.Binary.FromBoolean(bool value) -> Indelvi.Observations.Binary
 static Indelvi.Observations.Binary.FromValue(byte value) -> Indelvi.Observations.Binary
-static Indelvi.Observations.Binary.implicit operator bool(Indelvi.Observations.Binary value) -> bool
-static Indelvi.Observations.Binary.implicit operator byte(Indelvi.Observations.Binary value) -> byte
 static Indelvi.Observations.Binary.implicit operator Indelvi.Observations.Binary(bool value) -> Indelvi.Observations.Binary
 static Indelvi.Observations.Binary.IsValidValue(byte value) -> bool
 static Indelvi.Observations.Binary.MaxSerializedByteLength.get -> int
@@ -515,13 +545,16 @@ static Indelvi.Observations.Binary.operator !=(Indelvi.Observations.Binary left,
 static Indelvi.Observations.Binary.operator ==(Indelvi.Observations.Binary left, Indelvi.Observations.Binary right) -> bool
 static Indelvi.Observations.Binary.Parse(string! s) -> Indelvi.Observations.Binary
 static Indelvi.Observations.Binary.Parse(string! s, System.IFormatProvider? provider) -> Indelvi.Observations.Binary
+static Indelvi.Observations.Binary.Parse(System.ReadOnlySpan<byte> utf8Source) -> Indelvi.Observations.Binary
 static Indelvi.Observations.Binary.Parse(System.ReadOnlySpan<byte> utf8Source, System.IFormatProvider? provider) -> Indelvi.Observations.Binary
+static Indelvi.Observations.Binary.Parse(System.ReadOnlySpan<char> s) -> Indelvi.Observations.Binary
 static Indelvi.Observations.Binary.Parse(System.ReadOnlySpan<char> s, System.IFormatProvider? provider) -> Indelvi.Observations.Binary
 static Indelvi.Observations.Binary.ParseInvariant(string! s) -> Indelvi.Observations.Binary
 static Indelvi.Observations.Binary.ParseInvariant(System.ReadOnlySpan<char> s) -> Indelvi.Observations.Binary
 static Indelvi.Observations.Binary.TryFromValue(byte value, out Indelvi.Observations.Binary result) -> bool
 static Indelvi.Observations.Binary.TryParse(string? s, out Indelvi.Observations.Binary result) -> bool
 static Indelvi.Observations.Binary.TryParse(string? s, System.IFormatProvider? provider, out Indelvi.Observations.Binary result) -> bool
+static Indelvi.Observations.Binary.TryParse(System.ReadOnlySpan<byte> utf8Source, out Indelvi.Observations.Binary result) -> bool
 static Indelvi.Observations.Binary.TryParse(System.ReadOnlySpan<byte> utf8Source, System.IFormatProvider? provider, out Indelvi.Observations.Binary result) -> bool
 static Indelvi.Observations.Binary.TryParse(System.ReadOnlySpan<char> s, out Indelvi.Observations.Binary result) -> bool
 static Indelvi.Observations.Binary.TryParse(System.ReadOnlySpan<char> s, System.IFormatProvider? provider, out Indelvi.Observations.Binary result) -> bool
@@ -529,9 +562,9 @@ static Indelvi.Observations.Binary.TryParseInvariant(string? s, out Indelvi.Obse
 static Indelvi.Observations.Binary.TryParseInvariant(System.ReadOnlySpan<char> s, out Indelvi.Observations.Binary result) -> bool
 static Indelvi.Observations.Completeness.Complete.get -> Indelvi.Observations.Completeness
 static Indelvi.Observations.Completeness.Developing.get -> Indelvi.Observations.Completeness
+static Indelvi.Observations.Completeness.explicit operator byte(Indelvi.Observations.Completeness value) -> byte
 static Indelvi.Observations.Completeness.explicit operator Indelvi.Observations.Completeness(byte value) -> Indelvi.Observations.Completeness
 static Indelvi.Observations.Completeness.FromValue(byte value) -> Indelvi.Observations.Completeness
-static Indelvi.Observations.Completeness.implicit operator byte(Indelvi.Observations.Completeness value) -> byte
 static Indelvi.Observations.Completeness.IsValidValue(byte value) -> bool
 static Indelvi.Observations.Completeness.MaxSerializedByteLength.get -> int
 static Indelvi.Observations.Completeness.MaxSerializedCharLength.get -> int
@@ -543,7 +576,9 @@ static Indelvi.Observations.Completeness.operator >(Indelvi.Observations.Complet
 static Indelvi.Observations.Completeness.operator >=(Indelvi.Observations.Completeness left, Indelvi.Observations.Completeness right) -> bool
 static Indelvi.Observations.Completeness.Parse(string! s) -> Indelvi.Observations.Completeness
 static Indelvi.Observations.Completeness.Parse(string! s, System.IFormatProvider? provider) -> Indelvi.Observations.Completeness
+static Indelvi.Observations.Completeness.Parse(System.ReadOnlySpan<byte> utf8Source) -> Indelvi.Observations.Completeness
 static Indelvi.Observations.Completeness.Parse(System.ReadOnlySpan<byte> utf8Source, System.IFormatProvider? provider) -> Indelvi.Observations.Completeness
+static Indelvi.Observations.Completeness.Parse(System.ReadOnlySpan<char> s) -> Indelvi.Observations.Completeness
 static Indelvi.Observations.Completeness.Parse(System.ReadOnlySpan<char> s, System.IFormatProvider? provider) -> Indelvi.Observations.Completeness
 static Indelvi.Observations.Completeness.ParseInvariant(string! s) -> Indelvi.Observations.Completeness
 static Indelvi.Observations.Completeness.ParseInvariant(System.ReadOnlySpan<char> s) -> Indelvi.Observations.Completeness
@@ -551,6 +586,7 @@ static Indelvi.Observations.Completeness.Partial.get -> Indelvi.Observations.Com
 static Indelvi.Observations.Completeness.TryFromValue(byte value, out Indelvi.Observations.Completeness result) -> bool
 static Indelvi.Observations.Completeness.TryParse(string? s, out Indelvi.Observations.Completeness result) -> bool
 static Indelvi.Observations.Completeness.TryParse(string? s, System.IFormatProvider? provider, out Indelvi.Observations.Completeness result) -> bool
+static Indelvi.Observations.Completeness.TryParse(System.ReadOnlySpan<byte> utf8Source, out Indelvi.Observations.Completeness result) -> bool
 static Indelvi.Observations.Completeness.TryParse(System.ReadOnlySpan<byte> utf8Source, System.IFormatProvider? provider, out Indelvi.Observations.Completeness result) -> bool
 static Indelvi.Observations.Completeness.TryParse(System.ReadOnlySpan<char> s, out Indelvi.Observations.Completeness result) -> bool
 static Indelvi.Observations.Completeness.TryParse(System.ReadOnlySpan<char> s, System.IFormatProvider? provider, out Indelvi.Observations.Completeness result) -> bool
@@ -560,13 +596,13 @@ static Indelvi.Observations.Count.explicit operator Indelvi.Observations.Count(i
 static Indelvi.Observations.Count.explicit operator Indelvi.Observations.Count(long value) -> Indelvi.Observations.Count
 static Indelvi.Observations.Count.explicit operator Indelvi.Observations.Count(ulong value) -> Indelvi.Observations.Count
 static Indelvi.Observations.Count.explicit operator int(Indelvi.Observations.Count value) -> int
+static Indelvi.Observations.Count.explicit operator long(Indelvi.Observations.Count value) -> long
+static Indelvi.Observations.Count.explicit operator ulong(Indelvi.Observations.Count value) -> ulong
 static Indelvi.Observations.Count.FromValue(int value) -> Indelvi.Observations.Count
 static Indelvi.Observations.Count.FromValue(long value) -> Indelvi.Observations.Count
 static Indelvi.Observations.Count.FromValue(uint value) -> Indelvi.Observations.Count
 static Indelvi.Observations.Count.FromValue(ulong value) -> Indelvi.Observations.Count
 static Indelvi.Observations.Count.implicit operator Indelvi.Observations.Count(uint value) -> Indelvi.Observations.Count
-static Indelvi.Observations.Count.implicit operator long(Indelvi.Observations.Count value) -> long
-static Indelvi.Observations.Count.implicit operator ulong(Indelvi.Observations.Count value) -> ulong
 static Indelvi.Observations.Count.IsValidValue(long value) -> bool
 static Indelvi.Observations.Count.IsValidValue(ulong value) -> bool
 static Indelvi.Observations.Count.MaxSerializedByteLength.get -> int
@@ -589,7 +625,9 @@ static Indelvi.Observations.Count.operator >(Indelvi.Observations.Count left, In
 static Indelvi.Observations.Count.operator >=(Indelvi.Observations.Count left, Indelvi.Observations.Count right) -> bool
 static Indelvi.Observations.Count.Parse(string! s) -> Indelvi.Observations.Count
 static Indelvi.Observations.Count.Parse(string! s, System.IFormatProvider? provider) -> Indelvi.Observations.Count
+static Indelvi.Observations.Count.Parse(System.ReadOnlySpan<byte> utf8Source) -> Indelvi.Observations.Count
 static Indelvi.Observations.Count.Parse(System.ReadOnlySpan<byte> utf8Source, System.IFormatProvider? provider) -> Indelvi.Observations.Count
+static Indelvi.Observations.Count.Parse(System.ReadOnlySpan<char> s) -> Indelvi.Observations.Count
 static Indelvi.Observations.Count.Parse(System.ReadOnlySpan<char> s, System.IFormatProvider? provider) -> Indelvi.Observations.Count
 static Indelvi.Observations.Count.ParseInvariant(string! s) -> Indelvi.Observations.Count
 static Indelvi.Observations.Count.ParseInvariant(System.ReadOnlySpan<char> s) -> Indelvi.Observations.Count
@@ -598,6 +636,7 @@ static Indelvi.Observations.Count.TryFromValue(long value, out Indelvi.Observati
 static Indelvi.Observations.Count.TryFromValue(ulong value, out Indelvi.Observations.Count result) -> bool
 static Indelvi.Observations.Count.TryParse(string? s, out Indelvi.Observations.Count result) -> bool
 static Indelvi.Observations.Count.TryParse(string? s, System.IFormatProvider? provider, out Indelvi.Observations.Count result) -> bool
+static Indelvi.Observations.Count.TryParse(System.ReadOnlySpan<byte> utf8Source, out Indelvi.Observations.Count result) -> bool
 static Indelvi.Observations.Count.TryParse(System.ReadOnlySpan<byte> utf8Source, System.IFormatProvider? provider, out Indelvi.Observations.Count result) -> bool
 static Indelvi.Observations.Count.TryParse(System.ReadOnlySpan<char> s, out Indelvi.Observations.Count result) -> bool
 static Indelvi.Observations.Count.TryParse(System.ReadOnlySpan<char> s, System.IFormatProvider? provider, out Indelvi.Observations.Count result) -> bool
@@ -611,6 +650,7 @@ static Indelvi.Observations.MeasureId.explicit operator Indelvi.Observations.Mea
 static Indelvi.Observations.MeasureId.explicit operator long(Indelvi.Observations.MeasureId value) -> long
 static Indelvi.Observations.MeasureId.explicit operator ulong(Indelvi.Observations.MeasureId value) -> ulong
 static Indelvi.Observations.MeasureId.FromInt64(long value) -> Indelvi.Observations.MeasureId
+static Indelvi.Observations.MeasureId.FromUInt64(ulong value) -> Indelvi.Observations.MeasureId
 static Indelvi.Observations.MeasureId.FromUri(System.ReadOnlySpan<char> urn) -> Indelvi.Observations.MeasureId
 static Indelvi.Observations.MeasureId.FromUri(System.Uri! urn) -> Indelvi.Observations.MeasureId
 static Indelvi.Observations.MeasureId.FromValue(ulong value) -> Indelvi.Observations.MeasureId
@@ -623,23 +663,27 @@ static Indelvi.Observations.MeasureId.operator !=(Indelvi.Observations.MeasureId
 static Indelvi.Observations.MeasureId.operator ==(Indelvi.Observations.MeasureId left, Indelvi.Observations.MeasureId right) -> bool
 static Indelvi.Observations.MeasureId.Parse(string! s) -> Indelvi.Observations.MeasureId
 static Indelvi.Observations.MeasureId.Parse(string! s, System.IFormatProvider? provider) -> Indelvi.Observations.MeasureId
+static Indelvi.Observations.MeasureId.Parse(System.ReadOnlySpan<byte> utf8Source) -> Indelvi.Observations.MeasureId
 static Indelvi.Observations.MeasureId.Parse(System.ReadOnlySpan<byte> utf8Source, System.IFormatProvider? provider) -> Indelvi.Observations.MeasureId
+static Indelvi.Observations.MeasureId.Parse(System.ReadOnlySpan<char> s) -> Indelvi.Observations.MeasureId
 static Indelvi.Observations.MeasureId.Parse(System.ReadOnlySpan<char> s, System.IFormatProvider? provider) -> Indelvi.Observations.MeasureId
 static Indelvi.Observations.MeasureId.ParseInvariant(string! s) -> Indelvi.Observations.MeasureId
 static Indelvi.Observations.MeasureId.ParseInvariant(System.ReadOnlySpan<char> s) -> Indelvi.Observations.MeasureId
 static Indelvi.Observations.MeasureId.TryFromInt64(long value, out Indelvi.Observations.MeasureId id) -> bool
+static Indelvi.Observations.MeasureId.TryFromUInt64(ulong value, out Indelvi.Observations.MeasureId id) -> bool
 static Indelvi.Observations.MeasureId.TryFromValue(ulong value, out Indelvi.Observations.MeasureId result) -> bool
 static Indelvi.Observations.MeasureId.TryParse(string? s, out Indelvi.Observations.MeasureId result) -> bool
 static Indelvi.Observations.MeasureId.TryParse(string? s, System.IFormatProvider? provider, out Indelvi.Observations.MeasureId result) -> bool
+static Indelvi.Observations.MeasureId.TryParse(System.ReadOnlySpan<byte> utf8Source, out Indelvi.Observations.MeasureId result) -> bool
 static Indelvi.Observations.MeasureId.TryParse(System.ReadOnlySpan<byte> utf8Source, System.IFormatProvider? provider, out Indelvi.Observations.MeasureId result) -> bool
 static Indelvi.Observations.MeasureId.TryParse(System.ReadOnlySpan<char> s, out Indelvi.Observations.MeasureId result) -> bool
 static Indelvi.Observations.MeasureId.TryParse(System.ReadOnlySpan<char> s, System.IFormatProvider? provider, out Indelvi.Observations.MeasureId result) -> bool
 static Indelvi.Observations.MeasureId.TryParseInvariant(string? s, out Indelvi.Observations.MeasureId result) -> bool
 static Indelvi.Observations.MeasureId.TryParseInvariant(System.ReadOnlySpan<char> s, out Indelvi.Observations.MeasureId result) -> bool
 static Indelvi.Observations.MeasurementLevel.All.get -> System.Collections.Generic.IReadOnlyCollection<Indelvi.Observations.MeasurementLevel>!
+static Indelvi.Observations.MeasurementLevel.explicit operator Axiotypic.AsciiString(Indelvi.Observations.MeasurementLevel value) -> Axiotypic.AsciiString
 static Indelvi.Observations.MeasurementLevel.explicit operator Indelvi.Observations.MeasurementLevel(Axiotypic.AsciiString value) -> Indelvi.Observations.MeasurementLevel
 static Indelvi.Observations.MeasurementLevel.FromValue(Axiotypic.AsciiString value) -> Indelvi.Observations.MeasurementLevel
-static Indelvi.Observations.MeasurementLevel.implicit operator Axiotypic.AsciiString(Indelvi.Observations.MeasurementLevel value) -> Axiotypic.AsciiString
 static Indelvi.Observations.MeasurementLevel.IsValidValue(Axiotypic.AsciiString value) -> bool
 static Indelvi.Observations.MeasurementLevel.MaxSerializedByteLength.get -> int
 static Indelvi.Observations.MeasurementLevel.MaxSerializedCharLength.get -> int
@@ -651,7 +695,9 @@ static Indelvi.Observations.MeasurementLevel.operator >(Indelvi.Observations.Mea
 static Indelvi.Observations.MeasurementLevel.operator >=(Indelvi.Observations.MeasurementLevel left, Indelvi.Observations.MeasurementLevel right) -> bool
 static Indelvi.Observations.MeasurementLevel.Parse(string! s) -> Indelvi.Observations.MeasurementLevel
 static Indelvi.Observations.MeasurementLevel.Parse(string! s, System.IFormatProvider? provider) -> Indelvi.Observations.MeasurementLevel
+static Indelvi.Observations.MeasurementLevel.Parse(System.ReadOnlySpan<byte> utf8Source) -> Indelvi.Observations.MeasurementLevel
 static Indelvi.Observations.MeasurementLevel.Parse(System.ReadOnlySpan<byte> utf8Source, System.IFormatProvider? provider) -> Indelvi.Observations.MeasurementLevel
+static Indelvi.Observations.MeasurementLevel.Parse(System.ReadOnlySpan<char> s) -> Indelvi.Observations.MeasurementLevel
 static Indelvi.Observations.MeasurementLevel.Parse(System.ReadOnlySpan<char> s, System.IFormatProvider? provider) -> Indelvi.Observations.MeasurementLevel
 static Indelvi.Observations.MeasurementLevel.ParseInvariant(string! s) -> Indelvi.Observations.MeasurementLevel
 static Indelvi.Observations.MeasurementLevel.ParseInvariant(System.ReadOnlySpan<char> s) -> Indelvi.Observations.MeasurementLevel
@@ -659,6 +705,7 @@ static Indelvi.Observations.MeasurementLevel.TryFromLegacyValue(Axiotypic.AsciiS
 static Indelvi.Observations.MeasurementLevel.TryFromValue(Axiotypic.AsciiString value, out Indelvi.Observations.MeasurementLevel result) -> bool
 static Indelvi.Observations.MeasurementLevel.TryParse(string? s, out Indelvi.Observations.MeasurementLevel result) -> bool
 static Indelvi.Observations.MeasurementLevel.TryParse(string? s, System.IFormatProvider? provider, out Indelvi.Observations.MeasurementLevel result) -> bool
+static Indelvi.Observations.MeasurementLevel.TryParse(System.ReadOnlySpan<byte> utf8Source, out Indelvi.Observations.MeasurementLevel result) -> bool
 static Indelvi.Observations.MeasurementLevel.TryParse(System.ReadOnlySpan<byte> utf8Source, System.IFormatProvider? provider, out Indelvi.Observations.MeasurementLevel result) -> bool
 static Indelvi.Observations.MeasurementLevel.TryParse(System.ReadOnlySpan<char> s, out Indelvi.Observations.MeasurementLevel result) -> bool
 static Indelvi.Observations.MeasurementLevel.TryParse(System.ReadOnlySpan<char> s, System.IFormatProvider? provider, out Indelvi.Observations.MeasurementLevel result) -> bool
@@ -670,6 +717,7 @@ static Indelvi.Observations.ObservationId.explicit operator Indelvi.Observations
 static Indelvi.Observations.ObservationId.explicit operator long(Indelvi.Observations.ObservationId value) -> long
 static Indelvi.Observations.ObservationId.explicit operator ulong(Indelvi.Observations.ObservationId value) -> ulong
 static Indelvi.Observations.ObservationId.FromInt64(long value) -> Indelvi.Observations.ObservationId
+static Indelvi.Observations.ObservationId.FromUInt64(ulong value) -> Indelvi.Observations.ObservationId
 static Indelvi.Observations.ObservationId.FromValue(ulong value) -> Indelvi.Observations.ObservationId
 static Indelvi.Observations.ObservationId.GetRandomId() -> Indelvi.Observations.ObservationId
 static Indelvi.Observations.ObservationId.IsValidValue(long value) -> bool
@@ -680,15 +728,19 @@ static Indelvi.Observations.ObservationId.operator !=(Indelvi.Observations.Obser
 static Indelvi.Observations.ObservationId.operator ==(Indelvi.Observations.ObservationId left, Indelvi.Observations.ObservationId right) -> bool
 static Indelvi.Observations.ObservationId.Parse(string! s) -> Indelvi.Observations.ObservationId
 static Indelvi.Observations.ObservationId.Parse(string! s, System.IFormatProvider? provider) -> Indelvi.Observations.ObservationId
+static Indelvi.Observations.ObservationId.Parse(System.ReadOnlySpan<byte> utf8Source) -> Indelvi.Observations.ObservationId
 static Indelvi.Observations.ObservationId.Parse(System.ReadOnlySpan<byte> utf8Source, System.IFormatProvider? provider) -> Indelvi.Observations.ObservationId
+static Indelvi.Observations.ObservationId.Parse(System.ReadOnlySpan<char> s) -> Indelvi.Observations.ObservationId
 static Indelvi.Observations.ObservationId.Parse(System.ReadOnlySpan<char> s, System.IFormatProvider? provider) -> Indelvi.Observations.ObservationId
 static Indelvi.Observations.ObservationId.ParseInvariant(string! s) -> Indelvi.Observations.ObservationId
 static Indelvi.Observations.ObservationId.ParseInvariant(System.ReadOnlySpan<char> s) -> Indelvi.Observations.ObservationId
 static Indelvi.Observations.ObservationId.ToInt64(Indelvi.Observations.ObservationId value) -> long
 static Indelvi.Observations.ObservationId.TryFromInt64(long value, out Indelvi.Observations.ObservationId id) -> bool
+static Indelvi.Observations.ObservationId.TryFromUInt64(ulong value, out Indelvi.Observations.ObservationId id) -> bool
 static Indelvi.Observations.ObservationId.TryFromValue(ulong value, out Indelvi.Observations.ObservationId result) -> bool
 static Indelvi.Observations.ObservationId.TryParse(string? s, out Indelvi.Observations.ObservationId result) -> bool
 static Indelvi.Observations.ObservationId.TryParse(string? s, System.IFormatProvider? provider, out Indelvi.Observations.ObservationId result) -> bool
+static Indelvi.Observations.ObservationId.TryParse(System.ReadOnlySpan<byte> utf8Source, out Indelvi.Observations.ObservationId result) -> bool
 static Indelvi.Observations.ObservationId.TryParse(System.ReadOnlySpan<byte> utf8Source, System.IFormatProvider? provider, out Indelvi.Observations.ObservationId result) -> bool
 static Indelvi.Observations.ObservationId.TryParse(System.ReadOnlySpan<char> s, out Indelvi.Observations.ObservationId result) -> bool
 static Indelvi.Observations.ObservationId.TryParse(System.ReadOnlySpan<char> s, System.IFormatProvider? provider, out Indelvi.Observations.ObservationId result) -> bool
@@ -697,11 +749,11 @@ static Indelvi.Observations.ObservationId.TryParseInvariant(System.ReadOnlySpan<
 static Indelvi.Observations.ObservationsDateTimeOffsetExtensions.TruncateToMillisecond(System.DateTimeOffset value) -> System.DateTimeOffset
 static Indelvi.Observations.ObservationValueExtensions.ConvertToDecimal(this Indelvi.Observations.IObservationValue! value) -> decimal
 static Indelvi.Observations.ObservationValueExtensions.ConvertToDouble(this Indelvi.Observations.IObservationValue! value) -> double
+static Indelvi.Observations.Percent.explicit operator decimal(Indelvi.Observations.Percent value) -> decimal
 static Indelvi.Observations.Percent.explicit operator Indelvi.Observations.Percent(decimal value) -> Indelvi.Observations.Percent
 static Indelvi.Observations.Percent.explicit operator Indelvi.Observations.Percent(Indelvi.Observations.SignedRatio value) -> Indelvi.Observations.Percent
 static Indelvi.Observations.Percent.FromSignedRatio(Indelvi.Observations.SignedRatio value) -> Indelvi.Observations.Percent
 static Indelvi.Observations.Percent.FromValue(decimal value) -> Indelvi.Observations.Percent
-static Indelvi.Observations.Percent.implicit operator decimal(Indelvi.Observations.Percent value) -> decimal
 static Indelvi.Observations.Percent.IsValidValue(decimal value) -> bool
 static Indelvi.Observations.Percent.MaxSerializedByteLength.get -> int
 static Indelvi.Observations.Percent.MaxSerializedCharLength.get -> int
@@ -722,13 +774,16 @@ static Indelvi.Observations.Percent.operator >(Indelvi.Observations.Percent left
 static Indelvi.Observations.Percent.operator >=(Indelvi.Observations.Percent left, Indelvi.Observations.Percent right) -> bool
 static Indelvi.Observations.Percent.Parse(string! s) -> Indelvi.Observations.Percent
 static Indelvi.Observations.Percent.Parse(string! s, System.IFormatProvider? provider) -> Indelvi.Observations.Percent
+static Indelvi.Observations.Percent.Parse(System.ReadOnlySpan<byte> utf8Source) -> Indelvi.Observations.Percent
 static Indelvi.Observations.Percent.Parse(System.ReadOnlySpan<byte> utf8Source, System.IFormatProvider? provider) -> Indelvi.Observations.Percent
+static Indelvi.Observations.Percent.Parse(System.ReadOnlySpan<char> s) -> Indelvi.Observations.Percent
 static Indelvi.Observations.Percent.Parse(System.ReadOnlySpan<char> s, System.IFormatProvider? provider) -> Indelvi.Observations.Percent
 static Indelvi.Observations.Percent.ParseInvariant(string! s) -> Indelvi.Observations.Percent
 static Indelvi.Observations.Percent.ParseInvariant(System.ReadOnlySpan<char> s) -> Indelvi.Observations.Percent
 static Indelvi.Observations.Percent.TryFromValue(decimal value, out Indelvi.Observations.Percent result) -> bool
 static Indelvi.Observations.Percent.TryParse(string? s, out Indelvi.Observations.Percent result) -> bool
 static Indelvi.Observations.Percent.TryParse(string? s, System.IFormatProvider? provider, out Indelvi.Observations.Percent result) -> bool
+static Indelvi.Observations.Percent.TryParse(System.ReadOnlySpan<byte> utf8Source, out Indelvi.Observations.Percent result) -> bool
 static Indelvi.Observations.Percent.TryParse(System.ReadOnlySpan<byte> utf8Source, System.IFormatProvider? provider, out Indelvi.Observations.Percent result) -> bool
 static Indelvi.Observations.Percent.TryParse(System.ReadOnlySpan<char> s, out Indelvi.Observations.Percent result) -> bool
 static Indelvi.Observations.Percent.TryParse(System.ReadOnlySpan<char> s, System.IFormatProvider? provider, out Indelvi.Observations.Percent result) -> bool
@@ -742,6 +797,7 @@ static Indelvi.Observations.PredecessorId.explicit operator ulong(Indelvi.Observ
 static Indelvi.Observations.PredecessorId.FromInt64(long value) -> Indelvi.Observations.PredecessorId
 static Indelvi.Observations.PredecessorId.FromMeasures(Indelvi.Observations.MeasureId head, Indelvi.Observations.MeasureId tail) -> Indelvi.Observations.PredecessorId
 static Indelvi.Observations.PredecessorId.FromMeasures(System.Uri! head, System.Uri! tail) -> Indelvi.Observations.PredecessorId
+static Indelvi.Observations.PredecessorId.FromUInt64(ulong value) -> Indelvi.Observations.PredecessorId
 static Indelvi.Observations.PredecessorId.FromUri(System.ReadOnlySpan<char> urn) -> Indelvi.Observations.PredecessorId
 static Indelvi.Observations.PredecessorId.FromUri(System.Uri! urn) -> Indelvi.Observations.PredecessorId
 static Indelvi.Observations.PredecessorId.FromValue(ulong value) -> Indelvi.Observations.PredecessorId
@@ -754,22 +810,26 @@ static Indelvi.Observations.PredecessorId.operator !=(Indelvi.Observations.Prede
 static Indelvi.Observations.PredecessorId.operator ==(Indelvi.Observations.PredecessorId left, Indelvi.Observations.PredecessorId right) -> bool
 static Indelvi.Observations.PredecessorId.Parse(string! s) -> Indelvi.Observations.PredecessorId
 static Indelvi.Observations.PredecessorId.Parse(string! s, System.IFormatProvider? provider) -> Indelvi.Observations.PredecessorId
+static Indelvi.Observations.PredecessorId.Parse(System.ReadOnlySpan<byte> utf8Source) -> Indelvi.Observations.PredecessorId
 static Indelvi.Observations.PredecessorId.Parse(System.ReadOnlySpan<byte> utf8Source, System.IFormatProvider? provider) -> Indelvi.Observations.PredecessorId
+static Indelvi.Observations.PredecessorId.Parse(System.ReadOnlySpan<char> s) -> Indelvi.Observations.PredecessorId
 static Indelvi.Observations.PredecessorId.Parse(System.ReadOnlySpan<char> s, System.IFormatProvider? provider) -> Indelvi.Observations.PredecessorId
 static Indelvi.Observations.PredecessorId.ParseInvariant(string! s) -> Indelvi.Observations.PredecessorId
 static Indelvi.Observations.PredecessorId.ParseInvariant(System.ReadOnlySpan<char> s) -> Indelvi.Observations.PredecessorId
 static Indelvi.Observations.PredecessorId.TryFromInt64(long value, out Indelvi.Observations.PredecessorId id) -> bool
+static Indelvi.Observations.PredecessorId.TryFromUInt64(ulong value, out Indelvi.Observations.PredecessorId id) -> bool
 static Indelvi.Observations.PredecessorId.TryFromValue(ulong value, out Indelvi.Observations.PredecessorId result) -> bool
 static Indelvi.Observations.PredecessorId.TryParse(string? s, out Indelvi.Observations.PredecessorId result) -> bool
 static Indelvi.Observations.PredecessorId.TryParse(string? s, System.IFormatProvider? provider, out Indelvi.Observations.PredecessorId result) -> bool
+static Indelvi.Observations.PredecessorId.TryParse(System.ReadOnlySpan<byte> utf8Source, out Indelvi.Observations.PredecessorId result) -> bool
 static Indelvi.Observations.PredecessorId.TryParse(System.ReadOnlySpan<byte> utf8Source, System.IFormatProvider? provider, out Indelvi.Observations.PredecessorId result) -> bool
 static Indelvi.Observations.PredecessorId.TryParse(System.ReadOnlySpan<char> s, out Indelvi.Observations.PredecessorId result) -> bool
 static Indelvi.Observations.PredecessorId.TryParse(System.ReadOnlySpan<char> s, System.IFormatProvider? provider, out Indelvi.Observations.PredecessorId result) -> bool
 static Indelvi.Observations.PredecessorId.TryParseInvariant(string? s, out Indelvi.Observations.PredecessorId result) -> bool
 static Indelvi.Observations.PredecessorId.TryParseInvariant(System.ReadOnlySpan<char> s, out Indelvi.Observations.PredecessorId result) -> bool
+static Indelvi.Observations.Proportion.explicit operator decimal(Indelvi.Observations.Proportion value) -> decimal
 static Indelvi.Observations.Proportion.explicit operator Indelvi.Observations.Proportion(decimal value) -> Indelvi.Observations.Proportion
 static Indelvi.Observations.Proportion.FromValue(decimal value) -> Indelvi.Observations.Proportion
-static Indelvi.Observations.Proportion.implicit operator decimal(Indelvi.Observations.Proportion value) -> decimal
 static Indelvi.Observations.Proportion.IsValidValue(decimal value) -> bool
 static Indelvi.Observations.Proportion.MaxSerializedByteLength.get -> int
 static Indelvi.Observations.Proportion.MaxSerializedCharLength.get -> int
@@ -782,24 +842,27 @@ static Indelvi.Observations.Proportion.operator >(Indelvi.Observations.Proportio
 static Indelvi.Observations.Proportion.operator >=(Indelvi.Observations.Proportion left, Indelvi.Observations.Proportion right) -> bool
 static Indelvi.Observations.Proportion.Parse(string! s) -> Indelvi.Observations.Proportion
 static Indelvi.Observations.Proportion.Parse(string! s, System.IFormatProvider? provider) -> Indelvi.Observations.Proportion
+static Indelvi.Observations.Proportion.Parse(System.ReadOnlySpan<byte> utf8Source) -> Indelvi.Observations.Proportion
 static Indelvi.Observations.Proportion.Parse(System.ReadOnlySpan<byte> utf8Source, System.IFormatProvider? provider) -> Indelvi.Observations.Proportion
+static Indelvi.Observations.Proportion.Parse(System.ReadOnlySpan<char> s) -> Indelvi.Observations.Proportion
 static Indelvi.Observations.Proportion.Parse(System.ReadOnlySpan<char> s, System.IFormatProvider? provider) -> Indelvi.Observations.Proportion
 static Indelvi.Observations.Proportion.ParseInvariant(string! s) -> Indelvi.Observations.Proportion
 static Indelvi.Observations.Proportion.ParseInvariant(System.ReadOnlySpan<char> s) -> Indelvi.Observations.Proportion
 static Indelvi.Observations.Proportion.TryFromValue(decimal value, out Indelvi.Observations.Proportion result) -> bool
 static Indelvi.Observations.Proportion.TryParse(string? s, out Indelvi.Observations.Proportion result) -> bool
 static Indelvi.Observations.Proportion.TryParse(string? s, System.IFormatProvider? provider, out Indelvi.Observations.Proportion result) -> bool
+static Indelvi.Observations.Proportion.TryParse(System.ReadOnlySpan<byte> utf8Source, out Indelvi.Observations.Proportion result) -> bool
 static Indelvi.Observations.Proportion.TryParse(System.ReadOnlySpan<byte> utf8Source, System.IFormatProvider? provider, out Indelvi.Observations.Proportion result) -> bool
 static Indelvi.Observations.Proportion.TryParse(System.ReadOnlySpan<char> s, out Indelvi.Observations.Proportion result) -> bool
 static Indelvi.Observations.Proportion.TryParse(System.ReadOnlySpan<char> s, System.IFormatProvider? provider, out Indelvi.Observations.Proportion result) -> bool
 static Indelvi.Observations.Proportion.TryParseInvariant(string? s, out Indelvi.Observations.Proportion result) -> bool
 static Indelvi.Observations.Proportion.TryParseInvariant(System.ReadOnlySpan<char> s, out Indelvi.Observations.Proportion result) -> bool
 static Indelvi.Observations.Proportion.Zero.get -> Indelvi.Observations.Proportion
+static Indelvi.Observations.SignedRatio.explicit operator decimal(Indelvi.Observations.SignedRatio value) -> decimal
 static Indelvi.Observations.SignedRatio.explicit operator Indelvi.Observations.SignedRatio(decimal value) -> Indelvi.Observations.SignedRatio
 static Indelvi.Observations.SignedRatio.explicit operator Indelvi.Observations.SignedRatio(Indelvi.Observations.Percent value) -> Indelvi.Observations.SignedRatio
 static Indelvi.Observations.SignedRatio.FromPercent(Indelvi.Observations.Percent value) -> Indelvi.Observations.SignedRatio
 static Indelvi.Observations.SignedRatio.FromValue(decimal value) -> Indelvi.Observations.SignedRatio
-static Indelvi.Observations.SignedRatio.implicit operator decimal(Indelvi.Observations.SignedRatio value) -> decimal
 static Indelvi.Observations.SignedRatio.IsValidValue(decimal value) -> bool
 static Indelvi.Observations.SignedRatio.MaxSerializedByteLength.get -> int
 static Indelvi.Observations.SignedRatio.MaxSerializedCharLength.get -> int
@@ -820,13 +883,16 @@ static Indelvi.Observations.SignedRatio.operator >(Indelvi.Observations.SignedRa
 static Indelvi.Observations.SignedRatio.operator >=(Indelvi.Observations.SignedRatio left, Indelvi.Observations.SignedRatio right) -> bool
 static Indelvi.Observations.SignedRatio.Parse(string! s) -> Indelvi.Observations.SignedRatio
 static Indelvi.Observations.SignedRatio.Parse(string! s, System.IFormatProvider? provider) -> Indelvi.Observations.SignedRatio
+static Indelvi.Observations.SignedRatio.Parse(System.ReadOnlySpan<byte> utf8Source) -> Indelvi.Observations.SignedRatio
 static Indelvi.Observations.SignedRatio.Parse(System.ReadOnlySpan<byte> utf8Source, System.IFormatProvider? provider) -> Indelvi.Observations.SignedRatio
+static Indelvi.Observations.SignedRatio.Parse(System.ReadOnlySpan<char> s) -> Indelvi.Observations.SignedRatio
 static Indelvi.Observations.SignedRatio.Parse(System.ReadOnlySpan<char> s, System.IFormatProvider? provider) -> Indelvi.Observations.SignedRatio
 static Indelvi.Observations.SignedRatio.ParseInvariant(string! s) -> Indelvi.Observations.SignedRatio
 static Indelvi.Observations.SignedRatio.ParseInvariant(System.ReadOnlySpan<char> s) -> Indelvi.Observations.SignedRatio
 static Indelvi.Observations.SignedRatio.TryFromValue(decimal value, out Indelvi.Observations.SignedRatio result) -> bool
 static Indelvi.Observations.SignedRatio.TryParse(string? s, out Indelvi.Observations.SignedRatio result) -> bool
 static Indelvi.Observations.SignedRatio.TryParse(string? s, System.IFormatProvider? provider, out Indelvi.Observations.SignedRatio result) -> bool
+static Indelvi.Observations.SignedRatio.TryParse(System.ReadOnlySpan<byte> utf8Source, out Indelvi.Observations.SignedRatio result) -> bool
 static Indelvi.Observations.SignedRatio.TryParse(System.ReadOnlySpan<byte> utf8Source, System.IFormatProvider? provider, out Indelvi.Observations.SignedRatio result) -> bool
 static Indelvi.Observations.SignedRatio.TryParse(System.ReadOnlySpan<char> s, out Indelvi.Observations.SignedRatio result) -> bool
 static Indelvi.Observations.SignedRatio.TryParse(System.ReadOnlySpan<char> s, System.IFormatProvider? provider, out Indelvi.Observations.SignedRatio result) -> bool
@@ -835,9 +901,9 @@ static Indelvi.Observations.SignedRatio.TryParseInvariant(System.ReadOnlySpan<ch
 static Indelvi.Observations.SignedRatio.Zero.get -> Indelvi.Observations.SignedRatio
 static Indelvi.Observations.SpeechClarity.Clear.get -> Indelvi.Observations.SpeechClarity
 static Indelvi.Observations.SpeechClarity.Developing.get -> Indelvi.Observations.SpeechClarity
+static Indelvi.Observations.SpeechClarity.explicit operator byte(Indelvi.Observations.SpeechClarity value) -> byte
 static Indelvi.Observations.SpeechClarity.explicit operator Indelvi.Observations.SpeechClarity(byte value) -> Indelvi.Observations.SpeechClarity
 static Indelvi.Observations.SpeechClarity.FromValue(byte value) -> Indelvi.Observations.SpeechClarity
-static Indelvi.Observations.SpeechClarity.implicit operator byte(Indelvi.Observations.SpeechClarity value) -> byte
 static Indelvi.Observations.SpeechClarity.IsValidValue(byte value) -> bool
 static Indelvi.Observations.SpeechClarity.MaxSerializedByteLength.get -> int
 static Indelvi.Observations.SpeechClarity.MaxSerializedCharLength.get -> int
@@ -849,24 +915,27 @@ static Indelvi.Observations.SpeechClarity.operator >(Indelvi.Observations.Speech
 static Indelvi.Observations.SpeechClarity.operator >=(Indelvi.Observations.SpeechClarity left, Indelvi.Observations.SpeechClarity right) -> bool
 static Indelvi.Observations.SpeechClarity.Parse(string! s) -> Indelvi.Observations.SpeechClarity
 static Indelvi.Observations.SpeechClarity.Parse(string! s, System.IFormatProvider? provider) -> Indelvi.Observations.SpeechClarity
+static Indelvi.Observations.SpeechClarity.Parse(System.ReadOnlySpan<byte> utf8Source) -> Indelvi.Observations.SpeechClarity
 static Indelvi.Observations.SpeechClarity.Parse(System.ReadOnlySpan<byte> utf8Source, System.IFormatProvider? provider) -> Indelvi.Observations.SpeechClarity
+static Indelvi.Observations.SpeechClarity.Parse(System.ReadOnlySpan<char> s) -> Indelvi.Observations.SpeechClarity
 static Indelvi.Observations.SpeechClarity.Parse(System.ReadOnlySpan<char> s, System.IFormatProvider? provider) -> Indelvi.Observations.SpeechClarity
 static Indelvi.Observations.SpeechClarity.ParseInvariant(string! s) -> Indelvi.Observations.SpeechClarity
 static Indelvi.Observations.SpeechClarity.ParseInvariant(System.ReadOnlySpan<char> s) -> Indelvi.Observations.SpeechClarity
 static Indelvi.Observations.SpeechClarity.TryFromValue(byte value, out Indelvi.Observations.SpeechClarity result) -> bool
 static Indelvi.Observations.SpeechClarity.TryParse(string? s, out Indelvi.Observations.SpeechClarity result) -> bool
 static Indelvi.Observations.SpeechClarity.TryParse(string? s, System.IFormatProvider? provider, out Indelvi.Observations.SpeechClarity result) -> bool
+static Indelvi.Observations.SpeechClarity.TryParse(System.ReadOnlySpan<byte> utf8Source, out Indelvi.Observations.SpeechClarity result) -> bool
 static Indelvi.Observations.SpeechClarity.TryParse(System.ReadOnlySpan<byte> utf8Source, System.IFormatProvider? provider, out Indelvi.Observations.SpeechClarity result) -> bool
 static Indelvi.Observations.SpeechClarity.TryParse(System.ReadOnlySpan<char> s, out Indelvi.Observations.SpeechClarity result) -> bool
 static Indelvi.Observations.SpeechClarity.TryParse(System.ReadOnlySpan<char> s, System.IFormatProvider? provider, out Indelvi.Observations.SpeechClarity result) -> bool
 static Indelvi.Observations.SpeechClarity.TryParseInvariant(string? s, out Indelvi.Observations.SpeechClarity result) -> bool
 static Indelvi.Observations.SpeechClarity.TryParseInvariant(System.ReadOnlySpan<char> s, out Indelvi.Observations.SpeechClarity result) -> bool
 static Indelvi.Observations.SpeechClarity.Unclear.get -> Indelvi.Observations.SpeechClarity
+static Indelvi.Observations.YesNo.explicit operator Axiotypic.AsciiString(Indelvi.Observations.YesNo value) -> Axiotypic.AsciiString
+static Indelvi.Observations.YesNo.explicit operator bool(Indelvi.Observations.YesNo value) -> bool
 static Indelvi.Observations.YesNo.explicit operator Indelvi.Observations.YesNo(Axiotypic.AsciiString value) -> Indelvi.Observations.YesNo
 static Indelvi.Observations.YesNo.FromBoolean(bool value) -> Indelvi.Observations.YesNo
 static Indelvi.Observations.YesNo.FromValue(Axiotypic.AsciiString value) -> Indelvi.Observations.YesNo
-static Indelvi.Observations.YesNo.implicit operator Axiotypic.AsciiString(Indelvi.Observations.YesNo value) -> Axiotypic.AsciiString
-static Indelvi.Observations.YesNo.implicit operator bool(Indelvi.Observations.YesNo value) -> bool
 static Indelvi.Observations.YesNo.implicit operator Indelvi.Observations.YesNo(bool value) -> Indelvi.Observations.YesNo
 static Indelvi.Observations.YesNo.IsValidValue(Axiotypic.AsciiString value) -> bool
 static Indelvi.Observations.YesNo.MaxSerializedByteLength.get -> int
@@ -875,13 +944,16 @@ static Indelvi.Observations.YesNo.operator !=(Indelvi.Observations.YesNo left, I
 static Indelvi.Observations.YesNo.operator ==(Indelvi.Observations.YesNo left, Indelvi.Observations.YesNo right) -> bool
 static Indelvi.Observations.YesNo.Parse(string! s) -> Indelvi.Observations.YesNo
 static Indelvi.Observations.YesNo.Parse(string! s, System.IFormatProvider? provider) -> Indelvi.Observations.YesNo
+static Indelvi.Observations.YesNo.Parse(System.ReadOnlySpan<byte> utf8Source) -> Indelvi.Observations.YesNo
 static Indelvi.Observations.YesNo.Parse(System.ReadOnlySpan<byte> utf8Source, System.IFormatProvider? provider) -> Indelvi.Observations.YesNo
+static Indelvi.Observations.YesNo.Parse(System.ReadOnlySpan<char> s) -> Indelvi.Observations.YesNo
 static Indelvi.Observations.YesNo.Parse(System.ReadOnlySpan<char> s, System.IFormatProvider? provider) -> Indelvi.Observations.YesNo
 static Indelvi.Observations.YesNo.ParseInvariant(string! s) -> Indelvi.Observations.YesNo
 static Indelvi.Observations.YesNo.ParseInvariant(System.ReadOnlySpan<char> s) -> Indelvi.Observations.YesNo
 static Indelvi.Observations.YesNo.TryFromValue(Axiotypic.AsciiString value, out Indelvi.Observations.YesNo result) -> bool
 static Indelvi.Observations.YesNo.TryParse(string? s, out Indelvi.Observations.YesNo result) -> bool
 static Indelvi.Observations.YesNo.TryParse(string? s, System.IFormatProvider? provider, out Indelvi.Observations.YesNo result) -> bool
+static Indelvi.Observations.YesNo.TryParse(System.ReadOnlySpan<byte> utf8Source, out Indelvi.Observations.YesNo result) -> bool
 static Indelvi.Observations.YesNo.TryParse(System.ReadOnlySpan<byte> utf8Source, System.IFormatProvider? provider, out Indelvi.Observations.YesNo result) -> bool
 static Indelvi.Observations.YesNo.TryParse(System.ReadOnlySpan<char> s, out Indelvi.Observations.YesNo result) -> bool
 static Indelvi.Observations.YesNo.TryParse(System.ReadOnlySpan<char> s, System.IFormatProvider? provider, out Indelvi.Observations.YesNo result) -> bool
@@ -890,9 +962,9 @@ static Indelvi.Observations.YesNo.TryParseInvariant(System.ReadOnlySpan<char> s,
 static Indelvi.Observations.YesNoExtensions.IsNo(this Indelvi.Observations.YesNo value) -> bool
 static Indelvi.Observations.YesNoExtensions.IsYes(this Indelvi.Observations.YesNo value) -> bool
 static Indelvi.Observations.YesNoUnsure.All.get -> System.Collections.Generic.IReadOnlyCollection<Indelvi.Observations.YesNoUnsure>!
+static Indelvi.Observations.YesNoUnsure.explicit operator Axiotypic.AsciiString(Indelvi.Observations.YesNoUnsure value) -> Axiotypic.AsciiString
 static Indelvi.Observations.YesNoUnsure.explicit operator Indelvi.Observations.YesNoUnsure(Axiotypic.AsciiString value) -> Indelvi.Observations.YesNoUnsure
 static Indelvi.Observations.YesNoUnsure.FromValue(Axiotypic.AsciiString value) -> Indelvi.Observations.YesNoUnsure
-static Indelvi.Observations.YesNoUnsure.implicit operator Axiotypic.AsciiString(Indelvi.Observations.YesNoUnsure value) -> Axiotypic.AsciiString
 static Indelvi.Observations.YesNoUnsure.IsValidValue(Axiotypic.AsciiString value) -> bool
 static Indelvi.Observations.YesNoUnsure.MaxSerializedByteLength.get -> int
 static Indelvi.Observations.YesNoUnsure.MaxSerializedCharLength.get -> int
@@ -900,13 +972,16 @@ static Indelvi.Observations.YesNoUnsure.operator !=(Indelvi.Observations.YesNoUn
 static Indelvi.Observations.YesNoUnsure.operator ==(Indelvi.Observations.YesNoUnsure left, Indelvi.Observations.YesNoUnsure right) -> bool
 static Indelvi.Observations.YesNoUnsure.Parse(string! s) -> Indelvi.Observations.YesNoUnsure
 static Indelvi.Observations.YesNoUnsure.Parse(string! s, System.IFormatProvider? provider) -> Indelvi.Observations.YesNoUnsure
+static Indelvi.Observations.YesNoUnsure.Parse(System.ReadOnlySpan<byte> utf8Source) -> Indelvi.Observations.YesNoUnsure
 static Indelvi.Observations.YesNoUnsure.Parse(System.ReadOnlySpan<byte> utf8Source, System.IFormatProvider? provider) -> Indelvi.Observations.YesNoUnsure
+static Indelvi.Observations.YesNoUnsure.Parse(System.ReadOnlySpan<char> s) -> Indelvi.Observations.YesNoUnsure
 static Indelvi.Observations.YesNoUnsure.Parse(System.ReadOnlySpan<char> s, System.IFormatProvider? provider) -> Indelvi.Observations.YesNoUnsure
 static Indelvi.Observations.YesNoUnsure.ParseInvariant(string! s) -> Indelvi.Observations.YesNoUnsure
 static Indelvi.Observations.YesNoUnsure.ParseInvariant(System.ReadOnlySpan<char> s) -> Indelvi.Observations.YesNoUnsure
 static Indelvi.Observations.YesNoUnsure.TryFromValue(Axiotypic.AsciiString value, out Indelvi.Observations.YesNoUnsure result) -> bool
 static Indelvi.Observations.YesNoUnsure.TryParse(string? s, out Indelvi.Observations.YesNoUnsure result) -> bool
 static Indelvi.Observations.YesNoUnsure.TryParse(string? s, System.IFormatProvider? provider, out Indelvi.Observations.YesNoUnsure result) -> bool
+static Indelvi.Observations.YesNoUnsure.TryParse(System.ReadOnlySpan<byte> utf8Source, out Indelvi.Observations.YesNoUnsure result) -> bool
 static Indelvi.Observations.YesNoUnsure.TryParse(System.ReadOnlySpan<byte> utf8Source, System.IFormatProvider? provider, out Indelvi.Observations.YesNoUnsure result) -> bool
 static Indelvi.Observations.YesNoUnsure.TryParse(System.ReadOnlySpan<char> s, out Indelvi.Observations.YesNoUnsure result) -> bool
 static Indelvi.Observations.YesNoUnsure.TryParse(System.ReadOnlySpan<char> s, System.IFormatProvider? provider, out Indelvi.Observations.YesNoUnsure result) -> bool

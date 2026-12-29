@@ -1,12 +1,17 @@
 #nullable enable
+Indelvi.Speech.EntityFrameworkCore.SpeechPropertyBuilderExtensions
 Indelvi.Speech.EntityFrameworkCore.SpeechSoundToStringConverter
 Indelvi.Speech.EntityFrameworkCore.SpeechSoundToStringConverter.SpeechSoundToStringConverter() -> void
+Indelvi.Speech.EntityFrameworkCore.SpeechTranscriptionListComparer
+Indelvi.Speech.EntityFrameworkCore.SpeechTranscriptionListComparer.SpeechTranscriptionListComparer() -> void
 Indelvi.Speech.EntityFrameworkCore.SpeechTranscriptionListToJsonStringConverter
 Indelvi.Speech.EntityFrameworkCore.SpeechTranscriptionListToJsonStringConverter.SpeechTranscriptionListToJsonStringConverter() -> void
 Indelvi.Speech.EntityFrameworkCore.SpeechTranscriptionToStringConverter
 Indelvi.Speech.EntityFrameworkCore.SpeechTranscriptionToStringConverter.SpeechTranscriptionToStringConverter() -> void
+static Indelvi.Speech.EntityFrameworkCore.SpeechPropertyBuilderExtensions.HasSpeechTranscriptionListConversion(this Microsoft.EntityFrameworkCore.Metadata.Builders.PropertyBuilder<System.Collections.Generic.IList<Indelvi.Speech.SpeechTranscription>!>! propertyBuilder) -> Microsoft.EntityFrameworkCore.Metadata.Builders.PropertyBuilder<System.Collections.Generic.IList<Indelvi.Speech.SpeechTranscription>!>!
 static Indelvi.Speech.EntityFrameworkCore.SpeechSoundToStringConverter.ConvertFrom(string! value) -> Indelvi.Speech.SpeechSound
 static Indelvi.Speech.EntityFrameworkCore.SpeechSoundToStringConverter.ConvertTo(Indelvi.Speech.SpeechSound value) -> string!
+static Indelvi.Speech.EntityFrameworkCore.SpeechTranscriptionListComparer.Default.get -> Indelvi.Speech.EntityFrameworkCore.SpeechTranscriptionListComparer!
 static Indelvi.Speech.EntityFrameworkCore.SpeechTranscriptionListToJsonStringConverter.ConvertFrom(string! value) -> System.Collections.Generic.IList<Indelvi.Speech.SpeechTranscription>!
 static Indelvi.Speech.EntityFrameworkCore.SpeechTranscriptionListToJsonStringConverter.ConvertTo(System.Collections.Generic.IList<Indelvi.Speech.SpeechTranscription>! value) -> string!
 static Indelvi.Speech.EntityFrameworkCore.SpeechTranscriptionToStringConverter.ConvertFrom(string! value) -> Indelvi.Speech.SpeechTranscription

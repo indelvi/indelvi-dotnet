@@ -7,11 +7,13 @@ Indelvi.Elements.ChecklistItemId.ChecklistItemId() -> void
 Indelvi.Elements.ChecklistItemId.ChecklistItemId(ulong value) -> void
 Indelvi.Elements.ChecklistItemId.Equals(Indelvi.Elements.ChecklistItemId other) -> bool
 Indelvi.Elements.ChecklistItemId.GetRepeatableHashCode() -> ulong
+Indelvi.Elements.ChecklistItemId.IsInitialized.get -> bool
 Indelvi.Elements.ChecklistItemId.ToInt64() -> long
 Indelvi.Elements.ChecklistItemId.ToString(string? format, System.IFormatProvider? formatProvider) -> string!
 Indelvi.Elements.ChecklistItemId.ToStringInvariant() -> string!
 Indelvi.Elements.ChecklistItemId.ToStringInvariant(string? format) -> string!
 Indelvi.Elements.ChecklistItemId.ToUInt64() -> ulong
+Indelvi.Elements.ChecklistItemId.TryFormat(System.Span<byte> utf8Destination, out int bytesWritten) -> bool
 Indelvi.Elements.ChecklistItemId.TryFormat(System.Span<byte> utf8Destination, out int bytesWritten, System.ReadOnlySpan<char> format, System.IFormatProvider? provider) -> bool
 Indelvi.Elements.ChecklistItemId.TryFormat(System.Span<char> destination, out int charsWritten) -> bool
 Indelvi.Elements.ChecklistItemId.TryFormat(System.Span<char> destination, out int charsWritten, System.ReadOnlySpan<char> format, System.IFormatProvider? provider) -> bool
@@ -21,11 +23,13 @@ Indelvi.Elements.ChecklistItemId.TryFormatInvariant(System.Span<char> destinatio
 Indelvi.Elements.LanguageIds
 Indelvi.Elements.SemanticRelation
 Indelvi.Elements.SemanticRelation.Equals(Indelvi.Elements.SemanticRelation other) -> bool
+Indelvi.Elements.SemanticRelation.IsInitialized.get -> bool
 Indelvi.Elements.SemanticRelation.SemanticRelation() -> void
 Indelvi.Elements.SemanticRelation.SemanticRelation(string! value) -> void
 Indelvi.Elements.SemanticRelation.ToString(string? format, System.IFormatProvider? formatProvider) -> string!
 Indelvi.Elements.SemanticRelation.ToStringInvariant() -> string!
 Indelvi.Elements.SemanticRelation.ToStringInvariant(string? format) -> string!
+Indelvi.Elements.SemanticRelation.TryFormat(System.Span<byte> utf8Destination, out int bytesWritten) -> bool
 Indelvi.Elements.SemanticRelation.TryFormat(System.Span<byte> utf8Destination, out int bytesWritten, System.ReadOnlySpan<char> format, System.IFormatProvider? provider) -> bool
 Indelvi.Elements.SemanticRelation.TryFormat(System.Span<char> destination, out int charsWritten) -> bool
 Indelvi.Elements.SemanticRelation.TryFormat(System.Span<char> destination, out int charsWritten, System.ReadOnlySpan<char> format, System.IFormatProvider? provider) -> bool
@@ -34,11 +38,13 @@ Indelvi.Elements.SemanticRelation.TryFormatInvariant(System.Span<char> destinati
 Indelvi.Elements.SemanticRelation.TryFormatInvariant(System.Span<char> destination, out int charsWritten, System.Span<char> format) -> bool
 Indelvi.Elements.SentenceFunction
 Indelvi.Elements.SentenceFunction.Equals(Indelvi.Elements.SentenceFunction other) -> bool
+Indelvi.Elements.SentenceFunction.IsInitialized.get -> bool
 Indelvi.Elements.SentenceFunction.SentenceFunction() -> void
 Indelvi.Elements.SentenceFunction.SentenceFunction(string! value) -> void
 Indelvi.Elements.SentenceFunction.ToString(string? format, System.IFormatProvider? formatProvider) -> string!
 Indelvi.Elements.SentenceFunction.ToStringInvariant() -> string!
 Indelvi.Elements.SentenceFunction.ToStringInvariant(string? format) -> string!
+Indelvi.Elements.SentenceFunction.TryFormat(System.Span<byte> utf8Destination, out int bytesWritten) -> bool
 Indelvi.Elements.SentenceFunction.TryFormat(System.Span<byte> utf8Destination, out int bytesWritten, System.ReadOnlySpan<char> format, System.IFormatProvider? provider) -> bool
 Indelvi.Elements.SentenceFunction.TryFormat(System.Span<char> destination, out int charsWritten) -> bool
 Indelvi.Elements.SentenceFunction.TryFormat(System.Span<char> destination, out int charsWritten, System.ReadOnlySpan<char> format, System.IFormatProvider? provider) -> bool
@@ -48,6 +54,7 @@ Indelvi.Elements.SentenceFunction.TryFormatInvariant(System.Span<char> destinati
 Indelvi.Elements.SentenceId
 Indelvi.Elements.SentenceId.Equals(Indelvi.Elements.SentenceId other) -> bool
 Indelvi.Elements.SentenceId.GetRepeatableHashCode() -> ulong
+Indelvi.Elements.SentenceId.IsInitialized.get -> bool
 Indelvi.Elements.SentenceId.SentenceId() -> void
 Indelvi.Elements.SentenceId.SentenceId(ulong value) -> void
 Indelvi.Elements.SentenceId.ToInt64() -> long
@@ -55,6 +62,7 @@ Indelvi.Elements.SentenceId.ToString(string? format, System.IFormatProvider? for
 Indelvi.Elements.SentenceId.ToStringInvariant() -> string!
 Indelvi.Elements.SentenceId.ToStringInvariant(string? format) -> string!
 Indelvi.Elements.SentenceId.ToUInt64() -> ulong
+Indelvi.Elements.SentenceId.TryFormat(System.Span<byte> utf8Destination, out int bytesWritten) -> bool
 Indelvi.Elements.SentenceId.TryFormat(System.Span<byte> utf8Destination, out int bytesWritten, System.ReadOnlySpan<char> format, System.IFormatProvider? provider) -> bool
 Indelvi.Elements.SentenceId.TryFormat(System.Span<char> destination, out int charsWritten) -> bool
 Indelvi.Elements.SentenceId.TryFormat(System.Span<char> destination, out int charsWritten, System.ReadOnlySpan<char> format, System.IFormatProvider? provider) -> bool
@@ -64,6 +72,7 @@ Indelvi.Elements.SentenceId.TryFormatInvariant(System.Span<char> destination, ou
 Indelvi.Elements.SentenceMeaningId
 Indelvi.Elements.SentenceMeaningId.Equals(Indelvi.Elements.SentenceMeaningId other) -> bool
 Indelvi.Elements.SentenceMeaningId.GetRepeatableHashCode() -> ulong
+Indelvi.Elements.SentenceMeaningId.IsInitialized.get -> bool
 Indelvi.Elements.SentenceMeaningId.SentenceMeaningId() -> void
 Indelvi.Elements.SentenceMeaningId.SentenceMeaningId(ulong value) -> void
 Indelvi.Elements.SentenceMeaningId.ToInt64() -> long
@@ -71,6 +80,7 @@ Indelvi.Elements.SentenceMeaningId.ToString(string? format, System.IFormatProvid
 Indelvi.Elements.SentenceMeaningId.ToStringInvariant() -> string!
 Indelvi.Elements.SentenceMeaningId.ToStringInvariant(string? format) -> string!
 Indelvi.Elements.SentenceMeaningId.ToUInt64() -> ulong
+Indelvi.Elements.SentenceMeaningId.TryFormat(System.Span<byte> utf8Destination, out int bytesWritten) -> bool
 Indelvi.Elements.SentenceMeaningId.TryFormat(System.Span<byte> utf8Destination, out int bytesWritten, System.ReadOnlySpan<char> format, System.IFormatProvider? provider) -> bool
 Indelvi.Elements.SentenceMeaningId.TryFormat(System.Span<char> destination, out int charsWritten) -> bool
 Indelvi.Elements.SentenceMeaningId.TryFormat(System.Span<char> destination, out int charsWritten, System.ReadOnlySpan<char> format, System.IFormatProvider? provider) -> bool
@@ -79,11 +89,13 @@ Indelvi.Elements.SentenceMeaningId.TryFormatInvariant(System.Span<char> destinat
 Indelvi.Elements.SentenceMeaningId.TryFormatInvariant(System.Span<char> destination, out int charsWritten, System.Span<char> format) -> bool
 Indelvi.Elements.SentenceStructure
 Indelvi.Elements.SentenceStructure.Equals(Indelvi.Elements.SentenceStructure other) -> bool
+Indelvi.Elements.SentenceStructure.IsInitialized.get -> bool
 Indelvi.Elements.SentenceStructure.SentenceStructure() -> void
 Indelvi.Elements.SentenceStructure.SentenceStructure(string! value) -> void
 Indelvi.Elements.SentenceStructure.ToString(string? format, System.IFormatProvider? formatProvider) -> string!
 Indelvi.Elements.SentenceStructure.ToStringInvariant() -> string!
 Indelvi.Elements.SentenceStructure.ToStringInvariant(string? format) -> string!
+Indelvi.Elements.SentenceStructure.TryFormat(System.Span<byte> utf8Destination, out int bytesWritten) -> bool
 Indelvi.Elements.SentenceStructure.TryFormat(System.Span<byte> utf8Destination, out int bytesWritten, System.ReadOnlySpan<char> format, System.IFormatProvider? provider) -> bool
 Indelvi.Elements.SentenceStructure.TryFormat(System.Span<char> destination, out int charsWritten) -> bool
 Indelvi.Elements.SentenceStructure.TryFormat(System.Span<char> destination, out int charsWritten, System.ReadOnlySpan<char> format, System.IFormatProvider? provider) -> bool
@@ -104,11 +116,13 @@ Indelvi.Elements.Sign.Word.get -> Indelvi.Elements.WordText
 Indelvi.Elements.SignModality
 Indelvi.Elements.SignModality.Equals(Indelvi.Elements.SignModality other) -> bool
 Indelvi.Elements.SignModality.GetRepeatableHashCode() -> ulong
+Indelvi.Elements.SignModality.IsInitialized.get -> bool
 Indelvi.Elements.SignModality.SignModality() -> void
 Indelvi.Elements.SignModality.SignModality(string! value) -> void
 Indelvi.Elements.SignModality.ToString(string? format, System.IFormatProvider? formatProvider) -> string!
 Indelvi.Elements.SignModality.ToStringInvariant() -> string!
 Indelvi.Elements.SignModality.ToStringInvariant(string? format) -> string!
+Indelvi.Elements.SignModality.TryFormat(System.Span<byte> utf8Destination, out int bytesWritten) -> bool
 Indelvi.Elements.SignModality.TryFormat(System.Span<byte> utf8Destination, out int bytesWritten, System.ReadOnlySpan<char> format, System.IFormatProvider? provider) -> bool
 Indelvi.Elements.SignModality.TryFormat(System.Span<char> destination, out int charsWritten) -> bool
 Indelvi.Elements.SignModality.TryFormat(System.Span<char> destination, out int charsWritten, System.ReadOnlySpan<char> format, System.IFormatProvider? provider) -> bool
@@ -118,6 +132,7 @@ Indelvi.Elements.SignModality.TryFormatInvariant(System.Span<char> destination, 
 Indelvi.Elements.TranscriptionId
 Indelvi.Elements.TranscriptionId.Equals(Indelvi.Elements.TranscriptionId other) -> bool
 Indelvi.Elements.TranscriptionId.GetRepeatableHashCode() -> ulong
+Indelvi.Elements.TranscriptionId.IsInitialized.get -> bool
 Indelvi.Elements.TranscriptionId.ToInt64() -> long
 Indelvi.Elements.TranscriptionId.ToString(string? format, System.IFormatProvider? formatProvider) -> string!
 Indelvi.Elements.TranscriptionId.ToStringInvariant() -> string!
@@ -125,6 +140,7 @@ Indelvi.Elements.TranscriptionId.ToStringInvariant(string? format) -> string!
 Indelvi.Elements.TranscriptionId.ToUInt64() -> ulong
 Indelvi.Elements.TranscriptionId.TranscriptionId() -> void
 Indelvi.Elements.TranscriptionId.TranscriptionId(ulong value) -> void
+Indelvi.Elements.TranscriptionId.TryFormat(System.Span<byte> utf8Destination, out int bytesWritten) -> bool
 Indelvi.Elements.TranscriptionId.TryFormat(System.Span<byte> utf8Destination, out int bytesWritten, System.ReadOnlySpan<char> format, System.IFormatProvider? provider) -> bool
 Indelvi.Elements.TranscriptionId.TryFormat(System.Span<char> destination, out int charsWritten) -> bool
 Indelvi.Elements.TranscriptionId.TryFormat(System.Span<char> destination, out int charsWritten, System.ReadOnlySpan<char> format, System.IFormatProvider? provider) -> bool
@@ -134,11 +150,13 @@ Indelvi.Elements.TranscriptionId.TryFormatInvariant(System.Span<char> destinatio
 Indelvi.Elements.WordId
 Indelvi.Elements.WordId.Equals(Indelvi.Elements.WordId other) -> bool
 Indelvi.Elements.WordId.GetRepeatableHashCode() -> ulong
+Indelvi.Elements.WordId.IsInitialized.get -> bool
 Indelvi.Elements.WordId.ToInt64() -> long
 Indelvi.Elements.WordId.ToString(string? format, System.IFormatProvider? formatProvider) -> string!
 Indelvi.Elements.WordId.ToStringInvariant() -> string!
 Indelvi.Elements.WordId.ToStringInvariant(string? format) -> string!
 Indelvi.Elements.WordId.ToUInt64() -> ulong
+Indelvi.Elements.WordId.TryFormat(System.Span<byte> utf8Destination, out int bytesWritten) -> bool
 Indelvi.Elements.WordId.TryFormat(System.Span<byte> utf8Destination, out int bytesWritten, System.ReadOnlySpan<char> format, System.IFormatProvider? provider) -> bool
 Indelvi.Elements.WordId.TryFormat(System.Span<char> destination, out int charsWritten) -> bool
 Indelvi.Elements.WordId.TryFormat(System.Span<char> destination, out int charsWritten, System.ReadOnlySpan<char> format, System.IFormatProvider? provider) -> bool
@@ -150,11 +168,13 @@ Indelvi.Elements.WordId.WordId(ulong value) -> void
 Indelvi.Elements.WordMeaningId
 Indelvi.Elements.WordMeaningId.Equals(Indelvi.Elements.WordMeaningId other) -> bool
 Indelvi.Elements.WordMeaningId.GetRepeatableHashCode() -> ulong
+Indelvi.Elements.WordMeaningId.IsInitialized.get -> bool
 Indelvi.Elements.WordMeaningId.ToInt64() -> long
 Indelvi.Elements.WordMeaningId.ToString(string? format, System.IFormatProvider? formatProvider) -> string!
 Indelvi.Elements.WordMeaningId.ToStringInvariant() -> string!
 Indelvi.Elements.WordMeaningId.ToStringInvariant(string? format) -> string!
 Indelvi.Elements.WordMeaningId.ToUInt64() -> ulong
+Indelvi.Elements.WordMeaningId.TryFormat(System.Span<byte> utf8Destination, out int bytesWritten) -> bool
 Indelvi.Elements.WordMeaningId.TryFormat(System.Span<byte> utf8Destination, out int bytesWritten, System.ReadOnlySpan<char> format, System.IFormatProvider? provider) -> bool
 Indelvi.Elements.WordMeaningId.TryFormat(System.Span<char> destination, out int charsWritten) -> bool
 Indelvi.Elements.WordMeaningId.TryFormat(System.Span<char> destination, out int charsWritten, System.ReadOnlySpan<char> format, System.IFormatProvider? provider) -> bool
@@ -167,12 +187,15 @@ Indelvi.Elements.WordText
 Indelvi.Elements.WordText.CompareTo(Indelvi.Elements.WordText other) -> int
 Indelvi.Elements.WordText.Equals(Axiotypic.CharSequence other) -> bool
 Indelvi.Elements.WordText.Equals(Axiotypic.CharSequence other, System.StringComparison stringComparison) -> bool
+Indelvi.Elements.WordText.Equals(Axiotypic.Language.Annotations.TokenText other) -> bool
+Indelvi.Elements.WordText.Equals(Axiotypic.Language.Annotations.TokenText other, System.StringComparison stringComparison) -> bool
 Indelvi.Elements.WordText.Equals(Indelvi.Elements.WordText other) -> bool
 Indelvi.Elements.WordText.Equals(Indelvi.Elements.WordText other, System.StringComparison stringComparison) -> bool
 Indelvi.Elements.WordText.Equals(string? other) -> bool
 Indelvi.Elements.WordText.Equals(string? other, System.StringComparison stringComparison) -> bool
 Indelvi.Elements.WordText.GetId(Indelvi.Elements.WordMeaningId meaningId, Axiotypic.Globalization.LanguageTag language) -> Indelvi.Elements.WordId
 Indelvi.Elements.WordText.GetRepeatableHashCode() -> ulong
+Indelvi.Elements.WordText.IsInitialized.get -> bool
 Indelvi.Elements.WordText.IsTemplate.get -> bool
 Indelvi.Elements.WordText.Length.get -> int
 Indelvi.Elements.WordText.Span.get -> System.ReadOnlySpan<char>
@@ -244,24 +267,28 @@ static Indelvi.Elements.ChecklistItemId.operator !=(Indelvi.Elements.ChecklistIt
 static Indelvi.Elements.ChecklistItemId.operator ==(Indelvi.Elements.ChecklistItemId left, Indelvi.Elements.ChecklistItemId right) -> bool
 static Indelvi.Elements.ChecklistItemId.Parse(string! s) -> Indelvi.Elements.ChecklistItemId
 static Indelvi.Elements.ChecklistItemId.Parse(string! s, System.IFormatProvider? provider) -> Indelvi.Elements.ChecklistItemId
+static Indelvi.Elements.ChecklistItemId.Parse(System.ReadOnlySpan<byte> utf8Source) -> Indelvi.Elements.ChecklistItemId
 static Indelvi.Elements.ChecklistItemId.Parse(System.ReadOnlySpan<byte> utf8Source, System.IFormatProvider? provider) -> Indelvi.Elements.ChecklistItemId
+static Indelvi.Elements.ChecklistItemId.Parse(System.ReadOnlySpan<char> s) -> Indelvi.Elements.ChecklistItemId
 static Indelvi.Elements.ChecklistItemId.Parse(System.ReadOnlySpan<char> s, System.IFormatProvider? provider) -> Indelvi.Elements.ChecklistItemId
 static Indelvi.Elements.ChecklistItemId.ParseInvariant(string! s) -> Indelvi.Elements.ChecklistItemId
 static Indelvi.Elements.ChecklistItemId.ParseInvariant(System.ReadOnlySpan<char> s) -> Indelvi.Elements.ChecklistItemId
 static Indelvi.Elements.ChecklistItemId.TryFromInt64(long value, out Indelvi.Elements.ChecklistItemId id) -> bool
+static Indelvi.Elements.ChecklistItemId.TryFromUInt64(ulong value, out Indelvi.Elements.ChecklistItemId id) -> bool
 static Indelvi.Elements.ChecklistItemId.TryFromValue(ulong value, out Indelvi.Elements.ChecklistItemId result) -> bool
 static Indelvi.Elements.ChecklistItemId.TryParse(string? s, out Indelvi.Elements.ChecklistItemId result) -> bool
 static Indelvi.Elements.ChecklistItemId.TryParse(string? s, System.IFormatProvider? provider, out Indelvi.Elements.ChecklistItemId result) -> bool
+static Indelvi.Elements.ChecklistItemId.TryParse(System.ReadOnlySpan<byte> utf8Source, out Indelvi.Elements.ChecklistItemId result) -> bool
 static Indelvi.Elements.ChecklistItemId.TryParse(System.ReadOnlySpan<byte> utf8Source, System.IFormatProvider? provider, out Indelvi.Elements.ChecklistItemId result) -> bool
 static Indelvi.Elements.ChecklistItemId.TryParse(System.ReadOnlySpan<char> s, out Indelvi.Elements.ChecklistItemId result) -> bool
 static Indelvi.Elements.ChecklistItemId.TryParse(System.ReadOnlySpan<char> s, System.IFormatProvider? provider, out Indelvi.Elements.ChecklistItemId result) -> bool
 static Indelvi.Elements.ChecklistItemId.TryParseInvariant(string? s, out Indelvi.Elements.ChecklistItemId result) -> bool
 static Indelvi.Elements.ChecklistItemId.TryParseInvariant(System.ReadOnlySpan<char> s, out Indelvi.Elements.ChecklistItemId result) -> bool
 static Indelvi.Elements.SemanticRelation.All.get -> System.Collections.Generic.IReadOnlyCollection<Indelvi.Elements.SemanticRelation>!
+static Indelvi.Elements.SemanticRelation.explicit operator Axiotypic.AsciiString(Indelvi.Elements.SemanticRelation value) -> Axiotypic.AsciiString
 static Indelvi.Elements.SemanticRelation.explicit operator Indelvi.Elements.SemanticRelation(Axiotypic.AsciiString value) -> Indelvi.Elements.SemanticRelation
 static Indelvi.Elements.SemanticRelation.explicit operator Indelvi.Elements.SemanticRelation(string! value) -> Indelvi.Elements.SemanticRelation
 static Indelvi.Elements.SemanticRelation.FromValue(Axiotypic.AsciiString value) -> Indelvi.Elements.SemanticRelation
-static Indelvi.Elements.SemanticRelation.implicit operator Axiotypic.AsciiString(Indelvi.Elements.SemanticRelation value) -> Axiotypic.AsciiString
 static Indelvi.Elements.SemanticRelation.IsValidValue(Axiotypic.AsciiString value) -> bool
 static Indelvi.Elements.SemanticRelation.MaxSerializedByteLength.get -> int
 static Indelvi.Elements.SemanticRelation.MaxSerializedCharLength.get -> int
@@ -269,23 +296,26 @@ static Indelvi.Elements.SemanticRelation.operator !=(Indelvi.Elements.SemanticRe
 static Indelvi.Elements.SemanticRelation.operator ==(Indelvi.Elements.SemanticRelation left, Indelvi.Elements.SemanticRelation right) -> bool
 static Indelvi.Elements.SemanticRelation.Parse(string! s) -> Indelvi.Elements.SemanticRelation
 static Indelvi.Elements.SemanticRelation.Parse(string! s, System.IFormatProvider? provider) -> Indelvi.Elements.SemanticRelation
+static Indelvi.Elements.SemanticRelation.Parse(System.ReadOnlySpan<byte> utf8Source) -> Indelvi.Elements.SemanticRelation
 static Indelvi.Elements.SemanticRelation.Parse(System.ReadOnlySpan<byte> utf8Source, System.IFormatProvider? provider) -> Indelvi.Elements.SemanticRelation
+static Indelvi.Elements.SemanticRelation.Parse(System.ReadOnlySpan<char> s) -> Indelvi.Elements.SemanticRelation
 static Indelvi.Elements.SemanticRelation.Parse(System.ReadOnlySpan<char> s, System.IFormatProvider? provider) -> Indelvi.Elements.SemanticRelation
 static Indelvi.Elements.SemanticRelation.ParseInvariant(string! s) -> Indelvi.Elements.SemanticRelation
 static Indelvi.Elements.SemanticRelation.ParseInvariant(System.ReadOnlySpan<char> s) -> Indelvi.Elements.SemanticRelation
 static Indelvi.Elements.SemanticRelation.TryFromValue(Axiotypic.AsciiString value, out Indelvi.Elements.SemanticRelation result) -> bool
 static Indelvi.Elements.SemanticRelation.TryParse(string? s, out Indelvi.Elements.SemanticRelation result) -> bool
 static Indelvi.Elements.SemanticRelation.TryParse(string? s, System.IFormatProvider? provider, out Indelvi.Elements.SemanticRelation result) -> bool
+static Indelvi.Elements.SemanticRelation.TryParse(System.ReadOnlySpan<byte> utf8Source, out Indelvi.Elements.SemanticRelation result) -> bool
 static Indelvi.Elements.SemanticRelation.TryParse(System.ReadOnlySpan<byte> utf8Source, System.IFormatProvider? provider, out Indelvi.Elements.SemanticRelation result) -> bool
 static Indelvi.Elements.SemanticRelation.TryParse(System.ReadOnlySpan<char> s, out Indelvi.Elements.SemanticRelation result) -> bool
 static Indelvi.Elements.SemanticRelation.TryParse(System.ReadOnlySpan<char> s, System.IFormatProvider? provider, out Indelvi.Elements.SemanticRelation result) -> bool
 static Indelvi.Elements.SemanticRelation.TryParseInvariant(string? s, out Indelvi.Elements.SemanticRelation result) -> bool
 static Indelvi.Elements.SemanticRelation.TryParseInvariant(System.ReadOnlySpan<char> s, out Indelvi.Elements.SemanticRelation result) -> bool
 static Indelvi.Elements.SentenceFunction.All.get -> System.Collections.Generic.IReadOnlyCollection<Indelvi.Elements.SentenceFunction>!
+static Indelvi.Elements.SentenceFunction.explicit operator Axiotypic.AsciiString(Indelvi.Elements.SentenceFunction value) -> Axiotypic.AsciiString
 static Indelvi.Elements.SentenceFunction.explicit operator Indelvi.Elements.SentenceFunction(Axiotypic.AsciiString value) -> Indelvi.Elements.SentenceFunction
 static Indelvi.Elements.SentenceFunction.explicit operator Indelvi.Elements.SentenceFunction(string! value) -> Indelvi.Elements.SentenceFunction
 static Indelvi.Elements.SentenceFunction.FromValue(Axiotypic.AsciiString value) -> Indelvi.Elements.SentenceFunction
-static Indelvi.Elements.SentenceFunction.implicit operator Axiotypic.AsciiString(Indelvi.Elements.SentenceFunction value) -> Axiotypic.AsciiString
 static Indelvi.Elements.SentenceFunction.IsValidValue(Axiotypic.AsciiString value) -> bool
 static Indelvi.Elements.SentenceFunction.MaxSerializedByteLength.get -> int
 static Indelvi.Elements.SentenceFunction.MaxSerializedCharLength.get -> int
@@ -293,13 +323,16 @@ static Indelvi.Elements.SentenceFunction.operator !=(Indelvi.Elements.SentenceFu
 static Indelvi.Elements.SentenceFunction.operator ==(Indelvi.Elements.SentenceFunction left, Indelvi.Elements.SentenceFunction right) -> bool
 static Indelvi.Elements.SentenceFunction.Parse(string! s) -> Indelvi.Elements.SentenceFunction
 static Indelvi.Elements.SentenceFunction.Parse(string! s, System.IFormatProvider? provider) -> Indelvi.Elements.SentenceFunction
+static Indelvi.Elements.SentenceFunction.Parse(System.ReadOnlySpan<byte> utf8Source) -> Indelvi.Elements.SentenceFunction
 static Indelvi.Elements.SentenceFunction.Parse(System.ReadOnlySpan<byte> utf8Source, System.IFormatProvider? provider) -> Indelvi.Elements.SentenceFunction
+static Indelvi.Elements.SentenceFunction.Parse(System.ReadOnlySpan<char> s) -> Indelvi.Elements.SentenceFunction
 static Indelvi.Elements.SentenceFunction.Parse(System.ReadOnlySpan<char> s, System.IFormatProvider? provider) -> Indelvi.Elements.SentenceFunction
 static Indelvi.Elements.SentenceFunction.ParseInvariant(string! s) -> Indelvi.Elements.SentenceFunction
 static Indelvi.Elements.SentenceFunction.ParseInvariant(System.ReadOnlySpan<char> s) -> Indelvi.Elements.SentenceFunction
 static Indelvi.Elements.SentenceFunction.TryFromValue(Axiotypic.AsciiString value, out Indelvi.Elements.SentenceFunction result) -> bool
 static Indelvi.Elements.SentenceFunction.TryParse(string? s, out Indelvi.Elements.SentenceFunction result) -> bool
 static Indelvi.Elements.SentenceFunction.TryParse(string? s, System.IFormatProvider? provider, out Indelvi.Elements.SentenceFunction result) -> bool
+static Indelvi.Elements.SentenceFunction.TryParse(System.ReadOnlySpan<byte> utf8Source, out Indelvi.Elements.SentenceFunction result) -> bool
 static Indelvi.Elements.SentenceFunction.TryParse(System.ReadOnlySpan<byte> utf8Source, System.IFormatProvider? provider, out Indelvi.Elements.SentenceFunction result) -> bool
 static Indelvi.Elements.SentenceFunction.TryParse(System.ReadOnlySpan<char> s, out Indelvi.Elements.SentenceFunction result) -> bool
 static Indelvi.Elements.SentenceFunction.TryParse(System.ReadOnlySpan<char> s, System.IFormatProvider? provider, out Indelvi.Elements.SentenceFunction result) -> bool
@@ -322,14 +355,18 @@ static Indelvi.Elements.SentenceId.operator !=(Indelvi.Elements.SentenceId left,
 static Indelvi.Elements.SentenceId.operator ==(Indelvi.Elements.SentenceId left, Indelvi.Elements.SentenceId right) -> bool
 static Indelvi.Elements.SentenceId.Parse(string! s) -> Indelvi.Elements.SentenceId
 static Indelvi.Elements.SentenceId.Parse(string! s, System.IFormatProvider? provider) -> Indelvi.Elements.SentenceId
+static Indelvi.Elements.SentenceId.Parse(System.ReadOnlySpan<byte> utf8Source) -> Indelvi.Elements.SentenceId
 static Indelvi.Elements.SentenceId.Parse(System.ReadOnlySpan<byte> utf8Source, System.IFormatProvider? provider) -> Indelvi.Elements.SentenceId
+static Indelvi.Elements.SentenceId.Parse(System.ReadOnlySpan<char> s) -> Indelvi.Elements.SentenceId
 static Indelvi.Elements.SentenceId.Parse(System.ReadOnlySpan<char> s, System.IFormatProvider? provider) -> Indelvi.Elements.SentenceId
 static Indelvi.Elements.SentenceId.ParseInvariant(string! s) -> Indelvi.Elements.SentenceId
 static Indelvi.Elements.SentenceId.ParseInvariant(System.ReadOnlySpan<char> s) -> Indelvi.Elements.SentenceId
 static Indelvi.Elements.SentenceId.TryFromInt64(long value, out Indelvi.Elements.SentenceId id) -> bool
+static Indelvi.Elements.SentenceId.TryFromUInt64(ulong value, out Indelvi.Elements.SentenceId id) -> bool
 static Indelvi.Elements.SentenceId.TryFromValue(ulong value, out Indelvi.Elements.SentenceId result) -> bool
 static Indelvi.Elements.SentenceId.TryParse(string? s, out Indelvi.Elements.SentenceId result) -> bool
 static Indelvi.Elements.SentenceId.TryParse(string? s, System.IFormatProvider? provider, out Indelvi.Elements.SentenceId result) -> bool
+static Indelvi.Elements.SentenceId.TryParse(System.ReadOnlySpan<byte> utf8Source, out Indelvi.Elements.SentenceId result) -> bool
 static Indelvi.Elements.SentenceId.TryParse(System.ReadOnlySpan<byte> utf8Source, System.IFormatProvider? provider, out Indelvi.Elements.SentenceId result) -> bool
 static Indelvi.Elements.SentenceId.TryParse(System.ReadOnlySpan<char> s, out Indelvi.Elements.SentenceId result) -> bool
 static Indelvi.Elements.SentenceId.TryParse(System.ReadOnlySpan<char> s, System.IFormatProvider? provider, out Indelvi.Elements.SentenceId result) -> bool
@@ -352,24 +389,28 @@ static Indelvi.Elements.SentenceMeaningId.operator !=(Indelvi.Elements.SentenceM
 static Indelvi.Elements.SentenceMeaningId.operator ==(Indelvi.Elements.SentenceMeaningId left, Indelvi.Elements.SentenceMeaningId right) -> bool
 static Indelvi.Elements.SentenceMeaningId.Parse(string! s) -> Indelvi.Elements.SentenceMeaningId
 static Indelvi.Elements.SentenceMeaningId.Parse(string! s, System.IFormatProvider? provider) -> Indelvi.Elements.SentenceMeaningId
+static Indelvi.Elements.SentenceMeaningId.Parse(System.ReadOnlySpan<byte> utf8Source) -> Indelvi.Elements.SentenceMeaningId
 static Indelvi.Elements.SentenceMeaningId.Parse(System.ReadOnlySpan<byte> utf8Source, System.IFormatProvider? provider) -> Indelvi.Elements.SentenceMeaningId
+static Indelvi.Elements.SentenceMeaningId.Parse(System.ReadOnlySpan<char> s) -> Indelvi.Elements.SentenceMeaningId
 static Indelvi.Elements.SentenceMeaningId.Parse(System.ReadOnlySpan<char> s, System.IFormatProvider? provider) -> Indelvi.Elements.SentenceMeaningId
 static Indelvi.Elements.SentenceMeaningId.ParseInvariant(string! s) -> Indelvi.Elements.SentenceMeaningId
 static Indelvi.Elements.SentenceMeaningId.ParseInvariant(System.ReadOnlySpan<char> s) -> Indelvi.Elements.SentenceMeaningId
 static Indelvi.Elements.SentenceMeaningId.TryFromInt64(long value, out Indelvi.Elements.SentenceMeaningId id) -> bool
+static Indelvi.Elements.SentenceMeaningId.TryFromUInt64(ulong value, out Indelvi.Elements.SentenceMeaningId id) -> bool
 static Indelvi.Elements.SentenceMeaningId.TryFromValue(ulong value, out Indelvi.Elements.SentenceMeaningId result) -> bool
 static Indelvi.Elements.SentenceMeaningId.TryParse(string? s, out Indelvi.Elements.SentenceMeaningId result) -> bool
 static Indelvi.Elements.SentenceMeaningId.TryParse(string? s, System.IFormatProvider? provider, out Indelvi.Elements.SentenceMeaningId result) -> bool
+static Indelvi.Elements.SentenceMeaningId.TryParse(System.ReadOnlySpan<byte> utf8Source, out Indelvi.Elements.SentenceMeaningId result) -> bool
 static Indelvi.Elements.SentenceMeaningId.TryParse(System.ReadOnlySpan<byte> utf8Source, System.IFormatProvider? provider, out Indelvi.Elements.SentenceMeaningId result) -> bool
 static Indelvi.Elements.SentenceMeaningId.TryParse(System.ReadOnlySpan<char> s, out Indelvi.Elements.SentenceMeaningId result) -> bool
 static Indelvi.Elements.SentenceMeaningId.TryParse(System.ReadOnlySpan<char> s, System.IFormatProvider? provider, out Indelvi.Elements.SentenceMeaningId result) -> bool
 static Indelvi.Elements.SentenceMeaningId.TryParseInvariant(string? s, out Indelvi.Elements.SentenceMeaningId result) -> bool
 static Indelvi.Elements.SentenceMeaningId.TryParseInvariant(System.ReadOnlySpan<char> s, out Indelvi.Elements.SentenceMeaningId result) -> bool
 static Indelvi.Elements.SentenceStructure.All.get -> System.Collections.Generic.IReadOnlyCollection<Indelvi.Elements.SentenceStructure>!
+static Indelvi.Elements.SentenceStructure.explicit operator Axiotypic.AsciiString(Indelvi.Elements.SentenceStructure value) -> Axiotypic.AsciiString
 static Indelvi.Elements.SentenceStructure.explicit operator Indelvi.Elements.SentenceStructure(Axiotypic.AsciiString value) -> Indelvi.Elements.SentenceStructure
 static Indelvi.Elements.SentenceStructure.explicit operator Indelvi.Elements.SentenceStructure(string! value) -> Indelvi.Elements.SentenceStructure
 static Indelvi.Elements.SentenceStructure.FromValue(Axiotypic.AsciiString value) -> Indelvi.Elements.SentenceStructure
-static Indelvi.Elements.SentenceStructure.implicit operator Axiotypic.AsciiString(Indelvi.Elements.SentenceStructure value) -> Axiotypic.AsciiString
 static Indelvi.Elements.SentenceStructure.IsValidValue(Axiotypic.AsciiString value) -> bool
 static Indelvi.Elements.SentenceStructure.MaxSerializedByteLength.get -> int
 static Indelvi.Elements.SentenceStructure.MaxSerializedCharLength.get -> int
@@ -377,13 +418,16 @@ static Indelvi.Elements.SentenceStructure.operator !=(Indelvi.Elements.SentenceS
 static Indelvi.Elements.SentenceStructure.operator ==(Indelvi.Elements.SentenceStructure left, Indelvi.Elements.SentenceStructure right) -> bool
 static Indelvi.Elements.SentenceStructure.Parse(string! s) -> Indelvi.Elements.SentenceStructure
 static Indelvi.Elements.SentenceStructure.Parse(string! s, System.IFormatProvider? provider) -> Indelvi.Elements.SentenceStructure
+static Indelvi.Elements.SentenceStructure.Parse(System.ReadOnlySpan<byte> utf8Source) -> Indelvi.Elements.SentenceStructure
 static Indelvi.Elements.SentenceStructure.Parse(System.ReadOnlySpan<byte> utf8Source, System.IFormatProvider? provider) -> Indelvi.Elements.SentenceStructure
+static Indelvi.Elements.SentenceStructure.Parse(System.ReadOnlySpan<char> s) -> Indelvi.Elements.SentenceStructure
 static Indelvi.Elements.SentenceStructure.Parse(System.ReadOnlySpan<char> s, System.IFormatProvider? provider) -> Indelvi.Elements.SentenceStructure
 static Indelvi.Elements.SentenceStructure.ParseInvariant(string! s) -> Indelvi.Elements.SentenceStructure
 static Indelvi.Elements.SentenceStructure.ParseInvariant(System.ReadOnlySpan<char> s) -> Indelvi.Elements.SentenceStructure
 static Indelvi.Elements.SentenceStructure.TryFromValue(Axiotypic.AsciiString value, out Indelvi.Elements.SentenceStructure result) -> bool
 static Indelvi.Elements.SentenceStructure.TryParse(string? s, out Indelvi.Elements.SentenceStructure result) -> bool
 static Indelvi.Elements.SentenceStructure.TryParse(string? s, System.IFormatProvider? provider, out Indelvi.Elements.SentenceStructure result) -> bool
+static Indelvi.Elements.SentenceStructure.TryParse(System.ReadOnlySpan<byte> utf8Source, out Indelvi.Elements.SentenceStructure result) -> bool
 static Indelvi.Elements.SentenceStructure.TryParse(System.ReadOnlySpan<byte> utf8Source, System.IFormatProvider? provider, out Indelvi.Elements.SentenceStructure result) -> bool
 static Indelvi.Elements.SentenceStructure.TryParse(System.ReadOnlySpan<char> s, out Indelvi.Elements.SentenceStructure result) -> bool
 static Indelvi.Elements.SentenceStructure.TryParse(System.ReadOnlySpan<char> s, System.IFormatProvider? provider, out Indelvi.Elements.SentenceStructure result) -> bool
@@ -400,10 +444,10 @@ static Indelvi.Elements.Sign.TryParse(string? s, System.IFormatProvider? provide
 static Indelvi.Elements.Sign.TryParse(System.ReadOnlySpan<char> s, out Indelvi.Elements.Sign result) -> bool
 static Indelvi.Elements.Sign.TryParse(System.ReadOnlySpan<char> s, System.IFormatProvider? provider, out Indelvi.Elements.Sign result) -> bool
 static Indelvi.Elements.SignModality.All.get -> System.Collections.Generic.IReadOnlyCollection<Indelvi.Elements.SignModality>!
+static Indelvi.Elements.SignModality.explicit operator Axiotypic.AsciiString(Indelvi.Elements.SignModality value) -> Axiotypic.AsciiString
 static Indelvi.Elements.SignModality.explicit operator Indelvi.Elements.SignModality(Axiotypic.AsciiString value) -> Indelvi.Elements.SignModality
 static Indelvi.Elements.SignModality.explicit operator Indelvi.Elements.SignModality(string! value) -> Indelvi.Elements.SignModality
 static Indelvi.Elements.SignModality.FromValue(Axiotypic.AsciiString value) -> Indelvi.Elements.SignModality
-static Indelvi.Elements.SignModality.implicit operator Axiotypic.AsciiString(Indelvi.Elements.SignModality value) -> Axiotypic.AsciiString
 static Indelvi.Elements.SignModality.IsValidValue(Axiotypic.AsciiString value) -> bool
 static Indelvi.Elements.SignModality.MaxSerializedByteLength.get -> int
 static Indelvi.Elements.SignModality.MaxSerializedCharLength.get -> int
@@ -411,13 +455,16 @@ static Indelvi.Elements.SignModality.operator !=(Indelvi.Elements.SignModality l
 static Indelvi.Elements.SignModality.operator ==(Indelvi.Elements.SignModality left, Indelvi.Elements.SignModality right) -> bool
 static Indelvi.Elements.SignModality.Parse(string! s) -> Indelvi.Elements.SignModality
 static Indelvi.Elements.SignModality.Parse(string! s, System.IFormatProvider? provider) -> Indelvi.Elements.SignModality
+static Indelvi.Elements.SignModality.Parse(System.ReadOnlySpan<byte> utf8Source) -> Indelvi.Elements.SignModality
 static Indelvi.Elements.SignModality.Parse(System.ReadOnlySpan<byte> utf8Source, System.IFormatProvider? provider) -> Indelvi.Elements.SignModality
+static Indelvi.Elements.SignModality.Parse(System.ReadOnlySpan<char> s) -> Indelvi.Elements.SignModality
 static Indelvi.Elements.SignModality.Parse(System.ReadOnlySpan<char> s, System.IFormatProvider? provider) -> Indelvi.Elements.SignModality
 static Indelvi.Elements.SignModality.ParseInvariant(string! s) -> Indelvi.Elements.SignModality
 static Indelvi.Elements.SignModality.ParseInvariant(System.ReadOnlySpan<char> s) -> Indelvi.Elements.SignModality
 static Indelvi.Elements.SignModality.TryFromValue(Axiotypic.AsciiString value, out Indelvi.Elements.SignModality result) -> bool
 static Indelvi.Elements.SignModality.TryParse(string? s, out Indelvi.Elements.SignModality result) -> bool
 static Indelvi.Elements.SignModality.TryParse(string? s, System.IFormatProvider? provider, out Indelvi.Elements.SignModality result) -> bool
+static Indelvi.Elements.SignModality.TryParse(System.ReadOnlySpan<byte> utf8Source, out Indelvi.Elements.SignModality result) -> bool
 static Indelvi.Elements.SignModality.TryParse(System.ReadOnlySpan<byte> utf8Source, System.IFormatProvider? provider, out Indelvi.Elements.SignModality result) -> bool
 static Indelvi.Elements.SignModality.TryParse(System.ReadOnlySpan<char> s, out Indelvi.Elements.SignModality result) -> bool
 static Indelvi.Elements.SignModality.TryParse(System.ReadOnlySpan<char> s, System.IFormatProvider? provider, out Indelvi.Elements.SignModality result) -> bool
@@ -438,14 +485,18 @@ static Indelvi.Elements.TranscriptionId.operator !=(Indelvi.Elements.Transcripti
 static Indelvi.Elements.TranscriptionId.operator ==(Indelvi.Elements.TranscriptionId left, Indelvi.Elements.TranscriptionId right) -> bool
 static Indelvi.Elements.TranscriptionId.Parse(string! s) -> Indelvi.Elements.TranscriptionId
 static Indelvi.Elements.TranscriptionId.Parse(string! s, System.IFormatProvider? provider) -> Indelvi.Elements.TranscriptionId
+static Indelvi.Elements.TranscriptionId.Parse(System.ReadOnlySpan<byte> utf8Source) -> Indelvi.Elements.TranscriptionId
 static Indelvi.Elements.TranscriptionId.Parse(System.ReadOnlySpan<byte> utf8Source, System.IFormatProvider? provider) -> Indelvi.Elements.TranscriptionId
+static Indelvi.Elements.TranscriptionId.Parse(System.ReadOnlySpan<char> s) -> Indelvi.Elements.TranscriptionId
 static Indelvi.Elements.TranscriptionId.Parse(System.ReadOnlySpan<char> s, System.IFormatProvider? provider) -> Indelvi.Elements.TranscriptionId
 static Indelvi.Elements.TranscriptionId.ParseInvariant(string! s) -> Indelvi.Elements.TranscriptionId
 static Indelvi.Elements.TranscriptionId.ParseInvariant(System.ReadOnlySpan<char> s) -> Indelvi.Elements.TranscriptionId
 static Indelvi.Elements.TranscriptionId.TryFromInt64(long value, out Indelvi.Elements.TranscriptionId id) -> bool
+static Indelvi.Elements.TranscriptionId.TryFromUInt64(ulong value, out Indelvi.Elements.TranscriptionId id) -> bool
 static Indelvi.Elements.TranscriptionId.TryFromValue(ulong value, out Indelvi.Elements.TranscriptionId result) -> bool
 static Indelvi.Elements.TranscriptionId.TryParse(string? s, out Indelvi.Elements.TranscriptionId result) -> bool
 static Indelvi.Elements.TranscriptionId.TryParse(string? s, System.IFormatProvider? provider, out Indelvi.Elements.TranscriptionId result) -> bool
+static Indelvi.Elements.TranscriptionId.TryParse(System.ReadOnlySpan<byte> utf8Source, out Indelvi.Elements.TranscriptionId result) -> bool
 static Indelvi.Elements.TranscriptionId.TryParse(System.ReadOnlySpan<byte> utf8Source, System.IFormatProvider? provider, out Indelvi.Elements.TranscriptionId result) -> bool
 static Indelvi.Elements.TranscriptionId.TryParse(System.ReadOnlySpan<char> s, out Indelvi.Elements.TranscriptionId result) -> bool
 static Indelvi.Elements.TranscriptionId.TryParse(System.ReadOnlySpan<char> s, System.IFormatProvider? provider, out Indelvi.Elements.TranscriptionId result) -> bool
@@ -470,14 +521,18 @@ static Indelvi.Elements.WordId.operator !=(Indelvi.Elements.WordId left, Indelvi
 static Indelvi.Elements.WordId.operator ==(Indelvi.Elements.WordId left, Indelvi.Elements.WordId right) -> bool
 static Indelvi.Elements.WordId.Parse(string! s) -> Indelvi.Elements.WordId
 static Indelvi.Elements.WordId.Parse(string! s, System.IFormatProvider? provider) -> Indelvi.Elements.WordId
+static Indelvi.Elements.WordId.Parse(System.ReadOnlySpan<byte> utf8Source) -> Indelvi.Elements.WordId
 static Indelvi.Elements.WordId.Parse(System.ReadOnlySpan<byte> utf8Source, System.IFormatProvider? provider) -> Indelvi.Elements.WordId
+static Indelvi.Elements.WordId.Parse(System.ReadOnlySpan<char> s) -> Indelvi.Elements.WordId
 static Indelvi.Elements.WordId.Parse(System.ReadOnlySpan<char> s, System.IFormatProvider? provider) -> Indelvi.Elements.WordId
 static Indelvi.Elements.WordId.ParseInvariant(string! s) -> Indelvi.Elements.WordId
 static Indelvi.Elements.WordId.ParseInvariant(System.ReadOnlySpan<char> s) -> Indelvi.Elements.WordId
 static Indelvi.Elements.WordId.TryFromInt64(long value, out Indelvi.Elements.WordId id) -> bool
+static Indelvi.Elements.WordId.TryFromUInt64(ulong value, out Indelvi.Elements.WordId id) -> bool
 static Indelvi.Elements.WordId.TryFromValue(ulong value, out Indelvi.Elements.WordId result) -> bool
 static Indelvi.Elements.WordId.TryParse(string? s, out Indelvi.Elements.WordId result) -> bool
 static Indelvi.Elements.WordId.TryParse(string? s, System.IFormatProvider? provider, out Indelvi.Elements.WordId result) -> bool
+static Indelvi.Elements.WordId.TryParse(System.ReadOnlySpan<byte> utf8Source, out Indelvi.Elements.WordId result) -> bool
 static Indelvi.Elements.WordId.TryParse(System.ReadOnlySpan<byte> utf8Source, System.IFormatProvider? provider, out Indelvi.Elements.WordId result) -> bool
 static Indelvi.Elements.WordId.TryParse(System.ReadOnlySpan<char> s, out Indelvi.Elements.WordId result) -> bool
 static Indelvi.Elements.WordId.TryParse(System.ReadOnlySpan<char> s, System.IFormatProvider? provider, out Indelvi.Elements.WordId result) -> bool
@@ -490,6 +545,7 @@ static Indelvi.Elements.WordMeaningId.explicit operator ulong(Indelvi.Elements.W
 static Indelvi.Elements.WordMeaningId.FromInt64(long value) -> Indelvi.Elements.WordMeaningId
 static Indelvi.Elements.WordMeaningId.FromUInt64(ulong value) -> Indelvi.Elements.WordMeaningId
 static Indelvi.Elements.WordMeaningId.FromValue(ulong value) -> Indelvi.Elements.WordMeaningId
+static Indelvi.Elements.WordMeaningId.FromWordMeaning(System.ReadOnlySpan<char> label, Axiotypic.AsciiString pos) -> Indelvi.Elements.WordMeaningId
 static Indelvi.Elements.WordMeaningId.FromWordMeaning(System.ReadOnlySpan<char> label, Axiotypic.AsciiString pos, Axiotypic.AsciiString? altPos) -> Indelvi.Elements.WordMeaningId
 static Indelvi.Elements.WordMeaningId.GetRandomId() -> Indelvi.Elements.WordMeaningId
 static Indelvi.Elements.WordMeaningId.IsValidValue(long value) -> bool
@@ -500,45 +556,46 @@ static Indelvi.Elements.WordMeaningId.operator !=(Indelvi.Elements.WordMeaningId
 static Indelvi.Elements.WordMeaningId.operator ==(Indelvi.Elements.WordMeaningId left, Indelvi.Elements.WordMeaningId right) -> bool
 static Indelvi.Elements.WordMeaningId.Parse(string! s) -> Indelvi.Elements.WordMeaningId
 static Indelvi.Elements.WordMeaningId.Parse(string! s, System.IFormatProvider? provider) -> Indelvi.Elements.WordMeaningId
+static Indelvi.Elements.WordMeaningId.Parse(System.ReadOnlySpan<byte> utf8Source) -> Indelvi.Elements.WordMeaningId
 static Indelvi.Elements.WordMeaningId.Parse(System.ReadOnlySpan<byte> utf8Source, System.IFormatProvider? provider) -> Indelvi.Elements.WordMeaningId
+static Indelvi.Elements.WordMeaningId.Parse(System.ReadOnlySpan<char> s) -> Indelvi.Elements.WordMeaningId
 static Indelvi.Elements.WordMeaningId.Parse(System.ReadOnlySpan<char> s, System.IFormatProvider? provider) -> Indelvi.Elements.WordMeaningId
 static Indelvi.Elements.WordMeaningId.ParseInvariant(string! s) -> Indelvi.Elements.WordMeaningId
 static Indelvi.Elements.WordMeaningId.ParseInvariant(System.ReadOnlySpan<char> s) -> Indelvi.Elements.WordMeaningId
 static Indelvi.Elements.WordMeaningId.TryFromInt64(long value, out Indelvi.Elements.WordMeaningId id) -> bool
+static Indelvi.Elements.WordMeaningId.TryFromUInt64(ulong value, out Indelvi.Elements.WordMeaningId id) -> bool
 static Indelvi.Elements.WordMeaningId.TryFromValue(ulong value, out Indelvi.Elements.WordMeaningId result) -> bool
 static Indelvi.Elements.WordMeaningId.TryParse(string? s, out Indelvi.Elements.WordMeaningId result) -> bool
 static Indelvi.Elements.WordMeaningId.TryParse(string? s, System.IFormatProvider? provider, out Indelvi.Elements.WordMeaningId result) -> bool
+static Indelvi.Elements.WordMeaningId.TryParse(System.ReadOnlySpan<byte> utf8Source, out Indelvi.Elements.WordMeaningId result) -> bool
 static Indelvi.Elements.WordMeaningId.TryParse(System.ReadOnlySpan<byte> utf8Source, System.IFormatProvider? provider, out Indelvi.Elements.WordMeaningId result) -> bool
 static Indelvi.Elements.WordMeaningId.TryParse(System.ReadOnlySpan<char> s, out Indelvi.Elements.WordMeaningId result) -> bool
 static Indelvi.Elements.WordMeaningId.TryParse(System.ReadOnlySpan<char> s, System.IFormatProvider? provider, out Indelvi.Elements.WordMeaningId result) -> bool
 static Indelvi.Elements.WordMeaningId.TryParseInvariant(string? s, out Indelvi.Elements.WordMeaningId result) -> bool
 static Indelvi.Elements.WordMeaningId.TryParseInvariant(System.ReadOnlySpan<char> s, out Indelvi.Elements.WordMeaningId result) -> bool
+static Indelvi.Elements.WordText.CreateNew(string! word) -> Indelvi.Elements.WordText
+static Indelvi.Elements.WordText.explicit operator Axiotypic.CharSequence(Indelvi.Elements.WordText value) -> Axiotypic.CharSequence
+static Indelvi.Elements.WordText.explicit operator Axiotypic.Language.Annotations.TokenText(Indelvi.Elements.WordText word) -> Axiotypic.Language.Annotations.TokenText
 static Indelvi.Elements.WordText.explicit operator Indelvi.Elements.WordText(Axiotypic.CharSequence value) -> Indelvi.Elements.WordText
 static Indelvi.Elements.WordText.explicit operator Indelvi.Elements.WordText(Axiotypic.Language.Annotations.TokenText token) -> Indelvi.Elements.WordText
 static Indelvi.Elements.WordText.explicit operator Indelvi.Elements.WordText(string! word) -> Indelvi.Elements.WordText
 static Indelvi.Elements.WordText.FromValue(Axiotypic.CharSequence value) -> Indelvi.Elements.WordText
-static Indelvi.Elements.WordText.implicit operator Axiotypic.CharSequence(Indelvi.Elements.WordText value) -> Axiotypic.CharSequence
-static Indelvi.Elements.WordText.implicit operator Axiotypic.Language.Annotations.TokenText(Indelvi.Elements.WordText word) -> Axiotypic.Language.Annotations.TokenText
 static Indelvi.Elements.WordText.IsValidNewValue(Axiotypic.CharSequence value) -> bool
 static Indelvi.Elements.WordText.IsValidValue(Axiotypic.CharSequence value) -> bool
 static Indelvi.Elements.WordText.MaxSerializedCharLength.get -> int
-static Indelvi.Elements.WordText.operator !=(Indelvi.Elements.WordText left, Axiotypic.CharSequence right) -> bool
-static Indelvi.Elements.WordText.operator !=(Indelvi.Elements.WordText left, Axiotypic.Language.Annotations.TokenText right) -> bool
 static Indelvi.Elements.WordText.operator !=(Indelvi.Elements.WordText left, Indelvi.Elements.WordText right) -> bool
-static Indelvi.Elements.WordText.operator !=(Indelvi.Elements.WordText left, string? right) -> bool
 static Indelvi.Elements.WordText.operator <(Indelvi.Elements.WordText left, Indelvi.Elements.WordText right) -> bool
 static Indelvi.Elements.WordText.operator <=(Indelvi.Elements.WordText left, Indelvi.Elements.WordText right) -> bool
-static Indelvi.Elements.WordText.operator ==(Indelvi.Elements.WordText left, Axiotypic.CharSequence right) -> bool
-static Indelvi.Elements.WordText.operator ==(Indelvi.Elements.WordText left, Axiotypic.Language.Annotations.TokenText right) -> bool
 static Indelvi.Elements.WordText.operator ==(Indelvi.Elements.WordText left, Indelvi.Elements.WordText right) -> bool
-static Indelvi.Elements.WordText.operator ==(Indelvi.Elements.WordText left, string? right) -> bool
 static Indelvi.Elements.WordText.operator >(Indelvi.Elements.WordText left, Indelvi.Elements.WordText right) -> bool
 static Indelvi.Elements.WordText.operator >=(Indelvi.Elements.WordText left, Indelvi.Elements.WordText right) -> bool
 static Indelvi.Elements.WordText.Parse(string! s) -> Indelvi.Elements.WordText
 static Indelvi.Elements.WordText.Parse(string! s, System.IFormatProvider? provider) -> Indelvi.Elements.WordText
+static Indelvi.Elements.WordText.Parse(System.ReadOnlySpan<char> s) -> Indelvi.Elements.WordText
 static Indelvi.Elements.WordText.Parse(System.ReadOnlySpan<char> s, System.IFormatProvider? provider) -> Indelvi.Elements.WordText
 static Indelvi.Elements.WordText.ParseInvariant(string! s) -> Indelvi.Elements.WordText
 static Indelvi.Elements.WordText.ParseInvariant(System.ReadOnlySpan<char> s) -> Indelvi.Elements.WordText
+static Indelvi.Elements.WordText.TryCreateNew(string? word, out Indelvi.Elements.WordText result) -> bool
 static Indelvi.Elements.WordText.TryFromValue(Axiotypic.CharSequence value, out Indelvi.Elements.WordText result) -> bool
 static Indelvi.Elements.WordText.TryParse(string? s, out Indelvi.Elements.WordText result) -> bool
 static Indelvi.Elements.WordText.TryParse(string? s, System.IFormatProvider? provider, out Indelvi.Elements.WordText result) -> bool

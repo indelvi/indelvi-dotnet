@@ -76,6 +76,8 @@ Indelvi.Observations.ObservationShapeRegistry.ForParameter<TParam>() -> System.C
 Indelvi.Observations.ObservationShapeRegistry.ModifyJsonTypeInfo(System.Text.Json.Serialization.Metadata.JsonTypeInfo! typeInfo) -> void
 Indelvi.Observations.ObservationShapeRegistry.Shapes.get -> System.Collections.Generic.IReadOnlyList<Indelvi.Observations.ObservationShape!>!
 Indelvi.Observations.ObservationShapeRegistry.TryGetShape(Indelvi.Observations.MeasureType measureType, out Indelvi.Observations.ObservationShape? shape) -> bool
+Indelvi.Observations.ObservationShapeRegistry.TryGetShape<TValue, TParam>(out Indelvi.Observations.ObservationShape? shape) -> bool
+Indelvi.Observations.ObservationShapeRegistry.TryGetShape<TValue>(out Indelvi.Observations.ObservationShape? shape) -> bool
 Indelvi.Observations.ObservationShapeRegistry.WithShapes(System.Collections.Generic.IEnumerable<Indelvi.Observations.ObservationShape!>! shapes) -> Indelvi.Observations.ObservationShapeRegistry!
 override Indelvi.Observations.Measure.Equals(object? obj) -> bool
 override Indelvi.Observations.Measure.GetHashCode() -> int
@@ -98,6 +100,8 @@ override Indelvi.Observations.Observation<TValue>.GetRepeatableHashCode() -> ulo
 override Indelvi.Observations.Observation<TValue>.ToString() -> string!
 override Indelvi.Observations.ObservationShape.ToString() -> string!
 static Indelvi.Observations.Measure.IsValidUnit(string? unit) -> bool
+static Indelvi.Observations.Measure<TValue, TParam>.FromStoredDefinition(Indelvi.Observations.MeasureId id, System.Uri! uri, Indelvi.Observations.MeasurementLevel measurementLevel, string! name, string! statement, uint sequence, string? unit = null, bool isExtensive = false) -> Indelvi.Observations.Measure<TValue, TParam>!
+static Indelvi.Observations.Measure<TValue>.FromStoredDefinition(Indelvi.Observations.MeasureId id, System.Uri! uri, Indelvi.Observations.MeasurementLevel measurementLevel, string! name, string! statement, uint sequence, string? unit = null, bool isExtensive = false) -> Indelvi.Observations.Measure<TValue>!
 static Indelvi.Observations.Observation.Create<TValue, TParam>(Indelvi.Observations.IMeasure<TValue, TParam>! measure, TParam parameter, TValue value) -> Indelvi.Observations.Observation<TValue, TParam>!
 static Indelvi.Observations.Observation.Create<TValue, TParam>(Indelvi.Observations.IMeasure<TValue, TParam>! measure, TParam parameter, TValue value, System.TimeProvider! timeProvider) -> Indelvi.Observations.Observation<TValue, TParam>!
 static Indelvi.Observations.Observation.Create<TValue>(Indelvi.Observations.IMeasure<TValue>! measure, TValue value) -> Indelvi.Observations.Observation<TValue>!
