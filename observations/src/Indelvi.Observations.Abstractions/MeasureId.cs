@@ -169,22 +169,23 @@ public readonly partial struct MeasureId
     /// <summary>
     /// Derives a <see cref="MeasureId"/> from the specified URI.
     /// </summary>
-    /// <param name="urn">The URI from which to derive the identifier.</param>
-    public static MeasureId FromUri(Uri urn)
+    /// <param name="uri">The URI from which to derive the identifier.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="uri"/> is <see langword="null"/>.</exception>
+    public static MeasureId FromUri(Uri uri)
     {
-        ArgumentNullException.ThrowIfNull(urn);
-        return (MeasureId)ObservationsHashedId.FromUri(urn, MinIdValue, MaxIdValue);
+        ArgumentNullException.ThrowIfNull(uri);
+        return (MeasureId)ObservationsHashedId.FromUri(uri, MinIdValue, MaxIdValue);
     }
 
     /// <summary>
     /// Derives a <see cref="MeasureId"/> from the specified URI.
     /// </summary>
-    /// <param name="urn">The URI from which to derive the identifier.</param>
+    /// <param name="uri">The URI text from which to derive the identifier.</param>
     /// <remarks>Text starting with a slash is hashed as written on every platform. Otherwise, an absolute URI
     /// gives the same identifier as <see cref="FromUri(Uri)"/>. Other text is hashed as written.</remarks>
-    public static MeasureId FromUri(ReadOnlySpan<char> urn)
+    public static MeasureId FromUri(ReadOnlySpan<char> uri)
     {
-        return (MeasureId)ObservationsHashedId.FromUri(urn, MinIdValue, MaxIdValue);
+        return (MeasureId)ObservationsHashedId.FromUri(uri, MinIdValue, MaxIdValue);
     }
 
     /// <inheritdoc/>

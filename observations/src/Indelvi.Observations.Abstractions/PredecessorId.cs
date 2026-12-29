@@ -170,22 +170,23 @@ public readonly partial struct PredecessorId
     /// <summary>
     /// Derives a <see cref="PredecessorId"/> from the specified URI.
     /// </summary>
-    /// <param name="urn">The URI from which to derive the identifier.</param>
-    public static PredecessorId FromUri(Uri urn)
+    /// <param name="uri">The URI from which to derive the identifier.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="uri"/> is <see langword="null"/>.</exception>
+    public static PredecessorId FromUri(Uri uri)
     {
-        ArgumentNullException.ThrowIfNull(urn);
-        return (PredecessorId)ObservationsHashedId.FromUri(urn, MinIdValue, MaxIdValue);
+        ArgumentNullException.ThrowIfNull(uri);
+        return (PredecessorId)ObservationsHashedId.FromUri(uri, MinIdValue, MaxIdValue);
     }
 
     /// <summary>
     /// Derives a <see cref="PredecessorId"/> from the specified URI.
     /// </summary>
-    /// <param name="urn">The URI from which to derive the identifier.</param>
+    /// <param name="uri">The URI text from which to derive the identifier.</param>
     /// <remarks>Text starting with a slash is hashed as written on every platform. Otherwise, an absolute URI
     /// gives the same identifier as <see cref="FromUri(Uri)"/>. Other text is hashed as written.</remarks>
-    public static PredecessorId FromUri(ReadOnlySpan<char> urn)
+    public static PredecessorId FromUri(ReadOnlySpan<char> uri)
     {
-        return (PredecessorId)ObservationsHashedId.FromUri(urn, MinIdValue, MaxIdValue);
+        return (PredecessorId)ObservationsHashedId.FromUri(uri, MinIdValue, MaxIdValue);
     }
 
     /// <summary>

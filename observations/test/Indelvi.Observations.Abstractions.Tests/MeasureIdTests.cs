@@ -77,8 +77,14 @@ public sealed class MeasureIdTests
     [InlineData("urn:example:Practice", 670919612494)]
     public void FromUri_GivesOneIdForAUriAndItsText(string text, long expected)
     {
-        Assert.Equal(expected, MeasureId.FromUri(new Uri(text)).ToInt64());
-        Assert.Equal(expected, MeasureId.FromUri(text).ToInt64());
+        Assert.Equal(expected, MeasureId.FromUri(uri: new Uri(text)).ToInt64());
+        Assert.Equal(expected, MeasureId.FromUri(uri: text).ToInt64());
+    }
+
+    [Fact]
+    public void FromUri_NamesTheNullArgument()
+    {
+        _ = Assert.Throws<ArgumentNullException>("uri", () => MeasureId.FromUri(uri: default(Uri)!));
     }
 
     // Unix parses this as a file URI and Windows does not.

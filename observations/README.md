@@ -443,6 +443,9 @@ Rebuild callers after upgrading the packages together.
   `length is > Measure.MaxUnitLength` with `length > Measure.MaxUnitLength`.
   Units still allow up to 64 printable ASCII characters without spaces. Text identifiers
   still require 1 to 16 UTF-16 code units. Integer identifier bounds remain constants.
+- If you call `MeasureId.FromUri` or `PredecessorId.FromUri` with a named argument, change
+  `urn:` to `uri:` for both the `Uri` and `ReadOnlySpan<char>` overloads. Positional calls
+  and derived identifiers are unchanged.
 
 ## Upgrade from 0.5.0
 
