@@ -39,6 +39,16 @@ public sealed class UninitializedValueTests
     }
 
     [Fact]
+    public void TryGetValueReturnsCharactersOnlyForInitializedWords()
+    {
+        Assert.False(default(WordText).TryGetValue(out _));
+
+        var word = new WordText("cat");
+        Assert.True(word.TryGetValue(out var characters));
+        Assert.Equal(word.Value, characters);
+    }
+
+    [Fact]
     public void WritingAnUninitializedValue_Throws()
     {
         AssertNotWritten<ChecklistItemId>();

@@ -4,4 +4,4 @@ minimumReleaseAge: 1440
 allowBuilds: {}
 # Remove once the math extension accepts a release with the KaTeX trust fix.
 overrides:
-  micromark-extension-math@3.1.0>katex: 0.18.10
+  micromark-extension-math@3.1.0>katex: 0.19.4

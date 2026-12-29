@@ -32,6 +32,22 @@ public sealed class ValueRepresentationTests
     }
 
     [Fact]
+    public void TryGetValueDistinguishesDefaultValuesFromInitializedValues()
+    {
+        Assert.False(default(MeasureId).TryGetValue(out _));
+        Assert.True(new MeasureId(100000000001).TryGetValue(out var id));
+        Assert.Equal(100000000001UL, id);
+
+        Assert.False(default(SpeechClarity).TryGetValue(out _));
+        Assert.True(SpeechClarity.Clear.TryGetValue(out var code));
+        Assert.Equal(SpeechClarity.Clear.GetCategory(), code);
+
+        Assert.False(default(YesNo).TryGetValue(out _));
+        Assert.True(YesNo.No.TryGetValue(out var label));
+        Assert.Equal((Axiotypic.AsciiString)YesNo.No, label);
+    }
+
+    [Fact]
     public void RepeatableHash_IgnoresDecimalScaleAndSignOfZero()
     {
         AssertSameHash(Proportion.One, new Proportion(1m));

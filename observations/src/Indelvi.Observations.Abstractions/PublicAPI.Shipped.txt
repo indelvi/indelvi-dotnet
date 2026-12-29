@@ -92,6 +92,7 @@ Indelvi.Observations.Completeness.TryFormat(System.Span<char> destination, out i
 Indelvi.Observations.Completeness.TryFormatInvariant(System.Span<char> destination, out int charsWritten) -> bool
 Indelvi.Observations.Completeness.TryFormatInvariant(System.Span<char> destination, out int charsWritten, System.ReadOnlySpan<char> format) -> bool
 Indelvi.Observations.Completeness.TryFormatInvariant(System.Span<char> destination, out int charsWritten, System.Span<char> format) -> bool
+Indelvi.Observations.Completeness.TryGetValue(out byte value) -> bool
 Indelvi.Observations.Completeness.ValueType.get -> Indelvi.Observations.MeasurementValueType
 Indelvi.Observations.Count
 Indelvi.Observations.Count.CompareTo(Indelvi.Observations.Count other) -> int
@@ -190,6 +191,7 @@ Indelvi.Observations.MeasureId.TryFormat(System.Span<char> destination, out int 
 Indelvi.Observations.MeasureId.TryFormatInvariant(System.Span<char> destination, out int charsWritten) -> bool
 Indelvi.Observations.MeasureId.TryFormatInvariant(System.Span<char> destination, out int charsWritten, System.ReadOnlySpan<char> format) -> bool
 Indelvi.Observations.MeasureId.TryFormatInvariant(System.Span<char> destination, out int charsWritten, System.Span<char> format) -> bool
+Indelvi.Observations.MeasureId.TryGetValue(out ulong value) -> bool
 Indelvi.Observations.MeasurementLevel
 Indelvi.Observations.MeasurementLevel.CompareTo(Indelvi.Observations.MeasurementLevel other) -> int
 Indelvi.Observations.MeasurementLevel.Equals(Indelvi.Observations.MeasurementLevel other) -> bool
@@ -214,6 +216,7 @@ Indelvi.Observations.MeasurementLevel.TryFormat(System.Span<char> destination, o
 Indelvi.Observations.MeasurementLevel.TryFormatInvariant(System.Span<char> destination, out int charsWritten) -> bool
 Indelvi.Observations.MeasurementLevel.TryFormatInvariant(System.Span<char> destination, out int charsWritten, System.ReadOnlySpan<char> format) -> bool
 Indelvi.Observations.MeasurementLevel.TryFormatInvariant(System.Span<char> destination, out int charsWritten, System.Span<char> format) -> bool
+Indelvi.Observations.MeasurementLevel.TryGetValue(out Axiotypic.AsciiString value) -> bool
 Indelvi.Observations.MeasurementParameterType
 Indelvi.Observations.MeasurementParameterType.Integer = 0 -> Indelvi.Observations.MeasurementParameterType
 Indelvi.Observations.MeasurementParameterType.Text = 1 -> Indelvi.Observations.MeasurementParameterType
@@ -267,6 +270,7 @@ Indelvi.Observations.ObservationId.TryFormat(System.Span<char> destination, out 
 Indelvi.Observations.ObservationId.TryFormatInvariant(System.Span<char> destination, out int charsWritten) -> bool
 Indelvi.Observations.ObservationId.TryFormatInvariant(System.Span<char> destination, out int charsWritten, System.ReadOnlySpan<char> format) -> bool
 Indelvi.Observations.ObservationId.TryFormatInvariant(System.Span<char> destination, out int charsWritten, System.Span<char> format) -> bool
+Indelvi.Observations.ObservationId.TryGetValue(out ulong value) -> bool
 Indelvi.Observations.ObservationsDateTimeOffsetExtensions
 Indelvi.Observations.ObservationValueExtensions
 Indelvi.Observations.ParameterTypeMismatchException
@@ -307,6 +311,7 @@ Indelvi.Observations.PredecessorId.TryFormat(System.Span<char> destination, out 
 Indelvi.Observations.PredecessorId.TryFormatInvariant(System.Span<char> destination, out int charsWritten) -> bool
 Indelvi.Observations.PredecessorId.TryFormatInvariant(System.Span<char> destination, out int charsWritten, System.ReadOnlySpan<char> format) -> bool
 Indelvi.Observations.PredecessorId.TryFormatInvariant(System.Span<char> destination, out int charsWritten, System.Span<char> format) -> bool
+Indelvi.Observations.PredecessorId.TryGetValue(out ulong value) -> bool
 Indelvi.Observations.Proportion
 Indelvi.Observations.Proportion.CompareTo(Indelvi.Observations.Proportion other) -> int
 Indelvi.Observations.Proportion.Equals(Indelvi.Observations.Proportion other) -> bool
@@ -364,6 +369,7 @@ Indelvi.Observations.SpeechClarity.TryFormat(System.Span<char> destination, out 
 Indelvi.Observations.SpeechClarity.TryFormatInvariant(System.Span<char> destination, out int charsWritten) -> bool
 Indelvi.Observations.SpeechClarity.TryFormatInvariant(System.Span<char> destination, out int charsWritten, System.ReadOnlySpan<char> format) -> bool
 Indelvi.Observations.SpeechClarity.TryFormatInvariant(System.Span<char> destination, out int charsWritten, System.Span<char> format) -> bool
+Indelvi.Observations.SpeechClarity.TryGetValue(out byte value) -> bool
 Indelvi.Observations.SpeechClarity.ValueType.get -> Indelvi.Observations.MeasurementValueType
 Indelvi.Observations.UnixTimeMillisecondsJsonConverter
 Indelvi.Observations.UnixTimeMillisecondsJsonConverter.UnixTimeMillisecondsJsonConverter() -> void
@@ -388,6 +394,7 @@ Indelvi.Observations.YesNo.TryFormat(System.Span<char> destination, out int char
 Indelvi.Observations.YesNo.TryFormatInvariant(System.Span<char> destination, out int charsWritten) -> bool
 Indelvi.Observations.YesNo.TryFormatInvariant(System.Span<char> destination, out int charsWritten, System.ReadOnlySpan<char> format) -> bool
 Indelvi.Observations.YesNo.TryFormatInvariant(System.Span<char> destination, out int charsWritten, System.Span<char> format) -> bool
+Indelvi.Observations.YesNo.TryGetValue(out Axiotypic.AsciiString value) -> bool
 Indelvi.Observations.YesNo.ValueType.get -> Indelvi.Observations.MeasurementValueType
 Indelvi.Observations.YesNo.YesNo() -> void
 Indelvi.Observations.YesNoExtensions
@@ -404,6 +411,7 @@ Indelvi.Observations.YesNoUnsure.TryFormat(System.Span<char> destination, out in
 Indelvi.Observations.YesNoUnsure.TryFormatInvariant(System.Span<char> destination, out int charsWritten) -> bool
 Indelvi.Observations.YesNoUnsure.TryFormatInvariant(System.Span<char> destination, out int charsWritten, System.ReadOnlySpan<char> format) -> bool
 Indelvi.Observations.YesNoUnsure.TryFormatInvariant(System.Span<char> destination, out int charsWritten, System.Span<char> format) -> bool
+Indelvi.Observations.YesNoUnsure.TryGetValue(out Axiotypic.AsciiString value) -> bool
 Indelvi.Observations.YesNoUnsure.YesNoUnsure() -> void
 Indelvi.Observations.YesNoUnsureExtensions
 override Indelvi.Observations.Amount.Equals(object? obj) -> bool

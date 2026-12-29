@@ -20,6 +20,7 @@ Indelvi.Elements.ChecklistItemId.TryFormat(System.Span<char> destination, out in
 Indelvi.Elements.ChecklistItemId.TryFormatInvariant(System.Span<char> destination, out int charsWritten) -> bool
 Indelvi.Elements.ChecklistItemId.TryFormatInvariant(System.Span<char> destination, out int charsWritten, System.ReadOnlySpan<char> format) -> bool
 Indelvi.Elements.ChecklistItemId.TryFormatInvariant(System.Span<char> destination, out int charsWritten, System.Span<char> format) -> bool
+Indelvi.Elements.ChecklistItemId.TryGetValue(out ulong value) -> bool
 Indelvi.Elements.LanguageIds
 Indelvi.Elements.SemanticRelation
 Indelvi.Elements.SemanticRelation.Equals(Indelvi.Elements.SemanticRelation other) -> bool
@@ -36,6 +37,7 @@ Indelvi.Elements.SemanticRelation.TryFormat(System.Span<char> destination, out i
 Indelvi.Elements.SemanticRelation.TryFormatInvariant(System.Span<char> destination, out int charsWritten) -> bool
 Indelvi.Elements.SemanticRelation.TryFormatInvariant(System.Span<char> destination, out int charsWritten, System.ReadOnlySpan<char> format) -> bool
 Indelvi.Elements.SemanticRelation.TryFormatInvariant(System.Span<char> destination, out int charsWritten, System.Span<char> format) -> bool
+Indelvi.Elements.SemanticRelation.TryGetValue(out Axiotypic.AsciiString value) -> bool
 Indelvi.Elements.SentenceFunction
 Indelvi.Elements.SentenceFunction.Equals(Indelvi.Elements.SentenceFunction other) -> bool
 Indelvi.Elements.SentenceFunction.IsInitialized.get -> bool
@@ -51,6 +53,7 @@ Indelvi.Elements.SentenceFunction.TryFormat(System.Span<char> destination, out i
 Indelvi.Elements.SentenceFunction.TryFormatInvariant(System.Span<char> destination, out int charsWritten) -> bool
 Indelvi.Elements.SentenceFunction.TryFormatInvariant(System.Span<char> destination, out int charsWritten, System.ReadOnlySpan<char> format) -> bool
 Indelvi.Elements.SentenceFunction.TryFormatInvariant(System.Span<char> destination, out int charsWritten, System.Span<char> format) -> bool
+Indelvi.Elements.SentenceFunction.TryGetValue(out Axiotypic.AsciiString value) -> bool
 Indelvi.Elements.SentenceId
 Indelvi.Elements.SentenceId.Equals(Indelvi.Elements.SentenceId other) -> bool
 Indelvi.Elements.SentenceId.GetRepeatableHashCode() -> ulong
@@ -69,6 +72,7 @@ Indelvi.Elements.SentenceId.TryFormat(System.Span<char> destination, out int cha
 Indelvi.Elements.SentenceId.TryFormatInvariant(System.Span<char> destination, out int charsWritten) -> bool
 Indelvi.Elements.SentenceId.TryFormatInvariant(System.Span<char> destination, out int charsWritten, System.ReadOnlySpan<char> format) -> bool
 Indelvi.Elements.SentenceId.TryFormatInvariant(System.Span<char> destination, out int charsWritten, System.Span<char> format) -> bool
+Indelvi.Elements.SentenceId.TryGetValue(out ulong value) -> bool
 Indelvi.Elements.SentenceMeaningId
 Indelvi.Elements.SentenceMeaningId.Equals(Indelvi.Elements.SentenceMeaningId other) -> bool
 Indelvi.Elements.SentenceMeaningId.GetRepeatableHashCode() -> ulong
@@ -87,6 +91,7 @@ Indelvi.Elements.SentenceMeaningId.TryFormat(System.Span<char> destination, out 
 Indelvi.Elements.SentenceMeaningId.TryFormatInvariant(System.Span<char> destination, out int charsWritten) -> bool
 Indelvi.Elements.SentenceMeaningId.TryFormatInvariant(System.Span<char> destination, out int charsWritten, System.ReadOnlySpan<char> format) -> bool
 Indelvi.Elements.SentenceMeaningId.TryFormatInvariant(System.Span<char> destination, out int charsWritten, System.Span<char> format) -> bool
+Indelvi.Elements.SentenceMeaningId.TryGetValue(out ulong value) -> bool
 Indelvi.Elements.SentenceStructure
 Indelvi.Elements.SentenceStructure.Equals(Indelvi.Elements.SentenceStructure other) -> bool
 Indelvi.Elements.SentenceStructure.IsInitialized.get -> bool
@@ -102,6 +107,7 @@ Indelvi.Elements.SentenceStructure.TryFormat(System.Span<char> destination, out 
 Indelvi.Elements.SentenceStructure.TryFormatInvariant(System.Span<char> destination, out int charsWritten) -> bool
 Indelvi.Elements.SentenceStructure.TryFormatInvariant(System.Span<char> destination, out int charsWritten, System.ReadOnlySpan<char> format) -> bool
 Indelvi.Elements.SentenceStructure.TryFormatInvariant(System.Span<char> destination, out int charsWritten, System.Span<char> format) -> bool
+Indelvi.Elements.SentenceStructure.TryGetValue(out Axiotypic.AsciiString value) -> bool
 Indelvi.Elements.Serialization.JsonStringSignConverter
 Indelvi.Elements.Serialization.JsonStringSignConverter.JsonStringSignConverter() -> void
 Indelvi.Elements.Sign
@@ -129,6 +135,7 @@ Indelvi.Elements.SignModality.TryFormat(System.Span<char> destination, out int c
 Indelvi.Elements.SignModality.TryFormatInvariant(System.Span<char> destination, out int charsWritten) -> bool
 Indelvi.Elements.SignModality.TryFormatInvariant(System.Span<char> destination, out int charsWritten, System.ReadOnlySpan<char> format) -> bool
 Indelvi.Elements.SignModality.TryFormatInvariant(System.Span<char> destination, out int charsWritten, System.Span<char> format) -> bool
+Indelvi.Elements.SignModality.TryGetValue(out Axiotypic.AsciiString value) -> bool
 Indelvi.Elements.TranscriptionId
 Indelvi.Elements.TranscriptionId.Equals(Indelvi.Elements.TranscriptionId other) -> bool
 Indelvi.Elements.TranscriptionId.GetRepeatableHashCode() -> ulong
@@ -147,6 +154,7 @@ Indelvi.Elements.TranscriptionId.TryFormat(System.Span<char> destination, out in
 Indelvi.Elements.TranscriptionId.TryFormatInvariant(System.Span<char> destination, out int charsWritten) -> bool
 Indelvi.Elements.TranscriptionId.TryFormatInvariant(System.Span<char> destination, out int charsWritten, System.ReadOnlySpan<char> format) -> bool
 Indelvi.Elements.TranscriptionId.TryFormatInvariant(System.Span<char> destination, out int charsWritten, System.Span<char> format) -> bool
+Indelvi.Elements.TranscriptionId.TryGetValue(out ulong value) -> bool
 Indelvi.Elements.WordId
 Indelvi.Elements.WordId.Equals(Indelvi.Elements.WordId other) -> bool
 Indelvi.Elements.WordId.GetRepeatableHashCode() -> ulong
@@ -163,6 +171,7 @@ Indelvi.Elements.WordId.TryFormat(System.Span<char> destination, out int charsWr
 Indelvi.Elements.WordId.TryFormatInvariant(System.Span<char> destination, out int charsWritten) -> bool
 Indelvi.Elements.WordId.TryFormatInvariant(System.Span<char> destination, out int charsWritten, System.ReadOnlySpan<char> format) -> bool
 Indelvi.Elements.WordId.TryFormatInvariant(System.Span<char> destination, out int charsWritten, System.Span<char> format) -> bool
+Indelvi.Elements.WordId.TryGetValue(out ulong value) -> bool
 Indelvi.Elements.WordId.WordId() -> void
 Indelvi.Elements.WordId.WordId(ulong value) -> void
 Indelvi.Elements.WordMeaningId
@@ -181,6 +190,7 @@ Indelvi.Elements.WordMeaningId.TryFormat(System.Span<char> destination, out int 
 Indelvi.Elements.WordMeaningId.TryFormatInvariant(System.Span<char> destination, out int charsWritten) -> bool
 Indelvi.Elements.WordMeaningId.TryFormatInvariant(System.Span<char> destination, out int charsWritten, System.ReadOnlySpan<char> format) -> bool
 Indelvi.Elements.WordMeaningId.TryFormatInvariant(System.Span<char> destination, out int charsWritten, System.Span<char> format) -> bool
+Indelvi.Elements.WordMeaningId.TryGetValue(out ulong value) -> bool
 Indelvi.Elements.WordMeaningId.WordMeaningId() -> void
 Indelvi.Elements.WordMeaningId.WordMeaningId(ulong value) -> void
 Indelvi.Elements.WordText
@@ -207,6 +217,7 @@ Indelvi.Elements.WordText.TryFormat(System.Span<char> destination, out int chars
 Indelvi.Elements.WordText.TryFormatInvariant(System.Span<char> destination, out int charsWritten) -> bool
 Indelvi.Elements.WordText.TryFormatInvariant(System.Span<char> destination, out int charsWritten, System.ReadOnlySpan<char> format) -> bool
 Indelvi.Elements.WordText.TryFormatInvariant(System.Span<char> destination, out int charsWritten, System.Span<char> format) -> bool
+Indelvi.Elements.WordText.TryGetValue(out Axiotypic.CharSequence value) -> bool
 Indelvi.Elements.WordText.Value.get -> Axiotypic.CharSequence
 Indelvi.Elements.WordText.WordText() -> void
 Indelvi.Elements.WordText.WordText(string! word) -> void
