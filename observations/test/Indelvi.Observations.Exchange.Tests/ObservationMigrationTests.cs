@@ -239,7 +239,7 @@ public sealed class ObservationMigrationTests
     [InlineData("unknown")]
     public void NoUnitEvidenceMeansNoConversion(string? unit)
     {
-        var original = new Measure<Amount>(s_seconds.Id, s_seconds.Uri, MeasurementLevel.Ratio,
+        var original = Measure<Amount>.FromStoredDefinition(s_seconds.Id, s_seconds.Uri, MeasurementLevel.Ratio,
             "Practice", "Duration", 0, unit, isExtensive: true);
         var plan = ObservationMigration.Inspect(Manifest(), 1, [original], Mappings());
         Assert.Equal(MigrationStatus.Unresolved, Assert.Single(plan.Inventory).Status);
@@ -346,7 +346,7 @@ public sealed class ObservationMigrationTests
     [Fact]
     public void ExplicitMappingCannotOverrideAUriConflictOrAnAmbiguousRoute()
     {
-        var changed = new Measure<Amount>(s_seconds.Id, new Uri("https://example.org/other"), MeasurementLevel.Ratio,
+        var changed = Measure<Amount>.FromStoredDefinition(s_seconds.Id, new Uri("https://example.org/other"), MeasurementLevel.Ratio,
             "Practice", "Duration", 0, "s", isExtensive: true);
         var conflict = ObservationMigration.Inspect(Manifest(), 1, [changed], Mappings());
         Assert.Equal(MigrationStatus.Conflicting, Assert.Single(conflict.Inventory).Status);

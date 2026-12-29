@@ -5,7 +5,6 @@ using System.Diagnostics.CodeAnalysis;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Axiotypic;
-using Axiotypic.Values.Text.Json.Serialization;
 
 namespace Indelvi.Observations;
 
@@ -31,7 +30,7 @@ public sealed class LegacyMeasurementLevelJsonConverter : JsonConverter<Measurem
     // A character escaped as a four-digit code takes six bytes and decodes to at least one.
     private const int MaxEscapedByteLength = MeasurementLevel.MaxLegacyValueLength * 6;
 
-    private static readonly JsonUtf8SpanSerializableValueConverter<MeasurementLevel, AsciiString> s_writer = new();
+    private static readonly JsonStringLabelConverter<MeasurementLevel> s_writer = new();
 
     /// <inheritdoc/>
     public override MeasurementLevel Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)

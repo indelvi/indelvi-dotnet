@@ -91,10 +91,9 @@ public sealed class ValueRepresentationTests
         AssertInvalidKey<YesNoUnsure>();
     }
 
-    private static void AssertInvalidDefault<T>() where T : struct
+    private static void AssertInvalidDefault<T>() where T : struct, ISpanFormattable, ISpanParsable<T>
     {
-        Assert.Equal("<uninitialized>", default(T).ToString());
-        Assert.Equal("<uninitialized>", new System.Text.StringBuilder().Append(default(T)).ToString());
+        AssertValueText.Uninitialized<T>();
         _ = Assert.Throws<InvalidOperationException>(() => JsonSerializer.Serialize(default(T)));
     }
 

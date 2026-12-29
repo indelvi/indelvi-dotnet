@@ -6,7 +6,6 @@ using System.Text.Json.Serialization;
 using Axiotypic;
 using Axiotypic.Hashing;
 using Axiotypic.Values;
-using Axiotypic.Values.Text.Json.Serialization;
 
 namespace Indelvi.Observations;
 
@@ -14,7 +13,7 @@ namespace Indelvi.Observations;
 /// Represents the selection of a choice between "Yes" and "No".
 /// </summary>
 [EquatableValue(RejectDefault = true, ImplicitDowncast = false)]
-[JsonConverter(typeof(JsonUtf8SpanSerializableValueConverter<YesNo, AsciiString>))]
+[JsonConverter(typeof(JsonStringLabelConverter<YesNo>))]
 [StructLayout(LayoutKind.Sequential)]
 public readonly partial struct YesNo
     : IEquatableValue<YesNo, AsciiString>,
@@ -31,12 +30,6 @@ public readonly partial struct YesNo
 
     /// <summary>Gets whether this value is initialized and can be serialized.</summary>
     public bool IsInitialized => !_value.IsEmpty;
-
-    /// <summary>Returns the value's text, or <c>&lt;uninitialized&gt;</c> for diagnostics if this is the default.</summary>
-    public override string ToString()
-    {
-        return IsInitialized ? ToString(null, null) : "<uninitialized>";
-    }
 
     /// <summary>
     /// Gets the maximum length, in bytes, of the serialized representation of a <see cref="YesNo"/>.

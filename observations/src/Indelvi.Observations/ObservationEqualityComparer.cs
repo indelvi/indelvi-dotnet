@@ -11,9 +11,12 @@ public abstract class ObservationEqualityComparer<T> : EqualityComparer<T>
     where T : IObservation
 {
     /// <summary>
-    /// An equality comparer that treats two observations as equal when they share the same
-    /// <see cref="IObservation.MeasureId"/> and any parameter, so they describe the same measurement.
+    /// Compares observations by <see cref="IObservation.MeasureId"/> and <see cref="IObservation.Parameter"/>.
     /// </summary>
+    /// <remarks>
+    /// Uses the same equality and process-local hash codes as
+    /// <see cref="ObservationEqualityComparer.Measurement"/>.
+    /// </remarks>
     public static IEqualityComparer<T> Measurement { get; } = new MeasurementEqualityComparer();
 
     private class MeasurementEqualityComparer : ObservationEqualityComparer<T>
@@ -43,7 +46,7 @@ public abstract class ObservationEqualityComparer<T> : EqualityComparer<T>
             ArgumentNullException.ThrowIfNull(obj);
             return obj is Observation observation
                 ? observation.GetMeasurementKeyHashCode()
-                : HashCode.Combine(obj.MeasureId, obj.Parameter);
+                : ObservationEqualityComparer.HashMeasurement(obj.MeasureId, obj.Parameter);
         }
     }
 }
@@ -58,8 +61,18 @@ public static class ObservationEqualityComparer
     /// describe the same measurement (same <see cref="IObservation.MeasureId"/> and parameter).
     /// </summary>
     /// <remarks>
-    /// Use this comparer for grouping or dictionary keys. It ignores the answer, observation identifier and times.
-    /// Its hash codes are local to the current process. Use <see cref="ObservationComparer.Measurement"/> for sorting.
+    /// Use this comparer for grouping or dictionary keys. It ignores the observation identifier, answer
+    /// and times. Two observations without parameters match when their measure identifiers match.
+    /// <para>
+    /// Hash codes are local to the current process. Use <see cref="Observation.GetRepeatableHashCode"/>
+    /// for a repeatable hash of a full observation and <see cref="ObservationComparer.Measurement"/> for sorting.
+    /// </para>
     /// </remarks>
     public static IEqualityComparer<IObservation> Measurement => ObservationEqualityComparer<IObservation>.Measurement;
+
+    // Use the same hash for typed and boxed parameters without boxing the typed value.
+    internal static int HashMeasurement<TParam>(MeasureId measureId, TParam parameter)
+    {
+        return HashCode.Combine(measureId, parameter);
+    }
 }

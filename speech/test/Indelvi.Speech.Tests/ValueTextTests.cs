@@ -8,6 +8,9 @@ public sealed class ValueTextTests
     [Fact]
     public void ProviderFreeOverloadsRoundTripValues()
     {
+        AssertValueText.RoundTripText(SpeechSound.ParseInvariant("æ"));
+        AssertValueText.RoundTripText(SpeechSymbolSequence.ParseInvariant("kæt"));
+        AssertValueText.RoundTripText(SpeechTranscription.Parse("[kæt]", CultureInfo.InvariantCulture));
         AssertValueText.RoundTrip(SpeechSymbol.OpenBackRounded, SpeechSymbol.Parse, SpeechSymbol.Parse,
             SpeechSymbol.TryParse, SpeechSymbol.OpenBackRounded.TryFormat);
     }

@@ -6,7 +6,7 @@ using System.Runtime.InteropServices;
 using System.Text.Json.Serialization;
 using Axiotypic;
 using Axiotypic.Values;
-using Axiotypic.Values.Text.Json.Serialization;
+using Indelvi.Observations;
 
 namespace Indelvi.Elements;
 
@@ -16,7 +16,7 @@ namespace Indelvi.Elements;
 /// </summary>
 [EquatableValue(RejectDefault = true, ImplicitDowncast = false)]
 [StructLayout(LayoutKind.Sequential)]
-[JsonConverter(typeof(JsonUtf8SpanSerializableValueConverter<SentenceFunction, AsciiString>))]
+[JsonConverter(typeof(JsonStringLabelConverter<SentenceFunction>))]
 public readonly partial struct SentenceFunction
     : IEquatableValue<SentenceFunction, AsciiString>,
       IEnumeratedValue<SentenceFunction>,
@@ -30,12 +30,6 @@ public readonly partial struct SentenceFunction
 
     /// <summary>Gets whether this value is initialized and can be serialized.</summary>
     public bool IsInitialized => !_value.IsEmpty;
-
-    /// <summary>Returns the value's text, or <c>&lt;uninitialized&gt;</c> for diagnostics if this is the default.</summary>
-    public override string ToString()
-    {
-        return IsInitialized ? ToString(null, null) : "<uninitialized>";
-    }
 
     /// <summary>
     /// The maximum number of bytes used to serialize a

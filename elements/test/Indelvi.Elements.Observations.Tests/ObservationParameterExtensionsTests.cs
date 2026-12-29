@@ -6,7 +6,7 @@ using Indelvi.Speech;
 
 namespace Indelvi.Elements;
 
-public class ObservationParameterProviderTests
+public class ObservationParameterExtensionsTests
 {
     [Theory]
     [InlineData(LanguageIds.MinIdValue)]
@@ -26,7 +26,8 @@ public class ObservationParameterProviderTests
     public void GetTextId_ReturnsTheTextOfTheSound()
     {
         var sound = SpeechSound.CloseMidFrontUnroundedVowel;
-        var value = ObservationParameterProvider<SpeechSound>.Default.GetTextId(sound);
+        Assert.Equal(MeasurementParameterType.Text, sound.GetParameterType());
+        var value = sound.GetTextId();
 
         Assert.Equal(sound.ToString(), value);
         Assert.InRange(value.Length, IObservationParameter.MinTextLength, IObservationParameter.MaxTextLength);
@@ -36,16 +37,16 @@ public class ObservationParameterProviderTests
     public void A_parameter_of_the_other_kind_throws_a_mismatch()
     {
         _ = Assert.Throws<ParameterTypeMismatchException>(
-            () => { _ = ObservationParameterProvider<WordId>.Default.GetTextId(WordId.GetRandomId()).Length; });
+            () => { _ = WordId.GetRandomId().GetTextId().Length; });
         _ = Assert.Throws<ParameterTypeMismatchException>(
-            () => ObservationParameterProvider<SpeechSound>.Default.GetIntegerId(SpeechSound.CloseMidFrontUnroundedVowel));
+            () => SpeechSound.CloseMidFrontUnroundedVowel.GetIntegerId());
     }
 
     private static void AssertIntegerId<TParam>(TParam parameter, ulong number)
         where TParam : struct, IEquatable<TParam>, IObservationParameter
     {
         Assert.Equal(MeasurementParameterType.Integer, parameter.ParameterType);
-        Assert.Equal(number, ObservationParameterProvider<TParam>.Default.GetIntegerId(parameter));
+        Assert.Equal(number, ObservationParameterExtensions.GetIntegerId(parameter));
     }
 
     // An uninitialized identifier cannot be written as JSON, so an observation must not hold one.

@@ -108,7 +108,7 @@ public sealed class MeasureCatalogTests
 
         var otherUri = new Uri("https://example.org/other");
         var unknown = new Measure<SpeechClarity>(otherUri, MeasurementLevel.Ordinal, "Clarity", "Clear?");
-        var wrongUri = new Measure<SpeechClarity>(s_rating.Id, otherUri,
+        var wrongUri = Measure<SpeechClarity>.FromStoredDefinition(s_rating.Id, otherUri,
             MeasurementLevel.Ordinal, "Clarity", "Clear?", 0);
         var nominal = new Measure<SpeechClarity>(s_ratingUri, MeasurementLevel.Nominal, "Clarity", "Clear?");
         var word = new Measure<SpeechClarity, TestParameter>(s_ratingUri, MeasurementLevel.Ordinal, "Word", "Clear?");
@@ -127,7 +127,7 @@ public sealed class MeasureCatalogTests
     public void StandardDefinitionsKeepTheirPublishedKeysAndCodes()
     {
         var id = new DefinitionId("standard", 1);
-        static Measure<T> Ordinal<T>() where T : struct, IEquatable<T>, IObservationValue
+        static Measure<T> Ordinal<T>() where T : struct, IEquatable<T>, IMeasureValue
         {
             return new(s_ratingUri, MeasurementLevel.Ordinal, "Standard", "Standard?");
         }
@@ -157,7 +157,7 @@ public sealed class MeasureCatalogTests
         var revised = MeasureBinding.SpeechClarity(s_rating, new DefinitionId(s_clarityId.Key, 2), "independent");
         _ = Assert.Throws<ArgumentException>(() => MeasureCatalog.Create(s_shapes, first, prompted));
         _ = Assert.Throws<ArgumentException>(() => MeasureCatalog.Create(s_shapes, first, revised));
-        var wrongId = new Measure<SpeechClarity>(s_rating.Id, new Uri("https://example.org/other"),
+        var wrongId = Measure<SpeechClarity>.FromStoredDefinition(s_rating.Id, new Uri("https://example.org/other"),
             MeasurementLevel.Ordinal, "Clarity", "Clear?", 0);
         _ = Assert.Throws<ArgumentException>(() => MeasureCatalog.Create(s_shapes,
             MeasureBinding.SpeechClarity(wrongId, s_clarityId, "independent")));
@@ -187,7 +187,7 @@ public sealed class MeasureCatalogTests
         var supplied = Variable.Quantity(id, MeasurementScale.Ratio, KnownUnits.Second, new NumericDomain<decimal>(0, 240));
         _ = Assert.Throws<ArgumentException>(() => MeasureBinding.Duration(minutes, supplied, "timer"));
         _ = Assert.Throws<ArgumentException>(() => MeasureBinding.Duration(minutes, id, "timer", decimal.MaxValue));
-        var legacy = new Measure<Amount>(minutes.Id, uri, MeasurementLevel.Ratio, "Practice", "Time", 0);
+        var legacy = Measure<Amount>.FromStoredDefinition(minutes.Id, uri, MeasurementLevel.Ratio, "Practice", "Time", 0);
         _ = Assert.Throws<ArgumentException>(() => MeasureBinding.Duration(legacy, id, "timer", 240m));
         var mass = new Measure<Amount>(uri, MeasurementLevel.Ratio, "Mass", "Mass", unit: "kg");
         _ = Assert.Throws<ArgumentException>(() => MeasureBinding.Duration(mass, id, "timer", 240m));
@@ -281,6 +281,31 @@ public sealed class MeasureCatalogTests
     }
 
     [Fact]
+    public void TextTargetsUseTheParameterLimitsInUtf16CodeUnits()
+    {
+        Assert.Equal(1, IObservationParameter.MinTextLength);
+        Assert.Equal(16, IObservationParameter.MaxTextLength);
+        var codec = TargetCodec.Text("item", id => new TextParameter(id));
+        var shortest = new string('a', IObservationParameter.MinTextLength);
+        var longest = new string('a', IObservationParameter.MaxTextLength - 2) + "\U0001F600";
+        foreach (var id in new[] { shortest, longest })
+        {
+            var parameter = new TextParameter(id);
+            Assert.Equal("item:" + id, codec.Encode(parameter));
+            Assert.Equal(parameter, codec.Decode("item:" + id));
+        }
+
+        foreach (var id in new[] { shortest[..^1], longest + "a" })
+        {
+            var parameter = new TextParameter(id);
+            _ = Assert.Throws<ArgumentException>("parameter", () => codec.Encode(parameter));
+            _ = Assert.Throws<ArgumentException>("key", () => codec.Decode("item:" + id));
+            Assert.False(codec.TryEncode(parameter, out _));
+            Assert.False(codec.TryDecode("item:" + id, out _));
+        }
+    }
+
+    [Fact]
     public void TargetsPreserveTextAndRejectLossyEncodings()
     {
         var text = TargetCodec.Text("item", id => new TextParameter(id));
@@ -290,8 +315,6 @@ public sealed class MeasureCatalogTests
         Assert.Equal(original, decoded);
         Assert.Equal("item:00:Ab", text.Encode(original));
         Assert.Equal(original, text.Decode("item:00:Ab"));
-        _ = Assert.Throws<ArgumentException>(() => text.Decode("item:"));
-        _ = Assert.Throws<ArgumentException>(() => text.Decode("item:12345678901234567"));
         _ = Assert.Throws<ArgumentException>("parameter", () => text.Encode(new TextParameter("a\uD800")));
         _ = Assert.Throws<ArgumentException>("key", () => text.Decode("item:\uDC00a"));
         Assert.Equal("item:\U0001F600", text.Encode(new TextParameter("\U0001F600")));

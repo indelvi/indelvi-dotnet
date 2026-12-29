@@ -21,6 +21,6 @@
     <None Include="THIRD-PARTY-NOTICES.txt" Pack="true" PackagePath="/" />
   </ItemGroup>
   <ItemGroup>
-    <Utf8Value Include="SpeechSymbol" />
+    <DiagnosticValue Include="SpeechSymbol" Primitive="char" Utf8="true" />
   </ItemGroup>
 </Project>

@@ -38,7 +38,7 @@ public sealed class MeasureScaleTests
         var id = MeasureId.FromUri(s_uri);
 
         var ex = Assert.Throws<ArgumentException>(
-            () => new Measure<Completeness>(id, s_uri, MeasurementLevel.Ratio, "Complete", "[subject] completes", 0));
+            () => Measure<Completeness>.FromStoredDefinition(id, s_uri, MeasurementLevel.Ratio, "Complete", "[subject] completes", 0));
 
         Assert.Equal("measurementLevel", ex.ParamName);
     }
@@ -132,7 +132,7 @@ public sealed class MeasureScaleTests
 
         Assert.All(
             MeasurementLevel.All,
-            level => Assert.Null(new Measure<Count>(id, s_uri, level, "Words", "[subject] says words", 0).Unit));
+            level => Assert.Null(Measure<Count>.FromStoredDefinition(id, s_uri, level, "Words", "[subject] says words", 0).Unit));
     }
 
     [Theory]
@@ -168,9 +168,17 @@ public sealed class MeasureScaleTests
     [Fact]
     public void A_unit_is_at_most_the_maximum_length()
     {
-        Assert.True(Measure.IsValidUnit(new string('m', Measure.MaxUnitLength)));
-        Assert.False(Measure.IsValidUnit(new string('m', Measure.MaxUnitLength + 1)));
+        Assert.Equal(64, Measure.MaxUnitLength);
+        var longest = new string('m', Measure.MaxUnitLength);
+        var tooLong = longest + "m";
+        Assert.True(Measure.IsValidUnit(longest));
+        Assert.False(Measure.IsValidUnit(tooLong));
         Assert.False(Measure.IsValidUnit(null));
+
+        var measure = new Measure<Amount>(s_uri, MeasurementLevel.Ratio, "Practice", "[subject] practices", unit: longest);
+        Assert.Equal(longest, measure.Unit);
+        _ = Assert.Throws<ArgumentException>("unit",
+            () => new Measure<Amount>(s_uri, MeasurementLevel.Ratio, "Practice", "[subject] practices", unit: tooLong));
     }
 
     [Theory]

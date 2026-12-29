@@ -43,12 +43,6 @@ public interface IObservation
     DateTimeOffset? Recorded => null;
 
     /// <summary>
-    /// Returns a hash code for the measure and any parameter, which can be used to group
-    /// observations of the same measurement. It excludes <see cref="Value"/> and <see cref="Time"/>.
-    /// </summary>
-    int GetMeasurementHashCode();
-
-    /// <summary>
     /// Gets the observed value.
     /// </summary>
     [JsonPropertyName("v")]
@@ -58,6 +52,10 @@ public interface IObservation
     /// <summary>
     /// Gets the parameter associated with the observation, if any.
     /// </summary>
+    /// <remarks>
+    /// Measurement equality uses the measure identifier and the parameter's equality and hash code.
+    /// Return <see langword="null"/> for an observation without a parameter.
+    /// </remarks>
     [JsonPropertyName("p")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     object? Parameter { get; }

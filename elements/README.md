@@ -112,10 +112,13 @@ Identifiers are JSON numbers. Words, signs and labels are JSON strings. `ToStrin
 JSON's quotation marks and escapes. For an integer column, use `ToInt64` and `FromInt64`. An identifier does not become
 a number unless you ask for it, with `ToInt64`, `ToUInt64` or a cast.
 
-For an uninitialized identifier, word or label, such as `default(WordId)`, parameterless
-`ToString()` returns `<uninitialized>` for diagnostics. Check `IsInitialized` before using
-interpolation or span formatting. Writing an uninitialized value to JSON throws
-`InvalidOperationException`. For an uninitialized identifier, `ToInt64()`, `ToUInt64()` and a cast to `long` return
+For an uninitialized identifier, word or label, such as `default(WordId)`, `ToString`, interpolation and
+the four-argument `TryFormat` display `<uninitialized>`. Labels accept `G` and `g` for general formatting.
+Check `IsInitialized` before storing a value. The two-argument character span overload of `TryFormat`,
+`TryFormatInvariant` and JSON writes (including dictionary keys) throw `InvalidOperationException`
+for an uninitialized value.
+
+For an uninitialized identifier, `ToInt64()`, `ToUInt64()` and a cast to `long` return
 zero. A cast to `ulong` throws `InvalidOperationException`. Both `FromInt64` and `FromUInt64` refuse zero.
 Use `TryFromInt64` or `TryFromUInt64` to test a number before accepting it. Both return `false`
 and set the output identifier to its default when the number is outside the valid range.

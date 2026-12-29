@@ -16,7 +16,7 @@ public sealed class ObservationTests
     private static readonly DateTimeOffset s_now = s_time.AddTicks(4567);
 
     private static Observation<TValue> Stored<TValue>(TValue value)
-        where TValue : struct, IEquatable<TValue>, IObservationValue
+        where TValue : struct, IEquatable<TValue>, IMeasureValue
     {
         return new Observation<TValue>(s_id, s_time, recorded: null, TestMeasures.BinaryMeasure.Id, value);
     }
@@ -25,6 +25,44 @@ public sealed class ObservationTests
     {
         return new Observation<BehaviorFrequency, TestParameter>(
             s_id, s_time, recorded: null, TestMeasures.FrequencyWithParameter.Id, new TestParameter(parameter), value);
+    }
+
+    [Fact]
+    public void MeasuresAndFactoriesUseTheSuppliedClock()
+    {
+        var clock = new FakeTimeProvider(s_now);
+        var measure = TestMeasures.BinaryMeasure;
+        var qualified = TestMeasures.BinaryWithParameter;
+        var parameter = new TestParameter(1);
+        IMeasure<Binary> plain = measure;
+        IMeasure<Binary, TestParameter> typed = qualified;
+
+        Assert.Equal(s_time, measure.CreateObservation(true, clock).Time);
+        Assert.Equal(s_time, plain.CreateObservation(true, clock).Time);
+        Assert.Equal(s_time, qualified.CreateObservation(parameter, true, clock).Time);
+        Assert.Equal(s_time, typed.CreateObservation(parameter, true, clock).Time);
+        Assert.Equal(s_time, Observation.Create(measure, true, clock).Time);
+        Assert.Equal(s_time, Observation.Create(qualified, parameter, true, clock).Time);
+    }
+
+    [Fact]
+    public void AnExplicitNullClockIsRejectedByName()
+    {
+        var measure = TestMeasures.BinaryMeasure;
+        var qualified = TestMeasures.BinaryWithParameter;
+        var parameter = new TestParameter(1);
+        IMeasure<Binary> plain = measure;
+        IMeasure<Binary, TestParameter> typed = qualified;
+
+        _ = Assert.Throws<ArgumentNullException>("timeProvider", () => measure.CreateObservation(true, null!));
+        _ = Assert.Throws<ArgumentNullException>("timeProvider", () => plain.CreateObservation(true, null!));
+        _ = Assert.Throws<ArgumentNullException>("timeProvider", () => qualified.CreateObservation(parameter, true, null!));
+        _ = Assert.Throws<ArgumentNullException>("timeProvider", () => typed.CreateObservation(parameter, true, null!));
+        _ = Assert.Throws<ArgumentNullException>("timeProvider", () => Observation.Create(measure, true, null!));
+        _ = Assert.Throws<ArgumentNullException>("timeProvider", () => Observation.Create(qualified, parameter, true, null!));
+        _ = Assert.Throws<ArgumentNullException>("timeProvider", () => Observation.CreateHistorical(measure, true, s_time, null!));
+        _ = Assert.Throws<ArgumentNullException>("timeProvider", () =>
+            Observation.CreateHistorical(qualified, parameter, true, s_time, null!));
     }
 
     [Fact]
@@ -94,6 +132,19 @@ public sealed class ObservationTests
     }
 
     [Fact]
+    public void EquatableParametersCanStillBeRecordedInMemory()
+    {
+        var measure = new Measure<Binary, Guid>(
+            new Uri("https://example.test/present"), MeasurementLevel.Nominal, "Present", "Is present");
+        var parameter = Guid.NewGuid();
+        var observation = measure.CreateObservation(parameter, true);
+
+        Assert.Equal(parameter, observation.Parameter);
+        Assert.Equal(Binary.True, observation.Value);
+        Assert.False(ObservationShapeRegistry.Default.TryGetShape<Binary, Guid>(out _));
+    }
+
+    [Fact]
     public void AParameterWithNoIdentifier_IsRejected()
     {
         var measure = new Measure<Binary, NamedParameter>(
@@ -131,21 +182,47 @@ public sealed class ObservationTests
         }
     }
 
-    [Fact]
-    public void ValueTypesThatNoMeasureTypeCarries_FailWhenCreated()
+    [Theory]
+    [InlineData(typeof(YesNo))]
+    [InlineData(typeof(Proportion))]
+    [InlineData(typeof(SignedRatio))]
+    public void ValuesWithoutAMeasureTypeFailTheRecordingConstraints(Type value)
     {
-        var uri = new Uri("https://example.test/present");
+        _ = Assert.Throws<ArgumentException>(() => typeof(Measure<>).MakeGenericType(value));
+        _ = Assert.Throws<ArgumentException>(() => typeof(Observation<>).MakeGenericType(value));
+    }
+
+    [Theory]
+    [InlineData(typeof(Count))]
+    [InlineData(typeof(Amount))]
+    public void CountsAndAmountsFailTheParameterizedRecordingConstraints(Type value)
+    {
+        _ = Assert.Throws<ArgumentException>(() => typeof(Measure<,>).MakeGenericType(value, typeof(TestParameter)));
+        _ = Assert.Throws<ArgumentException>(() => typeof(Observation<,>).MakeGenericType(value, typeof(TestParameter)));
+    }
+
+    [Fact]
+    public void ImplementingTheValueInterfaceDoesNotRegisterANewDiscriminator()
+    {
+        var uri = TestMeasures.BinaryMeasure.Uri;
+        Assert.False(ObservationShapeRegistry.Default.TryGetShape<CustomAnswer>(out _));
         _ = Assert.Throws<NotSupportedException>(() =>
-            new Measure<YesNo>(uri, MeasurementLevel.Nominal, "Present", "Is present"));
+            new Measure<CustomAnswer>(uri, MeasurementLevel.Nominal, "Answer", "Is present"));
         _ = Assert.Throws<NotSupportedException>(() =>
-            new Measure<Proportion>(MeasureId.FromUri(uri), uri, MeasurementLevel.Ratio, "Share", "Share", 0, "1"));
-        var parameterized = Assert.Throws<NotSupportedException>(() =>
-            new Measure<Count, TestParameter>(uri, MeasurementLevel.Absolute, "Count", "Counted"));
-        Assert.EndsWith(" Use one of Binary, BehaviorFrequency, SpeechClarity, Completeness.", parameterized.Message, StringComparison.Ordinal);
-        _ = Assert.Throws<NotSupportedException>(() => new Observation<YesNo>(
-            ObservationId.FromInt64(1), s_time, null, MeasureId.FromUri(uri), YesNo.Yes));
-        _ = Assert.Throws<NotSupportedException>(() => new Observation<Count, TestParameter>(
-            ObservationId.FromInt64(1), s_time, null, MeasureId.FromUri(uri), new TestParameter(1), new Count(1u)));
+            new Measure<CustomAnswer, TestParameter>(uri, MeasurementLevel.Nominal, "Answer", "Is present"));
+        _ = Assert.Throws<NotSupportedException>(() => Stored(new CustomAnswer(true)));
+    }
+
+    private readonly record struct CustomAnswer(bool Answer) : IParameterizedMeasureValue
+    {
+        public MeasurementValueType ValueType => MeasurementValueType.Binary;
+
+        public MeasurementLevel StrongestLevel => MeasurementLevel.Nominal;
+
+        public bool GetBinary()
+        {
+            return Answer;
+        }
     }
 
     [Fact]
@@ -184,42 +261,6 @@ public sealed class ObservationTests
         var json = JsonSerializer.Serialize(observation);
         var deserialized = JsonSerializer.Deserialize<Observation<Binary>>(json);
         Assert.Equal(observation, deserialized);
-    }
-
-    [Fact]
-    public void GetMeasurementHashCode_IgnoresTheAnswerAndItsTime()
-    {
-        var first = Observation.Create(TestMeasures.BinaryMeasure, true);
-        var second = new Observation<Binary>(s_id, s_time, recorded: null, first.MeasureId, false);
-
-        Assert.Equal(first.GetMeasurementHashCode(), second.GetMeasurementHashCode());
-        Assert.Equal(first.GetMeasurementHashCode(), first.GetMeasurementHashCode());
-        Assert.Equal(
-            StoredFor(1, BehaviorFrequency.Achieved).GetMeasurementHashCode(),
-            Observation.Create(TestMeasures.FrequencyWithParameter, new TestParameter(1), BehaviorFrequency.Never)
-                .GetMeasurementHashCode());
-    }
-
-    [Fact]
-    public void MeasurementHashMatchesTheComparerWithAndWithoutAParameter()
-    {
-        var plain = Observation.Create(TestMeasures.BinaryMeasure, true);
-        var parameterized = StoredFor(1, BehaviorFrequency.Achieved);
-        var comparer = ObservationEqualityComparer.Measurement;
-
-        Assert.Equal(comparer.GetHashCode(plain), plain.GetMeasurementHashCode());
-        Assert.Equal(comparer.GetHashCode(parameterized), parameterized.GetMeasurementHashCode());
-    }
-
-    [Fact]
-    public void GetMeasurementHashCode_DistinguishesByMeasureAndParameter()
-    {
-        Assert.NotEqual(
-            Observation.Create(TestMeasures.BinaryMeasure, true).GetMeasurementHashCode(),
-            Observation.Create(TestMeasures.BinaryMeasure2, true).GetMeasurementHashCode());
-        Assert.NotEqual(
-            StoredFor(1, BehaviorFrequency.Achieved).GetMeasurementHashCode(),
-            StoredFor(2, BehaviorFrequency.Achieved).GetMeasurementHashCode());
     }
 
     public static TheoryData<Observation, int, string> CompactForms { get; } = new()
@@ -619,7 +660,7 @@ public sealed class ObservationTests
         var tp = new FakeTimeProvider(new DateTimeOffset(2025, 6, 1, 0, 0, 0, TimeSpan.Zero));
         var madeAt = tp.GetUtcNow().AddDays(-3);
 
-        Observation Create<T>(Measure<T> measure, T value) where T : struct, IEquatable<T>, IObservationValue
+        Observation Create<T>(Measure<T> measure, T value) where T : struct, IEquatable<T>, IMeasureValue
         {
             return historical
                 ? Observation.CreateHistorical(measure, value, madeAt, tp)

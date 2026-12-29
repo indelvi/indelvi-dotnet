@@ -20,7 +20,7 @@ public readonly partial struct BehaviorFrequency
     : IComparableValue<BehaviorFrequency, byte>,
       IUtf8SpanSerializable<BehaviorFrequency>,
       IRepeatableHash64,
-      IObservationValue
+      IParameterizedMeasureValue
 {
     private const byte NeverValue = 0;
     private const byte EmergingValue = 10;

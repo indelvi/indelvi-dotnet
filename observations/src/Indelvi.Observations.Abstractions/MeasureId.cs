@@ -39,12 +39,6 @@ public readonly partial struct MeasureId
     /// <summary>Gets whether this value is initialized and can be serialized.</summary>
     public bool IsInitialized => _value != 0;
 
-    /// <summary>Returns the value's text, or <c>&lt;uninitialized&gt;</c> for diagnostics if this is the default.</summary>
-    public override string ToString()
-    {
-        return IsInitialized ? ToString(null, null) : "<uninitialized>";
-    }
-
     /// <summary>
     /// Gets the maximum length, in bytes, of the serialized representation of a <see cref="MeasureId"/>.
     /// </summary>

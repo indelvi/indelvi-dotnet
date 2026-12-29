@@ -36,6 +36,7 @@
     <PackageVersion Include="Axiotypic.Statistics.FSharp" Version="$(AxiotypicVersion)" />
     <PackageVersion Include="Axiotypic.Values.FSharp" Version="$(AxiotypicVersion)" />
     <PackageVersion Include="FSharp.Core" Version="11.0.102" />
+    <PackageVersion Include="Microsoft.CodeAnalysis.CSharp" Version="5.12.0" />
     <PackageVersion Include="Microsoft.EntityFrameworkCore.Sqlite" Version="11.0.1" />
     <PackageVersion Include="Microsoft.Extensions.TimeProvider.Testing" Version="11.1.0" />
     <PackageVersion Include="Microsoft.Testing.Platform" Version="2.5.3" />

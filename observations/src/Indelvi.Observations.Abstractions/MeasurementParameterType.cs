@@ -16,8 +16,8 @@ public enum MeasurementParameterType
     Integer,
 
     /// <summary>
-    /// Provides a text value to identify the parameter. The value must not be empty and must be no
-    /// longer than <see cref="IObservationParameter.MaxTextLength"/> UTF-16 characters.
+    /// Provides a text identifier with a length from <see cref="IObservationParameter.MinTextLength"/>
+    /// through <see cref="IObservationParameter.MaxTextLength"/> UTF-16 code units.
     /// </summary>
     Text
 }

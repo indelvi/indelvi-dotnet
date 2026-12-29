@@ -1,9 +1,7 @@
 // Licensed to Indelvi under one or more agreements.
 // Indelvi licenses this file to you under the MIT license.
 
-using System.ComponentModel;
 using System.Diagnostics.CodeAnalysis;
-using System.Runtime.CompilerServices;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
@@ -35,9 +33,9 @@ namespace Indelvi.Observations;
 /// writes once an <see cref="ObservationShapeRegistry"/> that includes it modifies the JSON type info.
 /// </para>
 /// <para>
-/// A definition written before measures carried a unit has none, at any level. Rebuild a stored
-/// definition with the constructor that takes its <see cref="MeasureId"/>, which accepts a
-/// missing unit. The constructors that derive the identifier define a new measure and require one.
+/// To keep a stored identifier, use <see cref="Measure{TValue}.FromStoredDefinition"/> or
+/// <see cref="Measure{TValue,TParam}.FromStoredDefinition"/>. Both accept older definitions that lack
+/// a unit. New measures derive their identifier from the URI and require a unit at interval and ratio levels.
 /// </para>
 /// </remarks>
 [JsonPolymorphic(TypeDiscriminatorPropertyName = "type")]
@@ -50,9 +48,9 @@ namespace Indelvi.Observations;
 public abstract class Measure : IMeasure, IEquatable<Measure>
 {
     /// <summary>
-    /// The maximum length, in characters, of a <see cref="Unit"/>.
+    /// Gets the maximum number of printable ASCII characters in a <see cref="Unit"/>.
     /// </summary>
-    public const int MaxUnitLength = 64;
+    public static int MaxUnitLength => 64;
 
     /// <summary>
     /// Initializes a new <see cref="Measure"/> with an identifier derived from <paramref name="uri"/>.
@@ -279,7 +277,7 @@ public abstract class Measure : IMeasure, IEquatable<Measure>
     /// <remarks>This checks the characters only. It does not check that UCUM defines the code.</remarks>
     public static bool IsValidUnit([NotNullWhen(true)] string? unit)
     {
-        if (unit is null || unit.Length is 0 or > MaxUnitLength)
+        if (string.IsNullOrEmpty(unit) || unit.Length > MaxUnitLength)
         {
             return false;
         }
@@ -322,17 +320,14 @@ public abstract class Measure : IMeasure, IEquatable<Measure>
 /// <typeparam name="TValue">The type of value assigned by an observation.</typeparam>
 /// <remarks>
 /// The supported values are <see cref="Binary"/>, <see cref="BehaviorFrequency"/>, <see cref="Count"/>,
-/// <see cref="Amount"/>, <see cref="SpeechClarity"/> and <see cref="Completeness"/>. Other implementations
-/// of <see cref="IObservationValue"/> cause construction to throw <see cref="NotSupportedException"/>.
+/// <see cref="Amount"/>, <see cref="SpeechClarity"/> and <see cref="Completeness"/>.
+/// Use <see cref="IMeasureValue"/> as the value constraint in generic recording code.
 /// Check <see cref="ObservationShapeRegistry.TryGetShape{TValue}"/> on <see cref="ObservationShapeRegistry.Default"/>
 /// to find the corresponding discriminator before creating a measure.
 /// </remarks>
 public sealed class Measure<TValue> : Measure, IMeasure<TValue>
-    where TValue : struct, IEquatable<TValue>, IObservationValue
+    where TValue : struct, IEquatable<TValue>, IMeasureValue
 {
-    // RS0026 keeps a call from matching two overloads if a later release adds an optional parameter to one of them.
-    // Here the types of the first two required parameters decide first.
-#pragma warning disable RS0026 // Do not add multiple public overloads with optional parameters
     /// <summary>
     /// Initializes a new <see cref="Measure{TValue}"/> with an identifier derived from <paramref name="uri"/>.
     /// </summary>
@@ -362,37 +357,15 @@ public sealed class Measure<TValue> : Measure, IMeasure<TValue>
     {
     }
 
-    /// <summary>
-    /// Initializes a new <see cref="Measure{TValue}"/> with an explicit identifier, to rebuild a
-    /// stored definition.
-    /// </summary>
-    /// <param name="id">The identifier for the measure.</param>
-    /// <param name="uri">A URI that uniquely identifies the measure.</param>
-    /// <param name="measurementLevel">The measurement level of the values produced by this measure.</param>
-    /// <param name="name">A short human-readable name for the measure.</param>
-    /// <param name="statement">The statement assigned a value by an observation of this measure.</param>
-    /// <param name="sequence">The order in which the measure should be displayed.</param>
-    /// <param name="unit">The unit of the values as a UCUM code. It is permitted only when
-    /// <paramref name="measurementLevel"/> is interval or ratio, and may be <see langword="null"/>
-    /// there so that an older definition still reads.</param>
-    /// <param name="isExtensive">Whether values add across disjoint parts. It is permitted only
-    /// when <paramref name="measurementLevel"/> is ratio or absolute.</param>
-    /// <exception cref="NotSupportedException">No named <see cref="MeasureType"/> carries
-    /// <typeparamref name="TValue"/> values.</exception>
-    /// <exception cref="ArgumentException"><paramref name="id"/> is invalid,
-    /// <paramref name="measurementLevel"/> is uninitialized or is
-    /// stronger than <typeparamref name="TValue"/> supports, or <paramref name="unit"/> or
-    /// <paramref name="isExtensive"/> is not valid at that level.</exception>
-    [EditorBrowsable(EditorBrowsableState.Never)]
-    public Measure(
+    private Measure(
         MeasureId id,
         Uri uri,
         MeasurementLevel measurementLevel,
         string name,
         string statement,
         uint sequence,
-        string? unit = null,
-        bool isExtensive = false)
+        string? unit,
+        bool isExtensive)
         : base(
             id,
             uri,
@@ -406,18 +379,10 @@ public sealed class Measure<TValue> : Measure, IMeasure<TValue>
     {
     }
 
-    /// <summary>
-    /// Initializes a new <see cref="Measure{TValue}"/> when deserializing.
-    /// </summary>
-    /// <remarks>
-    /// System.Text.Json binds the parameters by name. The identifier comes second only to give this constructor
-    /// a different signature from the one that throws <see cref="ArgumentException"/>.
-    /// </remarks>
-    /// <exception cref="JsonException">The definition is not valid.</exception>
     [JsonConstructor]
-    [EditorBrowsable(EditorBrowsableState.Never)]
-    [OverloadResolutionPriority(-1)]
-    public Measure(
+#pragma warning disable CS0628 // External JSON source generators see private protected constructors in reference assemblies.
+    private protected Measure(
+#pragma warning restore CS0628
         Uri uri,
         MeasureId id,
         MeasurementLevel measurementLevel,
@@ -439,11 +404,26 @@ public sealed class Measure<TValue> : Measure, IMeasure<TValue>
             fromJson: true)
     {
     }
-#pragma warning restore RS0026
 
     /// <summary>Rebuilds a stored measure with its original identifier, even if it differs from the
     /// identifier derived from <paramref name="uri"/>.</summary>
-    /// <inheritdoc cref="Measure{TValue}.Measure(MeasureId, Uri, MeasurementLevel, string, string, uint, string, bool)"/>
+    /// <param name="id">The identifier for the measure.</param>
+    /// <param name="uri">A URI that uniquely identifies the measure.</param>
+    /// <param name="measurementLevel">The measurement level of the values produced by this measure.</param>
+    /// <param name="name">A short human-readable name for the measure.</param>
+    /// <param name="statement">The statement assigned a value by an observation of this measure.</param>
+    /// <param name="sequence">The order in which the measure should be displayed.</param>
+    /// <param name="unit">The unit of the values as a UCUM code. It is permitted only when
+    /// <paramref name="measurementLevel"/> is interval or ratio, and may be <see langword="null"/>
+    /// there so that an older definition still reads.</param>
+    /// <param name="isExtensive">Whether values add across disjoint parts. It is permitted only
+    /// when <paramref name="measurementLevel"/> is ratio or absolute.</param>
+    /// <exception cref="NotSupportedException">No named <see cref="MeasureType"/> carries
+    /// <typeparamref name="TValue"/> values.</exception>
+    /// <exception cref="ArgumentException"><paramref name="id"/> is invalid,
+    /// <paramref name="measurementLevel"/> is uninitialized or is
+    /// stronger than <typeparamref name="TValue"/> supports, or <paramref name="unit"/> or
+    /// <paramref name="isExtensive"/> is not valid at that level.</exception>
     public static Measure<TValue> FromStoredDefinition(
         MeasureId id,
         Uri uri,
@@ -457,17 +437,16 @@ public sealed class Measure<TValue> : Measure, IMeasure<TValue>
         return new Measure<TValue>(id, uri, measurementLevel, name, statement, sequence, unit, isExtensive);
     }
 
-    /// <summary>
-    /// Creates a new <see cref="Observation{TValue}"/> for this measure with the specified value
-    /// and a timestamp obtained from the supplied <paramref name="timeProvider"/> (or
-    /// <see cref="TimeProvider.System"/> if <see langword="null"/>).
-    /// </summary>
-    /// <param name="value">The observed value.</param>
-    /// <param name="timeProvider">The time provider used to obtain the observation time.</param>
-    /// <returns>A new observation.</returns>
-    public Observation<TValue> CreateObservation(TValue value, TimeProvider? timeProvider = null)
+    /// <summary>Records an observation using <see cref="TimeProvider.System"/>.</summary>
+    public Observation<TValue> CreateObservation(TValue value)
     {
-        timeProvider ??= TimeProvider.System;
+        return Observation.Create(this, value);
+    }
+
+    /// <summary>Records an observation using the supplied clock.</summary>
+    /// <exception cref="ArgumentNullException"><paramref name="timeProvider"/> is null.</exception>
+    public Observation<TValue> CreateObservation(TValue value, TimeProvider timeProvider)
+    {
         return Observation.Create(this, value, timeProvider);
     }
 
@@ -492,19 +471,16 @@ public sealed class Measure<TValue> : Measure, IMeasure<TValue>
 /// <typeparam name="TParam">The type of the parameter that qualifies the measure.</typeparam>
 /// <remarks>
 /// Parameterized measures support <see cref="Binary"/>, <see cref="BehaviorFrequency"/>,
-/// <see cref="SpeechClarity"/> and <see cref="Completeness"/>. Other value types cause construction to
-/// throw <see cref="NotSupportedException"/>. Any equatable struct can qualify a measure in memory.
+/// <see cref="SpeechClarity"/> and <see cref="Completeness"/>. Constrain generic values to
+/// <see cref="IParameterizedMeasureValue"/>. Any equatable struct can qualify a measure in memory.
 /// Compact polymorphic JSON requires an <see cref="IObservationParameter"/> and a registered shape.
 /// Check <see cref="ObservationShapeRegistry.TryGetShape{TValue, TParam}"/> on the registry used for storage.
 /// Repeatable hashing also requires a parameter supported by the repeatable hash provider.
 /// </remarks>
 public sealed class Measure<TValue, TParam> : Measure, IMeasure<TValue, TParam>
-    where TValue : struct, IEquatable<TValue>, IObservationValue
+    where TValue : struct, IEquatable<TValue>, IParameterizedMeasureValue
     where TParam : struct, IEquatable<TParam>
 {
-    // RS0026 keeps a call from matching two overloads if a later release adds an optional parameter to one of them.
-    // Here the types of the first two required parameters decide first.
-#pragma warning disable RS0026 // Do not add multiple public overloads with optional parameters
     /// <summary>
     /// Initializes a new <see cref="Measure{TValue, TParam}"/> with an identifier derived from <paramref name="uri"/>.
     /// </summary>
@@ -534,37 +510,15 @@ public sealed class Measure<TValue, TParam> : Measure, IMeasure<TValue, TParam>
     {
     }
 
-    /// <summary>
-    /// Initializes a new <see cref="Measure{TValue, TParam}"/> with an explicit identifier, to
-    /// rebuild a stored definition.
-    /// </summary>
-    /// <param name="id">The identifier for the measure.</param>
-    /// <param name="uri">A URI that uniquely identifies the measure.</param>
-    /// <param name="measurementLevel">The measurement level of the values produced by this measure.</param>
-    /// <param name="name">A short human-readable name for the measure.</param>
-    /// <param name="statement">The statement assigned a value by an observation of this measure.</param>
-    /// <param name="sequence">The order in which the measure should be displayed.</param>
-    /// <param name="unit">The unit of the values as a UCUM code. It is permitted only when
-    /// <paramref name="measurementLevel"/> is interval or ratio, and may be <see langword="null"/>
-    /// there so that an older definition still reads.</param>
-    /// <param name="isExtensive">Whether values add across disjoint parts. It is permitted only
-    /// when <paramref name="measurementLevel"/> is ratio or absolute.</param>
-    /// <exception cref="NotSupportedException">No named <see cref="MeasureType"/> carries
-    /// <typeparamref name="TValue"/> values.</exception>
-    /// <exception cref="ArgumentException"><paramref name="id"/> is invalid,
-    /// <paramref name="measurementLevel"/> is uninitialized or is
-    /// stronger than <typeparamref name="TValue"/> supports, or <paramref name="unit"/> or
-    /// <paramref name="isExtensive"/> is not valid at that level.</exception>
-    [EditorBrowsable(EditorBrowsableState.Never)]
-    public Measure(
+    private Measure(
         MeasureId id,
         Uri uri,
         MeasurementLevel measurementLevel,
         string name,
         string statement,
         uint sequence,
-        string? unit = null,
-        bool isExtensive = false)
+        string? unit,
+        bool isExtensive)
         : base(
             id,
             uri,
@@ -578,18 +532,10 @@ public sealed class Measure<TValue, TParam> : Measure, IMeasure<TValue, TParam>
     {
     }
 
-    /// <summary>
-    /// Initializes a new <see cref="Measure{TValue, TParam}"/> when deserializing.
-    /// </summary>
-    /// <remarks>
-    /// System.Text.Json binds the parameters by name. The identifier comes second only to give this constructor
-    /// a different signature from the one that throws <see cref="ArgumentException"/>.
-    /// </remarks>
-    /// <exception cref="JsonException">The definition is not valid.</exception>
     [JsonConstructor]
-    [EditorBrowsable(EditorBrowsableState.Never)]
-    [OverloadResolutionPriority(-1)]
-    public Measure(
+#pragma warning disable CS0628 // External JSON source generators see private protected constructors in reference assemblies.
+    private protected Measure(
+#pragma warning restore CS0628
         Uri uri,
         MeasureId id,
         MeasurementLevel measurementLevel,
@@ -611,11 +557,26 @@ public sealed class Measure<TValue, TParam> : Measure, IMeasure<TValue, TParam>
             fromJson: true)
     {
     }
-#pragma warning restore RS0026
 
     /// <summary>Rebuilds a stored measure with its original identifier, even if it differs from the
     /// identifier derived from <paramref name="uri"/>.</summary>
-    /// <inheritdoc cref="Measure{TValue, TParam}.Measure(MeasureId, Uri, MeasurementLevel, string, string, uint, string, bool)"/>
+    /// <param name="id">The identifier for the measure.</param>
+    /// <param name="uri">A URI that uniquely identifies the measure.</param>
+    /// <param name="measurementLevel">The measurement level of the values produced by this measure.</param>
+    /// <param name="name">A short human-readable name for the measure.</param>
+    /// <param name="statement">The statement assigned a value by an observation of this measure.</param>
+    /// <param name="sequence">The order in which the measure should be displayed.</param>
+    /// <param name="unit">The unit of the values as a UCUM code. It is permitted only when
+    /// <paramref name="measurementLevel"/> is interval or ratio, and may be <see langword="null"/>
+    /// there so that an older definition still reads.</param>
+    /// <param name="isExtensive">Whether values add across disjoint parts. It is permitted only
+    /// when <paramref name="measurementLevel"/> is ratio or absolute.</param>
+    /// <exception cref="NotSupportedException">No named <see cref="MeasureType"/> carries
+    /// <typeparamref name="TValue"/> values.</exception>
+    /// <exception cref="ArgumentException"><paramref name="id"/> is invalid,
+    /// <paramref name="measurementLevel"/> is uninitialized or is
+    /// stronger than <typeparamref name="TValue"/> supports, or <paramref name="unit"/> or
+    /// <paramref name="isExtensive"/> is not valid at that level.</exception>
     public static Measure<TValue, TParam> FromStoredDefinition(
         MeasureId id,
         Uri uri,
@@ -629,21 +590,16 @@ public sealed class Measure<TValue, TParam> : Measure, IMeasure<TValue, TParam>
         return new Measure<TValue, TParam>(id, uri, measurementLevel, name, statement, sequence, unit, isExtensive);
     }
 
-    /// <summary>
-    /// Creates a new <see cref="Observation{TValue, TParam}"/> for this measure with the specified
-    /// parameter and value, and a timestamp obtained from the supplied <paramref name="timeProvider"/>
-    /// (or <see cref="TimeProvider.System"/> if <see langword="null"/>).
-    /// </summary>
-    /// <param name="parameter">The parameter qualifying the observation.</param>
-    /// <param name="value">The observed value.</param>
-    /// <param name="timeProvider">The time provider used to obtain the observation time.</param>
-    /// <returns>A new observation.</returns>
-    public Observation<TValue, TParam> CreateObservation(
-        TParam parameter,
-        TValue value,
-        TimeProvider? timeProvider = null)
+    /// <summary>Records an observation using <see cref="TimeProvider.System"/>.</summary>
+    public Observation<TValue, TParam> CreateObservation(TParam parameter, TValue value)
     {
-        timeProvider ??= TimeProvider.System;
+        return Observation.Create(this, parameter, value);
+    }
+
+    /// <summary>Records an observation using the supplied clock.</summary>
+    /// <exception cref="ArgumentNullException"><paramref name="timeProvider"/> is null.</exception>
+    public Observation<TValue, TParam> CreateObservation(TParam parameter, TValue value, TimeProvider timeProvider)
+    {
         return Observation.Create(this, parameter, value, timeProvider);
     }
 

@@ -1,9 +1,26 @@
 #nullable enable
+*REMOVED*Indelvi.Observations.IObservation.GetMeasurementHashCode() -> int
+*REMOVED*const Indelvi.Observations.IObservationParameter.MaxTextLength = 16 -> int
+*REMOVED*const Indelvi.Observations.IObservationParameter.MinTextLength = 1 -> int
 *REMOVED*static Indelvi.Observations.MeasureId.FromUri(System.ReadOnlySpan<char> urn) -> Indelvi.Observations.MeasureId
 *REMOVED*static Indelvi.Observations.MeasureId.FromUri(System.Uri! urn) -> Indelvi.Observations.MeasureId
 *REMOVED*static Indelvi.Observations.PredecessorId.FromUri(System.ReadOnlySpan<char> urn) -> Indelvi.Observations.PredecessorId
 *REMOVED*static Indelvi.Observations.PredecessorId.FromUri(System.Uri! urn) -> Indelvi.Observations.PredecessorId
+Indelvi.Observations.IMeasureValue
+Indelvi.Observations.IObservationParameter.MaxTextLength.get -> int
+Indelvi.Observations.IObservationParameter.MinTextLength.get -> int
+Indelvi.Observations.IParameterizedMeasureValue
+Indelvi.Observations.JsonStringLabelConverter<TValue>
+Indelvi.Observations.JsonStringLabelConverter<TValue>.JsonStringLabelConverter() -> void
+Indelvi.Observations.ObservationParameterExtensions
+override Indelvi.Observations.JsonStringLabelConverter<TValue>.Read(ref System.Text.Json.Utf8JsonReader reader, System.Type! typeToConvert, System.Text.Json.JsonSerializerOptions! options) -> TValue
+override Indelvi.Observations.JsonStringLabelConverter<TValue>.ReadAsPropertyName(ref System.Text.Json.Utf8JsonReader reader, System.Type! typeToConvert, System.Text.Json.JsonSerializerOptions! options) -> TValue
+override Indelvi.Observations.JsonStringLabelConverter<TValue>.Write(System.Text.Json.Utf8JsonWriter! writer, TValue value, System.Text.Json.JsonSerializerOptions! options) -> void
+override Indelvi.Observations.JsonStringLabelConverter<TValue>.WriteAsPropertyName(System.Text.Json.Utf8JsonWriter! writer, TValue value, System.Text.Json.JsonSerializerOptions! options) -> void
 static Indelvi.Observations.MeasureId.FromUri(System.ReadOnlySpan<char> uri) -> Indelvi.Observations.MeasureId
 static Indelvi.Observations.MeasureId.FromUri(System.Uri! uri) -> Indelvi.Observations.MeasureId
+static Indelvi.Observations.ObservationParameterExtensions.GetIntegerId<TParam>(this TParam parameter) -> ulong
+static Indelvi.Observations.ObservationParameterExtensions.GetParameterType<TParam>(this TParam parameter) -> Indelvi.Observations.MeasurementParameterType
+static Indelvi.Observations.ObservationParameterExtensions.GetTextId<TParam>(this TParam parameter) -> System.ReadOnlySpan<char>
 static Indelvi.Observations.PredecessorId.FromUri(System.ReadOnlySpan<char> uri) -> Indelvi.Observations.PredecessorId
 static Indelvi.Observations.PredecessorId.FromUri(System.Uri! uri) -> Indelvi.Observations.PredecessorId
