@@ -4,17 +4,17 @@
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
     <CentralPackageTransitivePinningEnabled>true</CentralPackageTransitivePinningEnabled>
     <!-- Axiotypic releases every package at one version. Reference them all at the same version. -->
-    <AxiotypicVersion>0.24.0</AxiotypicVersion>
+    <AxiotypicVersion>0.25.0</AxiotypicVersion>
   </PropertyGroup>
 
   <ItemGroup Label="Libraries">
     <PackageVersion Include="Axiotypic.Collections" Version="$(AxiotypicVersion)" />
     <PackageVersion Include="Axiotypic.Core" Version="$(AxiotypicVersion)" />
+    <PackageVersion Include="Axiotypic.DataFrames" Version="$(AxiotypicVersion)" />
     <PackageVersion Include="Axiotypic.Globalization" Version="$(AxiotypicVersion)" />
     <PackageVersion Include="Axiotypic.Language.Annotations" Version="$(AxiotypicVersion)" />
     <PackageVersion Include="Axiotypic.Measurements" Version="$(AxiotypicVersion)" />
     <PackageVersion Include="Axiotypic.Measurements.Numerics" Version="$(AxiotypicVersion)" />
-    <PackageVersion Include="Axiotypic.Numerics" Version="$(AxiotypicVersion)" />
     <PackageVersion Include="Axiotypic.Observations" Version="$(AxiotypicVersion)" />
     <PackageVersion Include="Axiotypic.Values" Version="$(AxiotypicVersion)" />
     <PackageVersion Include="CommunityToolkit.Diagnostics" Version="8.4.2" />
@@ -33,7 +33,7 @@
   </ItemGroup>
 
   <ItemGroup Label="Tests">
-    <PackageVersion Include="Axiotypic.Numerics.FSharp" Version="$(AxiotypicVersion)" />
+    <PackageVersion Include="Axiotypic.Statistics.FSharp" Version="$(AxiotypicVersion)" />
     <PackageVersion Include="Axiotypic.Values.FSharp" Version="$(AxiotypicVersion)" />
     <PackageVersion Include="FSharp.Core" Version="11.0.102" />
     <PackageVersion Include="Microsoft.EntityFrameworkCore.Sqlite" Version="11.0.1" />

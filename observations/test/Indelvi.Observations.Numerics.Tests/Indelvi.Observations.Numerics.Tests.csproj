@@ -6,6 +6,6 @@
 
   <ItemGroup>
     <ProjectReference Include="../../src/Indelvi.Observations.Numerics/Indelvi.Observations.Numerics.csproj" />
-    <PackageReference Include="Axiotypic.Numerics" />
+    <PackageReference Include="Axiotypic.DataFrames" />
   </ItemGroup>
 </Project>

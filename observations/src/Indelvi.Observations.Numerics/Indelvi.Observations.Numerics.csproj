@@ -8,9 +8,9 @@
   <ItemGroup>
     <Compile Include="../Shared/RecordedAnswer.cs" LinkBase="Shared" />
     <ProjectReference Include="../Indelvi.Observations.Exchange/Indelvi.Observations.Exchange.csproj" />
+    <PackageReference Include="Axiotypic.DataFrames" />
     <PackageReference Include="Axiotypic.Measurements" />
     <PackageReference Include="Axiotypic.Measurements.Numerics" />
-    <PackageReference Include="Axiotypic.Numerics" />
     <PackageReference Include="Axiotypic.Observations" />
     <PackageReference Include="Axiotypic.Values" />
   </ItemGroup>

@@ -56,7 +56,7 @@ try {
     "$core.Exchange" = $values + $exchange + $core
     "$core.EntityFrameworkCore" = $values + "$core.Abstractions" + 'Microsoft.EntityFrameworkCore'
     "$core.Numerics" = $values + $exchange + "$core.Exchange" + 'Axiotypic.Measurements.Numerics' +
-                        'Axiotypic.Numerics' + 'Axiotypic.Collections' + 'System.Numerics.Tensors'
+                        'Axiotypic.DataFrames' + 'Axiotypic.Collections' + 'System.Numerics.Tensors'
     'Indelvi.Speech' = $values + $text + "$core.Abstractions"
     'Indelvi.Speech.EntityFrameworkCore' = $values + $text + 'Indelvi.Speech' + 'Microsoft.EntityFrameworkCore'
     'Indelvi.Elements' = $values + $text + "$core.Abstractions" + 'Axiotypic.Language.Annotations'

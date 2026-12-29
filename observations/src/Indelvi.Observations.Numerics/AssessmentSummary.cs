@@ -2,9 +2,9 @@
 // Indelvi licenses this file to you under the MIT license.
 
 using System.Collections.Frozen;
+using Axiotypic.DataFrames;
 using Axiotypic.Measurements;
 using Axiotypic.Measurements.Numerics;
-using Axiotypic.Numerics;
 using Axiotypic.Values.Units;
 
 namespace Indelvi.Observations.Numerics;
