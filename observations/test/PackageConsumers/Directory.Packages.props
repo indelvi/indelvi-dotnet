@@ -12,18 +12,19 @@
     <!-- Every package, at the repository version. List dependencies first: releases publish them in this
          order. BaselineVersion is the package's most recent published version, built from its v<version> tag. -->
     <PackageVersion Include="Indelvi.Observations.Abstractions" Version="$(IndelviVersion)"
-                    BaselineVersion="0.3.0" />
-    <PackageVersion Include="Indelvi.Speech" Version="$(IndelviVersion)" BaselineVersion="0.3.0" />
-    <PackageVersion Include="Indelvi.Observations" Version="$(IndelviVersion)" BaselineVersion="0.3.0" />
+                    BaselineVersion="0.4.0" />
+    <PackageVersion Include="Indelvi.Speech" Version="$(IndelviVersion)" BaselineVersion="0.4.0" />
+    <PackageVersion Include="Indelvi.Observations" Version="$(IndelviVersion)" BaselineVersion="0.4.0" />
     <PackageVersion Include="Indelvi.Speech.EntityFrameworkCore" Version="$(IndelviVersion)"
-                    BaselineVersion="0.3.0" />
-    <PackageVersion Include="Indelvi.Elements" Version="$(IndelviVersion)" />
-    <PackageVersion Include="Indelvi.Elements.Observations" Version="$(IndelviVersion)" />
+                    BaselineVersion="0.4.0" />
+    <PackageVersion Include="Indelvi.Elements" Version="$(IndelviVersion)" BaselineVersion="0.4.0" />
+    <PackageVersion Include="Indelvi.Elements.Observations" Version="$(IndelviVersion)"
+                    BaselineVersion="0.4.0" />
     <PackageVersion Include="Indelvi.Observations.Exchange" Version="$(IndelviVersion)"
-                    BaselineVersion="0.3.0" />
+                    BaselineVersion="0.4.0" />
     <PackageVersion Include="Indelvi.Observations.Numerics" Version="$(IndelviVersion)"
-                    BaselineVersion="0.3.0" />
+                    BaselineVersion="0.4.0" />
     <PackageVersion Include="Indelvi.Observations.EntityFrameworkCore" Version="$(IndelviVersion)"
-                    BaselineVersion="0.3.0" />
+                    BaselineVersion="0.4.0" />
   </ItemGroup>
 </Project>
