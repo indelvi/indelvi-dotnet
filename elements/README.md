@@ -112,8 +112,9 @@ Identifiers are JSON numbers. Words, signs and labels are JSON strings. `ToStrin
 JSON's quotation marks and escapes. For an integer column, use `ToInt64` and `FromInt64`. An identifier does not become
 a number unless you ask for it, with `ToInt64`, `ToUInt64` or a cast.
 
-An uninitialized identifier, word or label, such as `default(WordId)`, has no text. Check
-`IsInitialized` before formatting it for diagnostics. Writing an uninitialized value throws
+For an uninitialized identifier, word or label, such as `default(WordId)`, parameterless
+`ToString()` returns `<uninitialized>` for diagnostics. Check `IsInitialized` before using
+interpolation or span formatting. Writing an uninitialized value to JSON throws
 `InvalidOperationException`. For an uninitialized identifier, `ToInt64()`, `ToUInt64()` and a cast to `long` return
 zero. A cast to `ulong` throws `InvalidOperationException`. Both `FromInt64` and `FromUInt64` refuse zero.
 Use `TryFromInt64` or `TryFromUInt64` to test a number before accepting it. Both return `false`
@@ -138,6 +139,25 @@ For stored words, use the constructor, `Parse`, `TryParse` or the JSON converter
 including line breaks. A single "é" and an "e" followed by a separate accent give different words and different
 identifiers, so normalizing stored text could change its identifier.
 
+## Upgrade from 0.4.0
+
+Rebuild callers that compare words with other kinds of text or convert words and labels implicitly.
+
+Use `==` and `!=` between two `WordText` values. Either side can be `default`. To compare a word with a
+`string`, `CharSequence` or `TokenText`, use `word.Equals(text)` or `!word.Equals(text)`. The comparison is ordinal
+unless you supply a `StringComparison`. A null string never matches. For a token, call `word.Equals(token)` so the
+compiler selects the text comparison. Calling `token.Equals(word)` can select `Equals(object)` and return false.
+
+The following conversions now require a cast. Check `IsInitialized` before using one on a value that could be
+`default`. Converting an uninitialized value throws `InvalidOperationException`.
+
+| Source | Expression |
+| --- | --- |
+| `WordText` | `(CharSequence)word` or `(TokenText)word` |
+| `SemanticRelation`, `SentenceFunction`, `SentenceStructure` or `SignModality` | `(AsciiString)label` |
+
+To read a word's characters without a cast, use `word.Value` or `word.Span`. Both are empty for an uninitialized word.
+
 ## Upgrade from 0.3.0
 
 Up to version 0.3.0, these packages were `Indelvi.Language` and `Indelvi.Language.Observations`. The old packages stay
@@ -146,10 +166,11 @@ on the feed, but releases from 0.4.0 do not include them. To move to the new one
 1. **Replace the package references.** Refer to `Indelvi.Elements` and `Indelvi.Elements.Observations`, and upgrade
    every other Indelvi package to the same version.
 2. **Replace the namespaces.** `Indelvi.Language` is now `Indelvi.Elements`, and `Indelvi.Language.Serialization` is
-   now `Indelvi.Elements.Serialization`. Types and members keep their names, and so does `Axiotypic.Language.Annotations`.
+   now `Indelvi.Elements.Serialization`. The `Axiotypic.Language.Annotations` namespace keeps its name.
 3. **Check that nothing still brings in the old packages.** NuGet treats old and new as unrelated, so a project can end
    up with both. Then a `WordId` from one is a different type from a `WordId` from the other. Any library that you use
    must move to the new packages too.
+4. **Update word comparisons and text conversions.** Follow the [0.4.0 upgrade steps](#upgrade-from-040).
 
 Stored identifiers, observations and other JSON do not change.
 
@@ -177,8 +198,8 @@ receives the identifier and not its number. Look for calls such as these, and pa
 - `number.Equals(id)` is always false.
 - `number.CompareTo(id)` throws `ArgumentException`.
 - `Array.IndexOf(numbers, id)` always returns -1.
-- `StringBuilder.Append(id)` throws `InvalidOperationException` for an uninitialized identifier. It appended `0` before.
-  An initialized identifier gives the same text as before.
+- `StringBuilder.Append(id)` now appends `<uninitialized>` for an uninitialized identifier.
+  Use `id.ToInt64()` if the diagnostic needs a numeric zero.
 
 ### Language tags
 
