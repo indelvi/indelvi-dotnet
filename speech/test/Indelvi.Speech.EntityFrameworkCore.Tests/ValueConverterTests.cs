@@ -93,6 +93,42 @@ public sealed class ValueConverterTests
     }
 
     [Fact]
+    public void StrictConvertersPreserveReadsAndRejectLossyWrites()
+    {
+        var single = SpeechTranscriptionToStringConverter.Strict;
+        var list = SpeechTranscriptionListToJsonStringConverter.Strict;
+        var symbols = SpeechSymbolSequence.ParseInvariant(" k ");
+        var plain = new SpeechTranscription(symbols, TranscriptionNotation.Undefined);
+        var delimited = new SpeechTranscription(symbols, TranscriptionNotation.Phonetic);
+
+        _ = Assert.Throws<InvalidOperationException>(() => single.ConvertToProvider(plain));
+        _ = Assert.Throws<InvalidOperationException>(() => list.ConvertToProvider(new[] { delimited, plain }));
+        Assert.Equal("[ k ]", single.ConvertToProvider(delimited));
+        Assert.Equal("""["[ k ]"]""", list.ConvertToProvider(new[] { delimited }));
+        Assert.Equal(SpeechTranscriptionToStringConverter.ConvertFrom(" k "), single.ConvertFromProvider(" k "));
+        const string json = """[" k ","[ k ]"]""";
+        Assert.Equal(SpeechTranscriptionListToJsonStringConverter.ConvertFrom(json),
+            Assert.IsAssignableFrom<IList<SpeechTranscription>>(list.ConvertFromProvider(json)));
+    }
+
+    [Fact]
+    public void ListComparerTakesAnIndependentOrderedSnapshot()
+    {
+        var comparer = SpeechTranscriptionListComparer.Default;
+        IList<SpeechTranscription> list =
+        [
+            SpeechTranscription.Parse("/k/", null),
+            SpeechTranscription.Parse("/p/", null)
+        ];
+        var copy = comparer.Snapshot(list);
+        Assert.NotSame(list, copy);
+        Assert.True(comparer.Equals(list, copy));
+        Assert.Equal(comparer.GetHashCode(list), comparer.GetHashCode(copy));
+        (list[0], list[1]) = (list[1], list[0]);
+        Assert.False(comparer.Equals(list, copy));
+    }
+
+    [Fact]
     public void AValueThatCouldNotBeRead_IsNotStored()
     {
         // The keyboard letter g and an uninitialized symbol have text that the converters cannot read.
@@ -150,7 +186,10 @@ public sealed class ValueConverterTests
 
         Assert.Equal(text, SpeechTranscriptionToStringConverter.ConvertTo(transcription));
         Assert.Equal(transcription, SpeechTranscriptionToStringConverter.ConvertFrom(text));
+        Assert.Equal(text, SpeechTranscriptionToStringConverter.ConvertToStrict(transcription));
 
+        _ = Assert.Throws<InvalidOperationException>(
+            () => SpeechTranscriptionListToJsonStringConverter.ConvertToStrict([transcription]));
         _ = Assert.Throws<InvalidOperationException>(
             () => SpeechTranscriptionListToJsonStringConverter.ConvertTo([transcription]));
         _ = Assert.Throws<InvalidOperationException>(

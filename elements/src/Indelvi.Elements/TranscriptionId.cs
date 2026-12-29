@@ -26,6 +26,9 @@ public readonly partial struct TranscriptionId
     /// </summary>
     public static int MaxSerializedCharLength => 16;
 
+    /// <summary>Gets whether this value has been initialized and can be formatted or serialized.</summary>
+    public bool IsInitialized => _value != 0;
+
     /// <summary>
     /// The maximum number of bytes used to serialize a <see cref="TranscriptionId"/> value in UTF-8.
     /// </summary>
@@ -81,6 +84,15 @@ public readonly partial struct TranscriptionId
     public static TranscriptionId FromUInt64(ulong value)
     {
         return FromValue(value);
+    }
+
+    /// <summary>Attempts to create a <see cref="TranscriptionId"/> from an unsigned integer.</summary>
+    /// <param name="value">The identifier value.</param>
+    /// <param name="id">The identifier on success, or its default value on failure.</param>
+    /// <returns>Whether the value is within the valid identifier range.</returns>
+    public static bool TryFromUInt64(ulong value, out TranscriptionId id)
+    {
+        return TryFromValue(value, out id);
     }
 
     /// <summary>

@@ -1,5 +1,20 @@
 <Project>
 
+  <!-- Supply the same provider-free overloads for all values that use Axiotypic's UTF-8 parser.
+       Each overload delegates to its generated counterpart so validation and culture stay in sync. -->
+  <Target Name="GenerateValueTextOverloads" BeforeTargets="CoreCompile" Condition=" '@(Utf8Value)' != '' ">
+    <PropertyGroup>
+      <_ValueTemplate>$([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)eng/ValueText.cs.template').Replace('ValueNamespace', '$(RootNamespace)'))</_ValueTemplate>
+    </PropertyGroup>
+    <WriteLinesToFile File="$(IntermediateOutputPath)%(Utf8Value.Identity).Text.g.cs"
+                      Lines="$([MSBuild]::Escape($(_ValueTemplate.Replace('ValueName', '%(Utf8Value.Identity)'))))"
+                      Overwrite="true" WriteOnlyWhenDifferent="true" />
+    <ItemGroup>
+      <Compile Include="@(Utf8Value->'$(IntermediateOutputPath)%(Identity).Text.g.cs')" />
+      <FileWrites Include="@(Utf8Value->'$(IntermediateOutputPath)%(Identity).Text.g.cs')" />
+    </ItemGroup>
+  </Target>
+
   <!-- Public API baselines. A published C# library lists its public API in PublicAPI.Shipped.txt and
        PublicAPI.Unshipped.txt, and the build fails when the code and the lists differ. -->
   <ItemGroup Condition=" '$(IsPackable)' == 'true' and '$(MSBuildProjectExtension)' == '.csproj' ">

@@ -25,6 +25,28 @@ public sealed class ObservationShapeRegistryTests
     }
 
     [Fact]
+    public void TryGetShapeLooksUpTheExactRegisteredTypes()
+    {
+        var shape = ObservationShape.Create<Binary, TestParameter>(MeasureType.BinaryWord);
+        var registry = ObservationShapeRegistry.Default.WithShapes([shape]);
+
+        Assert.True(registry.TryGetShape<Binary>(out var plain));
+        Assert.Equal(MeasureType.Binary, plain.MeasureType);
+        Assert.True(registry.TryGetShape<Binary, TestParameter>(out var registered));
+        Assert.Same(shape, registered);
+        Assert.True(registry.TryGetShape(registered.MeasureType, out var byDiscriminator));
+        Assert.Same(registered, byDiscriminator);
+
+        Assert.False(ObservationShapeRegistry.Default.TryGetShape<Binary, TestParameter>(out var absent));
+        Assert.Null(absent);
+        Assert.False(registry.TryGetShape<Binary, Guid>(out var inMemory));
+        Assert.Null(inMemory);
+        Assert.False(registry.TryGetShape<YesNo>(out var unsupported));
+        Assert.Null(unsupported);
+        Assert.False(registry.TryGetShape<Count, TestParameter>(out _));
+    }
+
+    [Fact]
     public void ForParameter_WithNullType_Throws()
     {
         _ = Assert.Throws<ArgumentNullException>(() => ObservationShapeRegistry.Default.ForParameter(null!));

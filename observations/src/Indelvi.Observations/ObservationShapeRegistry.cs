@@ -37,6 +37,7 @@ public sealed class ObservationShapeRegistry
     private const string MeasureDiscriminatorPropertyName = "type";
 
     private readonly FrozenDictionary<MeasureType, ObservationShape> _byMeasureType;
+    private readonly FrozenDictionary<Type, ObservationShape> _byObservationType;
     private readonly FrozenDictionary<Type, IReadOnlyList<MeasureType>> _byParameterType;
 
     private ObservationShapeRegistry(ObservationShape[] shapes)
@@ -81,6 +82,7 @@ public sealed class ObservationShapeRegistry
 
         Shapes = shapes.AsReadOnly();
         _byMeasureType = byMeasureType.ToFrozenDictionary();
+        _byObservationType = byDerivedType.ToFrozenDictionary();
         _byParameterType = byParameterType.ToFrozenDictionary(
             static entry => entry.Key,
             static IReadOnlyList<MeasureType> (entry) => entry.Value.ToArray().AsReadOnly());
@@ -129,6 +131,30 @@ public sealed class ObservationShapeRegistry
     public bool TryGetShape(MeasureType measureType, [NotNullWhen(true)] out ObservationShape? shape)
     {
         return _byMeasureType.TryGetValue(measureType, out shape);
+    }
+
+    /// <summary>Looks up the registered shape for observations without a parameter.</summary>
+    /// <typeparam name="TValue">The value to record.</typeparam>
+    /// <param name="shape">The matching shape, or <see langword="null"/> if none is registered.</param>
+    /// <returns>Whether this registry has a discriminator for <see cref="Observation{TValue}"/>.</returns>
+    public bool TryGetShape<TValue>([NotNullWhen(true)] out ObservationShape? shape)
+        where TValue : struct, IEquatable<TValue>, IObservationValue
+    {
+        return _byObservationType.TryGetValue(typeof(Observation<TValue>), out shape);
+    }
+
+    /// <summary>Looks up the registered shape for an exact value and parameter type pair.</summary>
+    /// <typeparam name="TValue">The value to record.</typeparam>
+    /// <typeparam name="TParam">The parameter that qualifies the measure.</typeparam>
+    /// <param name="shape">The matching shape, or <see langword="null"/> if none is registered.</param>
+    /// <returns>Whether this registry has a discriminator for <see cref="Observation{TValue, TParam}"/>.</returns>
+    /// <remarks>Parameters used only in memory need not implement <see cref="IObservationParameter"/>.
+    /// For those parameters this method returns <see langword="false"/>.</remarks>
+    public bool TryGetShape<TValue, TParam>([NotNullWhen(true)] out ObservationShape? shape)
+        where TValue : struct, IEquatable<TValue>, IObservationValue
+        where TParam : struct, IEquatable<TParam>
+    {
+        return _byObservationType.TryGetValue(typeof(Observation<TValue, TParam>), out shape);
     }
 
     /// <summary>

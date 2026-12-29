@@ -37,6 +37,9 @@ public readonly partial struct ObservationId
     /// </summary>
     public static int MaxSerializedCharLength => 16;
 
+    /// <summary>Gets whether this value has been initialized and can be formatted or serialized.</summary>
+    public bool IsInitialized => _value != 0;
+
     /// <summary>
     /// Gets the maximum length, in bytes, of the serialized representation of an <see cref="ObservationId"/>.
     /// </summary>
@@ -103,6 +106,22 @@ public readonly partial struct ObservationId
         return new ObservationId((ulong)value);
     }
 
+    /// <summary>Creates a <see cref="ObservationId"/> from an unsigned integer.</summary>
+    /// <exception cref="ArgumentOutOfRangeException">The value is outside the valid identifier range.</exception>
+    public static ObservationId FromUInt64(ulong value)
+    {
+        return FromValue(value);
+    }
+
+    /// <summary>Attempts to create a <see cref="ObservationId"/> from an unsigned integer.</summary>
+    /// <param name="value">The identifier value.</param>
+    /// <param name="id">The identifier on success, or its default value on failure.</param>
+    /// <returns>Whether the value is within the valid identifier range.</returns>
+    public static bool TryFromUInt64(ulong value, out ObservationId id)
+    {
+        return TryFromValue(value, out id);
+    }
+
     /// <summary>
     /// Converts a <see cref="long"/> value to an <see cref="ObservationId"/>.
     /// </summary>
@@ -113,7 +132,7 @@ public readonly partial struct ObservationId
     }
 
     /// <summary>
-    /// Returns the underlying value of this <see cref="ObservationId"/> as a <see cref="long"/>.
+    /// Returns the value as a <see cref="long"/>, or zero for an uninitialized identifier.
     /// </summary>
     public long ToInt64()
     {
@@ -121,6 +140,12 @@ public readonly partial struct ObservationId
         {
             return (long)_value;
         }
+    }
+
+    /// <summary>Returns the value as a <see cref="ulong"/>, or zero for an uninitialized identifier.</summary>
+    public ulong ToUInt64()
+    {
+        return _value;
     }
 
     /// <summary>

@@ -1,6 +1,7 @@
 // Licensed to Indelvi under one or more agreements.
 // Indelvi licenses this file to you under the MIT license.
 
+using System.Linq.Expressions;
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 
@@ -14,8 +15,8 @@ namespace Indelvi.Speech.EntityFrameworkCore;
 /// The array holds phonetic characters as they are, without <c>\u</c> escapes.
 /// </para>
 /// <para>
-/// EF Core compares a list by reference unless the property also has a value comparer. Set one that compares the
-/// elements and copies the list, or EF Core does not save a change made inside the list.
+/// Use <see cref="SpeechPropertyBuilderExtensions"/> to configure this converter together with
+/// <see cref="SpeechTranscriptionListComparer"/> so EF Core saves changes made inside the list.
 /// </para>
 /// </remarks>
 public sealed class SpeechTranscriptionListToJsonStringConverter : ValueConverter<IList<SpeechTranscription>, string>
@@ -26,9 +27,20 @@ public sealed class SpeechTranscriptionListToJsonStringConverter : ValueConverte
     public static readonly SpeechTranscriptionListToJsonStringConverter Default = new();
 
     /// <summary>
+    /// Gets a converter that also rejects transcriptions whose initial or final word breaks would be lost.
+    /// It reads the same JSON as <see cref="Default"/>.
+    /// </summary>
+    public static SpeechTranscriptionListToJsonStringConverter Strict { get; } = new(value => ConvertToStrict(value));
+
+    /// <summary>
     /// Initializes a new instance of the <see cref="SpeechTranscriptionListToJsonStringConverter"/> class.
     /// </summary>
-    public SpeechTranscriptionListToJsonStringConverter() : base(c => ConvertTo(c), s => ConvertFrom(s))
+    public SpeechTranscriptionListToJsonStringConverter() : this(value => ConvertTo(value))
+    {
+    }
+
+    private SpeechTranscriptionListToJsonStringConverter(Expression<Func<IList<SpeechTranscription>, string>> convertTo)
+        : base(convertTo, s => ConvertFrom(s))
     {
     }
 
@@ -51,6 +63,26 @@ public sealed class SpeechTranscriptionListToJsonStringConverter : ValueConverte
             {
                 throw new InvalidOperationException(
                     $"Cannot store a list with a SpeechTranscription of more than {SpeechSymbolSequence.MaxJsonLength} symbols.");
+            }
+        }
+
+        return JsonSerializer.Serialize(value, SpeechStorageJsonContext.Relaxed.IListSpeechTranscription);
+    }
+
+    /// <summary>
+    /// Converts a list to a JSON array only if every transcription can be read back unchanged.
+    /// </summary>
+    /// <remarks>Kept public for EF Core model compilation.</remarks>
+    /// <exception cref="InvalidOperationException">A transcription cannot be read back unchanged.</exception>
+    public static string ConvertToStrict(IList<SpeechTranscription> value)
+    {
+        ArgumentNullException.ThrowIfNull(value);
+
+        foreach (var transcription in value)
+        {
+            if (!SpeechStorage.CanRoundTripJson(transcription))
+            {
+                throw new InvalidOperationException("Cannot store a SpeechTranscription that would not read back unchanged.");
             }
         }
 

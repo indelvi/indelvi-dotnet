@@ -8,6 +8,13 @@ namespace Indelvi.Speech;
 public sealed class PhonemesTests
 {
     [Fact]
+    public void KhNamesTheSamePhonemeAsTheCombiningSpelling()
+    {
+        Assert.Same(English.k͟h, English.Kh);
+        Assert.Contains(English.Kh, English.Consonants);
+    }
+
+    [Fact]
     public void EnglishAllIsTheConsonantsAndVowels()
     {
         Assert.Equal(50, English.All.Count);

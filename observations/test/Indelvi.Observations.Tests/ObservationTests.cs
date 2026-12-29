@@ -201,6 +201,17 @@ public sealed class ObservationTests
     }
 
     [Fact]
+    public void MeasurementHashMatchesTheComparerWithAndWithoutAParameter()
+    {
+        var plain = Observation.Create(TestMeasures.BinaryMeasure, true);
+        var parameterized = StoredFor(1, BehaviorFrequency.Achieved);
+        var comparer = ObservationEqualityComparer.Measurement;
+
+        Assert.Equal(comparer.GetHashCode(plain), plain.GetMeasurementHashCode());
+        Assert.Equal(comparer.GetHashCode(parameterized), parameterized.GetMeasurementHashCode());
+    }
+
+    [Fact]
     public void GetMeasurementHashCode_DistinguishesByMeasureAndParameter()
     {
         Assert.NotEqual(

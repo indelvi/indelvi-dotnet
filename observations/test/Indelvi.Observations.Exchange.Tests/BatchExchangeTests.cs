@@ -66,8 +66,12 @@ public sealed class BatchExchangeTests
         Assert.Equal(3, report.RejectedCount);
         Assert.Equal(1, report.IssueCounts[AssessmentIssueCodes.MissingResult]);
         Assert.Equal([0, 1, 2, 3, 4], report.Rows.Select(r => r.RowIndex));
-        Assert.Equal(local, report.Rows[0].Imported!.Local);
-        Assert.Equal(AssessmentIssueCodes.MissingResult, report.Rows[1].Issue!.Code);
+        var accepted = report.Rows[0];
+        Assert.True(accepted.IsAccepted);
+        Assert.Equal(local, accepted.Imported.Local);
+        var rejected = report.Rows[1];
+        Assert.False(rejected.IsAccepted);
+        Assert.Equal(AssessmentIssueCodes.MissingResult, rejected.Issue.Code);
         Assert.Equal(Shared.MissingReason.Declined, report.Source[1].Reason);
         Assert.Equal(AssessmentIssueCodes.UnknownScope, report.Rows[2].Issue!.Code);
         Assert.Equal(AssessmentIssueCodes.ProcedureMismatch, report.Rows[3].Issue!.Code);
@@ -86,6 +90,7 @@ public sealed class BatchExchangeTests
             ObservationExchange.ExportBatch(handle, [first, later], _ => s_expected));
         Assert.Equal(AssessmentIssueCodes.RecordConflict, conflict.Issue.Code);
         Assert.Equal("context.recordKey", conflict.Issue.Path);
+        Assert.Equal(1, conflict.RowIndex);
         Assert.EndsWith("at row 1.", conflict.Message, StringComparison.Ordinal);
         conflict = Assert.Throws<AssessmentIssueException>(() => ObservationExchange.ExportBatch(handle, [first, first],
             i => i == 0 ? s_expected : new ExchangeScope("another-child", s_expected.SourceKey)));
@@ -106,11 +111,13 @@ public sealed class BatchExchangeTests
         var mismatch = Assert.Throws<AssessmentIssueException>(() => ObservationExchange.ExportBatch(plain,
             [s_independent.CreateObservation(SpeechClarity.Clear), s_prompted.CreateObservation(SpeechClarity.Clear)], _ => s_expected));
         Assert.Equal(AssessmentIssueCodes.MeasureMismatch, mismatch.Issue.Code);
+        Assert.Equal(1, mismatch.RowIndex);
         Assert.EndsWith("at row 1.", mismatch.Issue.Message, StringComparison.Ordinal);
 
         var target = Assert.Throws<AssessmentIssueException>(() => ObservationExchange.ExportBatch(targeted,
             [s_word.CreateObservation(new TestParameter(ulong.MaxValue), SpeechClarity.Clear)], _ => s_expected));
         Assert.Equal(AssessmentIssueCodes.InvalidTarget, target.Issue.Code);
+        Assert.Equal(0, target.RowIndex);
         Assert.EndsWith("at row 0.", target.Issue.Message, StringComparison.Ordinal);
     }
 
@@ -302,11 +309,17 @@ public sealed class BatchExchangeTests
         Assert.Equal(3, report.ImportedCount);
         Assert.Equal(3, report.RejectedCount);
         Assert.All(report.Rows, row => Assert.Equal(1, row.BatchIndex));
-        Assert.Equal(s_independent.Id, report.Rows[0].Local!.MeasureId);
+        var accepted = report.Rows[0];
+        Assert.True(accepted.IsAccepted);
+        Assert.Equal(s_independent.Id, accepted.Local.MeasureId);
+        Assert.Null(accepted.Issue);
         Assert.Equal(s_prompted.Id, report.Rows[1].Local!.MeasureId);
         var local = Assert.IsType<Observation<SpeechClarity, TestParameter>>(report.Rows[2].Local);
         Assert.Equal(new TestParameter(17), local.Parameter);
-        Assert.Equal(AssessmentIssueCodes.ProcedureMismatch, report.Rows[3].Issue!.Code);
+        var rejected = report.Rows[3];
+        Assert.False(rejected.IsAccepted);
+        Assert.Equal(AssessmentIssueCodes.ProcedureMismatch, rejected.Issue.Code);
+        Assert.Null(rejected.Local);
         Assert.Equal(2, report.IssueCounts[AssessmentIssueCodes.InvalidTarget]);
         Assert.Equal(5, report.Rows[5].RowIndex);
     }

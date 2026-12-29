@@ -11,7 +11,8 @@ namespace Indelvi.Observations.EntityFrameworkCore;
 public sealed class ObservationIdToInt64Converter : ValueConverter<ObservationId, long>
 {
     /// <summary>
-    /// Gets a default, shared instance of <see cref="ObservationIdToInt64Converter"/>.
+    /// The shared converter writes an uninitialized identifier as zero and rejects zero when reading.
+    /// Use <see cref="WithZeroSentinel"/> for a compiled model if the database excludes zero.
     /// </summary>
     public static readonly ObservationIdToInt64Converter Default = new();
 
@@ -31,11 +32,11 @@ public sealed class ObservationIdToInt64Converter : ValueConverter<ObservationId
 
     /// <summary>
     /// Converts an <see cref="ObservationId"/> to a <see cref="long"/> for storage.
+    /// An uninitialized identifier becomes zero for EF Core model compilation.
     /// </summary>
-    /// <remarks>Kept public for EF Core model compilation.</remarks>
+    /// <remarks><see cref="ConvertFrom"/> rejects zero. Enforce the identifier range in the database.</remarks>
     public static long ConvertTo(ObservationId value)
     {
-        // EF Core also converts the default identifier when it generates a compiled model.
         return (long)value;
     }
 

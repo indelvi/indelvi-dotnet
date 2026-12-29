@@ -10,6 +10,35 @@ public sealed class MeasureTests
     private static readonly Uri s_measureUri = new("https://example.test/measures/measure");
 
     [Fact]
+    public void FromStoredDefinitionPreservesTheSuppliedIdentityAndMetadata()
+    {
+        var id = new MeasureId(540188546050);
+        var plain = Measure<Amount>.FromStoredDefinition(
+            id, s_measureUri, MeasurementLevel.Ratio, "Practice", "Duration", 7, "min", isExtensive: true);
+        var parameterized = Measure<Binary, TestParameter>.FromStoredDefinition(
+            id, s_measureUri, MeasurementLevel.Nominal, "Present", "Is present", 3);
+
+        Assert.NotEqual(MeasureId.FromUri(s_measureUri), id);
+        Assert.Equal(id, plain.Id);
+        Assert.Equal(7u, plain.Sequence);
+        Assert.Equal("min", plain.Unit);
+        Assert.True(plain.IsExtensive);
+        Assert.Equal(id, parameterized.Id);
+        Assert.Equal(3u, parameterized.Sequence);
+        Assert.Null(parameterized.Unit);
+        Assert.False(parameterized.IsExtensive);
+    }
+
+    [Fact]
+    public void FromStoredDefinitionReportsArgumentErrorsForInvalidIdentifiers()
+    {
+        _ = Assert.Throws<ArgumentException>("id", () => Measure<Count>.FromStoredDefinition(
+            default, s_measureUri, MeasurementLevel.Ordinal, "Count", "Counts items", 0));
+        _ = Assert.Throws<ArgumentException>("id", () => Measure<Binary, TestParameter>.FromStoredDefinition(
+            default, s_measureUri, MeasurementLevel.Nominal, "Present", "Is present", 0));
+    }
+
+    [Fact]
     public void ExplicitId_BothMeasureShapesRejectDefault()
     {
         _ = Assert.Throws<ArgumentException>("id", () =>

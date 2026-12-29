@@ -27,6 +27,14 @@ public sealed class WordMeaningIdTests
         Assert.Equal(expectedId, actual.ToUInt64());
     }
 
+    [Fact]
+    public void FromWordMeaning_OmittingTheTreebankTagIsTheSameAsPassingNull()
+    {
+        var pos = (AsciiString)"VERB";
+
+        Assert.Equal(WordMeaningId.FromWordMeaning("run", pos, null), WordMeaningId.FromWordMeaning("run", pos));
+    }
+
     // The hashed bytes have no separators, so these two meanings share an identifier. Adding separators would
     // change every stored identifier.
     [Fact]

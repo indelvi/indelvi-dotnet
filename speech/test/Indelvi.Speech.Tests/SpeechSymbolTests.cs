@@ -52,6 +52,20 @@ public sealed class SpeechSymbolTests
     }
 
     [Fact]
+    public void RecognizedSymbolsIncludeStrictAndAlternativeEncodings()
+    {
+        Assert.Same(SpeechSymbol.ValidIpa, SpeechSymbol.AlternativeIpa);
+        Assert.Empty(SpeechSymbol.StrictIpa.Intersect(SpeechSymbol.AlternativeIpa));
+        Assert.True(SpeechSymbol.RecognizedIpa.SetEquals(SpeechSymbol.StrictIpa.Union(SpeechSymbol.AlternativeIpa)));
+        Assert.Contains('k', SpeechSymbol.StrictIpa);
+        Assert.Contains('g', SpeechSymbol.AlternativeIpa);
+        Assert.True(SpeechSymbol.AllRecognizedIpa("kg"));
+        Assert.False(SpeechSymbol.AllStrictIpa("kg"));
+        Assert.False(SpeechSymbol.AllRecognizedIpa("k?"));
+        Assert.False(SpeechSymbol.TryCreate('g', out _));
+    }
+
+    [Fact]
     public void ASpanIsClassifiedAsItsCharactersAre()
     {
         for (var value = 0; value <= char.MaxValue; value++)
@@ -60,6 +74,8 @@ public sealed class SpeechSymbolTests
 
             Assert.Equal(SpeechSymbol.IsStrictIpaSymbol(c), SpeechSymbol.AllStrictIpa(['k', c]));
             Assert.Equal(SpeechSymbol.IsValidIpaSymbol(c), SpeechSymbol.AllValidIpa(['k', c]));
+            Assert.Equal(SpeechSymbol.IsValidIpaSymbol(c), SpeechSymbol.IsRecognizedIpaSymbol(c));
+            Assert.Equal(SpeechSymbol.RecognizedIpa.Contains(c), SpeechSymbol.AllRecognizedIpa(['k', c]));
             Assert.Equal(SpeechSymbol.IsConsonantOrVowel(c), SpeechSymbol.AllConsonantOrVowel(['k', c]));
             Assert.Equal(!SpeechSymbol.IsConsonantOrVowel(c), SpeechSymbol.NoneConsonantOrVowel(['\u02C8', c]));
         }
