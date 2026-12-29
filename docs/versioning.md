@@ -134,6 +134,13 @@ later than the others in its line. A new feature or a breaking change is never r
 A tag runs the workflow and the release rules of its own commit. The branch of a line that began before 0.4.0 has the
 older rules, which accept only `main`, so first cherry-pick the change that added this section.
 
+On the branches of the 0.4 line and earlier ones, the publish script also refuses a rehearsal from any branch but
+`main`. This does not affect a tag. To rehearse there, include the later script in the pull request to the branch:
+
+```shell
+git restore --source da3c42a observations/eng/Publish-Packages.ps1
+```
+
 The next release from `main` must still be later than every release, including the fixes to older lines. If a line is
 fixed while `main` still declares that line's version, the next release from `main` takes the fix as its baseline.
 
