@@ -429,9 +429,10 @@ can use null as its sentinel.
 
 ## Upgrade from 0.6.0
 
-Upgrade all Indelvi packages together. Rebuild and redeploy callers, including separately distributed
-libraries that supply a `JsonSerializerContext`. A context built with 0.6.0 can throw `MethodAccessException`
-when reading a measure because the JSON constructors are no longer public.
+Upgrade all Indelvi packages together and update any direct Axiotypic references to `0.26.0`. Rebuild and
+redeploy callers, including separately distributed libraries that supply a `JsonSerializerContext`. A
+context built with 0.6.0 can throw `MethodAccessException` when reading a measure because the JSON
+constructors are no longer public.
 
 Remove explicit registrations of Axiotypic's `JsonUtf8SpanSerializableValueConverter` for `MeasurementLevel`,
 `YesNo` and `YesNoUnsure`. Let the types select their own converters. An old context or converter can write
