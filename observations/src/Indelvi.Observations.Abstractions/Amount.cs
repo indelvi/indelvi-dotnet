@@ -13,7 +13,7 @@ namespace Indelvi.Observations;
 /// <summary>
 /// A (non-negative) amount.
 /// </summary>
-[DivisibleValue]
+[DivisibleValue(ImplicitDowncast = false)]
 [JsonConverter(typeof(JsonDecimalValueConverter<Amount>))]
 [StructLayout(LayoutKind.Sequential)]
 public readonly partial struct Amount

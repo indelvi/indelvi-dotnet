@@ -28,7 +28,7 @@ public sealed class CountToInt64Converter : ValueConverter<Count, long>
     /// <remarks>Kept public for EF Core compiled models.</remarks>
     public static long ConvertTo(Count value)
     {
-        return value;
+        return (long)value;
     }
 
     /// <summary>

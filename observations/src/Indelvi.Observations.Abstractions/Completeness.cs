@@ -13,7 +13,7 @@ namespace Indelvi.Observations;
 /// <summary>
 /// A rating of completeness.
 /// </summary>
-[ComparableValue(RejectDefault = true)]
+[ComparableValue(RejectDefault = true, ImplicitDowncast = false)]
 [JsonConverter(typeof(JsonByteValueConverter<Completeness>))]
 [StructLayout(LayoutKind.Sequential)]
 public readonly partial struct Completeness
@@ -31,8 +31,14 @@ public readonly partial struct Completeness
     /// <inheritdoc/>
     public static int MaxSerializedCharLength => 2;
 
-    /// <summary>Gets whether this value has been initialized and can be formatted or serialized.</summary>
+    /// <summary>Gets whether this value is initialized and can be serialized.</summary>
     public bool IsInitialized => _value != 0;
+
+    /// <summary>Returns the value's text, or <c>&lt;uninitialized&gt;</c> for diagnostics if this is the default.</summary>
+    public override string ToString()
+    {
+        return IsInitialized ? ToString(null, null) : "<uninitialized>";
+    }
 
     /// <inheritdoc/>
     public static int MaxSerializedByteLength => 2;

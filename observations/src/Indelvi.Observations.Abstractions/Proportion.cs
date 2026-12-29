@@ -17,7 +17,7 @@ namespace Indelvi.Observations;
 /// <remarks>
 /// A proportion cannot be negative. Use <see cref="SignedRatio"/> for a value in the range -1 to 1.
 /// </remarks>
-[ComparableValue]
+[ComparableValue(ImplicitDowncast = false)]
 [JsonConverter(typeof(JsonDecimalValueConverter<Proportion>))]
 [StructLayout(LayoutKind.Sequential)]
 public readonly partial struct Proportion

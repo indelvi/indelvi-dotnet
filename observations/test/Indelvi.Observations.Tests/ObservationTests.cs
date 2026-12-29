@@ -161,7 +161,7 @@ public sealed class ObservationTests
     {
         var observation = Observation.Create(TestMeasures.BinaryMeasure, true, new FakeTimeProvider(s_now));
 
-        Assert.True(observation.Value);
+        Assert.Equal(Binary.True, observation.Value);
         Assert.Equal(s_time, observation.Time);
         Assert.Null(observation.Recorded);
     }
@@ -172,7 +172,7 @@ public sealed class ObservationTests
         var observation = Observation.CreateHistorical(
             TestMeasures.BinaryMeasure, true, s_now.AddDays(-7), new FakeTimeProvider(s_now));
 
-        Assert.True(observation.Value);
+        Assert.Equal(Binary.True, observation.Value);
         Assert.Equal(s_time, observation.Recorded);
         Assert.Equal(s_time.AddDays(-7), observation.Time);
     }

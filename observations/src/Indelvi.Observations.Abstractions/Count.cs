@@ -18,7 +18,7 @@ namespace Indelvi.Observations;
 /// result is below zero or above <see cref="MaxCountValue"/>. Division drops the remainder, so 7 divided by 2 is
 /// 3. Division by zero throws a <see cref="DivideByZeroException"/>.
 /// </remarks>
-[DivisibleValue]
+[DivisibleValue(ImplicitDowncast = false)]
 [JsonConverter(typeof(JsonUInt64ValueConverter<Count>))]
 [StructLayout(LayoutKind.Sequential)]
 public readonly partial struct Count
@@ -206,10 +206,10 @@ public readonly partial struct Count
     }
 
     /// <summary>
-    /// Implicitly converts a <see cref="Count"/> to a <see cref="long"/>.
+    /// Explicitly converts a <see cref="Count"/> to a <see cref="long"/>.
     /// </summary>
     /// <param name="value">The value to convert.</param>
-    public static implicit operator long(Count value)
+    public static explicit operator long(Count value)
     {
         return (long)value._value;
     }

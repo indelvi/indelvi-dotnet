@@ -59,9 +59,9 @@ public class YesNoValueApiTests
     }
 
     [Fact]
-    public void ImplicitToAsciiString_RoundTrips()
+    public void ExplicitToAsciiString_RoundTrips()
     {
-        AsciiString s = YesNo.Yes;
+        var s = (AsciiString)YesNo.Yes;
         Assert.Equal("yes", s.ToString());
     }
 
@@ -115,9 +115,9 @@ public class YesNoUnsureValueApiTests
     }
 
     [Fact]
-    public void ImplicitToAsciiString_RoundTrips()
+    public void ExplicitToAsciiString_RoundTrips()
     {
-        AsciiString s = YesNoUnsure.Unsure;
+        var s = (AsciiString)YesNoUnsure.Unsure;
         Assert.Equal("unsure", s.ToString());
     }
 }

@@ -114,7 +114,7 @@ public sealed class MeasureTests
         var measure = new Measure<Binary>(s_measureUri, MeasurementLevel.Nominal, "Test measure", "[subject] does something");
         var obs = measure.CreateObservation(true);
         Assert.Equal(measure.Id, obs.MeasureId);
-        Assert.True(obs.Value);
+        Assert.Equal(Binary.True, obs.Value);
     }
 
     [Fact]

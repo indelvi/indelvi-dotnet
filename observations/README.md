@@ -91,8 +91,10 @@ Use `Count.Parse(text.AsSpan())` or `Count.TryParse("12"u8, out var count)` with
 Use `count.TryFormat(destination, out var written)` with a character or UTF-8 byte span. Pass an explicit
 provider when the culture is part of the data contract.
 
-For values that reject their default, such as `MeasureId`, `MeasurementLevel` and `SpeechClarity`, check
-`IsInitialized` before formatting for diagnostics. The default of `Count`, `Amount`, `Binary` or
+For values that reject their default, such as `MeasureId`, `MeasurementLevel` and `SpeechClarity`,
+parameterless `ToString()` returns `<uninitialized>` for diagnostics. Check `IsInitialized` before
+using a format provider, a span or interpolation. These can use the same strict formatting path as
+serialization. The default of `Count`, `Amount`, `Binary` or
 `BehaviorFrequency` is already a valid answer. For identifiers, `TryFromInt64` and `TryFromUInt64`
 reject out-of-range input. The instance methods `ToInt64()` and `ToUInt64()` return zero for an
 uninitialized identifier so EF Core can use zero as a sentinel.
@@ -398,6 +400,33 @@ Use this pattern only when the database does not generate a default for the prop
 Otherwise EF Core could omit a real answer that equals the sentinel. A nullable property
 can use null as its sentinel.
 
+## Upgrade from 0.4.0
+
+Upgrade the packages together and rebuild callers. Converting an observation value or label to its
+underlying representation now requires a cast or a named method. Previously, a comparison between
+`SpeechClarity.Clear` and `Completeness.Complete` could return true because both have the code 90.
+Compare ratings of the same type. Use the codes only when you intend to compare the numbers.
+
+| Source | How to extract the value |
+| --- | --- |
+| `BehaviorFrequency`, `SpeechClarity`, `Completeness` | `rating.GetCategory()` or `(byte)rating` |
+| `Binary`, `YesNo` | `answer.ToBoolean()` or `(bool)answer` |
+| `Binary` as a numeric code | `(byte)answer` |
+| `Count` | `count.GetCount()`, `(ulong)count` or `(long)count` |
+| `Amount`, `Proportion`, `SignedRatio`, `Percent` | `(decimal)value` |
+| `MeasurementLevel`, `YesNo`, `YesNoUnsure` | `(AsciiString)value` |
+
+To compare a ratio and a percentage, convert to the same scale with `ratio.ToPercent() == percent`.
+For example, a ratio of 0.5 is 50 percent. Casting to `decimal` preserves each number's original scale.
+
+For a signed integer `quantity`, use `count - Count.FromValue(quantity)` for checked count arithmetic.
+Use `(long)count - quantity` for a signed difference. A `uint` still converts implicitly to `Count`,
+and a `bool` still converts implicitly to `Binary` or `YesNo`.
+
+Review calls to overloaded methods such as `Convert.ToInt64` that also accept `object`. Passing a
+wrapper directly can now select the object overload. Pass the extracted value to request numeric behavior.
+Stored values, identifiers and repeatable hashes keep their existing representations.
+
 ## Upgrade from 0.3.0-preview.5
 
 The packages now need Axiotypic `0.23.0`, so move every Axiotypic package that you reference to that version
@@ -434,8 +463,8 @@ compiles, but it now receives the identifier and not its number. Look for calls 
 - `number.Equals(id)` is always false.
 - `number.CompareTo(id)` throws `ArgumentException`.
 - `Array.IndexOf(numbers, id)` always returns -1.
-- `StringBuilder.Append(id)` throws `InvalidOperationException` for an uninitialized identifier. It
-  appended `0` before. An initialized identifier gives the same text as before.
+- `StringBuilder.Append(id)` now appends `<uninitialized>` for an uninitialized identifier. Use
+  `id.ToInt64()` if the diagnostic needs a numeric zero.
 
 ### Axiotypic 0.21.0
 

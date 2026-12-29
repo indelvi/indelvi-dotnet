@@ -12,7 +12,7 @@ namespace Indelvi.Observations;
 /// <summary>
 /// A value that expresses a ratio as a signed percentage in the inclusive range -100 to 100.
 /// </summary>
-[DivisibleValue]
+[DivisibleValue(ImplicitDowncast = false)]
 [JsonConverter(typeof(JsonDecimalValueConverter<Percent>))]
 [StructLayout(LayoutKind.Sequential)]
 public readonly partial struct Percent : IDivisibleValue<Percent, decimal>, IUtf8SpanSerializable<Percent>

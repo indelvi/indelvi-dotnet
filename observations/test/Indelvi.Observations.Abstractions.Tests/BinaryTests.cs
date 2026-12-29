@@ -47,10 +47,10 @@ public sealed class BinaryTests
     }
 
     [Fact]
-    public void ImplicitConversion_ToBool_ReturnsExpected()
+    public void ExplicitConversion_ToBool_ReturnsExpected()
     {
-        bool asTrue = Binary.True;
-        bool asFalse = Binary.False;
+        var asTrue = (bool)Binary.True;
+        var asFalse = (bool)Binary.False;
         Assert.True(asTrue);
         Assert.False(asFalse);
     }

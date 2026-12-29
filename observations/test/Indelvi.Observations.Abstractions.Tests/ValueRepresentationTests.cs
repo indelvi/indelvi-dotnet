@@ -63,9 +63,29 @@ public sealed class ValueRepresentationTests
         AssertInvalidDefault<MeasurementLevel>();
     }
 
+    [Fact]
+    public void UninitializedKeysCannotBeWritten()
+    {
+        // The byte converter for ratings does not support dictionary keys at all.
+        AssertInvalidKey<MeasureId>();
+        AssertInvalidKey<ObservationId>();
+        AssertInvalidKey<PredecessorId>();
+        AssertInvalidKey<MeasurementLevel>();
+        AssertInvalidKey<YesNo>();
+        AssertInvalidKey<YesNoUnsure>();
+    }
+
     private static void AssertInvalidDefault<T>() where T : struct
     {
+        Assert.Equal("<uninitialized>", default(T).ToString());
+        Assert.Equal("<uninitialized>", new System.Text.StringBuilder().Append(default(T)).ToString());
         _ = Assert.Throws<InvalidOperationException>(() => JsonSerializer.Serialize(default(T)));
+    }
+
+    private static void AssertInvalidKey<T>() where T : struct
+    {
+        var dictionary = new Dictionary<T, int> { [default] = 1 };
+        _ = Assert.Throws<InvalidOperationException>(() => JsonSerializer.Serialize(dictionary));
     }
 
     private static void AssertSameHash<T>(T left, T right) where T : struct, IRepeatableHash64

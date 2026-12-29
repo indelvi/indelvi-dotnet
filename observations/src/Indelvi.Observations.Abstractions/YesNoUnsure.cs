@@ -14,7 +14,7 @@ namespace Indelvi.Observations;
 /// Represents the selection of a choice between "Yes", "No" and "Not sure"/"Unsure".
 /// To represent no response, use nullable.
 /// </summary>
-[EquatableValue(RejectDefault = true)]
+[EquatableValue(RejectDefault = true, ImplicitDowncast = false)]
 [JsonConverter(typeof(JsonUtf8SpanSerializableValueConverter<YesNoUnsure, AsciiString>))]
 [StructLayout(LayoutKind.Sequential)]
 public readonly partial struct YesNoUnsure
@@ -27,8 +27,14 @@ public readonly partial struct YesNoUnsure
     /// </summary>
     public static int MaxSerializedCharLength => 6;
 
-    /// <summary>Gets whether this value has been initialized and can be formatted or serialized.</summary>
+    /// <summary>Gets whether this value is initialized and can be serialized.</summary>
     public bool IsInitialized => !_value.IsEmpty;
+
+    /// <summary>Returns the value's text, or <c>&lt;uninitialized&gt;</c> for diagnostics if this is the default.</summary>
+    public override string ToString()
+    {
+        return IsInitialized ? ToString(null, null) : "<uninitialized>";
+    }
 
     /// <summary>
     /// Gets the maximum length, in bytes, of the serialized representation of a <see cref="YesNoUnsure"/>.

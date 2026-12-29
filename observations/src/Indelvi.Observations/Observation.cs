@@ -154,7 +154,7 @@ public abstract class Observation : IObservation, IEquatable<Observation>, IRepe
         }
     }
 
-    // Guard.IsNotDefault puts the value in its message, and an uninitialized identifier throws when formatted.
+    // Keep invalid identifiers out of the exception's formatted message.
     private static void EnsureInitialized<TId>(TId id, string argument)
         where TId : struct, IEquatable<TId>
     {
