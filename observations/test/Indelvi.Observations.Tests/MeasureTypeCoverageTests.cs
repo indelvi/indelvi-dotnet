@@ -55,6 +55,24 @@ public sealed class MeasureTypeCoverageTests
     }
 
     [Fact]
+    public void RecordingConstraintsMatchTheDeclaredShapes()
+    {
+        var plain = new HashSet<Type>();
+        var qualified = new HashSet<Type>();
+        foreach (var type in s_declared)
+        {
+            Assert.True(MeasureTypeShapes.TryGet(type, out var value, out var hasParameter));
+            _ = (hasParameter ? qualified : plain).Add(value);
+        }
+
+        foreach (var value in typeof(IObservationValue).Assembly.GetExportedTypes().Where(static type => type.IsValueType))
+        {
+            Assert.Equal(plain.Contains(value), typeof(IMeasureValue).IsAssignableFrom(value));
+            Assert.Equal(qualified.Contains(value), typeof(IParameterizedMeasureValue).IsAssignableFrom(value));
+        }
+    }
+
+    [Fact]
     public void Every_named_measure_type_carries_a_value_of_its_kind()
     {
         foreach (var measureType in s_declared)

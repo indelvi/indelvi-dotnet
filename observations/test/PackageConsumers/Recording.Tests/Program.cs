@@ -15,6 +15,19 @@ if (JsonSerializer.IsReflectionEnabledByDefault)
 
 var options = ObservationShapeRegistry.Default.CreateJsonOptions(CompactContext.Default);
 options.MakeReadOnly();
+// This context lives outside the library. It must bind the nonpublic JSON constructor,
+// preserve the supplied identifier and accept a historical definition without a unit.
+const string definition = """
+    {"type":2010,"id":540188546050,"uri":"https://example.org/legacy","level":"ratio","name":"Practice","statement":"Duration"}
+    """;
+var measureInfo = (JsonTypeInfo<Measure>)options.GetTypeInfo(typeof(Measure));
+if (JsonSerializer.Deserialize(definition, measureInfo) is not Measure<Amount> legacy ||
+    legacy.Id.ToInt64() != 540188546050 || legacy.Unit is not null || legacy.Sequence != 0 ||
+    JsonSerializer.Serialize(legacy, measureInfo) != definition)
+{
+    throw new InvalidOperationException("The legacy measure definition did not round-trip.");
+}
+
 var type = (JsonTypeInfo<Observation>)options.GetTypeInfo(typeof(Observation));
 const string archive = """{"d":2010,"i":42,"t":1733011200000,"m":540188546050,"v":0}""";
 if (JsonSerializer.Deserialize(archive, type) is not Observation<Amount> original ||
@@ -41,6 +54,7 @@ if (JsonSerializer.Deserialize(placeJson, CompactContext.Default.GroundPoint) !=
     throw new InvalidOperationException("The ground point did not round-trip.");
 }
 
+[JsonSerializable(typeof(Measure))]
 [JsonSerializable(typeof(Observation))]
 [JsonSerializable(typeof(GroundPoint))]
 internal sealed partial class CompactContext : JsonSerializerContext;

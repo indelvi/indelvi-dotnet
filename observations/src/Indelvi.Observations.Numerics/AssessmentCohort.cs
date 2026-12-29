@@ -15,7 +15,7 @@ public static class AssessmentCohort
     /// definition, or copies of one record differ.</exception>
     public static AssessmentCohort<T> Select<TValue, T>(RegisteredMeasure<TValue, T> handle,
         ObservationBatch<T> batch, AssessmentSelection selection)
-        where TValue : struct, IEquatable<TValue>, IObservationValue where T : notnull, IEquatable<T>
+        where TValue : struct, IEquatable<TValue>, IMeasureValue where T : notnull, IEquatable<T>
     {
         ArgumentNullException.ThrowIfNull(handle);
         ArgumentNullException.ThrowIfNull(selection);
@@ -32,7 +32,7 @@ public static class AssessmentCohort
     /// definition, or copies of one record differ.</exception>
     public static AssessmentCohort<T> Select<TValue, TParam, T>(RegisteredMeasure<TValue, TParam, T> handle,
         ObservationBatch<T> batch, AssessmentSelection selection)
-        where TValue : struct, IEquatable<TValue>, IObservationValue
+        where TValue : struct, IEquatable<TValue>, IParameterizedMeasureValue
         where TParam : struct, IEquatable<TParam>, IObservationParameter where T : notnull, IEquatable<T>
     {
         ArgumentNullException.ThrowIfNull(handle);

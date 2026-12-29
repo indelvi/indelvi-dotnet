@@ -62,7 +62,7 @@ public sealed class ObservationShapeRegistryTests
     public void Create_WithADeclaredMeasureTypeOfAnotherValue_Throws()
     {
         _ = Assert.Throws<ArgumentException>(() => ObservationShape.Create<Count>(MeasureType.Binary));
-        _ = Assert.Throws<ArgumentException>(() => ObservationShape.Create<Count, TestParameter>(MeasureType.BinaryWord));
+        _ = Assert.Throws<ArgumentException>(() => ObservationShape.Create<SpeechClarity, TestParameter>(MeasureType.BinaryWord));
 
         // Three ratings share a kind of value, but each measure type names one of them.
         _ = Assert.Throws<ArgumentException>(() => ObservationShape.Create<Completeness>(MeasureType.SpeechClarity));
@@ -117,7 +117,7 @@ public sealed class ObservationShapeRegistryTests
     public void ModifyJsonTypeInfo_WhenAnotherTypeHasTheDiscriminator_Throws()
     {
         var options = CreateTestOptions(
-            typeof(Observation<Count, TestParameter>),
+            typeof(Observation<Completeness, TestParameter>),
             (int)TestParameter.BinaryMeasureType);
 
         // System.Text.Json also refuses a repeated discriminator, so check that the registry's guard

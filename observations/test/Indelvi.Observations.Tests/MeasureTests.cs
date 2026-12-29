@@ -39,12 +39,10 @@ public sealed class MeasureTests
     }
 
     [Fact]
-    public void ExplicitId_BothMeasureShapesRejectDefault()
+    public void NewMeasuresExposeOnlyTheUriConstructor()
     {
-        _ = Assert.Throws<ArgumentException>("id", () =>
-            new Measure<Count>(default, s_measureUri, MeasurementLevel.Ordinal, "Count", "Counts items", 0));
-        _ = Assert.Throws<ArgumentException>("id", () =>
-            new Measure<Binary, TestParameter>(default, s_measureUri, MeasurementLevel.Nominal, "Present", "Is present", 0));
+        _ = Assert.Single(typeof(Measure<Count>).GetConstructors());
+        _ = Assert.Single(typeof(Measure<Binary, TestParameter>).GetConstructors());
     }
 
     [Fact]
@@ -54,18 +52,6 @@ public sealed class MeasureTests
             new Measure<Count>(null!, MeasurementLevel.Ordinal, "Count", "Counts items"));
         _ = Assert.Throws<ArgumentNullException>("uri", () =>
             new Measure<Binary, TestParameter>(null!, MeasurementLevel.Nominal, "Present", "Is present"));
-    }
-
-    // The two constructors that take an identifier have the same parameter names.
-    [Fact]
-    public void ExplicitId_NamedArgumentsSelectTheConstructorThatThrowsArgumentException()
-    {
-        _ = Assert.Throws<ArgumentException>("id", () => new Measure<Count>(
-            id: default, uri: s_measureUri, measurementLevel: MeasurementLevel.Ordinal, name: "Count",
-            statement: "Counts items", sequence: 0));
-        _ = Assert.Throws<ArgumentException>("id", () => new Measure<Binary, TestParameter>(
-            id: default, uri: s_measureUri, measurementLevel: MeasurementLevel.Nominal, name: "Present",
-            statement: "Is present", sequence: 0));
     }
 
     // A web application reports JsonException as a bad request and any other exception as a server error.
@@ -130,7 +116,7 @@ public sealed class MeasureTests
     public void Equals_SameId_ReturnsTrueAndMatchesHashCode()
     {
         var a = new Measure<Binary>(s_measureUri, MeasurementLevel.Nominal, "A", "[subject] does A");
-        var b = new Measure<Binary>(a.Id, s_measureUri, MeasurementLevel.Nominal, "B (different name)", "[subject] does B", 0);
+        var b = Measure<Binary>.FromStoredDefinition(a.Id, s_measureUri, MeasurementLevel.Nominal, "B (different name)", "[subject] does B", 0);
 
         Assert.True(a.Equals(b));
         Assert.True(a.Equals((object)b));

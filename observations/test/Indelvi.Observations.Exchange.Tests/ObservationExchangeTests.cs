@@ -256,7 +256,7 @@ public sealed class ObservationExchangeTests
 
         static void Verify<TValue, TStored>(MeasurementLevel level, TValue value, TStored stored,
             Func<Measure<TValue>, DefinitionId, string, MeasureBinding> bind)
-            where TValue : struct, IEquatable<TValue>, IObservationValue where TStored : notnull
+            where TValue : struct, IEquatable<TValue>, IMeasureValue where TStored : notnull
         {
             var measure = new Measure<TValue>(new Uri("https://example.org/answer"), level, "Answer", "Question");
             var catalog = MeasureCatalog.Create(ObservationShapeRegistry.Default,

@@ -20,7 +20,7 @@ public readonly partial struct Amount
     : IDivisibleValue<Amount, decimal>,
       IUtf8SpanSerializable<Amount>,
       IRepeatableHash64,
-      IObservationValue
+      IMeasureValue
 {
     /// <inheritdoc/>
     public static int MaxSerializedCharLength => 32;
