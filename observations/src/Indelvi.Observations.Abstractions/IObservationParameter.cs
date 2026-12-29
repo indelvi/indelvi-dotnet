@@ -20,19 +20,19 @@ public interface IObservationParameter
     const ulong MinIntegerId = 0u;
 
     /// <summary>
-    /// The maximum value of an integer parameter identifier.
+    /// The maximum integer identifier, limited to the JSON safe integer range.
     /// </summary>
-    const ulong MaxIntegerId = 9007199254740991u;
+    const ulong MaxIntegerId = ObservationsNumberHelper.MaxJsonSafeInteger;
 
     /// <summary>
-    /// The minimum length, in UTF-16 characters, of a text parameter identifier.
+    /// Gets the minimum length of a text parameter identifier in UTF-16 code units.
     /// </summary>
-    const int MinTextLength = 1;
+    static int MinTextLength => 1;
 
     /// <summary>
-    /// The maximum length, in UTF-16 characters, of a text parameter identifier.
+    /// Gets the maximum length of a text parameter identifier in UTF-16 code units.
     /// </summary>
-    const int MaxTextLength = 16;
+    static int MaxTextLength => 16;
 
     /// <summary>
     /// Gets the type of identifier provided by the parameter.
@@ -47,8 +47,8 @@ public interface IObservationParameter
     ulong GetIntegerId();
 
     /// <summary>
-    /// Gets a text value to identify the parameter. The value must not be empty and must be no
-    /// longer than <see cref="MaxTextLength"/> UTF-16 characters.
+    /// Gets a text identifier with a length from <see cref="MinTextLength"/> through
+    /// <see cref="MaxTextLength"/> UTF-16 code units.
     /// </summary>
     ReadOnlySpan<char> GetTextId();
 

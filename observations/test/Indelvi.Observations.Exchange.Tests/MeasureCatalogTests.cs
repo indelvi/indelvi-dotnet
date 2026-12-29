@@ -281,6 +281,31 @@ public sealed class MeasureCatalogTests
     }
 
     [Fact]
+    public void TextTargetsUseTheParameterLimitsInUtf16CodeUnits()
+    {
+        Assert.Equal(1, IObservationParameter.MinTextLength);
+        Assert.Equal(16, IObservationParameter.MaxTextLength);
+        var codec = TargetCodec.Text("item", id => new TextParameter(id));
+        var shortest = new string('a', IObservationParameter.MinTextLength);
+        var longest = new string('a', IObservationParameter.MaxTextLength - 2) + "\U0001F600";
+        foreach (var id in new[] { shortest, longest })
+        {
+            var parameter = new TextParameter(id);
+            Assert.Equal("item:" + id, codec.Encode(parameter));
+            Assert.Equal(parameter, codec.Decode("item:" + id));
+        }
+
+        foreach (var id in new[] { shortest[..^1], longest + "a" })
+        {
+            var parameter = new TextParameter(id);
+            _ = Assert.Throws<ArgumentException>("parameter", () => codec.Encode(parameter));
+            _ = Assert.Throws<ArgumentException>("key", () => codec.Decode("item:" + id));
+            Assert.False(codec.TryEncode(parameter, out _));
+            Assert.False(codec.TryDecode("item:" + id, out _));
+        }
+    }
+
+    [Fact]
     public void TargetsPreserveTextAndRejectLossyEncodings()
     {
         var text = TargetCodec.Text("item", id => new TextParameter(id));
@@ -290,8 +315,6 @@ public sealed class MeasureCatalogTests
         Assert.Equal(original, decoded);
         Assert.Equal("item:00:Ab", text.Encode(original));
         Assert.Equal(original, text.Decode("item:00:Ab"));
-        _ = Assert.Throws<ArgumentException>(() => text.Decode("item:"));
-        _ = Assert.Throws<ArgumentException>(() => text.Decode("item:12345678901234567"));
         _ = Assert.Throws<ArgumentException>("parameter", () => text.Encode(new TextParameter("a\uD800")));
         _ = Assert.Throws<ArgumentException>("key", () => text.Decode("item:\uDC00a"));
         Assert.Equal("item:\U0001F600", text.Encode(new TextParameter("\U0001F600")));

@@ -3,16 +3,12 @@
 
 namespace Indelvi.Observations;
 
-internal sealed record TestObservation(MeasureId MeasureId, object? Parameter, int Hash = 0)
+internal sealed record TestObservation(MeasureId MeasureId, object? Parameter)
     : IObservation
 {
     public ObservationId Id => new(1);
     public DateTimeOffset Time => default;
     public object Value => false;
-    public int GetMeasurementHashCode()
-    {
-        return Hash;
-    }
 
     public double ConvertValueToDouble()
     {

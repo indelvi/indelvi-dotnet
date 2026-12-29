@@ -20,6 +20,10 @@ namespace Indelvi.Observations;
 /// Use <see cref="ObservationShapeRegistry.CreateJsonOptions"/> to reject duplicate properties.
 /// Every answer must include <c>v</c> and a parameterized answer must also include <c>p</c>,
 /// even when the value or parameter is zero.
+/// <para>
+/// Use <see cref="ObservationEqualityComparer.Measurement"/> to group observations by measure
+/// and parameter across different answers and times.
+/// </para>
 /// </remarks>
 [JsonPolymorphic(TypeDiscriminatorPropertyName = "d")]
 [JsonDerivedType(typeof(Observation<Binary>), (int)MeasureType.Binary)]
@@ -322,31 +326,6 @@ public abstract class Observation : IObservation, IEquatable<Observation>, IRepe
     /// <inheritdoc/>
     public abstract decimal ConvertValueToDecimal();
 
-    /// <summary>
-    /// Gets a hash code for the measurement within the current process.
-    /// </summary>
-    /// <returns>A hash code for the measure and any parameter.</returns>
-    /// <remarks>
-    /// The built-in observation types use the same hash as <see cref="ObservationEqualityComparer.Measurement"/>.
-    /// Use that comparer to group observations. Use <see cref="GetRepeatableHashCode"/> for a repeatable hash
-    /// of the full observation, including its value and times.
-    /// </remarks>
-    public int GetMeasurementHashCode()
-    {
-        // Do not cache this. A nullable field is not written atomically, so another thread can read zero.
-        return GetMeasurementHashCodeCore();
-    }
-
-    /// <summary>
-    /// When overridden in a derived class, computes the value returned by <see cref="GetMeasurementHashCode"/>.
-    /// The default implementation hashes only the <see cref="MeasureId"/>.
-    /// </summary>
-    /// <returns>A hash code that identifies the measurement (the measure and any parameter).</returns>
-    protected virtual int GetMeasurementHashCodeCore()
-    {
-        return HashCode.Combine(MeasureId);
-    }
-
     // The measurement comparers group and order observations with these. A type with a parameter overrides them
     // to avoid boxing it. The results match those from the boxed IObservation.Parameter, so that other
     // implementations of IObservation can share a set.
@@ -362,7 +341,7 @@ public abstract class Observation : IObservation, IEquatable<Observation>, IRepe
 
     internal virtual int GetMeasurementKeyHashCode()
     {
-        return HashCode.Combine(MeasureId, GetParameterCore());
+        return ObservationEqualityComparer.HashMeasurement(MeasureId, GetParameterCore());
     }
 
     /// <inheritdoc/>
@@ -691,12 +670,6 @@ public sealed class Observation<TValue>
     }
 
     /// <inheritdoc/>
-    protected override int GetMeasurementHashCodeCore()
-    {
-        return GetMeasurementKeyHashCode();
-    }
-
-    /// <inheritdoc/>
     public override double ConvertValueToDouble()
     {
         return ObservationValueNumber.ToDouble(Value);
@@ -893,12 +866,6 @@ public sealed class Observation<TValue, TParam>
         return $"{{ id: {Id}, time: {Time:u}, measure: {MeasureId}, parameter: {Parameter}, value: {Value} }}";
     }
 
-    /// <inheritdoc/>
-    protected override int GetMeasurementHashCodeCore()
-    {
-        return GetMeasurementKeyHashCode();
-    }
-
     internal override bool HasSameParameter(Observation other)
     {
         return other is Observation<TValue, TParam> same
@@ -920,7 +887,7 @@ public sealed class Observation<TValue, TParam>
 
     internal override int GetMeasurementKeyHashCode()
     {
-        return HashCode.Combine(MeasureId, Parameter);
+        return ObservationEqualityComparer.HashMeasurement(MeasureId, Parameter);
     }
 
     /// <inheritdoc/>

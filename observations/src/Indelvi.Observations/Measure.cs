@@ -50,9 +50,9 @@ namespace Indelvi.Observations;
 public abstract class Measure : IMeasure, IEquatable<Measure>
 {
     /// <summary>
-    /// The maximum length, in characters, of a <see cref="Unit"/>.
+    /// Gets the maximum number of printable ASCII characters in a <see cref="Unit"/>.
     /// </summary>
-    public const int MaxUnitLength = 64;
+    public static int MaxUnitLength => 64;
 
     /// <summary>
     /// Initializes a new <see cref="Measure"/> with an identifier derived from <paramref name="uri"/>.
@@ -279,7 +279,7 @@ public abstract class Measure : IMeasure, IEquatable<Measure>
     /// <remarks>This checks the characters only. It does not check that UCUM defines the code.</remarks>
     public static bool IsValidUnit([NotNullWhen(true)] string? unit)
     {
-        if (unit is null || unit.Length is 0 or > MaxUnitLength)
+        if (string.IsNullOrEmpty(unit) || unit.Length > MaxUnitLength)
         {
             return false;
         }

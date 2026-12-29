@@ -1,1 +1,5 @@
 #nullable enable
+*REMOVED*const Indelvi.Observations.Measure.MaxUnitLength = 64 -> int
+*REMOVED*Indelvi.Observations.Observation.GetMeasurementHashCode() -> int
+*REMOVED*virtual Indelvi.Observations.Observation.GetMeasurementHashCodeCore() -> int
+static Indelvi.Observations.Measure.MaxUnitLength.get -> int

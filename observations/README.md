@@ -127,10 +127,14 @@ to `CreateJsonOptions` and serialize through the returned options.
 
 ## Compare observations
 
-Use ordinary equality for complete observations. Use `ObservationEqualityComparer.Measurement`
-to group answers by measure identifier and parameter across different values and times. For built-in
-observations, `GetMeasurementHashCode()` returns the same process-local hash as this comparer.
-Keep it in memory. `GetRepeatableHashCode()` covers the full observation, including the answer and times.
+Use ordinary equality for complete observations. To group answers by measure identifier and
+parameter across different values and times, use `ObservationEqualityComparer.Measurement`.
+For example, `answers.Distinct(ObservationEqualityComparer.Measurement)` keeps one answer for
+each measurement. Two answers without parameters match when their measure identifiers match.
+
+Pass the comparer to a set or dictionary so the collection uses the same rules for equality and
+hashing. Its hash codes are local to the current process and can collide. For a repeatable hash
+of the full observation, including the answer and times, use `GetRepeatableHashCode()`.
 
 `ObservationComparer.Measurement` orders parameters of the same type by their integer or
 ordinal text identifiers. If distinct parameters can share an identifier, supply your own
@@ -399,6 +403,22 @@ assessment.Property(a => a.Progress).HasConversion(CompletenessToByteConverter.D
 Use this pattern only when the database does not generate a default for the property.
 Otherwise EF Core could omit a real answer that equals the sentinel. A nullable property
 can use null as its sentinel.
+
+## Upgrade from 0.6.0
+
+Rebuild callers after upgrading the packages together.
+
+- Replace `observation.GetMeasurementHashCode()` with
+  `ObservationEqualityComparer.Measurement.GetHashCode(observation)` from `Indelvi.Observations`.
+  Implementations of `IObservation` no longer need a measurement hash method. Remove overrides
+  of `GetMeasurementHashCodeCore()` from subclasses of `Observation`. The comparer uses
+  `MeasureId` and the parameter's equality and hash code. Repeatable hashes are unchanged.
+- `Measure.MaxUnitLength`, `IObservationParameter.MinTextLength` and
+  `IObservationParameter.MaxTextLength` are now read-only static properties. Read them at
+  runtime so changes to the limits reach callers. Replace constant patterns such as
+  `length is > Measure.MaxUnitLength` with `length > Measure.MaxUnitLength`.
+  Units still allow up to 64 printable ASCII characters without spaces. Text identifiers
+  still require 1 to 16 UTF-16 code units. Integer identifier bounds remain constants.
 
 ## Upgrade from 0.5.0
 
