@@ -7,6 +7,9 @@ using Axiotypic.Values.Units;
 namespace Indelvi.Observations;
 
 /// <summary>Describes a rejected assessment operation without including a case or record key.</summary>
+/// <param name="Code">The issue code to use when handling or counting failures.</param>
+/// <param name="Path">The location of the problem in the input.</param>
+/// <param name="Message">A human-readable explanation of the failure.</param>
 public sealed record AssessmentIssue(string Code, string Path, string Message)
 {
     /// <summary>The precise units error, if conversion failed.</summary>

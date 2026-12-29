@@ -14,9 +14,11 @@ namespace Indelvi.Observations;
 /// A (non-negative) count.
 /// </summary>
 /// <remarks>
-/// Arithmetic throws an <see cref="OverflowException"/> or <see cref="ArgumentOutOfRangeException"/> when the
+/// Binary arithmetic throws an <see cref="OverflowException"/> or <see cref="ArgumentOutOfRangeException"/> when the
 /// result is below zero or above <see cref="MaxCountValue"/>. Division drops the remainder, so 7 divided by 2 is
 /// 3. Division by zero throws a <see cref="DivideByZeroException"/>.
+/// Unary negation is unsupported. Applying unary minus to any count, including <see cref="Zero"/>,
+/// throws <see cref="NotImplementedException"/> even through generic math.
 /// </remarks>
 [DivisibleValue(ImplicitDowncast = false)]
 [JsonConverter(typeof(JsonUInt64ValueConverter<Count>))]

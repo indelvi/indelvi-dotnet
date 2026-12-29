@@ -12,6 +12,10 @@ public feed. See [versioning and releases](versioning.md) for the feed, the vers
 policy and the earlier versions on GitHub Packages. Map `Indelvi.*` and `Axiotypic.*`
 to their owners' public feeds, as the [NuGet example](versioning.md#use-the-feed) shows.
 
+When upgrading from 0.6.0, rebuild callers and any libraries that generate JSON metadata before
+resuming writes. Follow the migration steps for [Observations](../observations/README.md#upgrade-from-060),
+[Elements](../elements/README.md#upgrade-from-060) and [Speech](../speech/README.md#upgrade-from-060).
+
 | Indelvi package | Use it for |
 | --- | --- |
 | `Indelvi.Observations.Abstractions` | Interfaces, local values and identifiers |
@@ -256,12 +260,16 @@ running the consumers.
 
 | Consumer | What it exercises |
 | --- | --- |
-| Recording | Fully trimmed C# executable with reflection-based JSON disabled, a legacy zero and a recorded answer, without the Axiotypic measurement and observation packages, Numerics, F# or EF Core |
+| Recording | Fully trimmed C# executable with reflection-based JSON disabled, a stored measure, a legacy zero and a recorded answer, without the Axiotypic measurement and observation packages, Numerics, F# or EF Core |
 | Exchange | Fully trimmed C# executable with reflection-based JSON disabled, exact conversion and exchange of a legacy zero, without Numerics, F# or EF Core |
 | Analysis | F# measured input and mean, cohort selection and retransmission handling through the Numerics package |
 | Persistence | EF Core converters for observations and speech with in-memory SQLite, without the recording or Numerics packages |
 | Speech | Fully trimmed C# executable with reflection-based JSON disabled, transcriptions and stored sounds, without the recording package or EF Core |
 | Elements | Fully trimmed C# executable with reflection-based JSON disabled, a derived word identifier and observations of a sound, word, sentence and checklist item, without Numerics or EF Core |
+
+The Elements consumer also generates metadata for a stored word measure and for words and labels
+used as JSON values and dictionary keys. It checks that valid inputs round-trip, that the measure
+keeps its original identifier and that writing an uninitialized value or key fails.
 
 For a disconnected check, run `./observations/eng/Validate-Packages.ps1 -CheckOnly -Offline`.
 The local NuGet cache must already contain the third-party dependencies of every

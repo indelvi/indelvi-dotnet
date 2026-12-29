@@ -6,6 +6,9 @@ using Axiotypic.Observations;
 namespace Indelvi.Observations.Numerics;
 
 /// <summary>A single attempt or trial group within a case and optional target.</summary>
+/// <param name="CaseKey">The case to which the attempt belongs.</param>
+/// <param name="TargetKey">The target within the case, or null for a measure without a target.</param>
+/// <param name="Attempt">The common name that the attempt map assigns to the source and record keys.</param>
 public sealed record AttemptKey(string CaseKey, string? TargetKey, string Attempt);
 
 /// <summary>Explicitly maps two procedures' source and record keys into a common attempt namespace.</summary>
