@@ -7,6 +7,23 @@ namespace Indelvi.Speech;
 
 public sealed class SpeechSymbolSequenceTests
 {
+    [Fact]
+    public void ImplicitSequenceConversionsPreserveSymbolsAndCopySpanInputs()
+    {
+        Span<SpeechSymbol> buffer = [SpeechSymbol.VoicelessVelarPlosive, SpeechSymbol.WordBreak];
+        ReadOnlySpan<SpeechSymbol> source = buffer;
+        SpeechSymbolSequence fromSpan = buffer;
+        SpeechSymbolSequence fromReadOnlySpan = source;
+        buffer.Clear();
+        Assert.Equal("k ", fromSpan.ToString());
+        Assert.Equal(fromSpan, fromReadOnlySpan);
+
+        SpeechSymbolSequence sound = SpeechSound.VoicelessVelarPlosive;
+        SpeechSymbolSequence empty = SpeechSound.Empty;
+        Assert.Equal("k", sound.ToString());
+        Assert.True(empty.IsEmpty);
+    }
+
     [Theory]
     [InlineData("ˈeəɹəplˌeɪn", false, "eə")]
     [InlineData("lˈɒlɪpˌɒp", true, "l")]

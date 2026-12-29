@@ -27,6 +27,7 @@ public sealed class SpeechStorageTests
     {
         var alternative = SpeechSymbol.VoicedVelarPlosiveAlt;
         var plain = new SpeechTranscription(SpeechSymbolSequence.ParseInvariant(" k "), TranscriptionNotation.Undefined);
+        AssertKeyRejected(default(SpeechSymbol));
         AssertKeyRejected(alternative);
         AssertKeyRejected(SpeechSound.Empty);
         AssertKeyRejected(SpeechSound.FromSymbol(alternative));

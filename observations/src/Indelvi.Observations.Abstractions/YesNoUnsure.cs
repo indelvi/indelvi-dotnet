@@ -6,7 +6,6 @@ using System.Runtime.InteropServices;
 using System.Text.Json.Serialization;
 using Axiotypic;
 using Axiotypic.Values;
-using Axiotypic.Values.Text.Json.Serialization;
 
 namespace Indelvi.Observations;
 
@@ -15,7 +14,7 @@ namespace Indelvi.Observations;
 /// To represent no response, use nullable.
 /// </summary>
 [EquatableValue(RejectDefault = true, ImplicitDowncast = false)]
-[JsonConverter(typeof(JsonUtf8SpanSerializableValueConverter<YesNoUnsure, AsciiString>))]
+[JsonConverter(typeof(JsonStringLabelConverter<YesNoUnsure>))]
 [StructLayout(LayoutKind.Sequential)]
 public readonly partial struct YesNoUnsure
     : IEquatableValue<YesNoUnsure, AsciiString>,
@@ -29,12 +28,6 @@ public readonly partial struct YesNoUnsure
 
     /// <summary>Gets whether this value is initialized and can be serialized.</summary>
     public bool IsInitialized => !_value.IsEmpty;
-
-    /// <summary>Returns the value's text, or <c>&lt;uninitialized&gt;</c> for diagnostics if this is the default.</summary>
-    public override string ToString()
-    {
-        return IsInitialized ? ToString(null, null) : "<uninitialized>";
-    }
 
     /// <summary>
     /// Gets the maximum length, in bytes, of the serialized representation of a <see cref="YesNoUnsure"/>.

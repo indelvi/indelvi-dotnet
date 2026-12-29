@@ -2,13 +2,14 @@
 // Indelvi licenses this file to you under the MIT license.
 
 using System.Text.Json;
+using System.Text.Json.Serialization;
 
 namespace Indelvi.Elements;
 
 /// <summary>
 /// No reader accepts an uninitialized value, so writing one must fail rather than store it.
 /// </summary>
-public sealed class UninitializedValueTests
+public sealed partial class UninitializedValueTests
 {
     [Fact]
     public void InitializationCanBeCheckedBeforeFormatting()
@@ -64,6 +65,29 @@ public sealed class UninitializedValueTests
         AssertNotWritten<WordText>();
     }
 
+    [Fact]
+    public void SourceGeneratedJsonRejectsUninitializedKeysAndValues()
+    {
+        var info = WordContext.Default.Words;
+        var words = new Dictionary<SignModality, WordText> { [SignModality.Spoken] = new("cat") };
+        var json = JsonSerializer.Serialize(words, info);
+        Assert.Equal(words, JsonSerializer.Deserialize(json, info));
+
+        words[SignModality.Spoken] = default;
+        _ = Assert.Throws<InvalidOperationException>(() => JsonSerializer.Serialize(words, info));
+        words.Clear();
+        words[default] = new WordText("cat");
+        _ = Assert.Throws<InvalidOperationException>(() => JsonSerializer.Serialize(words, info));
+    }
+
+    [Fact]
+    public void GeneratedCharacterFormattingShortcutsStillRequireAnInitializedValue()
+    {
+        var word = default(WordText);
+        _ = Assert.Throws<InvalidOperationException>(() => word.TryFormat(new char[32], out _));
+        _ = Assert.Throws<InvalidOperationException>(() => word.TryFormatInvariant(new char[32], out _));
+    }
+
     // Entity Framework Core converts the default identifier when it generates a compiled model. The conversion to
     // ulong is the one that the value types share, and it refuses an uninitialized value.
     [Fact]
@@ -97,17 +121,14 @@ public sealed class UninitializedValueTests
     }
 
     private static void AssertNotWritten<T>()
-        where T : struct, ISpanFormattable
+        where T : struct, ISpanFormattable, ISpanParsable<T>
     {
+        AssertValueText.Uninitialized<T>();
         _ = Assert.Throws<InvalidOperationException>(() => JsonSerializer.Serialize(default(T)));
-        Assert.Equal("<uninitialized>", default(T).ToString());
-        Assert.Equal("<uninitialized>", new System.Text.StringBuilder().Append(default(T)).ToString());
         var dictionary = new Dictionary<T, int> { [default] = 1 };
         _ = Assert.Throws<InvalidOperationException>(() => JsonSerializer.Serialize(dictionary));
-        _ = Assert.Throws<InvalidOperationException>(static () =>
-        {
-            Span<char> buffer = stackalloc char[64];
-            return default(T).TryFormat(buffer, out _, default, CultureInfo.InvariantCulture);
-        });
     }
+
+    [JsonSerializable(typeof(Dictionary<SignModality, WordText>), TypeInfoPropertyName = "Words")]
+    private sealed partial class WordContext : JsonSerializerContext;
 }

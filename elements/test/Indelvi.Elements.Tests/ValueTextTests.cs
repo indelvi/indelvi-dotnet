@@ -6,6 +6,28 @@ namespace Indelvi.Elements;
 public sealed class ValueTextTests
 {
     [Fact]
+    public void LabelsAcceptGeneralFormatAndKeepTheirCasingOptions()
+    {
+        AssertValueText.GeneralFormat(SemanticRelation.AgentAction);
+        AssertValueText.GeneralFormat(SentenceFunction.Declarative);
+        AssertValueText.GeneralFormat(SentenceStructure.Simple);
+        AssertValueText.GeneralFormat(SignModality.Spoken);
+        Assert.Equal("SIMPLE", SentenceStructure.Simple.ToStringInvariant("U"));
+        _ = Assert.Throws<FormatException>(() => SentenceStructure.Simple.ToStringInvariant("X"));
+    }
+
+    [Fact]
+    public void FormattingPreservesTheRequestedNumericFormatAndProvider()
+    {
+        var id = new WordId(100000000001);
+        var format = new NumberFormatInfo { NumberGroupSeparator = "_" };
+        Assert.Equal("100_000_000_001", string.Create(format, $"{id:N0}"));
+        Assert.Equal("000100000000001", id.ToStringInvariant("D15"));
+        Assert.Equal("<uninitialized>", default(WordId).ToStringInvariant("D15"));
+        Assert.Equal("<uninitialized>", default(WordText).ToStringInvariant());
+    }
+
+    [Fact]
     public void ProviderFreeOverloadsRoundTripValues()
     {
         AssertValueText.RoundTrip(new ChecklistItemId(100000000001), ChecklistItemId.Parse, ChecklistItemId.Parse,

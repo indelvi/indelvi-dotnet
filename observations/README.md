@@ -92,9 +92,12 @@ Use `count.TryFormat(destination, out var written)` with a character or UTF-8 by
 provider when the culture is part of the data contract.
 
 For values that reject their default, such as `MeasureId`, `MeasurementLevel` and `SpeechClarity`,
-parameterless `ToString()` returns `<uninitialized>` for diagnostics. Check `IsInitialized` before
-using a format provider, a span or interpolation. These can use the same strict formatting path as
-serialization. The default of `Count`, `Amount`, `Binary` or
+`ToString`, interpolation and the four-argument `TryFormat` display `<uninitialized>`.
+Labels accept `G` and `g` for general formatting. Check `IsInitialized` before storing a value.
+The two-argument character span overload of `TryFormat`, `TryFormatInvariant` and JSON writes
+throw `InvalidOperationException` for an uninitialized value.
+
+The default of `Count`, `Amount`, `Binary` or
 `BehaviorFrequency` is already a valid answer. For identifiers, `TryFromInt64` and `TryFromUInt64`
 reject out-of-range input. The instance methods `ToInt64()` and `ToUInt64()` return zero for an
 uninitialized identifier so EF Core can use zero as a sentinel.

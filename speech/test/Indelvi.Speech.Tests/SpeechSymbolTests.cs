@@ -8,6 +8,55 @@ namespace Indelvi.Speech;
 public sealed class SpeechSymbolTests
 {
     [Fact]
+    public void SymbolsRequireExplicitConversionsToPrimitives()
+    {
+        Assert.DoesNotContain(typeof(SpeechSymbol).GetMethods(), static method => method.Name == "op_Implicit");
+
+        foreach (var code in SpeechSymbol.StrictIpa)
+        {
+            var symbol = new SpeechSymbol((char)code);
+            Assert.True(symbol.IsInitialized);
+            Assert.True(symbol.TryGetValue(out var character));
+            Assert.Equal((char)code, character);
+            Assert.Equal(character, symbol.Value);
+            Assert.Equal(character, (char)symbol);
+            Assert.Equal((int)code, (int)symbol);
+            Assert.Equal(code, (uint)symbol);
+            Assert.Equal((int)code, symbol.ToInt32());
+            Assert.Equal(code, symbol.ToUInt32());
+            Assert.Equal(character.ToString(), $"{symbol}");
+        }
+    }
+
+    [Fact]
+    public void AnUninitializedSymbolCanBeDisplayedButCannotBeConverted()
+    {
+        var symbol = default(SpeechSymbol);
+        AssertValueText.Uninitialized<SpeechSymbol>();
+        Assert.False(symbol.IsInitialized);
+        Assert.False(symbol.TryGetValue(out var character));
+        Assert.Equal('\0', character);
+        Assert.Equal('\0', symbol.Value);
+        _ = Assert.Throws<InvalidOperationException>(() => (char)symbol);
+        _ = Assert.Throws<InvalidOperationException>(() => (int)symbol);
+        _ = Assert.Throws<InvalidOperationException>(() => (uint)symbol);
+        _ = Assert.Throws<InvalidOperationException>(() => symbol.ToInt32());
+        _ = Assert.Throws<InvalidOperationException>(() => symbol.ToUInt32());
+    }
+
+    [Fact]
+    public void InitializedAlternativesKeepTheirCharacterEvenWhenStorageRejectsThem()
+    {
+        var symbol = SpeechSymbol.VoicedVelarPlosiveAlt;
+        Assert.True(symbol.IsInitialized);
+        Assert.True(symbol.TryGetValue(out var character));
+        Assert.Equal('g', character);
+        Assert.Equal('g', (char)symbol);
+        Assert.Equal("g", symbol.ToStringInvariant());
+        Assert.False(SpeechStorage.CanRoundTripText(symbol));
+    }
+
+    [Fact]
     public void MaxSerializedByteLength_ShouldFitAllStrictIpaSymbols()
     {
         foreach (var symbol in SpeechSymbol.StrictIpa)
