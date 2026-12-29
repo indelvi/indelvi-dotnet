@@ -10,7 +10,7 @@
     <Compile Include="NumericsTests.fs" />
     <Compile Include="ValueTests.fs" />
     <ProjectReference Include="../../src/Indelvi.Observations.Numerics/Indelvi.Observations.Numerics.csproj" />
-    <PackageReference Include="Axiotypic.Numerics.FSharp" />
+    <PackageReference Include="Axiotypic.Statistics.FSharp" />
     <ProjectReference Include="../../src/Indelvi.Observations/Indelvi.Observations.csproj" />
     <PackageReference Include="Axiotypic.Values.FSharp" />
     <PackageReference Include="FSharp.Core" />
