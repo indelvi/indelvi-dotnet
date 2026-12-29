@@ -1,0 +1,48 @@
+name: Platforms
+
+# Builds and tests the solution on the platforms that ci.yml leaves out. A pull request runs Windows when it changes
+# the libraries, their tests or the build. Each night, and before the publish workflow pushes anything, Linux on x64
+# runs too. The night's run starts even when main has not changed, because the runner images change too.
+
+on:
+  pull_request:
+    # Leave out only what the solution's build and tests never read, so that a new family needs no entry here.
+    paths:
+      - "**"
+      - "!**/*.md"
+      - "!.github/**"
+      - .github/workflows/build.yml
+      - .github/workflows/platforms.yml
+      # The package checks, which ci.yml runs.
+      - "!observations/eng/**"
+      - "!observations/test/PackageConsumers/**"
+      # The lint tools and their settings.
+      - "!*.yaml"
+      - "!eng/*.ps1"
+      - "!package.json"
+      - "!spelling.dic"
+  schedule:
+    - cron: "23 2 * * *"
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+# A new push to a pull request cancels the checks of the push before it. The group has a fixed name because
+# github.workflow names the caller, and a run that calls this workflow must not wait for a group that it holds itself.
+concurrency:
+  group: platforms-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  windows:
+    uses: ./.github/workflows/build.yml
+    with:
+      runner: windows-2025-vs2026
+
+  linux:
+    if: github.event_name != 'pull_request'
+    uses: ./.github/workflows/build.yml
+    with:
+      runner: ubuntu-26.04

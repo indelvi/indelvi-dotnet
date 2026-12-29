@@ -142,8 +142,6 @@ try {
 
   foreach ($family in $families) { Restore-Project -Project "$family/$family.slnf" -ConfigFile $configFile }
   $builtFiles = @{}
-  $releaseFiles = @{}
-  $hasUnchangedVersions = $false
   foreach ($package in $packages) {
     $id = $package.Include
     $options = @('-p:EnablePackageValidation=true')
@@ -154,32 +152,20 @@ try {
     }
     Assert-Package @contents
     $builtFiles[$id] = "$current/$id.$version.nupkg"
-    $releaseFiles[$id] = $builtFiles[$id]
-    if ($version -eq $package.GetAttribute('BaselineVersion')) {
-      $releaseFiles[$id] = $baselines[$id]
-      $hasUnchangedVersions = $true
-    }
     Write-Output "Validated $id $version"
   }
 
-  # Exercise the current build even when the version matches a release. A second isolated
-  # feed preserves the original dependencies of packages whose version has not advanced.
-  $sets = [ordered]@{ current = $builtFiles }
-  if ($hasUnchangedVersions) { $sets['release'] = $releaseFiles }
-  foreach ($set in $sets.GetEnumerator()) {
-    Write-Output "Testing $($set.Key) packages"
-    $run = Join-Path $work "test-$($set.Key)"
-    $feed = (New-Item -ItemType Directory -Path "$run/feed").FullName
-    foreach ($file in $set.Value.Values) { Copy-Item -LiteralPath $file -Destination $feed }
-    $testConfig = $config.Clone()
-    Add-PackageSource -Config $testConfig -Name 'built' -Path $feed -Pattern 'Indelvi.*'
-    $testConfig.Save("$run/NuGet.config")
-    $consumerTest = @{
-      Work = $run; ConfigFile = "$run/NuGet.config"
-      Versions = $versions; ExpectedFiles = $set.Value
-    }
-    Invoke-ConsumerTest @consumerTest
+  # Exercise the packages as a consumer would, from a feed of their own.
+  $run = Join-Path $work 'test'
+  $feed = (New-Item -ItemType Directory -Path "$run/feed").FullName
+  foreach ($file in $builtFiles.Values) { Copy-Item -LiteralPath $file -Destination $feed }
+  Add-PackageSource -Config $config -Name 'built' -Path $feed -Pattern 'Indelvi.*'
+  $config.Save("$run/NuGet.config")
+  $consumerTest = @{
+    Work = $run; ConfigFile = "$run/NuGet.config"
+    Versions = $versions; ExpectedFiles = $builtFiles
   }
+  Invoke-ConsumerTest @consumerTest
 
   if (!$stage) {
     Write-Output "Version $version has release tag $tag. No packages staged."

@@ -1,12 +1,16 @@
 name: CI
 
-# Builds, tests and lints the whole repository. Pull requests from forks run without secrets and with a
-# read-only token.
+# Builds, tests and lints the whole repository and checks its packages, on Linux. platforms.yml covers x64 and Windows.
+# Pull requests from forks run without secrets and with a read-only token. The rules for main require these three
+# checks by name, so change a name there too.
 
 on:
   push:
     branches: [main]
   pull_request:
+  # Every night, because the runner images change even when main has not.
+  schedule:
+    - cron: "23 2 * * *"
   workflow_dispatch:
 
 permissions:
@@ -21,13 +25,13 @@ jobs:
   build:
     uses: ./.github/workflows/build.yml
     with:
-      solution: Indelvi.slnx
+      runner: ubuntu-26.04-arm
+      format: true
 
   lint:
     name: Spelling and lint
-    runs-on: ubuntu-26.04
-    permissions:
-      contents: read
+    runs-on: ubuntu-slim
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -62,7 +66,11 @@ jobs:
 
   packages:
     name: Validate Observations packages
-    runs-on: ubuntu-26.04
+    runs-on: ubuntu-26.04-arm
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: pwsh
     env:
       DOTNET_NOLOGO: true
       DOTNET_CLI_TELEMETRY_OPTOUT: true
@@ -78,14 +86,11 @@ jobs:
           global-json-file: global.json
 
       - name: Check release rules
-        shell: pwsh
         run: ./observations/eng/Test-PackageChecks.ps1
 
       - name: Pack, validate and run isolated consumers
-        shell: pwsh
         run: ./observations/eng/Validate-Packages.ps1 -CheckOnly
 
       - name: Run the C# and F# guide examples
         if: ${{ !cancelled() }}
-        shell: pwsh
         run: ./observations/eng/Test-GuideExamples.ps1

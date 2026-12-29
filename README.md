@@ -42,9 +42,10 @@ FHIR and xAPI mappings remain future work.
 - **Tests.** Projects named `*.Tests` are test projects. `Directory.Build.targets` sets them up with xUnit v3
   on Microsoft.Testing.Platform. The standalone consumers in `test/PackageConsumers` are plain programs that
   run outside the solution.
-- **CI.** The whole solution builds and runs its tests on Linux. Pull requests that change a family
-  or shared build files also run that family's solution filter on Windows. The
-  [full checks](.github/workflows/full.yml) run every family on Windows each night and before a release.
+- **CI.** [CI](.github/workflows/ci.yml) runs the solution's tests on arm64 Linux, the lint and the package checks,
+  for every pull request and commit on `main` and each night. [Platforms](.github/workflows/platforms.yml) runs the
+  tests on Windows for a pull request that changes code, and on Windows and x64 Linux each night and before a
+  release. A new family needs no workflow of its own.
 
 ## Versions
 
