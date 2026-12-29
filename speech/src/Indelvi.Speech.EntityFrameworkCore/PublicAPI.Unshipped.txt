@@ -1,6 +1,1 @@
 #nullable enable
-Indelvi.Speech.EntityFrameworkCore.SpeechPropertyBuilderExtensions
-Indelvi.Speech.EntityFrameworkCore.SpeechTranscriptionListComparer
-Indelvi.Speech.EntityFrameworkCore.SpeechTranscriptionListComparer.SpeechTranscriptionListComparer() -> void
-static Indelvi.Speech.EntityFrameworkCore.SpeechPropertyBuilderExtensions.HasSpeechTranscriptionListConversion(this Microsoft.EntityFrameworkCore.Metadata.Builders.PropertyBuilder<System.Collections.Generic.IList<Indelvi.Speech.SpeechTranscription>!>! propertyBuilder) -> Microsoft.EntityFrameworkCore.Metadata.Builders.PropertyBuilder<System.Collections.Generic.IList<Indelvi.Speech.SpeechTranscription>!>!
-static Indelvi.Speech.EntityFrameworkCore.SpeechTranscriptionListComparer.Default.get -> Indelvi.Speech.EntityFrameworkCore.SpeechTranscriptionListComparer!

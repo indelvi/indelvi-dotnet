@@ -1,2 +1,1 @@
 #nullable enable
-static Indelvi.Elements.LanguageObservationShapes.CreateJsonOptions(System.Text.Json.Serialization.Metadata.IJsonTypeInfoResolver! resolver) -> System.Text.Json.JsonSerializerOptions!

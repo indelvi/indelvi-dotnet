@@ -1,17 +1,1 @@
 #nullable enable
-Indelvi.Observations.AssessmentIssueException.RowIndex.get -> int?
-Indelvi.Observations.BatchImportRow<TLocal, TStored>.IsAccepted.get -> bool
-Indelvi.Observations.DatasetImportRow.IsAccepted.get -> bool
-Indelvi.Observations.MeasureCatalog.Resolve(Indelvi.Observations.Measure<Indelvi.Observations.Amount>! measure) -> Indelvi.Observations.RegisteredMeasure<Indelvi.Observations.Amount, decimal>!
-Indelvi.Observations.MeasureCatalog.Resolve(Indelvi.Observations.Measure<Indelvi.Observations.BehaviorFrequency>! measure) -> Indelvi.Observations.RegisteredMeasure<Indelvi.Observations.BehaviorFrequency, byte>!
-Indelvi.Observations.MeasureCatalog.Resolve(Indelvi.Observations.Measure<Indelvi.Observations.Binary>! measure) -> Indelvi.Observations.RegisteredMeasure<Indelvi.Observations.Binary, bool>!
-Indelvi.Observations.MeasureCatalog.Resolve(Indelvi.Observations.Measure<Indelvi.Observations.Completeness>! measure) -> Indelvi.Observations.RegisteredMeasure<Indelvi.Observations.Completeness, byte>!
-Indelvi.Observations.MeasureCatalog.Resolve(Indelvi.Observations.Measure<Indelvi.Observations.Count>! measure) -> Indelvi.Observations.RegisteredMeasure<Indelvi.Observations.Count, ulong>!
-Indelvi.Observations.MeasureCatalog.Resolve(Indelvi.Observations.Measure<Indelvi.Observations.SpeechClarity>! measure) -> Indelvi.Observations.RegisteredMeasure<Indelvi.Observations.SpeechClarity, byte>!
-Indelvi.Observations.MeasureCatalog.Resolve<TParam>(Indelvi.Observations.Measure<Indelvi.Observations.BehaviorFrequency, TParam>! measure) -> Indelvi.Observations.RegisteredMeasure<Indelvi.Observations.BehaviorFrequency, TParam, byte>!
-Indelvi.Observations.MeasureCatalog.Resolve<TParam>(Indelvi.Observations.Measure<Indelvi.Observations.Binary, TParam>! measure) -> Indelvi.Observations.RegisteredMeasure<Indelvi.Observations.Binary, TParam, bool>!
-Indelvi.Observations.MeasureCatalog.Resolve<TParam>(Indelvi.Observations.Measure<Indelvi.Observations.Completeness, TParam>! measure) -> Indelvi.Observations.RegisteredMeasure<Indelvi.Observations.Completeness, TParam, byte>!
-Indelvi.Observations.MeasureCatalog.Resolve<TParam>(Indelvi.Observations.Measure<Indelvi.Observations.SpeechClarity, TParam>! measure) -> Indelvi.Observations.RegisteredMeasure<Indelvi.Observations.SpeechClarity, TParam, byte>!
-Indelvi.Observations.MigrationRow.IsAccepted.get -> bool
-Indelvi.Observations.TargetCodec<TParam>.TryDecode(string? key, out TParam parameter) -> bool
-Indelvi.Observations.TargetCodec<TParam>.TryEncode(TParam parameter, out string? key) -> bool

@@ -44,11 +44,14 @@ Indelvi.Speech.SpeechSound.SpeechSound(Indelvi.Speech.SpeechSymbolSequence value
 Indelvi.Speech.SpeechSound.this[int index].get -> Indelvi.Speech.SpeechSymbol
 Indelvi.Speech.SpeechSound.ToString(string? format, System.IFormatProvider? formatProvider) -> string!
 Indelvi.Speech.SpeechSound.ToStringInvariant() -> string!
+Indelvi.Speech.SpeechSound.TryFormat(System.Span<byte> utf8Destination, out int bytesWritten) -> bool
 Indelvi.Speech.SpeechSound.TryFormat(System.Span<byte> utf8Destination, out int bytesWritten, System.ReadOnlySpan<char> format, System.IFormatProvider? provider) -> bool
+Indelvi.Speech.SpeechSound.TryFormat(System.Span<char> destination, out int charsWritten) -> bool
 Indelvi.Speech.SpeechSound.TryFormat(System.Span<char> destination, out int charsWritten, System.ReadOnlySpan<char> format, System.IFormatProvider? provider) -> bool
 Indelvi.Speech.SpeechSoundType
 Indelvi.Speech.SpeechSoundType.Consonant = 0 -> Indelvi.Speech.SpeechSoundType
 Indelvi.Speech.SpeechSoundType.Vowel = 1 -> Indelvi.Speech.SpeechSoundType
+Indelvi.Speech.SpeechStorage
 Indelvi.Speech.SpeechSymbol
 Indelvi.Speech.SpeechSymbol.CompareTo(Indelvi.Speech.SpeechSymbol other) -> int
 Indelvi.Speech.SpeechSymbol.Equals(char c, Indelvi.Speech.SpeechSymbolComparison comparison = Indelvi.Speech.SpeechSymbolComparison.Exact) -> bool
@@ -59,6 +62,7 @@ Indelvi.Speech.SpeechSymbol.SpeechSymbol(char value) -> void
 Indelvi.Speech.SpeechSymbol.ToString(string? format, System.IFormatProvider? formatProvider) -> string!
 Indelvi.Speech.SpeechSymbol.ToStringInvariant() -> string!
 Indelvi.Speech.SpeechSymbol.ToStringInvariant(string? format) -> string!
+Indelvi.Speech.SpeechSymbol.TryFormat(System.Span<byte> utf8Destination, out int bytesWritten) -> bool
 Indelvi.Speech.SpeechSymbol.TryFormat(System.Span<byte> utf8Destination, out int bytesWritten, System.ReadOnlySpan<char> format, System.IFormatProvider? provider) -> bool
 Indelvi.Speech.SpeechSymbol.TryFormat(System.Span<char> destination, out int charsWritten) -> bool
 Indelvi.Speech.SpeechSymbol.TryFormat(System.Span<char> destination, out int charsWritten, System.ReadOnlySpan<char> format, System.IFormatProvider? provider) -> bool
@@ -107,7 +111,9 @@ Indelvi.Speech.SpeechSymbolSequence.StartsWith(Indelvi.Speech.SpeechSymbolSequen
 Indelvi.Speech.SpeechSymbolSequence.StartsWith(System.ReadOnlySpan<char> chars, Indelvi.Speech.SpeechSymbolSequenceComparison comparison = Indelvi.Speech.SpeechSymbolSequenceComparison.Exact) -> bool
 Indelvi.Speech.SpeechSymbolSequence.this[int i].get -> Indelvi.Speech.SpeechSymbol
 Indelvi.Speech.SpeechSymbolSequence.ToString(string? format, System.IFormatProvider? formatProvider) -> string!
+Indelvi.Speech.SpeechSymbolSequence.TryFormat(System.Span<byte> utf8Destination, out int bytesWritten) -> bool
 Indelvi.Speech.SpeechSymbolSequence.TryFormat(System.Span<byte> utf8Destination, out int bytesWritten, System.ReadOnlySpan<char> format, System.IFormatProvider? provider) -> bool
+Indelvi.Speech.SpeechSymbolSequence.TryFormat(System.Span<char> destination, out int charsWritten) -> bool
 Indelvi.Speech.SpeechSymbolSequence.TryFormat(System.Span<char> destination, out int charsWritten, System.ReadOnlySpan<char> format, System.IFormatProvider? provider) -> bool
 Indelvi.Speech.SpeechSymbolSequenceComparison
 Indelvi.Speech.SpeechSymbolSequenceComparison.ConsonantsAndVowels = 1 -> Indelvi.Speech.SpeechSymbolSequenceComparison
@@ -120,6 +126,7 @@ Indelvi.Speech.SpeechTranscription.SpeechTranscription(Indelvi.Speech.SpeechSymb
 Indelvi.Speech.SpeechTranscription.SpeechTranscription(Indelvi.Speech.SpeechSymbolSequence transcription, Indelvi.Speech.TranscriptionNotation notation) -> void
 Indelvi.Speech.SpeechTranscription.Symbols.get -> Indelvi.Speech.SpeechSymbolSequence
 Indelvi.Speech.SpeechTranscription.ToString(string? format, System.IFormatProvider? formatProvider) -> string!
+Indelvi.Speech.SpeechTranscription.TryFormat(System.Span<char> destination, out int charsWritten) -> bool
 Indelvi.Speech.SpeechTranscription.TryFormat(System.Span<char> destination, out int charsWritten, System.ReadOnlySpan<char> format, System.IFormatProvider? provider) -> bool
 Indelvi.Speech.TranscriptionNotation
 Indelvi.Speech.TranscriptionNotation.IndistinguishableOrSilentArticulation = 4 -> Indelvi.Speech.TranscriptionNotation
@@ -159,6 +166,7 @@ static Indelvi.Speech.Phoneme.operator !=(Indelvi.Speech.Phoneme? left, Indelvi.
 static Indelvi.Speech.Phoneme.operator ==(Indelvi.Speech.Phoneme? left, Indelvi.Speech.Phoneme? right) -> bool
 static Indelvi.Speech.Phonemes.English.All.get -> System.Collections.Generic.IReadOnlySet<Indelvi.Speech.Phoneme!>!
 static Indelvi.Speech.Phonemes.English.Consonants.get -> System.Collections.Generic.IReadOnlySet<Indelvi.Speech.Phoneme!>!
+static Indelvi.Speech.Phonemes.English.Kh.get -> Indelvi.Speech.Phoneme!
 static Indelvi.Speech.Phonemes.English.Vowels.get -> System.Collections.Generic.IReadOnlySet<Indelvi.Speech.Phoneme!>!
 static Indelvi.Speech.SpeechSound.Alveolars.get -> System.Collections.Generic.IReadOnlySet<Indelvi.Speech.SpeechSound>!
 static Indelvi.Speech.SpeechSound.Bilabials.get -> System.Collections.Generic.IReadOnlySet<Indelvi.Speech.SpeechSound>!
@@ -168,8 +176,9 @@ static Indelvi.Speech.SpeechSound.Coarticulated.get -> System.Collections.Generi
 static Indelvi.Speech.SpeechSound.Consonants.get -> System.Collections.Generic.IReadOnlySet<Indelvi.Speech.SpeechSound>!
 static Indelvi.Speech.SpeechSound.Dentals.get -> System.Collections.Generic.IReadOnlySet<Indelvi.Speech.SpeechSound>!
 static Indelvi.Speech.SpeechSound.Diphthongs.get -> System.Collections.Generic.IReadOnlySet<Indelvi.Speech.SpeechSound>!
+static Indelvi.Speech.SpeechSound.explicit operator Indelvi.Speech.SpeechSound(Indelvi.Speech.SpeechSymbol value) -> Indelvi.Speech.SpeechSound
+static Indelvi.Speech.SpeechSound.FromSymbol(Indelvi.Speech.SpeechSymbol value) -> Indelvi.Speech.SpeechSound
 static Indelvi.Speech.SpeechSound.Glottals.get -> System.Collections.Generic.IReadOnlySet<Indelvi.Speech.SpeechSound>!
-static Indelvi.Speech.SpeechSound.implicit operator Indelvi.Speech.SpeechSound(Indelvi.Speech.SpeechSymbol value) -> Indelvi.Speech.SpeechSound
 static Indelvi.Speech.SpeechSound.implicit operator Indelvi.Speech.SpeechSymbolSequence(Indelvi.Speech.SpeechSound value) -> Indelvi.Speech.SpeechSymbolSequence
 static Indelvi.Speech.SpeechSound.IsConsonant(Indelvi.Speech.SpeechSound sound) -> bool
 static Indelvi.Speech.SpeechSound.IsConsonant(string! sound) -> bool
@@ -186,20 +195,34 @@ static Indelvi.Speech.SpeechSound.OpenVowels.get -> System.Collections.Generic.I
 static Indelvi.Speech.SpeechSound.operator !=(Indelvi.Speech.SpeechSound left, Indelvi.Speech.SpeechSound right) -> bool
 static Indelvi.Speech.SpeechSound.operator ==(Indelvi.Speech.SpeechSound left, Indelvi.Speech.SpeechSound right) -> bool
 static Indelvi.Speech.SpeechSound.Palatals.get -> System.Collections.Generic.IReadOnlySet<Indelvi.Speech.SpeechSound>!
+static Indelvi.Speech.SpeechSound.Parse(string! s) -> Indelvi.Speech.SpeechSound
 static Indelvi.Speech.SpeechSound.Parse(string! s, System.IFormatProvider? provider) -> Indelvi.Speech.SpeechSound
+static Indelvi.Speech.SpeechSound.Parse(System.ReadOnlySpan<char> s) -> Indelvi.Speech.SpeechSound
 static Indelvi.Speech.SpeechSound.Parse(System.ReadOnlySpan<char> s, System.IFormatProvider? provider) -> Indelvi.Speech.SpeechSound
 static Indelvi.Speech.SpeechSound.ParseInvariant(string! s) -> Indelvi.Speech.SpeechSound
 static Indelvi.Speech.SpeechSound.Pharyngeals.get -> System.Collections.Generic.IReadOnlySet<Indelvi.Speech.SpeechSound>!
 static Indelvi.Speech.SpeechSound.PostAlveolars.get -> System.Collections.Generic.IReadOnlySet<Indelvi.Speech.SpeechSound>!
+static Indelvi.Speech.SpeechSound.TryParse(string? s, out Indelvi.Speech.SpeechSound result) -> bool
 static Indelvi.Speech.SpeechSound.TryParse(string? s, System.IFormatProvider? provider, out Indelvi.Speech.SpeechSound result) -> bool
+static Indelvi.Speech.SpeechSound.TryParse(System.ReadOnlySpan<char> s, out Indelvi.Speech.SpeechSound result) -> bool
 static Indelvi.Speech.SpeechSound.TryParse(System.ReadOnlySpan<char> s, System.IFormatProvider? provider, out Indelvi.Speech.SpeechSound result) -> bool
 static Indelvi.Speech.SpeechSound.Uvulars.get -> System.Collections.Generic.IReadOnlySet<Indelvi.Speech.SpeechSound>!
 static Indelvi.Speech.SpeechSound.Velars.get -> System.Collections.Generic.IReadOnlySet<Indelvi.Speech.SpeechSound>!
 static Indelvi.Speech.SpeechSound.Vowels.get -> System.Collections.Generic.IReadOnlySet<Indelvi.Speech.SpeechSound>!
+static Indelvi.Speech.SpeechStorage.CanRoundTripJson(Indelvi.Speech.SpeechSound value) -> bool
+static Indelvi.Speech.SpeechStorage.CanRoundTripJson(Indelvi.Speech.SpeechSymbol value) -> bool
+static Indelvi.Speech.SpeechStorage.CanRoundTripJson(Indelvi.Speech.SpeechSymbolSequence value) -> bool
+static Indelvi.Speech.SpeechStorage.CanRoundTripJson(Indelvi.Speech.SpeechTranscription value) -> bool
+static Indelvi.Speech.SpeechStorage.CanRoundTripText(Indelvi.Speech.SpeechSound value) -> bool
+static Indelvi.Speech.SpeechStorage.CanRoundTripText(Indelvi.Speech.SpeechSymbol value) -> bool
+static Indelvi.Speech.SpeechStorage.CanRoundTripText(Indelvi.Speech.SpeechSymbolSequence value) -> bool
+static Indelvi.Speech.SpeechStorage.CanRoundTripText(Indelvi.Speech.SpeechTranscription value) -> bool
 static Indelvi.Speech.SpeechSymbol.AllConsonantOrVowel(System.ReadOnlySpan<char> chars) -> bool
 static Indelvi.Speech.SpeechSymbol.AllConsonantOrVowel(System.ReadOnlySpan<Indelvi.Speech.SpeechSymbol> chars) -> bool
+static Indelvi.Speech.SpeechSymbol.AllRecognizedIpa(System.ReadOnlySpan<char> chars) -> bool
 static Indelvi.Speech.SpeechSymbol.AllStrictIpa(System.ReadOnlySpan<char> chars) -> bool
 static Indelvi.Speech.SpeechSymbol.AllValidIpa(System.ReadOnlySpan<char> chars) -> bool
+static Indelvi.Speech.SpeechSymbol.AlternativeIpa.get -> System.Collections.Generic.IReadOnlySet<uint>!
 static Indelvi.Speech.SpeechSymbol.AlveolarConsonants.get -> System.Collections.Generic.IReadOnlySet<uint>!
 static Indelvi.Speech.SpeechSymbol.BackVowels.get -> System.Collections.Generic.IReadOnlySet<uint>!
 static Indelvi.Speech.SpeechSymbol.BilabialConsonants.get -> System.Collections.Generic.IReadOnlySet<uint>!
@@ -222,6 +245,7 @@ static Indelvi.Speech.SpeechSymbol.IsConsonantOrVowel(char symbol, Indelvi.Speec
 static Indelvi.Speech.SpeechSymbol.IsConsonantOrVowel(Indelvi.Speech.SpeechSymbol symbol) -> bool
 static Indelvi.Speech.SpeechSymbol.IsDiacritic(char symbol, Indelvi.Speech.SpeechSymbolComparison comparison = Indelvi.Speech.SpeechSymbolComparison.Exact) -> bool
 static Indelvi.Speech.SpeechSymbol.IsDiacritic(Indelvi.Speech.SpeechSymbol symbol) -> bool
+static Indelvi.Speech.SpeechSymbol.IsRecognizedIpaSymbol(char c) -> bool
 static Indelvi.Speech.SpeechSymbol.IsStrictIpaSymbol(char c) -> bool
 static Indelvi.Speech.SpeechSymbol.IsSuprasegmental(char symbol, Indelvi.Speech.SpeechSymbolComparison comparison = Indelvi.Speech.SpeechSymbolComparison.Exact) -> bool
 static Indelvi.Speech.SpeechSymbol.IsSuprasegmental(Indelvi.Speech.SpeechSymbol symbol) -> bool
@@ -246,13 +270,16 @@ static Indelvi.Speech.SpeechSymbol.OtherSymbols.get -> System.Collections.Generi
 static Indelvi.Speech.SpeechSymbol.PalatalConsonants.get -> System.Collections.Generic.IReadOnlySet<uint>!
 static Indelvi.Speech.SpeechSymbol.Parse(string! s) -> Indelvi.Speech.SpeechSymbol
 static Indelvi.Speech.SpeechSymbol.Parse(string! s, System.IFormatProvider? provider) -> Indelvi.Speech.SpeechSymbol
+static Indelvi.Speech.SpeechSymbol.Parse(System.ReadOnlySpan<byte> utf8Source) -> Indelvi.Speech.SpeechSymbol
 static Indelvi.Speech.SpeechSymbol.Parse(System.ReadOnlySpan<byte> utf8Source, System.IFormatProvider? provider) -> Indelvi.Speech.SpeechSymbol
+static Indelvi.Speech.SpeechSymbol.Parse(System.ReadOnlySpan<char> s) -> Indelvi.Speech.SpeechSymbol
 static Indelvi.Speech.SpeechSymbol.Parse(System.ReadOnlySpan<char> s, System.IFormatProvider? provider) -> Indelvi.Speech.SpeechSymbol
 static Indelvi.Speech.SpeechSymbol.ParseInvariant(string! s) -> Indelvi.Speech.SpeechSymbol
 static Indelvi.Speech.SpeechSymbol.ParseInvariant(System.ReadOnlySpan<char> s) -> Indelvi.Speech.SpeechSymbol
 static Indelvi.Speech.SpeechSymbol.PharyngealConsonants.get -> System.Collections.Generic.IReadOnlySet<uint>!
 static Indelvi.Speech.SpeechSymbol.PostalveolarConsonants.get -> System.Collections.Generic.IReadOnlySet<uint>!
 static Indelvi.Speech.SpeechSymbol.PulmonicConsonants.get -> System.Collections.Generic.IReadOnlySet<uint>!
+static Indelvi.Speech.SpeechSymbol.RecognizedIpa.get -> System.Collections.Generic.IReadOnlySet<uint>!
 static Indelvi.Speech.SpeechSymbol.RetroflexConsonants.get -> System.Collections.Generic.IReadOnlySet<uint>!
 static Indelvi.Speech.SpeechSymbol.StrictIpa.get -> System.Collections.Generic.IReadOnlySet<uint>!
 static Indelvi.Speech.SpeechSymbol.Suprasegmentals.get -> System.Collections.Generic.IReadOnlySet<uint>!
@@ -261,6 +288,7 @@ static Indelvi.Speech.SpeechSymbol.TryCreate(char value, out Indelvi.Speech.Spee
 static Indelvi.Speech.SpeechSymbol.TryFromValue(char value, out Indelvi.Speech.SpeechSymbol result) -> bool
 static Indelvi.Speech.SpeechSymbol.TryParse(string? s, out Indelvi.Speech.SpeechSymbol result) -> bool
 static Indelvi.Speech.SpeechSymbol.TryParse(string? s, System.IFormatProvider? provider, out Indelvi.Speech.SpeechSymbol result) -> bool
+static Indelvi.Speech.SpeechSymbol.TryParse(System.ReadOnlySpan<byte> utf8Source, out Indelvi.Speech.SpeechSymbol result) -> bool
 static Indelvi.Speech.SpeechSymbol.TryParse(System.ReadOnlySpan<byte> utf8Source, System.IFormatProvider? provider, out Indelvi.Speech.SpeechSymbol result) -> bool
 static Indelvi.Speech.SpeechSymbol.TryParse(System.ReadOnlySpan<char> s, out Indelvi.Speech.SpeechSymbol result) -> bool
 static Indelvi.Speech.SpeechSymbol.TryParse(System.ReadOnlySpan<char> s, System.IFormatProvider? provider, out Indelvi.Speech.SpeechSymbol result) -> bool
@@ -294,10 +322,14 @@ static Indelvi.Speech.SpeechSymbolSequence.TryParse(System.ReadOnlySpan<char> s,
 static Indelvi.Speech.SpeechSymbolSequence.TryParse(System.ReadOnlySpan<char> s, System.IFormatProvider? provider, out Indelvi.Speech.SpeechSymbolSequence result) -> bool
 static Indelvi.Speech.SpeechTranscription.operator !=(Indelvi.Speech.SpeechTranscription left, Indelvi.Speech.SpeechTranscription right) -> bool
 static Indelvi.Speech.SpeechTranscription.operator ==(Indelvi.Speech.SpeechTranscription left, Indelvi.Speech.SpeechTranscription right) -> bool
+static Indelvi.Speech.SpeechTranscription.Parse(string! s) -> Indelvi.Speech.SpeechTranscription
 static Indelvi.Speech.SpeechTranscription.Parse(string! s, System.IFormatProvider? provider) -> Indelvi.Speech.SpeechTranscription
+static Indelvi.Speech.SpeechTranscription.Parse(System.ReadOnlySpan<char> s) -> Indelvi.Speech.SpeechTranscription
 static Indelvi.Speech.SpeechTranscription.Parse(System.ReadOnlySpan<char> s, System.IFormatProvider? provider) -> Indelvi.Speech.SpeechTranscription
 static Indelvi.Speech.SpeechTranscription.TryGetNotation(System.ReadOnlySpan<char> value, out Indelvi.Speech.TranscriptionNotation notation) -> bool
+static Indelvi.Speech.SpeechTranscription.TryParse(string? s, out Indelvi.Speech.SpeechTranscription result) -> bool
 static Indelvi.Speech.SpeechTranscription.TryParse(string? s, System.IFormatProvider? provider, out Indelvi.Speech.SpeechTranscription result) -> bool
+static Indelvi.Speech.SpeechTranscription.TryParse(System.ReadOnlySpan<char> s, out Indelvi.Speech.SpeechTranscription result) -> bool
 static Indelvi.Speech.SpeechTranscription.TryParse(System.ReadOnlySpan<char> s, System.IFormatProvider? provider, out Indelvi.Speech.SpeechTranscription result) -> bool
 static readonly Indelvi.Speech.Phonemes.English.a -> Indelvi.Speech.Phoneme!
 static readonly Indelvi.Speech.Phonemes.English.ah -> Indelvi.Speech.Phoneme!
