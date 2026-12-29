@@ -16,4 +16,9 @@
     <Compile Include="../Shared/IdentifierValue.cs" LinkBase="Shared" />
     <Compile Include="../Shared/ObservationValueNumber.cs" LinkBase="Shared" />
   </ItemGroup>
+  <ItemGroup>
+    <Utf8Value Include="Amount;BehaviorFrequency;Binary;Completeness;Count;MeasureId" />
+    <Utf8Value Include="MeasurementLevel;ObservationId;Percent;PredecessorId;Proportion;SignedRatio" />
+    <Utf8Value Include="SpeechClarity;YesNo;YesNoUnsure" />
+  </ItemGroup>
 </Project>

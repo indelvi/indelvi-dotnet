@@ -15,7 +15,7 @@ namespace Indelvi.Elements;
 public sealed class ShapeRoundTripTests
 {
     private static readonly JsonSerializerOptions s_reflectedOptions =
-        LanguageObservationShapes.Registry.CreateJsonOptions(new DefaultJsonTypeInfoResolver());
+        LanguageObservationShapes.CreateJsonOptions(new DefaultJsonTypeInfoResolver());
 
     private static readonly JsonSerializerOptions s_concreteOptions = new() { TypeInfoResolver = LanguageJson.Resolver };
 

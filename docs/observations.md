@@ -55,9 +55,16 @@ serializers. A binding adds a checked route to a shared variable.
    `MeasureCatalog.Create`. The catalog checks the URI-derived ID, the closed JSON shape
    and the consistency of repeated declarations. Reuse the same target codec for duplicate
    registrations. Two decoder delegates can behave alike without comparing equal.
-4. Resolve the typed handle once. It exposes `Measure`, `Variable`, `ProcedureKey`, `Shape`
-   and `Aggregation`. Targeted handles also expose `Target`. Use `TryResolve` to distinguish
-   `UnknownMeasure` from `ShapeMismatch`. Use `catalog.Variables` for shared JSON.
+4. Pass the typed measure to `catalog.Resolve(measure)`. The catalog infers the stored type
+   and checks the URI, measurement level, unit and `IsExtensive` flag. A change to one of
+   these under the same ID gives `DefinitionConflict`. The name, statement and sequence
+   can differ. Keep the returned handle for recording and exchange.
+
+The handle exposes `Measure`, `Variable`, `ProcedureKey`, `Shape` and `Aggregation`.
+Targeted handles also expose `Target`. If you have only the ID, specify the types, for
+example `catalog.Resolve<Amount, decimal>(id)`. The ID overloads check the requested
+types. Use `TryResolve` to distinguish `UnknownMeasure` from `ShapeMismatch`. Use
+`catalog.Variables` for shared JSON.
 
 Matching a key or a CLR storage type alone is insufficient. Exchange requires the same
 definition ID and representation. This includes the scale, domain, unit, quantity kind
@@ -105,7 +112,7 @@ var practice = new Measure<Amount>(
 var binding = MeasureBinding.Duration(practice, new DefinitionId("practice.duration", 1),
     procedureKey: "independent-v1", maximum: 240m);
 var catalog = MeasureCatalog.Create(ObservationShapeRegistry.Default, binding);
-var handle = catalog.Resolve<Amount, decimal>(practice.Id);
+var handle = catalog.Resolve(practice);
 
 var local = AssessmentRecording.RecordQuantity(handle,
     new DecimalQuantity(90m, KnownUnits.Second), TimeProvider.System);
@@ -148,7 +155,7 @@ var target = TargetCodec.Integer<WordId>("word-v1", id => new WordId(id));
 var binding = MeasureBinding.SpeechClarity(clarity, new DefinitionId("speech.clarity", 1),
     procedureKey: "single-word-v1", target: target);
 var catalog = MeasureCatalog.Create(shapes, binding);
-var handle = catalog.Resolve<SpeechClarity, WordId, byte>(clarity.Id);
+var handle = catalog.Resolve(clarity);
 
 var first = clarity.CreateObservation(new WordId(17), SpeechClarity.Clear);
 var second = clarity.CreateObservation(new WordId(17), SpeechClarity.Developing);
@@ -157,9 +164,11 @@ var shared = ObservationExchange.Export(handle, first, scope);
 var batch = ObservationExchange.ExportBatch(handle, [first, second], _ => scope);
 var report = ObservationExchange.ImportBatch(handle, batch, i => i == 0 ? scope : null);
 
+var accepted = report.Rows[0];
+var rejected = report.Rows[1];
 if (shared.Value != 90 || shared.Context.TargetKey != "word-v1:17" ||
-    report.Rows[0].Imported?.Local.Equals(first) != true ||
-    report.Rows[1].Issue?.Code != AssessmentIssueCodes.UnknownScope)
+    !accepted.IsAccepted || !accepted.Imported.Local.Equals(first) ||
+    rejected.IsAccepted || rejected.Issue.Code != AssessmentIssueCodes.UnknownScope)
     throw new InvalidOperationException("Unexpected rating or scope.");
 
 public readonly record struct WordId(ulong Value) : IObservationParameter
@@ -181,7 +190,12 @@ identifiers occupy 1 to 16 UTF-16 code units.
 
 The application supplies a deterministic decoder. Reject invalid identifiers with an
 argument or format exception. Encoding checks that decoding recovers the parameter.
-Decoding checks the canonical spelling. For polymorphic local JSON, pass a resolver
+Decoding checks the canonical spelling. Use `TryEncode` and `TryDecode` when a rejected
+identifier is expected. They return `false` for argument, format, overflow and parameter
+type mismatch exceptions. On failure the key is null or the parameter has its default
+value. Other decoder exceptions propagate to the caller.
+
+For polymorphic local JSON, pass a resolver
 or generated context to `shapes.CreateJsonOptions`. Include the closed measure and
 observation types in any generated context. See [Add a parameter](../observations/README.md#add-a-parameter).
 
@@ -224,7 +238,8 @@ response (`MissingResult`) in its original form. Investigate `ScopeMismatch`,
 `DefinitionConflict`, `ProcedureMismatch` or `InvalidTarget` before retrying.
 `Resolve`, `RecordQuantity`, `Export`, `Import` and `ExportBatch` throw
 `AssessmentIssueException` instead, an `ArgumentException` whose `Issue` describes the
-fault. When `ExportBatch` rejects an answer, the message also names its row. Invalid
+fault. When `ExportBatch` rejects an answer, `RowIndex` identifies its zero-based position
+in the source. Outside batch export, `RowIndex` is null. Invalid
 registrations, such as a duration without a known duration unit, fail during setup.
 
 ### Batch and dataset exchange
@@ -239,6 +254,10 @@ verified scopes before returning compact answers. Every copy of a conflicting re
 receives `RecordConflict`. An unknown or mismatched scope keeps its own diagnostic
 and cannot invalidate another row. Each call checks its own input. Applications
 combining separate imports must enforce the same rule across stored records.
+
+Check `row.IsAccepted` before reading the result. Accepted rows have an `Imported`
+pair for batch imports, a `Local` observation for dataset imports or a `Candidate` and
+output coordinates for migration previews. Rejected rows always have an `Issue`.
 
 * For one variable, `ExportBatch` retains input order and repeated attempts. Write with
   `ObservationJson.WriteBatch`. Read with `ObservationJson.ReadBatch<T>`, the trusted
@@ -329,7 +348,7 @@ AssessmentCohort<ulong> Counts(string procedure, params (string Case, ulong Valu
     var binding = MeasureBinding.AbsoluteCount(measure, new DefinitionId(procedure, 1), procedure)
         .WithAggregation(AggregationRule.DisjointTrials(protocol));
     var catalog = MeasureCatalog.Create(ObservationShapeRegistry.Default, binding);
-    var handle = catalog.Resolve<Count, ulong>(measure.Id);
+    var handle = catalog.Resolve(measure);
     var batch = ObservationBatch.Create(handle.Variable, rows.Select(row =>
     {
         var context = new ObservationContext(row.Case, procedure[0] + "a",

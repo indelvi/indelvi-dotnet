@@ -26,7 +26,7 @@ public static class AssessmentIssueCodes
     public const string ConversionFailed = nameof(ConversionFailed);
 
     /// <summary>
-    /// The shared definition or its revision differs from the binding, or a historical definition has
+    /// A local or shared definition differs from the binding, its revision differs, or a historical definition has
     /// conflicting interpretations.
     /// </summary>
     public const string DefinitionConflict = nameof(DefinitionConflict);

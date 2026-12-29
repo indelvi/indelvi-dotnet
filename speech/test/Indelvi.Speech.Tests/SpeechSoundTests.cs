@@ -137,6 +137,18 @@ public sealed class SpeechSoundTests
     }
 
     [Fact]
+    public void AWordBreakIsNeitherAConsonantNorAVowel()
+    {
+        Assert.True(SpeechSound.TryParse(" ", CultureInfo.InvariantCulture, out var sound));
+        Assert.Equal(SpeechSound.IsVowel(sound), SpeechSound.IsVowel(" "));
+        Assert.Equal(SpeechSound.IsConsonant(sound), SpeechSound.IsConsonant(" "));
+        Assert.False(SpeechSound.IsConsonant(" "));
+        Assert.False(SpeechSound.IsVowel(" "));
+        _ = Assert.Throws<ArgumentException>(() => SpeechSound.IsConsonant(""));
+        _ = Assert.Throws<ArgumentException>(() => SpeechSound.IsVowel("\t"));
+    }
+
+    [Fact]
     public void AStressMarkIsNeitherAConsonantNorAVowel()
     {
         Assert.False(SpeechSound.IsConsonant("ˈ"));

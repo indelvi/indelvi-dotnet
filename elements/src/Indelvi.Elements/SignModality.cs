@@ -29,6 +29,9 @@ public readonly partial struct SignModality
     /// </summary>
     public static int MaxSerializedCharLength => 16;
 
+    /// <summary>Gets whether this value has been initialized and can be formatted or serialized.</summary>
+    public bool IsInitialized => !_value.IsEmpty;
+
     /// <summary>
     /// The maximum number of bytes used to serialize a
     /// <see cref="SignModality"/> value in UTF-8.

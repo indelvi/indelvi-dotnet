@@ -10,7 +10,8 @@ public static partial class ObservationExchange
 {
     /// <summary>Exports a sequence of plain answers in order. The scope function receives the original index.</summary>
     /// <exception cref="AssessmentIssueException">An answer cannot be exported, or a source reuses a record key for
-    /// different answers (<see cref="AssessmentIssueCodes.RecordConflict"/>). The message names the row.</exception>
+    /// different answers (<see cref="AssessmentIssueCodes.RecordConflict"/>).
+    /// <see cref="AssessmentIssueException.RowIndex"/> identifies the source row.</exception>
     public static Shared.ObservationBatch<TStored> ExportBatch<TValue, TStored>(
         RegisteredMeasure<TValue, TStored> handle, IEnumerable<Observation<TValue>> rows,
         Func<int, ExchangeScope> scopeForRow)
@@ -25,7 +26,8 @@ public static partial class ObservationExchange
 
     /// <summary>Exports targeted answers without merging repeated attempts or changing their order.</summary>
     /// <exception cref="AssessmentIssueException">An answer cannot be exported, or a source reuses a record key for
-    /// different answers (<see cref="AssessmentIssueCodes.RecordConflict"/>). The message names the row.</exception>
+    /// different answers (<see cref="AssessmentIssueCodes.RecordConflict"/>).
+    /// <see cref="AssessmentIssueException.RowIndex"/> identifies the source row.</exception>
     public static Shared.ObservationBatch<TStored> ExportBatch<TValue, TParam, TStored>(
         RegisteredMeasure<TValue, TParam, TStored> handle, IEnumerable<Observation<TValue, TParam>> rows,
         Func<int, ExchangeScope> scopeForRow)
@@ -57,7 +59,7 @@ public static partial class ObservationExchange
 
     private static AssessmentIssueException AtRow(AssessmentIssue issue, int row)
     {
-        return (issue with { Message = $"{issue.Message} The answer is at row {row}." }).ToException();
+        return new(issue with { Message = $"{issue.Message} The answer is at row {row}." }, row);
     }
 
     /// <summary>Checks a plain batch against an independent list of expected cases and sources.</summary>

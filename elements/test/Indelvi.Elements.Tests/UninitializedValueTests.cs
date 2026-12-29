@@ -11,6 +11,34 @@ namespace Indelvi.Elements;
 public sealed class UninitializedValueTests
 {
     [Fact]
+    public void InitializationCanBeCheckedBeforeFormatting()
+    {
+        Assert.False(default(ChecklistItemId).IsInitialized);
+        Assert.False(default(SemanticRelation).IsInitialized);
+        Assert.False(default(SentenceFunction).IsInitialized);
+        Assert.False(default(SentenceId).IsInitialized);
+        Assert.False(default(SentenceMeaningId).IsInitialized);
+        Assert.False(default(SentenceStructure).IsInitialized);
+        Assert.False(default(SignModality).IsInitialized);
+        Assert.False(default(TranscriptionId).IsInitialized);
+        Assert.False(default(WordId).IsInitialized);
+        Assert.False(default(WordMeaningId).IsInitialized);
+        Assert.False(default(WordText).IsInitialized);
+
+        Assert.True(new ChecklistItemId(100000000001).IsInitialized);
+        Assert.True(SemanticRelation.AgentAction.IsInitialized);
+        Assert.True(SentenceFunction.Declarative.IsInitialized);
+        Assert.True(new SentenceId(100000000001).IsInitialized);
+        Assert.True(new SentenceMeaningId(100000000001).IsInitialized);
+        Assert.True(SentenceStructure.Simple.IsInitialized);
+        Assert.True(SignModality.Spoken.IsInitialized);
+        Assert.True(new TranscriptionId(100000000001).IsInitialized);
+        Assert.True(new WordId(100000000001).IsInitialized);
+        Assert.True(new WordMeaningId(100000000001).IsInitialized);
+        Assert.True(new WordText("cat").IsInitialized);
+    }
+
+    [Fact]
     public void WritingAnUninitializedValue_Throws()
     {
         AssertNotWritten<ChecklistItemId>();

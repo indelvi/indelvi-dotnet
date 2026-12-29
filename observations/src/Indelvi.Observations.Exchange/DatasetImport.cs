@@ -1,6 +1,7 @@
 // Licensed to Indelvi under one or more agreements.
 // Indelvi licenses this file to you under the MIT license.
 
+using System.Diagnostics.CodeAnalysis;
 using Shared = Axiotypic.Observations;
 
 namespace Indelvi.Observations;
@@ -14,7 +15,18 @@ public sealed class DatasetImportRow
         RowIndex = rowIndex;
         Local = local;
         Issue = issue;
+        IsAccepted = (local, issue) switch
+        {
+            (not null, null) => true,
+            (null, not null) => false,
+            _ => throw new ArgumentException("Supply either the compact observation or an issue.", nameof(issue)),
+        };
     }
+
+    /// <summary>Whether this row has the compact observation. A rejected row has an <see cref="Issue"/>.</summary>
+    [MemberNotNullWhen(true, nameof(Local))]
+    [MemberNotNullWhen(false, nameof(Issue))]
+    public bool IsAccepted { get; }
 
     /// <summary>Zero-based batch in the original dataset.</summary>
     public int BatchIndex { get; }
@@ -36,7 +48,7 @@ public sealed class DatasetImport
     {
         Source = source;
         Rows = rows.AsReadOnly();
-        ImportedCount = rows.Count(row => row.Local is not null);
+        ImportedCount = rows.Count(row => row.IsAccepted);
         IssueCounts = AssessmentIssue.CountByCode(rows.Select(row => row.Issue));
     }
 

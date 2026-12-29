@@ -28,6 +28,9 @@ public readonly partial struct SentenceStructure
     /// </summary>
     public static int MaxSerializedCharLength => 32;
 
+    /// <summary>Gets whether this value has been initialized and can be formatted or serialized.</summary>
+    public bool IsInitialized => !_value.IsEmpty;
+
     /// <summary>
     /// The maximum number of bytes used to serialize a
     /// <see cref="SentenceStructure"/> value in UTF-8.

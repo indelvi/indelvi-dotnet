@@ -57,5 +57,9 @@ public static class ObservationEqualityComparer
     /// An equality comparer that treats two <see cref="IObservation"/> instances as equal when they
     /// describe the same measurement (same <see cref="IObservation.MeasureId"/> and parameter).
     /// </summary>
+    /// <remarks>
+    /// Use this comparer for grouping or dictionary keys. It ignores the answer, observation identifier and times.
+    /// Its hash codes are local to the current process. Use <see cref="ObservationComparer.Measurement"/> for sorting.
+    /// </remarks>
     public static IEqualityComparer<IObservation> Measurement => ObservationEqualityComparer<IObservation>.Measurement;
 }

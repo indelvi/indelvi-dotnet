@@ -16,4 +16,8 @@
     <Using Include="CommunityToolkit.Diagnostics" />
     <Compile Include="../../../observations/src/Shared/IdentifierValue.cs" LinkBase="Shared" />
   </ItemGroup>
+  <ItemGroup>
+    <Utf8Value Include="ChecklistItemId;SemanticRelation;SentenceFunction;SentenceId;SentenceMeaningId;SentenceStructure" />
+    <Utf8Value Include="SignModality;TranscriptionId;WordId;WordMeaningId" />
+  </ItemGroup>
 </Project>

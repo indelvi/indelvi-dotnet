@@ -228,6 +228,11 @@ public static class Phonemes
         public static readonly Phoneme k͟h = Create(SpeechSound.VoicelessVelarFricative);
 
         /// <summary>
+        /// Gets the English phoneme /x/ as in ⟨loch⟩. This is an ASCII spelling of <see cref="k͟h"/>.
+        /// </summary>
+        public static Phoneme Kh => k͟h;
+
+        /// <summary>
         /// The English phoneme /w/ as in ⟨wine⟩ and ⟨swim⟩.
         /// </summary>
         /// <remarks>

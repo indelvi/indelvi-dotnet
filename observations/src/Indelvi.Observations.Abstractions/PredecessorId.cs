@@ -37,6 +37,9 @@ public readonly partial struct PredecessorId
     /// </summary>
     public static int MaxSerializedCharLength => 16;
 
+    /// <summary>Gets whether this value has been initialized and can be formatted or serialized.</summary>
+    public bool IsInitialized => _value != 0;
+
     /// <summary>
     /// Gets the maximum length, in bytes, of the serialized representation of a <see cref="PredecessorId"/>.
     /// </summary>
@@ -103,6 +106,22 @@ public readonly partial struct PredecessorId
         return new PredecessorId((ulong)value);
     }
 
+    /// <summary>Creates a <see cref="PredecessorId"/> from an unsigned integer.</summary>
+    /// <exception cref="ArgumentOutOfRangeException">The value is outside the valid identifier range.</exception>
+    public static PredecessorId FromUInt64(ulong value)
+    {
+        return FromValue(value);
+    }
+
+    /// <summary>Attempts to create a <see cref="PredecessorId"/> from an unsigned integer.</summary>
+    /// <param name="value">The identifier value.</param>
+    /// <param name="id">The identifier on success, or its default value on failure.</param>
+    /// <returns>Whether the value is within the valid identifier range.</returns>
+    public static bool TryFromUInt64(ulong value, out PredecessorId id)
+    {
+        return TryFromValue(value, out id);
+    }
+
     /// <summary>
     /// Converts a <see cref="long"/> value to a <see cref="PredecessorId"/>.
     /// </summary>
@@ -113,7 +132,7 @@ public readonly partial struct PredecessorId
     }
 
     /// <summary>
-    /// Returns the underlying value as a <see cref="long"/>.
+    /// Returns the value as a <see cref="long"/>, or zero for an uninitialized identifier.
     /// </summary>
     public long ToInt64()
     {
@@ -124,7 +143,7 @@ public readonly partial struct PredecessorId
     }
 
     /// <summary>
-    /// Returns the underlying value as a <see cref="ulong"/>.
+    /// Returns the value as a <see cref="ulong"/>, or zero for an uninitialized identifier.
     /// </summary>
     public ulong ToUInt64()
     {

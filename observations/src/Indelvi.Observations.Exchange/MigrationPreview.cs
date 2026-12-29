@@ -1,6 +1,7 @@
 // Licensed to Indelvi under one or more agreements.
 // Indelvi licenses this file to you under the MIT license.
 
+using System.Diagnostics.CodeAnalysis;
 using Shared = Axiotypic.Observations;
 
 namespace Indelvi.Observations;
@@ -17,7 +18,18 @@ public sealed class MigrationRow
         BatchIndex = batchIndex;
         RowIndex = rowIndex;
         Issue = issue;
+        IsAccepted = (candidate, batchIndex, rowIndex, issue) switch
+        {
+            (not null, not null, not null, null) => true,
+            (null, null, null, not null) => false,
+            _ => throw new ArgumentException("Supply either the candidate and its coordinates or an issue.", nameof(issue)),
+        };
     }
+
+    /// <summary>Whether this row has a candidate and output coordinates. A rejected row has an <see cref="Issue"/>.</summary>
+    [MemberNotNullWhen(true, nameof(Candidate), nameof(BatchIndex), nameof(RowIndex))]
+    [MemberNotNullWhen(false, nameof(Issue))]
+    public bool IsAccepted { get; }
 
     /// <summary>Zero-based archive position, including rejected rows.</summary>
     public int SourceIndex { get; }
@@ -46,7 +58,7 @@ public sealed class MigrationPreview
         Plan = plan;
         Rows = rows.AsReadOnly();
         Dataset = dataset;
-        AcceptedCount = rows.Count(row => row.Candidate is not null);
+        AcceptedCount = rows.Count(row => row.IsAccepted);
         IssueCounts = AssessmentIssue.CountByCode(rows.Select(row => row.Issue));
     }
 
