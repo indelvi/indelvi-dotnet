@@ -4,7 +4,7 @@
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
     <CentralPackageTransitivePinningEnabled>true</CentralPackageTransitivePinningEnabled>
     <!-- Axiotypic releases every package at one version. Reference them all at the same version. -->
-    <AxiotypicVersion>0.23.0</AxiotypicVersion>
+    <AxiotypicVersion>0.24.0</AxiotypicVersion>
   </PropertyGroup>
 
   <ItemGroup Label="Libraries">
@@ -42,6 +42,11 @@
     <PackageVersion Include="Microsoft.Testing.Platform.MSBuild" Version="2.5.3" />
     <PackageVersion Include="xunit.analyzers" Version="2.4.0" />
     <PackageVersion Include="xunit.v3.mtp-v2" Version="4.0.4" />
+  </ItemGroup>
+
+  <ItemGroup Label="Transitive test dependencies">
+    <PackageVersion Include="Microsoft.Bcl.AsyncInterfaces" Version="11.0.1" />
+    <PackageVersion Include="SQLite" Version="3.55.0" />
   </ItemGroup>
 
 </Project>

@@ -13,27 +13,38 @@
 *REMOVED*static Indelvi.Elements.WordText.operator ==(Indelvi.Elements.WordText left, string? right) -> bool
 Indelvi.Elements.ChecklistItemId.IsInitialized.get -> bool
 Indelvi.Elements.ChecklistItemId.TryFormat(System.Span<byte> utf8Destination, out int bytesWritten) -> bool
+Indelvi.Elements.ChecklistItemId.TryGetValue(out ulong value) -> bool
 Indelvi.Elements.SemanticRelation.IsInitialized.get -> bool
 Indelvi.Elements.SemanticRelation.TryFormat(System.Span<byte> utf8Destination, out int bytesWritten) -> bool
+Indelvi.Elements.SemanticRelation.TryGetValue(out Axiotypic.AsciiString value) -> bool
 Indelvi.Elements.SentenceFunction.IsInitialized.get -> bool
 Indelvi.Elements.SentenceFunction.TryFormat(System.Span<byte> utf8Destination, out int bytesWritten) -> bool
+Indelvi.Elements.SentenceFunction.TryGetValue(out Axiotypic.AsciiString value) -> bool
 Indelvi.Elements.SentenceId.IsInitialized.get -> bool
 Indelvi.Elements.SentenceId.TryFormat(System.Span<byte> utf8Destination, out int bytesWritten) -> bool
+Indelvi.Elements.SentenceId.TryGetValue(out ulong value) -> bool
 Indelvi.Elements.SentenceMeaningId.IsInitialized.get -> bool
 Indelvi.Elements.SentenceMeaningId.TryFormat(System.Span<byte> utf8Destination, out int bytesWritten) -> bool
+Indelvi.Elements.SentenceMeaningId.TryGetValue(out ulong value) -> bool
 Indelvi.Elements.SentenceStructure.IsInitialized.get -> bool
 Indelvi.Elements.SentenceStructure.TryFormat(System.Span<byte> utf8Destination, out int bytesWritten) -> bool
+Indelvi.Elements.SentenceStructure.TryGetValue(out Axiotypic.AsciiString value) -> bool
 Indelvi.Elements.SignModality.IsInitialized.get -> bool
 Indelvi.Elements.SignModality.TryFormat(System.Span<byte> utf8Destination, out int bytesWritten) -> bool
+Indelvi.Elements.SignModality.TryGetValue(out Axiotypic.AsciiString value) -> bool
 Indelvi.Elements.TranscriptionId.IsInitialized.get -> bool
 Indelvi.Elements.TranscriptionId.TryFormat(System.Span<byte> utf8Destination, out int bytesWritten) -> bool
+Indelvi.Elements.TranscriptionId.TryGetValue(out ulong value) -> bool
 Indelvi.Elements.WordId.IsInitialized.get -> bool
 Indelvi.Elements.WordId.TryFormat(System.Span<byte> utf8Destination, out int bytesWritten) -> bool
+Indelvi.Elements.WordId.TryGetValue(out ulong value) -> bool
 Indelvi.Elements.WordMeaningId.IsInitialized.get -> bool
 Indelvi.Elements.WordMeaningId.TryFormat(System.Span<byte> utf8Destination, out int bytesWritten) -> bool
+Indelvi.Elements.WordMeaningId.TryGetValue(out ulong value) -> bool
 Indelvi.Elements.WordText.Equals(Axiotypic.Language.Annotations.TokenText other) -> bool
 Indelvi.Elements.WordText.Equals(Axiotypic.Language.Annotations.TokenText other, System.StringComparison stringComparison) -> bool
 Indelvi.Elements.WordText.IsInitialized.get -> bool
+Indelvi.Elements.WordText.TryGetValue(out Axiotypic.CharSequence value) -> bool
 static Indelvi.Elements.ChecklistItemId.Parse(System.ReadOnlySpan<byte> utf8Source) -> Indelvi.Elements.ChecklistItemId
 static Indelvi.Elements.ChecklistItemId.Parse(System.ReadOnlySpan<char> s) -> Indelvi.Elements.ChecklistItemId
 static Indelvi.Elements.ChecklistItemId.TryFromUInt64(ulong value, out Indelvi.Elements.ChecklistItemId id) -> bool

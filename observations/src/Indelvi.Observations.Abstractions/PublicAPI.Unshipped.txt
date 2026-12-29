@@ -19,25 +19,33 @@ Indelvi.Observations.BehaviorFrequency.TryFormat(System.Span<byte> utf8Destinati
 Indelvi.Observations.Binary.TryFormat(System.Span<byte> utf8Destination, out int bytesWritten) -> bool
 Indelvi.Observations.Completeness.IsInitialized.get -> bool
 Indelvi.Observations.Completeness.TryFormat(System.Span<byte> utf8Destination, out int bytesWritten) -> bool
+Indelvi.Observations.Completeness.TryGetValue(out byte value) -> bool
 Indelvi.Observations.Count.TryFormat(System.Span<byte> utf8Destination, out int bytesWritten) -> bool
 Indelvi.Observations.MeasureId.IsInitialized.get -> bool
 Indelvi.Observations.MeasureId.TryFormat(System.Span<byte> utf8Destination, out int bytesWritten) -> bool
+Indelvi.Observations.MeasureId.TryGetValue(out ulong value) -> bool
 Indelvi.Observations.MeasurementLevel.IsInitialized.get -> bool
 Indelvi.Observations.MeasurementLevel.TryFormat(System.Span<byte> utf8Destination, out int bytesWritten) -> bool
+Indelvi.Observations.MeasurementLevel.TryGetValue(out Axiotypic.AsciiString value) -> bool
 Indelvi.Observations.ObservationId.IsInitialized.get -> bool
 Indelvi.Observations.ObservationId.ToUInt64() -> ulong
 Indelvi.Observations.ObservationId.TryFormat(System.Span<byte> utf8Destination, out int bytesWritten) -> bool
+Indelvi.Observations.ObservationId.TryGetValue(out ulong value) -> bool
 Indelvi.Observations.Percent.TryFormat(System.Span<byte> utf8Destination, out int bytesWritten) -> bool
 Indelvi.Observations.PredecessorId.IsInitialized.get -> bool
 Indelvi.Observations.PredecessorId.TryFormat(System.Span<byte> utf8Destination, out int bytesWritten) -> bool
+Indelvi.Observations.PredecessorId.TryGetValue(out ulong value) -> bool
 Indelvi.Observations.Proportion.TryFormat(System.Span<byte> utf8Destination, out int bytesWritten) -> bool
 Indelvi.Observations.SignedRatio.TryFormat(System.Span<byte> utf8Destination, out int bytesWritten) -> bool
 Indelvi.Observations.SpeechClarity.IsInitialized.get -> bool
 Indelvi.Observations.SpeechClarity.TryFormat(System.Span<byte> utf8Destination, out int bytesWritten) -> bool
+Indelvi.Observations.SpeechClarity.TryGetValue(out byte value) -> bool
 Indelvi.Observations.YesNo.IsInitialized.get -> bool
 Indelvi.Observations.YesNo.TryFormat(System.Span<byte> utf8Destination, out int bytesWritten) -> bool
+Indelvi.Observations.YesNo.TryGetValue(out Axiotypic.AsciiString value) -> bool
 Indelvi.Observations.YesNoUnsure.IsInitialized.get -> bool
 Indelvi.Observations.YesNoUnsure.TryFormat(System.Span<byte> utf8Destination, out int bytesWritten) -> bool
+Indelvi.Observations.YesNoUnsure.TryGetValue(out Axiotypic.AsciiString value) -> bool
 static Indelvi.Observations.Amount.explicit operator decimal(Indelvi.Observations.Amount value) -> decimal
 static Indelvi.Observations.Amount.Parse(System.ReadOnlySpan<byte> utf8Source) -> Indelvi.Observations.Amount
 static Indelvi.Observations.Amount.Parse(System.ReadOnlySpan<char> s) -> Indelvi.Observations.Amount
