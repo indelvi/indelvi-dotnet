@@ -35,7 +35,7 @@ RoundTrip(SpeechClarity.Clear, new SentenceId(142127808821), MeasureType.SpeechC
 RoundTrip(Completeness.Partial, new ChecklistItemId(965675051366), MeasureType.CompletenessChecklistItem);
 
 void RoundTrip<TValue, TParam>(TValue value, TParam parameter, MeasureType type)
-    where TValue : struct, IObservationValue, IEquatable<TValue>
+    where TValue : struct, IParameterizedMeasureValue, IEquatable<TValue>
     where TParam : struct, IObservationParameter, IEquatable<TParam>
 {
     Measure measure = new Measure<TValue, TParam>(

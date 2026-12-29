@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- https://learn.microsoft.com/dotnet/fundamentals/package-validation/diagnostic-ids -->
+<!-- Select takes a registered measure and must follow its tighter value constraints since 0.4.0. -->
+<Suppressions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <Suppression>
+    <DiagnosticId>CP0021</DiagnosticId>
+    <Target>M:Indelvi.Observations.Numerics.AssessmentCohort.Select``2(Indelvi.Observations.RegisteredMeasure{``0,``1},Axiotypic.Observations.ObservationBatch{``1},Indelvi.Observations.Numerics.AssessmentSelection)``0:T:Indelvi.Observations.IMeasureValue</Target>
+    <Left>lib/net11.0/Indelvi.Observations.Numerics.dll</Left>
+    <Right>lib/net11.0/Indelvi.Observations.Numerics.dll</Right>
+    <IsBaselineSuppression>true</IsBaselineSuppression>
+  </Suppression>
+  <Suppression>
+    <DiagnosticId>CP0021</DiagnosticId>
+    <Target>M:Indelvi.Observations.Numerics.AssessmentCohort.Select``3(Indelvi.Observations.RegisteredMeasure{``0,``1,``2},Axiotypic.Observations.ObservationBatch{``2},Indelvi.Observations.Numerics.AssessmentSelection)``0:T:Indelvi.Observations.IParameterizedMeasureValue</Target>
+    <Left>lib/net11.0/Indelvi.Observations.Numerics.dll</Left>
+    <Right>lib/net11.0/Indelvi.Observations.Numerics.dll</Right>
+    <IsBaselineSuppression>true</IsBaselineSuppression>
+  </Suppression>
+</Suppressions>

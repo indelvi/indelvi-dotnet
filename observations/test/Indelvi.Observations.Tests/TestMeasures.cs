@@ -6,7 +6,7 @@ namespace Indelvi.Observations;
 internal static class TestMeasures
 {
     // Pin the IDs used in stored JSON independently of the test URIs.
-    public static readonly Measure<Binary> BinaryMeasure = new(
+    public static readonly Measure<Binary> BinaryMeasure = Measure<Binary>.FromStoredDefinition(
         new MeasureId(203189995833),
         new Uri("https://example.test/measures/binary-measure"),
         MeasurementLevel.Nominal,
@@ -14,7 +14,7 @@ internal static class TestMeasures
         "[subject] does something",
         10000);
 
-    public static readonly Measure<Binary> BinaryMeasure2 = new(
+    public static readonly Measure<Binary> BinaryMeasure2 = Measure<Binary>.FromStoredDefinition(
         new MeasureId(203189995834),
         new Uri("https://example.test/measures/binary-measure-2"),
         MeasurementLevel.Nominal,

@@ -16,8 +16,8 @@ namespace Indelvi.Observations;
 /// </para>
 /// <para>
 /// A number without a name is not a measure type. <c>ObservationShape.Create</c> in the
-/// <c>Indelvi.Observations</c> package rejects one, and a measure or observation of a value type that no
-/// named value carries fails when it is created.
+/// <c>Indelvi.Observations</c> package rejects one. The <see cref="IMeasureValue"/> and
+/// <see cref="IParameterizedMeasureValue"/> constraints identify the supported value types.
 /// </para>
 /// </remarks>
 [JsonConverter(typeof(JsonStringEnumConverter<MeasureType>))]

@@ -67,7 +67,7 @@ public sealed class ObservationShape
     /// <see cref="MeasureType.Unknown"/> or has no name, or its observations carry another type of value
     /// or a parameter.</exception>
     public static ObservationShape Create<TValue>(MeasureType measureType)
-        where TValue : struct, IEquatable<TValue>, IObservationValue
+        where TValue : struct, IEquatable<TValue>, IMeasureValue
     {
         CheckMeasureType<TValue>(measureType, hasParameter: false);
 
@@ -90,7 +90,7 @@ public sealed class ObservationShape
     /// <see cref="MeasureType.Unknown"/> or has no name, or its observations carry another type of value
     /// or no parameter.</exception>
     public static ObservationShape Create<TValue, TParam>(MeasureType measureType)
-        where TValue : struct, IEquatable<TValue>, IObservationValue
+        where TValue : struct, IEquatable<TValue>, IParameterizedMeasureValue
         where TParam : struct, IEquatable<TParam>, IObservationParameter
     {
         CheckMeasureType<TValue>(measureType, hasParameter: true);

@@ -37,13 +37,14 @@ public sealed class ObservationShapeRegistry
     private const string MeasureDiscriminatorPropertyName = "type";
 
     private readonly FrozenDictionary<MeasureType, ObservationShape> _byMeasureType;
-    private readonly FrozenDictionary<Type, ObservationShape> _byObservationType;
+    // A capability query also accepts types that cannot close a concrete Observation type.
+    private readonly FrozenDictionary<(Type Value, Type? Parameter), ObservationShape> _byTypes;
     private readonly FrozenDictionary<Type, IReadOnlyList<MeasureType>> _byParameterType;
 
     private ObservationShapeRegistry(ObservationShape[] shapes)
     {
         var byMeasureType = new Dictionary<MeasureType, ObservationShape>();
-        var byDerivedType = new Dictionary<Type, ObservationShape>();
+        var byTypes = new Dictionary<(Type Value, Type? Parameter), ObservationShape>();
         var byParameterType = new Dictionary<Type, List<MeasureType>>();
 
         foreach (var shape in shapes)
@@ -60,12 +61,13 @@ public sealed class ObservationShapeRegistry
                     $"Two shapes have the measure type {shape.MeasureType}: {byMeasureType[shape.MeasureType]} and {shape}.");
             }
 
-            if (!byDerivedType.TryAdd(shape.ObservationDerivedType, shape))
+            var types = (shape.ValueType, shape.ParameterType);
+            if (!byTypes.TryAdd(types, shape))
             {
                 ThrowHelper.ThrowArgumentException(
                     "shapes",
                     $"Two measure types have the shape {shape.ObservationDerivedType}: "
-                    + $"{byDerivedType[shape.ObservationDerivedType].MeasureType} and {shape.MeasureType}.");
+                    + $"{byTypes[types].MeasureType} and {shape.MeasureType}.");
             }
 
             if (shape.ParameterType is not null)
@@ -82,7 +84,7 @@ public sealed class ObservationShapeRegistry
 
         Shapes = shapes.AsReadOnly();
         _byMeasureType = byMeasureType.ToFrozenDictionary();
-        _byObservationType = byDerivedType.ToFrozenDictionary();
+        _byTypes = byTypes.ToFrozenDictionary();
         _byParameterType = byParameterType.ToFrozenDictionary(
             static entry => entry.Key,
             static IReadOnlyList<MeasureType> (entry) => entry.Value.ToArray().AsReadOnly());
@@ -140,7 +142,7 @@ public sealed class ObservationShapeRegistry
     public bool TryGetShape<TValue>([NotNullWhen(true)] out ObservationShape? shape)
         where TValue : struct, IEquatable<TValue>, IObservationValue
     {
-        return _byObservationType.TryGetValue(typeof(Observation<TValue>), out shape);
+        return _byTypes.TryGetValue((typeof(TValue), null), out shape);
     }
 
     /// <summary>Looks up the registered shape for an exact value and parameter type pair.</summary>
@@ -154,7 +156,7 @@ public sealed class ObservationShapeRegistry
         where TValue : struct, IEquatable<TValue>, IObservationValue
         where TParam : struct, IEquatable<TParam>
     {
-        return _byObservationType.TryGetValue(typeof(Observation<TValue, TParam>), out shape);
+        return _byTypes.TryGetValue((typeof(TValue), typeof(TParam)), out shape);
     }
 
     /// <summary>

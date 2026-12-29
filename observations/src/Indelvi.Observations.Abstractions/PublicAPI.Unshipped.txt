@@ -1,1 +1,7 @@
 #nullable enable
+Indelvi.Observations.IMeasureValue
+Indelvi.Observations.IParameterizedMeasureValue
+Indelvi.Observations.ObservationParameterExtensions
+static Indelvi.Observations.ObservationParameterExtensions.GetIntegerId<TParam>(this TParam parameter) -> ulong
+static Indelvi.Observations.ObservationParameterExtensions.GetParameterType<TParam>(this TParam parameter) -> Indelvi.Observations.MeasurementParameterType
+static Indelvi.Observations.ObservationParameterExtensions.GetTextId<TParam>(this TParam parameter) -> System.ReadOnlySpan<char>

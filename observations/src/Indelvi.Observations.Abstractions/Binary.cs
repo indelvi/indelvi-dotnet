@@ -20,7 +20,7 @@ public readonly partial struct Binary
     : IEquatableValue<Binary, byte>,
       IUtf8SpanSerializable<Binary>,
       IRepeatableHash64,
-      IObservationValue
+      IParameterizedMeasureValue
 {
     /// <inheritdoc/>
     public static int MaxSerializedCharLength => 1;
