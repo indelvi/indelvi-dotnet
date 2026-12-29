@@ -15,7 +15,7 @@ public static partial class ObservationExchange
     public static Shared.ObservationBatch<TStored> ExportBatch<TValue, TStored>(
         RegisteredMeasure<TValue, TStored> handle, IEnumerable<Observation<TValue>> rows,
         Func<int, ExchangeScope> scopeForRow)
-        where TValue : struct, IEquatable<TValue>, IObservationValue where TStored : notnull
+        where TValue : struct, IEquatable<TValue>, IMeasureValue where TStored : notnull
     {
         ArgumentNullException.ThrowIfNull(handle);
         ArgumentNullException.ThrowIfNull(rows);
@@ -31,7 +31,7 @@ public static partial class ObservationExchange
     public static Shared.ObservationBatch<TStored> ExportBatch<TValue, TParam, TStored>(
         RegisteredMeasure<TValue, TParam, TStored> handle, IEnumerable<Observation<TValue, TParam>> rows,
         Func<int, ExchangeScope> scopeForRow)
-        where TValue : struct, IEquatable<TValue>, IObservationValue
+        where TValue : struct, IEquatable<TValue>, IParameterizedMeasureValue
         where TParam : struct, IEquatable<TParam>, IObservationParameter where TStored : notnull
     {
         ArgumentNullException.ThrowIfNull(handle);
@@ -69,7 +69,7 @@ public static partial class ObservationExchange
     public static BatchImport<Observation<TValue>, TStored> ImportBatch<TValue, TStored>(
         RegisteredMeasure<TValue, TStored> handle, Shared.ObservationBatch<TStored> batch,
         Func<int, ExchangeScope?> scopeForRow)
-        where TValue : struct, IEquatable<TValue>, IObservationValue where TStored : notnull
+        where TValue : struct, IEquatable<TValue>, IMeasureValue where TStored : notnull
     {
         ArgumentNullException.ThrowIfNull(handle);
         return ReadRows<Observation<TValue>, TStored>(handle.Variable, batch, scopeForRow, (i, scope) =>
@@ -86,7 +86,7 @@ public static partial class ObservationExchange
     public static BatchImport<Observation<TValue, TParam>, TStored> ImportBatch<TValue, TParam, TStored>(
         RegisteredMeasure<TValue, TParam, TStored> handle, Shared.ObservationBatch<TStored> batch,
         Func<int, ExchangeScope?> scopeForRow)
-        where TValue : struct, IEquatable<TValue>, IObservationValue
+        where TValue : struct, IEquatable<TValue>, IParameterizedMeasureValue
         where TParam : struct, IEquatable<TParam>, IObservationParameter where TStored : notnull
     {
         ArgumentNullException.ThrowIfNull(handle);

@@ -45,7 +45,7 @@ internal static class TestMeasures
         unit: "min");
 
     // Pin the ID used in stored JSON independently of the test URI.
-    public static readonly Measure<BehaviorFrequency, SpeechSound> BehaviorFrequencySpeechSoundMeasure = new(
+    public static readonly Measure<BehaviorFrequency, SpeechSound> BehaviorFrequencySpeechSoundMeasure = Measure<BehaviorFrequency, SpeechSound>.FromStoredDefinition(
         new MeasureId(203189995833),
         new Uri("https://example.test/measures/frequency-speech-sound-measure"),
         MeasurementLevel.Ordinal,

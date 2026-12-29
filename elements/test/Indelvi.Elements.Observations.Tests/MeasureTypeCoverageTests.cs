@@ -1,7 +1,6 @@
 // Licensed to Indelvi under one or more agreements.
 // Indelvi licenses this file to you under the MIT license.
 
-using System.Reflection;
 using System.Text.Json;
 using Indelvi.Observations;
 
@@ -65,26 +64,14 @@ public sealed class MeasureTypeCoverageTests
     }
 
     [Fact]
-    public void Every_parameter_type_is_resolved_by_the_parameter_provider()
+    public void Every_registered_parameter_has_an_identifier()
     {
         foreach (var parameterType in LanguageObservationShapes.Registry.Shapes
             .Select(static s => s.ParameterType)
             .OfType<Type>()
             .Distinct())
         {
-            var provider = typeof(ObservationParameterProvider<>).MakeGenericType(parameterType);
-            var instance = provider.GetField("Default", BindingFlags.Public | BindingFlags.Static)!.GetValue(null);
-            var getParameterType = provider.GetMethod(nameof(ObservationParameterProvider<>.GetParameterType))!;
-
-            // Throws for a parameter type that does not implement IObservationParameter, which a
-            // registered shape requires.
-            var exception = Record.Exception(
-                () => getParameterType.Invoke(instance, [Activator.CreateInstance(parameterType)]));
-
-            Assert.True(
-                exception is null,
-                $"{nameof(ObservationParameterProvider<>)}<{parameterType.Name}> does not resolve a "
-                + $"parameter type: {exception?.InnerException?.Message ?? exception?.Message}");
+            Assert.True(parameterType.IsAssignableTo(typeof(IObservationParameter)));
         }
     }
 

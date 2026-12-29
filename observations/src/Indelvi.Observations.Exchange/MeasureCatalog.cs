@@ -165,7 +165,7 @@ public sealed class MeasureCatalog
     /// <summary>Gets a registered plain measure with the requested wrapper and stored type.</summary>
     /// <exception cref="AssessmentIssueException">The measure is unknown or has other types. <c>TryResolve</c> reports the same issue.</exception>
     public RegisteredMeasure<TValue, TStored> Resolve<TValue, TStored>(MeasureId id)
-        where TValue : struct, IEquatable<TValue>, IObservationValue
+        where TValue : struct, IEquatable<TValue>, IMeasureValue
         where TStored : notnull
     {
         return TryResolve<TValue, TStored>(id, out var handle, out var issue) ? handle : throw issue.ToException();
@@ -174,7 +174,7 @@ public sealed class MeasureCatalog
     /// <summary>Gets a registered measure with the requested wrapper, parameter and stored type.</summary>
     /// <exception cref="AssessmentIssueException">The measure is unknown or has other types. <c>TryResolve</c> reports the same issue.</exception>
     public RegisteredMeasure<TValue, TParam, TStored> Resolve<TValue, TParam, TStored>(MeasureId id)
-        where TValue : struct, IEquatable<TValue>, IObservationValue
+        where TValue : struct, IEquatable<TValue>, IParameterizedMeasureValue
         where TParam : struct, IEquatable<TParam>, IObservationParameter
         where TStored : notnull
     {
@@ -185,7 +185,7 @@ public sealed class MeasureCatalog
     public bool TryResolve<TValue, TStored>(MeasureId id,
         [NotNullWhen(true)] out RegisteredMeasure<TValue, TStored>? handle,
         [NotNullWhen(false)] out AssessmentIssue? issue)
-        where TValue : struct, IEquatable<TValue>, IObservationValue
+        where TValue : struct, IEquatable<TValue>, IMeasureValue
         where TStored : notnull
     {
         return TryGet(id, out handle, out issue);
@@ -195,7 +195,7 @@ public sealed class MeasureCatalog
     public bool TryResolve<TValue, TParam, TStored>(MeasureId id,
         [NotNullWhen(true)] out RegisteredMeasure<TValue, TParam, TStored>? handle,
         [NotNullWhen(false)] out AssessmentIssue? issue)
-        where TValue : struct, IEquatable<TValue>, IObservationValue
+        where TValue : struct, IEquatable<TValue>, IParameterizedMeasureValue
         where TParam : struct, IEquatable<TParam>, IObservationParameter
         where TStored : notnull
     {

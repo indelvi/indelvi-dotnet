@@ -192,7 +192,7 @@ public sealed class MeasureBinding
 
     private static MeasureBinding Plain<TValue, TStored>(Measure<TValue> measure, VariableDefinition<TStored> variable,
         string procedureKey, ValueCodec<TValue, TStored> codec)
-        where TValue : struct, IEquatable<TValue>, IObservationValue where TStored : notnull
+        where TValue : struct, IEquatable<TValue>, IMeasureValue where TStored : notnull
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(procedureKey);
         return new MeasureBinding(measure, variable, procedureKey, typeof(Observation<TValue>), null,
@@ -203,7 +203,7 @@ public sealed class MeasureBinding
     private static MeasureBinding Targeted<TValue, TParam, TStored>(Measure<TValue, TParam> measure,
         VariableDefinition<TStored> variable, string procedureKey, TargetCodec<TParam> target,
         ValueCodec<TValue, TStored> codec)
-        where TValue : struct, IEquatable<TValue>, IObservationValue
+        where TValue : struct, IEquatable<TValue>, IParameterizedMeasureValue
         where TParam : struct, IEquatable<TParam>, IObservationParameter where TStored : notnull
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(procedureKey);

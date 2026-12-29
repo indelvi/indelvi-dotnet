@@ -20,7 +20,7 @@ public readonly partial struct Completeness
     : IComparableValue<Completeness, byte>,
       IUtf8SpanSerializable<Completeness>,
       IRepeatableHash64,
-      IObservationValue
+      IParameterizedMeasureValue
 {
     static bool IObservationValue.IsDefaultValid => false;
 

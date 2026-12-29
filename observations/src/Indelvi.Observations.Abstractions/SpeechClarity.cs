@@ -20,7 +20,7 @@ public readonly partial struct SpeechClarity
     : IComparableValue<SpeechClarity, byte>,
       IUtf8SpanSerializable<SpeechClarity>,
       IRepeatableHash64,
-      IObservationValue
+      IParameterizedMeasureValue
 {
     static bool IObservationValue.IsDefaultValid => false;
 
