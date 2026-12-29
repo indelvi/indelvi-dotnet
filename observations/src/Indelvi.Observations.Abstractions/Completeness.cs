@@ -20,7 +20,7 @@ public readonly partial struct Completeness
     : IComparableValue<Completeness, byte>,
       IUtf8SpanSerializable<Completeness>,
       IRepeatableHash64,
-      IObservationValue
+      IParameterizedMeasureValue
 {
     static bool IObservationValue.IsDefaultValid => false;
 
@@ -33,12 +33,6 @@ public readonly partial struct Completeness
 
     /// <summary>Gets whether this value is initialized and can be serialized.</summary>
     public bool IsInitialized => _value != 0;
-
-    /// <summary>Returns the value's text, or <c>&lt;uninitialized&gt;</c> for diagnostics if this is the default.</summary>
-    public override string ToString()
-    {
-        return IsInitialized ? ToString(null, null) : "<uninitialized>";
-    }
 
     /// <inheritdoc/>
     public static int MaxSerializedByteLength => 2;

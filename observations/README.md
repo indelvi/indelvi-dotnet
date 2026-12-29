@@ -81,9 +81,9 @@ to keep the original identifier. The ordinary constructor derives one from the U
 offers the same factory. Both report invalid arguments by name, while the JSON reader reports invalid data with
 `JsonException`.
 
-Omit the clock to record the current time from `TimeProvider.System`. When supplying a clock to
-`Observation.Create`, `Observation.CreateHistorical` or an `IMeasure`, pass a non-null `TimeProvider`.
-On a concrete measure, the optional `timeProvider` argument also accepts `null` for the system clock.
+Omit the clock to use `TimeProvider.System`. Pass a non-null `TimeProvider` to use a different clock.
+This works the same way on a concrete measure, through `IMeasure`, and with `Observation.Create`
+and `Observation.CreateHistorical`. Passing an explicit `null` throws `ArgumentNullException`.
 
 ## Parse and inspect values
 
@@ -92,26 +92,40 @@ Use `count.TryFormat(destination, out var written)` with a character or UTF-8 by
 provider when the culture is part of the data contract.
 
 For values that reject their default, such as `MeasureId`, `MeasurementLevel` and `SpeechClarity`,
-parameterless `ToString()` returns `<uninitialized>` for diagnostics. Check `IsInitialized` before
-using a format provider, a span or interpolation. These can use the same strict formatting path as
-serialization. The default of `Count`, `Amount`, `Binary` or
+`ToString`, interpolation and the four-argument `TryFormat` display `<uninitialized>`.
+Labels accept `G` and `g` for general formatting. Check `IsInitialized` before storing a value.
+The two-argument character span overload of `TryFormat`, `TryFormatInvariant` and JSON writes
+throw `InvalidOperationException` for an uninitialized value.
+
+The default of `Count`, `Amount`, `Binary` or
 `BehaviorFrequency` is already a valid answer. For identifiers, `TryFromInt64` and `TryFromUInt64`
 reject out-of-range input. The instance methods `ToInt64()` and `ToUInt64()` return zero for an
 uninitialized identifier so EF Core can use zero as a sentinel.
 
 ## Add a parameter
 
-`ObservationShapeRegistry.Default` provides six value types without parameters. These are
-`Binary`, `BehaviorFrequency`, `Count`, `Amount`, `SpeechClarity` and `Completeness`.
-They are the only value types that a measure or observation can carry, and `Count` and `Amount`
-cannot take a parameter. Creating one with another combination, or with another value type such
-as `YesNo` or `Proportion`, throws `NotSupportedException`.
+Choose the value constraint according to what the generic code needs to do.
+
+| Operation | Value constraint | Supported values |
+| --- | --- | --- |
+| Convert a value to a number | `IObservationValue` | Includes `YesNo`, `Proportion` and `SignedRatio` |
+| Record without a parameter | `IMeasureValue` | `Binary`, `BehaviorFrequency`, `SpeechClarity`, `Completeness`, `Count` and `Amount` |
+| Record with a parameter | `IParameterizedMeasureValue` | `Binary`, `BehaviorFrequency`, `SpeechClarity` and `Completeness` |
+
+For example, a method that takes a `Measure<TValue, TParam>` needs
+`where TValue : struct, IEquatable<TValue>, IParameterizedMeasureValue` and
+`where TParam : struct, IEquatable<TParam>`. Implementing a value interface does not add
+a new discriminator to the closed set of measure types.
 
 Look up a discriminator with `registry.TryGetShape<Count>(out var shape)` or
 `registry.TryGetShape<SpeechClarity, WordId>(out var shape)`. The lookup checks the exact types in
 that registry. For example, a `Guid` can qualify a binary answer in memory, but it lacks the
 `IObservationParameter` identifier needed to register a shape. A registration describes the compact
 JSON shape. Exchange also requires a binding, and repeatable hashing requires support for the parameter type.
+
+To read a parameter's identifier, constrain `TParam` to `struct, IObservationParameter`.
+Use `parameter.GetParameterType()` to choose between `parameter.GetIntegerId()` and
+`parameter.GetTextId()`. Asking for the wrong kind throws `ParameterTypeMismatchException`.
 
 To distinguish individual items within a measure, implement `IObservationParameter` and use
 `ObservationShape.Create<TValue, TParam>` with the measure type that names the value and the
@@ -408,6 +422,16 @@ can use null as its sentinel.
 
 Rebuild callers after upgrading the packages together.
 
+- On generic methods that construct measures or observations, use the [recording constraints](#add-a-parameter)
+  above. The same constraints apply to registered measures, exchange and cohort selection.
+- Replace either constructor that takes a measure identifier with
+  `Measure<TValue>.FromStoredDefinition(id, uri, level, name, statement, sequence)` or the equivalent
+  on `Measure<TValue, TParam>`. Stored definitions keep their original identifiers and may omit a legacy unit.
+  Rebuild source-generated JSON contexts with the new packages.
+- Replace `ObservationParameterProvider<TParam>.Default.GetIntegerId(parameter)` with
+  `parameter.GetIntegerId()`. The other two lookups follow the same pattern.
+- Replace `measure.CreateObservation(value, null)` with `measure.CreateObservation(value)`. For a
+  nullable clock, pass `clock ?? TimeProvider.System`.
 - Replace `observation.GetMeasurementHashCode()` with
   `ObservationEqualityComparer.Measurement.GetHashCode(observation)` from `Indelvi.Observations`.
   Implementations of `IObservation` no longer need a measurement hash method. Remove overrides

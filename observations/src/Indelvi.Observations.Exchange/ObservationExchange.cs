@@ -15,7 +15,7 @@ public static partial class ObservationExchange
     /// <exception cref="AssessmentIssueException">The answer cannot be exported. <c>TryExport</c> reports the same issue.</exception>
     public static Shared.Observation<TStored> Export<TValue, TStored>(RegisteredMeasure<TValue, TStored> handle,
         Observation<TValue> local, ExchangeScope scope)
-        where TValue : struct, IEquatable<TValue>, IObservationValue where TStored : notnull
+        where TValue : struct, IEquatable<TValue>, IMeasureValue where TStored : notnull
     {
         return TryExport(handle, local, scope, out var result, out var issue) ? result : throw issue.ToException();
     }
@@ -24,7 +24,7 @@ public static partial class ObservationExchange
     /// <exception cref="AssessmentIssueException">The answer cannot be exported. <c>TryExport</c> reports the same issue.</exception>
     public static Shared.Observation<TStored> Export<TValue, TParam, TStored>(
         RegisteredMeasure<TValue, TParam, TStored> handle, Observation<TValue, TParam> local, ExchangeScope scope)
-        where TValue : struct, IEquatable<TValue>, IObservationValue
+        where TValue : struct, IEquatable<TValue>, IParameterizedMeasureValue
         where TParam : struct, IEquatable<TParam>, IObservationParameter where TStored : notnull
     {
         return TryExport(handle, local, scope, out var result, out var issue) ? result : throw issue.ToException();
@@ -34,7 +34,7 @@ public static partial class ObservationExchange
     public static bool TryExport<TValue, TStored>(RegisteredMeasure<TValue, TStored> handle,
         Observation<TValue> local, ExchangeScope scope,
         [NotNullWhen(true)] out Shared.Observation<TStored>? result, [NotNullWhen(false)] out AssessmentIssue? issue)
-        where TValue : struct, IEquatable<TValue>, IObservationValue where TStored : notnull
+        where TValue : struct, IEquatable<TValue>, IMeasureValue where TStored : notnull
     {
         ArgumentNullException.ThrowIfNull(handle);
         ArgumentNullException.ThrowIfNull(local);
@@ -47,7 +47,7 @@ public static partial class ObservationExchange
     public static bool TryExport<TValue, TParam, TStored>(RegisteredMeasure<TValue, TParam, TStored> handle,
         Observation<TValue, TParam> local, ExchangeScope scope,
         [NotNullWhen(true)] out Shared.Observation<TStored>? result, [NotNullWhen(false)] out AssessmentIssue? issue)
-        where TValue : struct, IEquatable<TValue>, IObservationValue
+        where TValue : struct, IEquatable<TValue>, IParameterizedMeasureValue
         where TParam : struct, IEquatable<TParam>, IObservationParameter where TStored : notnull
     {
         ArgumentNullException.ThrowIfNull(handle);
@@ -68,7 +68,7 @@ public static partial class ObservationExchange
     /// <exception cref="AssessmentIssueException">The shared answer cannot be imported. <c>TryImport</c> reports the same issue.</exception>
     public static ImportedObservation<Observation<TValue>, TStored> Import<TValue, TStored>(
         RegisteredMeasure<TValue, TStored> handle, Shared.Observation<TStored> shared, ExchangeScope expected)
-        where TValue : struct, IEquatable<TValue>, IObservationValue where TStored : notnull
+        where TValue : struct, IEquatable<TValue>, IMeasureValue where TStored : notnull
     {
         return TryImport(handle, shared, expected, out var result, out var issue) ? result : throw issue.ToException();
     }
@@ -77,7 +77,7 @@ public static partial class ObservationExchange
     /// <exception cref="AssessmentIssueException">The shared answer cannot be imported. <c>TryImport</c> reports the same issue.</exception>
     public static ImportedObservation<Observation<TValue, TParam>, TStored> Import<TValue, TParam, TStored>(
         RegisteredMeasure<TValue, TParam, TStored> handle, Shared.Observation<TStored> shared, ExchangeScope expected)
-        where TValue : struct, IEquatable<TValue>, IObservationValue
+        where TValue : struct, IEquatable<TValue>, IParameterizedMeasureValue
         where TParam : struct, IEquatable<TParam>, IObservationParameter where TStored : notnull
     {
         return TryImport(handle, shared, expected, out var result, out var issue) ? result : throw issue.ToException();
@@ -88,7 +88,7 @@ public static partial class ObservationExchange
         Shared.Observation<TStored> shared, ExchangeScope expected,
         [NotNullWhen(true)] out ImportedObservation<Observation<TValue>, TStored>? result,
         [NotNullWhen(false)] out AssessmentIssue? issue)
-        where TValue : struct, IEquatable<TValue>, IObservationValue where TStored : notnull
+        where TValue : struct, IEquatable<TValue>, IMeasureValue where TStored : notnull
     {
         ArgumentNullException.ThrowIfNull(handle);
         result = null;
@@ -115,7 +115,7 @@ public static partial class ObservationExchange
         Shared.Observation<TStored> shared, ExchangeScope expected,
         [NotNullWhen(true)] out ImportedObservation<Observation<TValue, TParam>, TStored>? result,
         [NotNullWhen(false)] out AssessmentIssue? issue)
-        where TValue : struct, IEquatable<TValue>, IObservationValue
+        where TValue : struct, IEquatable<TValue>, IParameterizedMeasureValue
         where TParam : struct, IEquatable<TParam>, IObservationParameter where TStored : notnull
     {
         ArgumentNullException.ThrowIfNull(handle);
@@ -142,7 +142,7 @@ public static partial class ObservationExchange
     /// <exception cref="ArgumentException">Another registration imported the answer.</exception>
     public static Shared.Observation<TStored> Export<TValue, TStored>(RegisteredMeasure<TValue, TStored> handle,
         ImportedObservation<Observation<TValue>, TStored> imported)
-        where TValue : struct, IEquatable<TValue>, IObservationValue where TStored : notnull
+        where TValue : struct, IEquatable<TValue>, IMeasureValue where TStored : notnull
     {
         return Original(handle, imported);
     }
@@ -151,7 +151,7 @@ public static partial class ObservationExchange
     /// <exception cref="ArgumentException">Another registration imported the answer.</exception>
     public static Shared.Observation<TStored> Export<TValue, TParam, TStored>(RegisteredMeasure<TValue, TParam, TStored> handle,
         ImportedObservation<Observation<TValue, TParam>, TStored> imported)
-        where TValue : struct, IEquatable<TValue>, IObservationValue
+        where TValue : struct, IEquatable<TValue>, IParameterizedMeasureValue
         where TParam : struct, IEquatable<TParam>, IObservationParameter where TStored : notnull
     {
         return Original(handle, imported);

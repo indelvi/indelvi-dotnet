@@ -108,7 +108,7 @@ public sealed class MeasureCatalogTests
 
         var otherUri = new Uri("https://example.org/other");
         var unknown = new Measure<SpeechClarity>(otherUri, MeasurementLevel.Ordinal, "Clarity", "Clear?");
-        var wrongUri = new Measure<SpeechClarity>(s_rating.Id, otherUri,
+        var wrongUri = Measure<SpeechClarity>.FromStoredDefinition(s_rating.Id, otherUri,
             MeasurementLevel.Ordinal, "Clarity", "Clear?", 0);
         var nominal = new Measure<SpeechClarity>(s_ratingUri, MeasurementLevel.Nominal, "Clarity", "Clear?");
         var word = new Measure<SpeechClarity, TestParameter>(s_ratingUri, MeasurementLevel.Ordinal, "Word", "Clear?");
@@ -127,7 +127,7 @@ public sealed class MeasureCatalogTests
     public void StandardDefinitionsKeepTheirPublishedKeysAndCodes()
     {
         var id = new DefinitionId("standard", 1);
-        static Measure<T> Ordinal<T>() where T : struct, IEquatable<T>, IObservationValue
+        static Measure<T> Ordinal<T>() where T : struct, IEquatable<T>, IMeasureValue
         {
             return new(s_ratingUri, MeasurementLevel.Ordinal, "Standard", "Standard?");
         }
@@ -157,7 +157,7 @@ public sealed class MeasureCatalogTests
         var revised = MeasureBinding.SpeechClarity(s_rating, new DefinitionId(s_clarityId.Key, 2), "independent");
         _ = Assert.Throws<ArgumentException>(() => MeasureCatalog.Create(s_shapes, first, prompted));
         _ = Assert.Throws<ArgumentException>(() => MeasureCatalog.Create(s_shapes, first, revised));
-        var wrongId = new Measure<SpeechClarity>(s_rating.Id, new Uri("https://example.org/other"),
+        var wrongId = Measure<SpeechClarity>.FromStoredDefinition(s_rating.Id, new Uri("https://example.org/other"),
             MeasurementLevel.Ordinal, "Clarity", "Clear?", 0);
         _ = Assert.Throws<ArgumentException>(() => MeasureCatalog.Create(s_shapes,
             MeasureBinding.SpeechClarity(wrongId, s_clarityId, "independent")));
@@ -187,7 +187,7 @@ public sealed class MeasureCatalogTests
         var supplied = Variable.Quantity(id, MeasurementScale.Ratio, KnownUnits.Second, new NumericDomain<decimal>(0, 240));
         _ = Assert.Throws<ArgumentException>(() => MeasureBinding.Duration(minutes, supplied, "timer"));
         _ = Assert.Throws<ArgumentException>(() => MeasureBinding.Duration(minutes, id, "timer", decimal.MaxValue));
-        var legacy = new Measure<Amount>(minutes.Id, uri, MeasurementLevel.Ratio, "Practice", "Time", 0);
+        var legacy = Measure<Amount>.FromStoredDefinition(minutes.Id, uri, MeasurementLevel.Ratio, "Practice", "Time", 0);
         _ = Assert.Throws<ArgumentException>(() => MeasureBinding.Duration(legacy, id, "timer", 240m));
         var mass = new Measure<Amount>(uri, MeasurementLevel.Ratio, "Mass", "Mass", unit: "kg");
         _ = Assert.Throws<ArgumentException>(() => MeasureBinding.Duration(mass, id, "timer", 240m));

@@ -1,1 +1,11 @@
 #nullable enable
+*REMOVED*static Indelvi.Speech.SpeechSymbol.implicit operator char(Indelvi.Speech.SpeechSymbol value) -> char
+*REMOVED*static Indelvi.Speech.SpeechSymbol.implicit operator int(Indelvi.Speech.SpeechSymbol value) -> int
+*REMOVED*static Indelvi.Speech.SpeechSymbol.implicit operator uint(Indelvi.Speech.SpeechSymbol value) -> uint
+Indelvi.Speech.SpeechSymbol.IsInitialized.get -> bool
+Indelvi.Speech.SpeechSymbol.ToInt32() -> int
+Indelvi.Speech.SpeechSymbol.ToUInt32() -> uint
+Indelvi.Speech.SpeechSymbol.TryGetValue(out char value) -> bool
+static Indelvi.Speech.SpeechSymbol.explicit operator char(Indelvi.Speech.SpeechSymbol value) -> char
+static Indelvi.Speech.SpeechSymbol.explicit operator int(Indelvi.Speech.SpeechSymbol value) -> int
+static Indelvi.Speech.SpeechSymbol.explicit operator uint(Indelvi.Speech.SpeechSymbol value) -> uint

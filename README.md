@@ -70,6 +70,12 @@ dotnet build Indelvi.slnx
 dotnet test --solution Indelvi.slnx
 ```
 
+The solution tests include shared value contracts and C# compilation tests in
+[`ConsumerCompilationTests`](elements/test/Indelvi.Elements.Observations.Tests/ConsumerCompilationTests.cs).
+Each invalid expression has a valid counterpart and an expected diagnostic. Add cases there when changing
+conversions, equality operators, overloads or recording constraints. The guide checks below compile the F#
+examples and check that the compiler rejects mismatched units, identifiers, symbols and recording types.
+
 CI also [validates every package](docs/measurement-plan.md#release-checks) against its last release,
 runs standalone consumers and tests the C# and F# examples in the guides.
 Use a checkout with full history, the release tags and PowerShell 7.2 or later.

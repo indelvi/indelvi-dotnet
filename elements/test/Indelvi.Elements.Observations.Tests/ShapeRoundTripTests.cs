@@ -113,7 +113,7 @@ public sealed class ShapeRoundTripTests
     }
 
     private static Case CreateCase<TValue>(Measure<TValue> measure, TValue value)
-        where TValue : struct, IEquatable<TValue>, IObservationValue
+        where TValue : struct, IEquatable<TValue>, IMeasureValue
     {
         return new Case(
             measure,
@@ -123,7 +123,7 @@ public sealed class ShapeRoundTripTests
 
     private static Case CreateCase<TParam, TValue>(TParam parameter, TValue value)
         where TParam : struct, IEquatable<TParam>
-        where TValue : struct, IEquatable<TValue>, IObservationValue
+        where TValue : struct, IEquatable<TValue>, IParameterizedMeasureValue
     {
         var measure = new Measure<TValue, TParam>(
             CreateUri(typeof(TValue), typeof(TParam)), value.StrongestLevel, "Test measure", "[subject] does it", 1000);
@@ -135,7 +135,7 @@ public sealed class ShapeRoundTripTests
     }
 
     private static Measure<TValue> CreateMeasure<TValue>()
-        where TValue : struct, IEquatable<TValue>, IObservationValue
+        where TValue : struct, IEquatable<TValue>, IMeasureValue
     {
         return new Measure<TValue>(
             CreateUri(typeof(TValue)), default(TValue).StrongestLevel, "Test measure", "[subject] does it", 1000);

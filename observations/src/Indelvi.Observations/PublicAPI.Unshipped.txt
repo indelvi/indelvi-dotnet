@@ -1,5 +1,21 @@
 #nullable enable
-*REMOVED*const Indelvi.Observations.Measure.MaxUnitLength = 64 -> int
+*REMOVED*Indelvi.Observations.Measure<TValue, TParam>.CreateObservation(TParam parameter, TValue value, System.TimeProvider? timeProvider = null) -> Indelvi.Observations.Observation<TValue, TParam>!
+*REMOVED*Indelvi.Observations.Measure<TValue, TParam>.Measure(Indelvi.Observations.MeasureId id, System.Uri! uri, Indelvi.Observations.MeasurementLevel measurementLevel, string! name, string! statement, uint sequence, string? unit = null, bool isExtensive = false) -> void
+*REMOVED*Indelvi.Observations.Measure<TValue, TParam>.Measure(System.Uri! uri, Indelvi.Observations.MeasureId id, Indelvi.Observations.MeasurementLevel measurementLevel, string! name, string! statement, uint sequence, string? unit = null, bool isExtensive = false) -> void
+*REMOVED*Indelvi.Observations.Measure<TValue>.CreateObservation(TValue value, System.TimeProvider? timeProvider = null) -> Indelvi.Observations.Observation<TValue>!
+*REMOVED*Indelvi.Observations.Measure<TValue>.Measure(Indelvi.Observations.MeasureId id, System.Uri! uri, Indelvi.Observations.MeasurementLevel measurementLevel, string! name, string! statement, uint sequence, string? unit = null, bool isExtensive = false) -> void
+*REMOVED*Indelvi.Observations.Measure<TValue>.Measure(System.Uri! uri, Indelvi.Observations.MeasureId id, Indelvi.Observations.MeasurementLevel measurementLevel, string! name, string! statement, uint sequence, string? unit = null, bool isExtensive = false) -> void
 *REMOVED*Indelvi.Observations.Observation.GetMeasurementHashCode() -> int
+*REMOVED*Indelvi.Observations.ObservationParameterProvider<TParam>
+*REMOVED*Indelvi.Observations.ObservationParameterProvider<TParam>.GetIntegerId(TParam param) -> ulong
+*REMOVED*Indelvi.Observations.ObservationParameterProvider<TParam>.GetParameterType(TParam param) -> Indelvi.Observations.MeasurementParameterType
+*REMOVED*Indelvi.Observations.ObservationParameterProvider<TParam>.GetTextId(TParam param) -> System.ReadOnlySpan<char>
+*REMOVED*Indelvi.Observations.ObservationParameterProvider<TParam>.ObservationParameterProvider() -> void
+*REMOVED*const Indelvi.Observations.Measure.MaxUnitLength = 64 -> int
+*REMOVED*static readonly Indelvi.Observations.ObservationParameterProvider<TParam>.Default -> Indelvi.Observations.ObservationParameterProvider<TParam>!
 *REMOVED*virtual Indelvi.Observations.Observation.GetMeasurementHashCodeCore() -> int
+Indelvi.Observations.Measure<TValue, TParam>.CreateObservation(TParam parameter, TValue value) -> Indelvi.Observations.Observation<TValue, TParam>!
+Indelvi.Observations.Measure<TValue, TParam>.CreateObservation(TParam parameter, TValue value, System.TimeProvider! timeProvider) -> Indelvi.Observations.Observation<TValue, TParam>!
+Indelvi.Observations.Measure<TValue>.CreateObservation(TValue value) -> Indelvi.Observations.Observation<TValue>!
+Indelvi.Observations.Measure<TValue>.CreateObservation(TValue value, System.TimeProvider! timeProvider) -> Indelvi.Observations.Observation<TValue>!
 static Indelvi.Observations.Measure.MaxUnitLength.get -> int

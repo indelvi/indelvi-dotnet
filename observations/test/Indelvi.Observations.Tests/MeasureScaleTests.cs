@@ -38,7 +38,7 @@ public sealed class MeasureScaleTests
         var id = MeasureId.FromUri(s_uri);
 
         var ex = Assert.Throws<ArgumentException>(
-            () => new Measure<Completeness>(id, s_uri, MeasurementLevel.Ratio, "Complete", "[subject] completes", 0));
+            () => Measure<Completeness>.FromStoredDefinition(id, s_uri, MeasurementLevel.Ratio, "Complete", "[subject] completes", 0));
 
         Assert.Equal("measurementLevel", ex.ParamName);
     }
@@ -132,7 +132,7 @@ public sealed class MeasureScaleTests
 
         Assert.All(
             MeasurementLevel.All,
-            level => Assert.Null(new Measure<Count>(id, s_uri, level, "Words", "[subject] says words", 0).Unit));
+            level => Assert.Null(Measure<Count>.FromStoredDefinition(id, s_uri, level, "Words", "[subject] says words", 0).Unit));
     }
 
     [Theory]
