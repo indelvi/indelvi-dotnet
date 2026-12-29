@@ -11,7 +11,7 @@ using Axiotypic.Globalization;
 using Axiotypic.Hashing;
 using Axiotypic.Language.Annotations;
 using Axiotypic.Values;
-using Axiotypic.Values.Text.Json.Serialization;
+using Indelvi.Elements.Serialization;
 
 namespace Indelvi.Elements;
 
@@ -44,7 +44,7 @@ namespace Indelvi.Elements;
 /// </remarks>
 [ComparableValue(RejectDefault = true, ImplicitDowncast = false)]
 [StructLayout(LayoutKind.Sequential)]
-[JsonConverter(typeof(JsonSpanSerializableValueConverter<WordText, CharSequence>))]
+[JsonConverter(typeof(JsonStringWordTextConverter))]
 public readonly partial struct WordText
     : IComparableValue<WordText, CharSequence>,
       ISpanSerializableValue<WordText, CharSequence>,
@@ -67,12 +67,6 @@ public readonly partial struct WordText
 
     /// <summary>Gets whether this value is initialized and can be serialized.</summary>
     public bool IsInitialized => !_value.IsEmpty;
-
-    /// <summary>Returns the value's text, or <c>&lt;uninitialized&gt;</c> for diagnostics if this is the default.</summary>
-    public override string ToString()
-    {
-        return IsInitialized ? ToString(null, null) : "<uninitialized>";
-    }
 
     /// <summary>
     /// Initializes a new <see cref="WordText"/> from a <see cref="string"/>.

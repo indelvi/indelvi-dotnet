@@ -218,8 +218,8 @@ public readonly struct SpeechSymbolSequence
                 {
                     Append(buffer, ref i, s);
                 }
-                else if ((s == 'ʃ' && buffer[i - 1] == 't')
-                    || (s == 'ʒ' && buffer[i - 1] == 'd')
+                else if ((s.Value == 'ʃ' && buffer[i - 1].Value == 't')
+                    || (s.Value == 'ʒ' && buffer[i - 1].Value == 'd')
                     || (openTieBar is not null && SpeechSymbol.StandsForConsonant(s)))
                 {
                     Append(buffer, ref i, s);
@@ -293,7 +293,7 @@ public readonly struct SpeechSymbolSequence
         {
             // Every alternate symbol except the letter g is a combining mark.
             return SpeechSymbol.IsDiacritic(s)
-                || (s != SpeechSymbol.VoicedVelarPlosiveAlt && SpeechSymbol.AlternativeIpa.Contains(s))
+                || (s != SpeechSymbol.VoicedVelarPlosiveAlt && SpeechSymbol.AlternativeIpa.Contains(s.Value))
                 || s == SpeechSymbol.Long
                 || s == SpeechSymbol.HalfLong
                 || s == SpeechSymbol.ExtraShort
@@ -965,8 +965,7 @@ public readonly struct SpeechSymbolSequence
     }
 
     /// <summary>
-    /// Converts a <see cref="Span{T}"/> of <see cref="SpeechSymbol"/> to a
-    /// <see cref="SpeechSymbolSequence"/>.
+    /// Copies the symbols in the span into a new <see cref="SpeechSymbolSequence"/>.
     /// </summary>
     public static implicit operator SpeechSymbolSequence(Span<SpeechSymbol> symbols)
     {
@@ -974,8 +973,7 @@ public readonly struct SpeechSymbolSequence
     }
 
     /// <summary>
-    /// Converts a <see cref="ReadOnlySpan{T}"/> of <see cref="SpeechSymbol"/> to a
-    /// <see cref="SpeechSymbolSequence"/>.
+    /// Copies the symbols in the span into a new <see cref="SpeechSymbolSequence"/>.
     /// </summary>
     public static implicit operator SpeechSymbolSequence(ReadOnlySpan<SpeechSymbol> symbols)
     {

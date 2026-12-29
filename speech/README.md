@@ -82,8 +82,8 @@ cost of reordering them. This limit does not apply to text already in strict IPA
 
 ## Store and serialize
 
-Symbols, sequences, sounds and transcriptions are JSON strings. `ToString` returns the same text, for a database
-column. Applications store this text, so later versions will keep it the same.
+Symbols, sequences, sounds and transcriptions are JSON strings. For values that round-trip, `ToString`
+returns the same text for a database column. Applications store this text, so later versions will keep it the same.
 
 ```csharp
 using System.Text.Json;
@@ -105,10 +105,21 @@ These JSON limits do not apply to `Parse` or `ToString`.
 
 ## Upgrade from 0.4.0
 
-Rebuild consumers that converted a `SpeechSymbol` to a `SpeechSound` implicitly. Replace assignments such as
+Rebuild consumers that converted a `SpeechSymbol` to `char`, `int`, `uint` or `SpeechSound` implicitly.
+Use `(char)symbol` for the character and `symbol.ToInt32()` or `symbol.ToUInt32()` for the Unicode code point.
+The casts and numeric methods throw `InvalidOperationException` for an uninitialized symbol.
+Use `symbol.TryGetValue(out var character)` when the symbol might be uninitialized.
+The `Value` property still returns `'\0'` in that case.
+
+For `default(SpeechSymbol)`, `ToString`, interpolation and the four-argument `TryFormat` display
+`<uninitialized>`. Check `IsInitialized` before calling the two-argument character span overload of
+`TryFormat` or `TryFormatInvariant`. Both throw `InvalidOperationException` for an uninitialized symbol.
+
+Replace assignments such as
 `SpeechSound sound = symbol;` and implicit conversions in method arguments with `SpeechSound.FromSymbol(symbol)`
 or the explicit cast `(SpeechSound)symbol`. Both reject an uninitialized symbol with
 `ArgumentOutOfRangeException`. A sound still converts implicitly to its sequence of symbols.
+Converting a span of symbols to a sequence still makes a copy.
 
 ```csharp
 using Indelvi.Speech;

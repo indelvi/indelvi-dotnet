@@ -22,7 +22,7 @@ namespace Indelvi.Speech;
 /// <summary>
 /// A symbol used to represent the sounds of language.
 /// </summary>
-[ComparableValue]
+[ComparableValue(RejectDefault = true, ImplicitDowncast = false)]
 [JsonConverter(typeof(JsonStringSpeechSymbolConverter))]
 [StructLayout(LayoutKind.Sequential)]
 public readonly partial struct SpeechSymbol
@@ -52,9 +52,10 @@ public readonly partial struct SpeechSymbol
     {
     }
 
-    /// <summary>
-    /// Gets the underlying character value of this <see cref="SpeechSymbol"/>.
-    /// </summary>
+    /// <summary>Gets whether this symbol has an underlying character.</summary>
+    public bool IsInitialized => _value != default;
+
+    /// <summary>Gets the underlying character, or <c>'\0'</c> for an uninitialized symbol.</summary>
     public char Value => _value;
 
     /// <summary>
@@ -331,26 +332,30 @@ public readonly partial struct SpeechSymbol
         return RepeatableHash64Provider.Default.GetRepeatableHashCode(_value);
     }
 
-#pragma warning disable CA2225 // Operator overloads have named alternates
-    /// <summary>
-    /// Converts a <see cref="SpeechSymbol"/> to its underlying Unicode code point as an
-    /// <see cref="int"/>.
-    /// </summary>
-    public static implicit operator int(SpeechSymbol value)
-#pragma warning restore CA2225 // Operator overloads have named alternates
+    /// <summary>Returns the Unicode code point of the symbol as an <see cref="int"/>.</summary>
+    /// <exception cref="InvalidOperationException">The symbol is uninitialized.</exception>
+    public int ToInt32()
     {
-        return value._value;
+        return (char)this;
     }
 
-#pragma warning disable CA2225 // Operator overloads have named alternates
-    /// <summary>
-    /// Converts a <see cref="SpeechSymbol"/> to its underlying Unicode code point as a
-    /// <see cref="uint"/>.
-    /// </summary>
-    public static implicit operator uint(SpeechSymbol value)
-#pragma warning restore CA2225 // Operator overloads have named alternates
+    /// <inheritdoc cref="ToInt32"/>
+    public static explicit operator int(SpeechSymbol value)
     {
-        return value._value;
+        return value.ToInt32();
+    }
+
+    /// <summary>Returns the Unicode code point of the symbol as a <see cref="uint"/>.</summary>
+    /// <exception cref="InvalidOperationException">The symbol is uninitialized.</exception>
+    public uint ToUInt32()
+    {
+        return (char)this;
+    }
+
+    /// <inheritdoc cref="ToUInt32"/>
+    public static explicit operator uint(SpeechSymbol value)
+    {
+        return value.ToUInt32();
     }
 
     // --------------------------------------------------------------------------------------------
@@ -1249,7 +1254,7 @@ public readonly partial struct SpeechSymbol
     /// <summary>
     /// Gets a set of Unicode values for the bilabial consonant symbols in the IPA.
     /// </summary>
-    public static IReadOnlySet<uint> BilabialConsonants { get; } = FrozenSet.ToFrozenSet<uint>(
+    public static IReadOnlySet<uint> BilabialConsonants { get; } = ToCodePoints(
     [
         VoicelessBilabialPlosive, // p
         VoicedBilabialPlosive, // b
@@ -1262,7 +1267,7 @@ public readonly partial struct SpeechSymbol
     /// <summary>
     /// Gets a set of Unicode values for the labiodental consonant symbols in the IPA.
     /// </summary>
-    public static IReadOnlySet<uint> LabiodentalConsonants { get; } = FrozenSet.ToFrozenSet<uint>(
+    public static IReadOnlySet<uint> LabiodentalConsonants { get; } = ToCodePoints(
     [
         VoicelessLabiodentalFricative, // f
         VoicedLabiodentalFricative, // v
@@ -1274,7 +1279,7 @@ public readonly partial struct SpeechSymbol
     /// <summary>
     /// Gets a set of Unicode values for the dental consonant symbols in the IPA.
     /// </summary>
-    public static IReadOnlySet<uint> DentalConsonants { get; } = FrozenSet.ToFrozenSet<uint>(
+    public static IReadOnlySet<uint> DentalConsonants { get; } = ToCodePoints(
     [
         VoicelessDentalFricative, // θ
         VoicedDentalFricative, // ð
@@ -1283,7 +1288,7 @@ public readonly partial struct SpeechSymbol
     /// <summary>
     /// Gets a set of Unicode values for the alveolar consonant symbols in the IPA.
     /// </summary>
-    public static IReadOnlySet<uint> AlveolarConsonants { get; } = FrozenSet.ToFrozenSet<uint>(
+    public static IReadOnlySet<uint> AlveolarConsonants { get; } = ToCodePoints(
     [
         VoicelessAlveolarPlosive, // t
         VoicedAlveolarPlosive, // d
@@ -1301,7 +1306,7 @@ public readonly partial struct SpeechSymbol
     /// <summary>
     /// Gets a set of Unicode values for the postalveolar consonant symbols in the IPA.
     /// </summary>
-    public static IReadOnlySet<uint> PostalveolarConsonants { get; } = FrozenSet.ToFrozenSet<uint>(
+    public static IReadOnlySet<uint> PostalveolarConsonants { get; } = ToCodePoints(
     [
         VoicelessPostalveolarFricative, // ʃ
         VoicedPostalveolarFricative, // ʒ
@@ -1310,7 +1315,7 @@ public readonly partial struct SpeechSymbol
     /// <summary>
     /// Gets a set of Unicode values for the retroflex consonant symbols in the IPA.
     /// </summary>
-    public static IReadOnlySet<uint> RetroflexConsonants { get; } = FrozenSet.ToFrozenSet<uint>(
+    public static IReadOnlySet<uint> RetroflexConsonants { get; } = ToCodePoints(
     [
         VoicelessRetroflexPlosive, // ʈ
         VoicedRetroflexPlosive, // ɖ
@@ -1325,7 +1330,7 @@ public readonly partial struct SpeechSymbol
     /// <summary>
     /// Gets a set of Unicode values for the palatal consonant symbols in the IPA.
     /// </summary>
-    public static IReadOnlySet<uint> PalatalConsonants { get; } = FrozenSet.ToFrozenSet<uint>(
+    public static IReadOnlySet<uint> PalatalConsonants { get; } = ToCodePoints(
     [
         VoicelessPalatalPlosive, // c
         VoicedPalatalPlosive, // ɟ
@@ -1341,7 +1346,7 @@ public readonly partial struct SpeechSymbol
     /// <summary>
     /// Gets a set of Unicode values for the velar consonant symbols in the IPA.
     /// </summary>
-    public static IReadOnlySet<uint> VelarConsonants { get; } = FrozenSet.ToFrozenSet<uint>(
+    public static IReadOnlySet<uint> VelarConsonants { get; } = ToCodePoints(
     [
         VoicelessVelarPlosive, // k
         VoicedVelarPlosive, // ɡ
@@ -1356,7 +1361,7 @@ public readonly partial struct SpeechSymbol
     /// Gets a set of Unicode values for the uvular consonant symbols in the IPA. This set includes the implosive ʛ. The
     /// other sets for a place of articulation leave out their implosives.
     /// </summary>
-    public static IReadOnlySet<uint> UvularConsonants { get; } = FrozenSet.ToFrozenSet<uint>(
+    public static IReadOnlySet<uint> UvularConsonants { get; } = ToCodePoints(
     [
         VoicelessUvularPlosive, // q
         VoicedUvularPlosive, // ɢ
@@ -1370,7 +1375,7 @@ public readonly partial struct SpeechSymbol
     /// <summary>
     /// Gets a set of Unicode values for the pharyngeal consonant symbols in the IPA.
     /// </summary>
-    public static IReadOnlySet<uint> PharyngealConsonants { get; } = FrozenSet.ToFrozenSet<uint>(
+    public static IReadOnlySet<uint> PharyngealConsonants { get; } = ToCodePoints(
     [
         VoicedPharyngealFricative, // ʕ
         VoicelessPharyngealFricative, // ħ
@@ -1380,7 +1385,7 @@ public readonly partial struct SpeechSymbol
     /// Gets a set of Unicode values for all of the glottal consonant symbols
     /// in the International Phonetic Alphabet.
     /// </summary>
-    public static IReadOnlySet<uint> GlottalConsonants { get; } = FrozenSet.ToFrozenSet<uint>(
+    public static IReadOnlySet<uint> GlottalConsonants { get; } = ToCodePoints(
     [
         VoicelessGlottalPlosive, // ʔ
         VoicelessGlottalFricative, // h
@@ -1390,7 +1395,7 @@ public readonly partial struct SpeechSymbol
     /// <summary>
     /// Gets a set of Unicode values for the click consonant symbols in the IPA.
     /// </summary>
-    public static IReadOnlySet<uint> ClicksConsonants { get; } = FrozenSet.ToFrozenSet<uint>(
+    public static IReadOnlySet<uint> ClicksConsonants { get; } = ToCodePoints(
     [
         VoicelessBilabialClick, // ʘ
         VoicelessDentalClick, // ǀ
@@ -1402,7 +1407,7 @@ public readonly partial struct SpeechSymbol
     /// <summary>
     /// Gets a set of Unicode values for the voiced implosive consonant symbols in the IPA.
     /// </summary>
-    public static IReadOnlySet<uint> VoicedImplosivesConsonants { get; } = FrozenSet.ToFrozenSet<uint>(
+    public static IReadOnlySet<uint> VoicedImplosivesConsonants { get; } = ToCodePoints(
     [
         VoicedBilabialImplosive, // ɓ
         VoicedDentalAlveolarImplosive, // ɗ
@@ -1446,7 +1451,7 @@ public readonly partial struct SpeechSymbol
     /// Gets a set of Unicode values for the consonant symbols that the IPA chart lists under 'other symbols'.
     /// ɕ and ʑ are also in <see cref="PulmonicConsonants"/>.
     /// </summary>
-    public static IReadOnlySet<uint> OtherConsonants { get; } = FrozenSet.ToFrozenSet<uint>(
+    public static IReadOnlySet<uint> OtherConsonants { get; } = ToCodePoints(
     [
         VoicelessLabialVelarFricative, // ʍ
         VoicedLabialVelarApproximant, // w
@@ -1477,7 +1482,7 @@ public readonly partial struct SpeechSymbol
     /// <summary>
     /// Gets a set of Unicode values for the front vowel symbols in the IPA.
     /// </summary>
-    public static IReadOnlySet<uint> FrontVowels { get; } = FrozenSet.ToFrozenSet<uint>(
+    public static IReadOnlySet<uint> FrontVowels { get; } = ToCodePoints(
     [
         CloseFrontUnrounded, // i
         CloseFrontRounded, // y
@@ -1495,7 +1500,7 @@ public readonly partial struct SpeechSymbol
     /// <summary>
     /// Gets a set of Unicode values for the central vowel symbols in the IPA.
     /// </summary>
-    public static IReadOnlySet<uint> CentralVowels { get; } = FrozenSet.ToFrozenSet<uint>(
+    public static IReadOnlySet<uint> CentralVowels { get; } = ToCodePoints(
     [
         CloseCentralUnrounded, // ɨ
         CloseCentralRounded, // ʉ
@@ -1510,7 +1515,7 @@ public readonly partial struct SpeechSymbol
     /// <summary>
     /// Gets a set of Unicode values for the back vowel symbols in the IPA.
     /// </summary>
-    public static IReadOnlySet<uint> BackVowels { get; } = FrozenSet.ToFrozenSet<uint>(
+    public static IReadOnlySet<uint> BackVowels { get; } = ToCodePoints(
     [
         CloseBackUnrounded, // ɯ
         CloseBackRounded, // u
@@ -1546,7 +1551,7 @@ public readonly partial struct SpeechSymbol
     /// </summary>
     public static IReadOnlySet<uint> ConsonantsAndVowels => s_consonantsAndVowels;
 
-    private static readonly FrozenSet<uint> s_diacritics = FrozenSet.ToFrozenSet<uint>(
+    private static readonly FrozenSet<uint> s_diacritics = ToCodePoints(
     [
         Voiceless,
         Voiced,
@@ -1586,7 +1591,7 @@ public readonly partial struct SpeechSymbol
     /// </summary>
     public static IReadOnlySet<uint> Diacritics => s_diacritics;
 
-    private static readonly FrozenSet<uint> s_suprasegmentals = FrozenSet.ToFrozenSet<uint>(
+    private static readonly FrozenSet<uint> s_suprasegmentals = ToCodePoints(
     [
         PrimaryStress, // ˈ
         SecondaryStress, // ˌ
@@ -1622,7 +1627,7 @@ public readonly partial struct SpeechSymbol
     public static IReadOnlySet<uint> OtherSymbols { get; } = FrozenSet.ToFrozenSet(
     [
         .. OtherConsonants,
-        TieBar,
+        TieBar.Value,
     ]);
 
     private static readonly FrozenSet<uint> s_strictIpa = FrozenSet.ToFrozenSet(
@@ -1630,9 +1635,9 @@ public readonly partial struct SpeechSymbol
         .. s_consonantsAndVowels,
         .. s_diacritics,
         .. s_suprasegmentals,
-        TieBar,
-        Ejective,
-        WordBreak,
+        TieBar.Value,
+        Ejective.Value,
+        WordBreak.Value,
     ]);
 
     /// <summary>
@@ -1640,7 +1645,7 @@ public readonly partial struct SpeechSymbol
     /// </summary>
     public static IReadOnlySet<uint> StrictIpa => s_strictIpa;
 
-    private static readonly FrozenSet<uint> s_alternativeIpa = FrozenSet.ToFrozenSet<uint>(
+    private static readonly FrozenSet<uint> s_alternativeIpa = ToCodePoints(
     [
         VoicedVelarPlosiveAlt, // g
         LowToneAlt,
@@ -1686,7 +1691,12 @@ public readonly partial struct SpeechSymbol
 
     // All valid IPA except the consonants, the vowels and the keyboard letter g, which stands for a consonant.
     private static readonly SearchValues<char> s_marks = ToSearchValues(
-        s_recognizedIpa.Except([.. s_consonantsAndVowels, VoicedVelarPlosiveAlt]));
+        s_recognizedIpa.Except([.. s_consonantsAndVowels, VoicedVelarPlosiveAlt.Value]));
+
+    private static FrozenSet<uint> ToCodePoints(IEnumerable<SpeechSymbol> symbols)
+    {
+        return symbols.Select(static symbol => (uint)symbol.Value).ToFrozenSet();
+    }
 
     private static SearchValues<char> ToSearchValues(IEnumerable<uint> values)
     {

@@ -1,5 +1,9 @@
 <Project>
 
+  <ItemGroup>
+    <Utf8Value Include="@(DiagnosticValue->WithMetadataValue('Utf8', 'true'))" />
+  </ItemGroup>
+
   <!-- Supply the same provider-free overloads for all values that use Axiotypic's UTF-8 parser.
        Each overload delegates to its generated counterpart so validation and culture stay in sync. -->
   <Target Name="GenerateValueTextOverloads" BeforeTargets="CoreCompile" Condition=" '@(Utf8Value)' != '' ">
@@ -12,6 +16,20 @@
     <ItemGroup>
       <Compile Include="@(Utf8Value->'$(IntermediateOutputPath)%(Identity).Text.g.cs')" />
       <FileWrites Include="@(Utf8Value->'$(IntermediateOutputPath)%(Identity).Text.g.cs')" />
+    </ItemGroup>
+  </Target>
+
+  <!-- Supply diagnostic formatting for values whose default cannot be serialized. -->
+  <Target Name="GenerateDiagnosticFormatting" BeforeTargets="CoreCompile" Condition=" '@(DiagnosticValue)' != '' ">
+    <PropertyGroup>
+      <_DiagnosticTemplate>$([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)eng/DiagnosticValue.cs.template').Replace('ValueNamespace', '$(RootNamespace)'))</_DiagnosticTemplate>
+    </PropertyGroup>
+    <WriteLinesToFile File="$(IntermediateOutputPath)%(DiagnosticValue.Identity).Format.g.cs"
+                      Lines="$([MSBuild]::Escape($(_DiagnosticTemplate.Replace('ValueName', '%(DiagnosticValue.Identity)').Replace('UnderlyingType', '%(DiagnosticValue.Primitive)').Replace('SupportsUtf8', '%(DiagnosticValue.Utf8)'))))"
+                      Overwrite="true" WriteOnlyWhenDifferent="true" />
+    <ItemGroup>
+      <Compile Include="@(DiagnosticValue->'$(IntermediateOutputPath)%(Identity).Format.g.cs')" />
+      <FileWrites Include="@(DiagnosticValue->'$(IntermediateOutputPath)%(Identity).Format.g.cs')" />
     </ItemGroup>
   </Target>
 

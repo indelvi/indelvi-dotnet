@@ -17,7 +17,10 @@
     <Compile Include="../../../observations/src/Shared/IdentifierValue.cs" LinkBase="Shared" />
   </ItemGroup>
   <ItemGroup>
-    <Utf8Value Include="ChecklistItemId;SemanticRelation;SentenceFunction;SentenceId;SentenceMeaningId;SentenceStructure" />
-    <Utf8Value Include="SignModality;TranscriptionId;WordId;WordMeaningId" />
+    <DiagnosticValue Include="ChecklistItemId;SentenceId;SentenceMeaningId;TranscriptionId;WordId;WordMeaningId"
+                     Primitive="ulong" Utf8="true" />
+    <DiagnosticValue Include="SemanticRelation;SentenceFunction;SentenceStructure;SignModality"
+                     Primitive="Axiotypic.AsciiString" Utf8="true" />
+    <DiagnosticValue Include="WordText" Primitive="Axiotypic.CharSequence" Utf8="false" />
   </ItemGroup>
 </Project>
