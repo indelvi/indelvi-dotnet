@@ -15,6 +15,8 @@ if (JsonSerializer.IsReflectionEnabledByDefault)
     throw new InvalidOperationException("Expected generated JSON metadata.");
 }
 
+ValueJsonTests.Run();
+
 // Stored data holds these identifiers and numbers, so they must not change.
 var word = new WordText("run").GetId(new WordMeaningId(100000000001), LanguageTag.FromString("en-GB"));
 if (word != new WordId(472822766454))
@@ -25,6 +27,21 @@ if (word != new WordId(472822766454))
 if (Sign.Parse("gestured:more") != new Sign(SignModality.Gestured, new WordText("more")))
 {
     throw new InvalidOperationException("The sign was read incorrectly.");
+}
+
+// Generate the parameterized measure's metadata in the consumer. A stored identifier can differ
+// from the one that the public constructor would derive from the URI.
+var stored = Measure<SpeechClarity, WordId>.FromStoredDefinition(new MeasureId(540188546050),
+    new Uri("https://example.org/measures/word-clarity"), MeasurementLevel.Ordinal, "Clarity", "Word clarity", 7);
+var wordMeasureInfo = LanguageContext.Default.WordMeasure;
+var storedJson = JsonSerializer.Serialize(stored, wordMeasureInfo);
+if (stored.Id == MeasureId.FromUri(stored.Uri) ||
+    JsonSerializer.Deserialize(storedJson, wordMeasureInfo) is not { } restored ||
+    restored.Id != stored.Id || restored.Sequence != stored.Sequence ||
+    restored.CreateObservation(word, SpeechClarity.Clear).MeasureId != stored.Id ||
+    JsonSerializer.Serialize(restored, wordMeasureInfo) != storedJson)
+{
+    throw new InvalidOperationException("The stored word measure did not round-trip.");
 }
 
 var resolver = JsonTypeInfoResolver.Combine(LanguageContext.Default, LanguageObservationShapes.TypeInfoResolver);
@@ -57,4 +74,5 @@ void RoundTrip<TValue, TParam>(TValue value, TParam parameter, MeasureType type)
 
 [JsonSerializable(typeof(Measure))]
 [JsonSerializable(typeof(Observation))]
+[JsonSerializable(typeof(Measure<SpeechClarity, WordId>), TypeInfoPropertyName = "WordMeasure")]
 internal sealed partial class LanguageContext : JsonSerializerContext;

@@ -44,6 +44,8 @@ public sealed class DurationCoverage
 }
 
 /// <summary>A contributing source row and the observation interval verified for it.</summary>
+/// <param name="SourceIndex">The zero-based index of the contributing row in the original batch.</param>
+/// <param name="Interval">The verified observation interval that covers the reported duration.</param>
 public sealed record CoveredSession(int SourceIndex, EffectiveTime Interval);
 
 /// <summary>A checked duration total or subtotal, with the exact projected inputs and coverage evidence.</summary>

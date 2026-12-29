@@ -25,6 +25,22 @@ public sealed class ObservationShapeRegistryTests
     }
 
     [Fact]
+    public void AValidDefaultDoesNotImplyARecordingShape()
+    {
+        Assert.True(IsDefaultValid<Proportion>());
+        Assert.Equal(Proportion.Zero, default);
+        Assert.False(ObservationShapeRegistry.Default.TryGetShape<Proportion>(out _));
+
+        Assert.False(IsDefaultValid<SpeechClarity>());
+        Assert.True(ObservationShapeRegistry.Default.TryGetShape<SpeechClarity>(out _));
+
+        static bool IsDefaultValid<T>() where T : struct, IObservationValue
+        {
+            return T.IsDefaultValid;
+        }
+    }
+
+    [Fact]
     public void TryGetShapeLooksUpTheExactRegisteredTypes()
     {
         var shape = ObservationShape.Create<Binary, TestParameter>(MeasureType.BinaryWord);

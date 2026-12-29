@@ -23,6 +23,7 @@ const string definition = """
 var measureInfo = (JsonTypeInfo<Measure>)options.GetTypeInfo(typeof(Measure));
 if (JsonSerializer.Deserialize(definition, measureInfo) is not Measure<Amount> legacy ||
     legacy.Id.ToInt64() != 540188546050 || legacy.Unit is not null || legacy.Sequence != 0 ||
+    legacy.CreateObservation(Amount.Zero).MeasureId != legacy.Id ||
     JsonSerializer.Serialize(legacy, measureInfo) != definition)
 {
     throw new InvalidOperationException("The legacy measure definition did not round-trip.");

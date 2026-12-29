@@ -7,6 +7,11 @@ using Axiotypic.Observations;
 namespace Indelvi.Observations.Numerics;
 
 /// <summary>A source decision. A preserved missing row has an output index and a missing reason.</summary>
+/// <param name="SourceIndex">The zero-based index in the original batch.</param>
+/// <param name="Context">The observation context of the source row.</param>
+/// <param name="MissingReason">The reason the source result is missing, or null if the row has a value.</param>
+/// <param name="OutputIndex">The zero-based index in the projected column, or null if the row was excluded.</param>
+/// <param name="Exclusion">Why the projection excluded the row, or null if it retained the row.</param>
 public sealed record AssessmentRow(int SourceIndex, ObservationContext Context, MissingReason? MissingReason,
     int? OutputIndex, AssessmentExclusion? Exclusion);
 

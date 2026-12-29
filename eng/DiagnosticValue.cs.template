@@ -40,6 +40,11 @@ public readonly partial struct ValueName
     }
 
     /// <summary>Attempts to write the formatted value or the diagnostic text <c>&lt;uninitialized&gt;</c>.</summary>
+    /// <remarks>
+    /// Use this overload for diagnostics. The two-argument character span overload of <c>TryFormat</c>
+    /// and all <c>TryFormatInvariant</c> overloads throw <c>InvalidOperationException</c> for
+    /// an uninitialized value.
+    /// </remarks>
     public bool TryFormat(
         Span<char> destination, out int charsWritten, ReadOnlySpan<char> format, IFormatProvider? provider)
     {

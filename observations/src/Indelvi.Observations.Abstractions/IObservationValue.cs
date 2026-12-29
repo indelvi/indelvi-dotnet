@@ -16,9 +16,13 @@ namespace Indelvi.Observations;
 public interface IObservationValue
 {
     /// <summary>
-    /// Whether this type's default value can be recorded. Override this for types that
-    /// reserve the default value for an uninitialized instance.
+    /// Gets whether the default value of this type represents a valid value.
     /// </summary>
+    /// <remarks>
+    /// Override this for types that reserve the default value for an uninitialized instance.
+    /// A valid default does not imply that the type supports recording. See <see cref="IMeasureValue"/>
+    /// and <see cref="IParameterizedMeasureValue"/> for the supported types.
+    /// </remarks>
     static virtual bool IsDefaultValid => true;
 
     /// <summary>

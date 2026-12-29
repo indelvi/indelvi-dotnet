@@ -34,6 +34,22 @@ public class ObservationParameterExtensionsTests
     }
 
     [Fact]
+    public void UninitializedWordIdReportsIntegerButHasNoIdentifier()
+    {
+        var word = default(WordId);
+        Assert.Equal(MeasurementParameterType.Integer, word.GetParameterType());
+        _ = Assert.Throws<ParameterTypeMismatchException>(() => word.GetIntegerId());
+    }
+
+    [Fact]
+    public void EmptySpeechSoundReportsTextButHasNoIdentifier()
+    {
+        var sound = SpeechSound.Empty;
+        Assert.Equal(MeasurementParameterType.Text, sound.GetParameterType());
+        _ = Assert.Throws<ParameterTypeMismatchException>(() => { _ = sound.GetTextId().Length; });
+    }
+
+    [Fact]
     public void A_parameter_of_the_other_kind_throws_a_mismatch()
     {
         _ = Assert.Throws<ParameterTypeMismatchException>(

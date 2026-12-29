@@ -37,6 +37,7 @@ public interface IObservationParameter
     /// <summary>
     /// Gets the type of identifier provided by the parameter.
     /// </summary>
+    /// <remarks>An uninitialized parameter can report its identifier type even when it has no identifier.</remarks>
     MeasurementParameterType ParameterType { get; }
 
     /// <summary>
@@ -44,12 +45,16 @@ public interface IObservationParameter
     /// <see cref="MinIntegerId"/> and less than or equal to
     /// <see cref="MaxIntegerId"/>.
     /// </summary>
+    /// <exception cref="ParameterTypeMismatchException">The parameter uses a text identifier or
+    /// has no integer identifier in its current state.</exception>
     ulong GetIntegerId();
 
     /// <summary>
     /// Gets a text identifier with a length from <see cref="MinTextLength"/> through
     /// <see cref="MaxTextLength"/> UTF-16 code units.
     /// </summary>
+    /// <exception cref="ParameterTypeMismatchException">The parameter uses an integer identifier or
+    /// has no text identifier in its current state.</exception>
     ReadOnlySpan<char> GetTextId();
 
     /// <summary>

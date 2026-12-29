@@ -9,6 +9,11 @@ using Axiotypic.Observations;
 namespace Indelvi.Observations.Numerics;
 
 /// <summary>A keyed pair. Null indices indicate absent records, distinct from reported missing results.</summary>
+/// <param name="Key">The case, optional target and mapped attempt that identify the pair.</param>
+/// <param name="LeftIndex">Zero-based index in the left batch, or null if the left record is absent.</param>
+/// <param name="RightIndex">Zero-based index in the right batch, or null if the right record is absent.</param>
+/// <param name="LeftMissing">Why the left result is missing, or null if the record has a value or is absent.</param>
+/// <param name="RightMissing">Why the right result is missing, or null if the record has a value or is absent.</param>
 public sealed record AssessmentMatch(AttemptKey Key, int? LeftIndex, int? RightIndex,
     MissingReason? LeftMissing, MissingReason? RightMissing)
 {

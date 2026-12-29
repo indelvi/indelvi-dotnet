@@ -102,6 +102,8 @@ The default of `Count`, `Amount`, `Binary` or
 reject out-of-range input. The instance methods `ToInt64()` and `ToUInt64()` return zero for an
 uninitialized identifier so EF Core can use zero as a sentinel.
 
+Unary minus on a `Count` currently throws `NotImplementedException`, even for `Count.Zero` and in generic math.
+
 ## Add a parameter
 
 Choose the value constraint according to what the generic code needs to do.
@@ -115,7 +117,9 @@ Choose the value constraint according to what the generic code needs to do.
 For example, a method that takes a `Measure<TValue, TParam>` needs
 `where TValue : struct, IEquatable<TValue>, IParameterizedMeasureValue` and
 `where TParam : struct, IEquatable<TParam>`. Implementing a value interface does not add
-a new discriminator to the closed set of measure types.
+a new discriminator to the closed set of measure types. `TValue.IsDefaultValid` tells you whether
+the default represents a valid value. For example, zero is a valid `Proportion`, but a measure
+cannot record a `Proportion`.
 
 Look up a discriminator with `registry.TryGetShape<Count>(out var shape)` or
 `registry.TryGetShape<SpeechClarity, WordId>(out var shape)`. The lookup checks the exact types in
@@ -126,6 +130,9 @@ JSON shape. Exchange also requires a binding, and repeatable hashing requires su
 To read a parameter's identifier, constrain `TParam` to `struct, IObservationParameter`.
 Use `parameter.GetParameterType()` to choose between `parameter.GetIntegerId()` and
 `parameter.GetTextId()`. Asking for the wrong kind throws `ParameterTypeMismatchException`.
+The same exception occurs when the parameter has no identifier. For example, `default(WordId)`
+reports an integer identifier and `SpeechSound.Empty` reports a text identifier, but neither can
+provide one.
 
 To distinguish individual items within a measure, implement `IObservationParameter` and use
 `ObservationShape.Create<TValue, TParam>` with the measure type that names the value and the
@@ -234,8 +241,10 @@ var copy = Axiotypic.Observations.ObservationJson.ReadBatch<decimal>(
 var report = ObservationExchange.ImportBatch(handle, copy, _ => scope);
 foreach (var row in report.Rows)
 {
-    if (row.Imported is { } pair) Console.WriteLine(pair.Local.Value.GetAmount());
-    else Console.WriteLine($"Row {row.RowIndex} was rejected ({row.Issue!.Code}).");
+    if (row.IsAccepted)
+        Console.WriteLine(row.Imported.Local.Value.GetAmount());
+    else
+        Console.WriteLine($"Row {row.RowIndex} was rejected ({row.Issue.Code}).");
 }
 ```
 
@@ -420,18 +429,28 @@ can use null as its sentinel.
 
 ## Upgrade from 0.6.0
 
-Rebuild callers after upgrading the packages together.
+Upgrade all Indelvi packages together. Rebuild and redeploy callers, including separately distributed
+libraries that supply a `JsonSerializerContext`. A context built with 0.6.0 can throw `MethodAccessException`
+when reading a measure because the JSON constructors are no longer public.
 
-- On generic methods that construct measures or observations, use the [recording constraints](#add-a-parameter)
-  above. The same constraints apply to registered measures, exchange and cohort selection.
+Remove explicit registrations of Axiotypic's `JsonUtf8SpanSerializableValueConverter` for `MeasurementLevel`,
+`YesNo` and `YesNoUnsure`. Let the types select their own converters. An old context or converter can write
+`"<uninitialized>"` for a default `MeasurementLevel`, which the reader cannot restore. Before resuming writes,
+check that stored definitions keep their identifiers and that writing an uninitialized label or dictionary
+key throws `InvalidOperationException`.
+
+- Update generic callers of measures, observations and `ObservationShape.Create` to use the
+  [recording constraints](#add-a-parameter) above. They also apply to `RegisteredMeasure`, catalog
+  resolution, `ObservationExchange` and `AssessmentCohort.Select` in the Exchange and Numerics packages.
 - Replace either constructor that takes a measure identifier with
   `Measure<TValue>.FromStoredDefinition(id, uri, level, name, statement, sequence)` or the equivalent
   on `Measure<TValue, TParam>`. Stored definitions keep their original identifiers and may omit a legacy unit.
-  Rebuild source-generated JSON contexts with the new packages.
 - Replace `ObservationParameterProvider<TParam>.Default.GetIntegerId(parameter)` with
   `parameter.GetIntegerId()`. The other two lookups follow the same pattern.
 - Replace `measure.CreateObservation(value, null)` with `measure.CreateObservation(value)`. For a
-  nullable clock, pass `clock ?? TimeProvider.System`.
+  nullable clock, pass `clock ?? TimeProvider.System`. Recompile calls on both concrete measure types
+  even if you omitted the clock. The compiler supplied `null` for the old optional argument, so an
+  existing binary can throw `ArgumentNullException` until rebuilt.
 - Replace `observation.GetMeasurementHashCode()` with
   `ObservationEqualityComparer.Measurement.GetHashCode(observation)` from `Indelvi.Observations`.
   Implementations of `IObservation` no longer need a measurement hash method. Remove overrides

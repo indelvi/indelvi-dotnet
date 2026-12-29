@@ -6,7 +6,7 @@ Both packages target .NET 11. They have the same version as Indelvi's other pack
 Indelvi's public feed, `https://f.feedz.io/indelvi/indelvi-dotnet/nuget/index.json`, which needs no
 credentials. Their Axiotypic dependencies come from Axiotypic's public feed,
 `https://f.feedz.io/axiotypic/axiotypic-dotnet/nuget/index.json`. Both use the `Indelvi.Elements` namespace. The JSON
-converter for `Sign` is in `Indelvi.Elements.Serialization`.
+converters for `Sign` and `WordText` are in `Indelvi.Elements.Serialization`.
 
 | Package | When to use it |
 | --- | --- |
@@ -141,6 +141,21 @@ which its Alpine container images turn on, `Normalize` leaves a letter and a sep
 For stored words, use the constructor, `Parse`, `TryParse` or the JSON converter. They preserve the characters,
 including line breaks. A single "é" and an "e" followed by a separate accent give different words and different
 identifiers, so normalizing stored text could change its identifier.
+
+## Upgrade from 0.6.0
+
+Upgrade all Indelvi packages together. Rebuild and redeploy every application and library that generates
+JSON metadata, including any library that supplies a `JsonSerializerContext` to other applications.
+
+Remove explicit registrations of Axiotypic's `JsonSpanSerializableValueConverter` for `WordText` and
+`JsonUtf8SpanSerializableValueConverter` for `SignModality`, `SemanticRelation`, `SentenceFunction` and
+`SentenceStructure`. Let each type select its own converter. An old context or converter can write
+`"<uninitialized>"` for a default word or label. The reader cannot restore that value.
+
+Before resuming writes, check that stored words and labels still round-trip and that writing an
+uninitialized value or dictionary key throws `InvalidOperationException`. If you record observations,
+also follow the
+[Observations upgrade steps](https://github.com/indelvi/indelvi-dotnet/blob/main/observations/README.md#upgrade-from-060).
 
 ## Upgrade from 0.4.0
 
