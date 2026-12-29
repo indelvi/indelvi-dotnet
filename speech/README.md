@@ -103,9 +103,9 @@ Reading or writing a longer one throws `JsonException`. On input the converter a
 32,768 characters for a sequence or 32,770 for a transcription, including delimiters and surrounding whitespace.
 These JSON limits do not apply to `Parse` or `ToString`.
 
-## Upgrade from 0.4.0
+## Upgrade from 0.6.0
 
-Rebuild consumers that converted a `SpeechSymbol` to `char`, `int`, `uint` or `SpeechSound` implicitly.
+Rebuild consumers that converted a `SpeechSymbol` to `char`, `int` or `uint` implicitly.
 Use `(char)symbol` for the character and `symbol.ToInt32()` or `symbol.ToUInt32()` for the Unicode code point.
 The casts and numeric methods throw `InvalidOperationException` for an uninitialized symbol.
 Use `symbol.TryGetValue(out var character)` when the symbol might be uninitialized.
@@ -115,7 +115,9 @@ For `default(SpeechSymbol)`, `ToString`, interpolation and the four-argument `Tr
 `<uninitialized>`. Check `IsInitialized` before calling the two-argument character span overload of
 `TryFormat` or `TryFormatInvariant`. Both throw `InvalidOperationException` for an uninitialized symbol.
 
-Replace assignments such as
+## Upgrade from 0.4.0
+
+Rebuild consumers that converted a `SpeechSymbol` to a `SpeechSound` implicitly. Replace assignments such as
 `SpeechSound sound = symbol;` and implicit conversions in method arguments with `SpeechSound.FromSymbol(symbol)`
 or the explicit cast `(SpeechSound)symbol`. Both reject an uninitialized symbol with
 `ArgumentOutOfRangeException`. A sound still converts implicitly to its sequence of symbols.
