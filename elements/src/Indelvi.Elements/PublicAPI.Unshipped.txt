@@ -1,3 +1,1 @@
 #nullable enable
-Indelvi.Elements.Serialization.JsonStringWordTextConverter
-Indelvi.Elements.Serialization.JsonStringWordTextConverter.JsonStringWordTextConverter() -> void

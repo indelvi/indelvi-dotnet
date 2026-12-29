@@ -3,7 +3,6 @@ abstract Indelvi.Observations.Observation.ConvertValueToDecimal() -> decimal
 abstract Indelvi.Observations.Observation.ConvertValueToDouble() -> double
 abstract Indelvi.Observations.Observation.GetParameterCore() -> object?
 abstract Indelvi.Observations.Observation.GetValueCore() -> object!
-const Indelvi.Observations.Measure.MaxUnitLength = 64 -> int
 Indelvi.Observations.Measure
 Indelvi.Observations.Measure.Equals(Indelvi.Observations.Measure? other) -> bool
 Indelvi.Observations.Measure.Id.get -> Indelvi.Observations.MeasureId
@@ -17,17 +16,14 @@ Indelvi.Observations.Measure.Statement.get -> string!
 Indelvi.Observations.Measure.Unit.get -> string?
 Indelvi.Observations.Measure.Uri.get -> System.Uri!
 Indelvi.Observations.Measure<TValue, TParam>
-Indelvi.Observations.Measure<TValue, TParam>.CreateObservation(TParam parameter, TValue value, System.TimeProvider? timeProvider = null) -> Indelvi.Observations.Observation<TValue, TParam>!
-Indelvi.Observations.Measure<TValue, TParam>.Measure(Indelvi.Observations.MeasureId id, System.Uri! uri, Indelvi.Observations.MeasurementLevel measurementLevel, string! name, string! statement, uint sequence, string? unit = null, bool isExtensive = false) -> void
-Indelvi.Observations.Measure<TValue, TParam>.Measure(System.Uri! uri, Indelvi.Observations.MeasureId id, Indelvi.Observations.MeasurementLevel measurementLevel, string! name, string! statement, uint sequence, string? unit = null, bool isExtensive = false) -> void
+Indelvi.Observations.Measure<TValue, TParam>.CreateObservation(TParam parameter, TValue value) -> Indelvi.Observations.Observation<TValue, TParam>!
+Indelvi.Observations.Measure<TValue, TParam>.CreateObservation(TParam parameter, TValue value, System.TimeProvider! timeProvider) -> Indelvi.Observations.Observation<TValue, TParam>!
 Indelvi.Observations.Measure<TValue, TParam>.Measure(System.Uri! uri, Indelvi.Observations.MeasurementLevel measurementLevel, string! name, string! statement, uint sequence = 0, string? unit = null, bool isExtensive = false) -> void
 Indelvi.Observations.Measure<TValue>
-Indelvi.Observations.Measure<TValue>.CreateObservation(TValue value, System.TimeProvider? timeProvider = null) -> Indelvi.Observations.Observation<TValue>!
-Indelvi.Observations.Measure<TValue>.Measure(Indelvi.Observations.MeasureId id, System.Uri! uri, Indelvi.Observations.MeasurementLevel measurementLevel, string! name, string! statement, uint sequence, string? unit = null, bool isExtensive = false) -> void
-Indelvi.Observations.Measure<TValue>.Measure(System.Uri! uri, Indelvi.Observations.MeasureId id, Indelvi.Observations.MeasurementLevel measurementLevel, string! name, string! statement, uint sequence, string? unit = null, bool isExtensive = false) -> void
+Indelvi.Observations.Measure<TValue>.CreateObservation(TValue value) -> Indelvi.Observations.Observation<TValue>!
+Indelvi.Observations.Measure<TValue>.CreateObservation(TValue value, System.TimeProvider! timeProvider) -> Indelvi.Observations.Observation<TValue>!
 Indelvi.Observations.Measure<TValue>.Measure(System.Uri! uri, Indelvi.Observations.MeasurementLevel measurementLevel, string! name, string! statement, uint sequence = 0, string? unit = null, bool isExtensive = false) -> void
 Indelvi.Observations.Observation
-Indelvi.Observations.Observation.GetMeasurementHashCode() -> int
 Indelvi.Observations.Observation.Id.get -> Indelvi.Observations.ObservationId
 Indelvi.Observations.Observation.MeasureId.get -> Indelvi.Observations.MeasureId
 Indelvi.Observations.Observation.Observation(Indelvi.Observations.IMeasure! measure, System.DateTimeOffset time, System.TimeProvider! timeProvider) -> void
@@ -58,11 +54,6 @@ Indelvi.Observations.ObservationComparer.ObservationComparer() -> void
 Indelvi.Observations.ObservationEqualityComparer
 Indelvi.Observations.ObservationEqualityComparer<T>
 Indelvi.Observations.ObservationEqualityComparer<T>.ObservationEqualityComparer() -> void
-Indelvi.Observations.ObservationParameterProvider<TParam>
-Indelvi.Observations.ObservationParameterProvider<TParam>.GetIntegerId(TParam param) -> ulong
-Indelvi.Observations.ObservationParameterProvider<TParam>.GetParameterType(TParam param) -> Indelvi.Observations.MeasurementParameterType
-Indelvi.Observations.ObservationParameterProvider<TParam>.GetTextId(TParam param) -> System.ReadOnlySpan<char>
-Indelvi.Observations.ObservationParameterProvider<TParam>.ObservationParameterProvider() -> void
 Indelvi.Observations.ObservationShape
 Indelvi.Observations.ObservationShape.MeasureDerivedType.get -> System.Type!
 Indelvi.Observations.ObservationShape.MeasureType.get -> Indelvi.Observations.MeasureType
@@ -100,6 +91,7 @@ override Indelvi.Observations.Observation<TValue>.GetRepeatableHashCode() -> ulo
 override Indelvi.Observations.Observation<TValue>.ToString() -> string!
 override Indelvi.Observations.ObservationShape.ToString() -> string!
 static Indelvi.Observations.Measure.IsValidUnit(string? unit) -> bool
+static Indelvi.Observations.Measure.MaxUnitLength.get -> int
 static Indelvi.Observations.Measure<TValue, TParam>.FromStoredDefinition(Indelvi.Observations.MeasureId id, System.Uri! uri, Indelvi.Observations.MeasurementLevel measurementLevel, string! name, string! statement, uint sequence, string? unit = null, bool isExtensive = false) -> Indelvi.Observations.Measure<TValue, TParam>!
 static Indelvi.Observations.Measure<TValue>.FromStoredDefinition(Indelvi.Observations.MeasureId id, System.Uri! uri, Indelvi.Observations.MeasurementLevel measurementLevel, string! name, string! statement, uint sequence, string? unit = null, bool isExtensive = false) -> Indelvi.Observations.Measure<TValue>!
 static Indelvi.Observations.Observation.Create<TValue, TParam>(Indelvi.Observations.IMeasure<TValue, TParam>! measure, TParam parameter, TValue value) -> Indelvi.Observations.Observation<TValue, TParam>!
@@ -119,7 +111,5 @@ static Indelvi.Observations.ObservationShape.Create<TValue>(Indelvi.Observations
 static Indelvi.Observations.ObservationShapeRegistry.Default.get -> Indelvi.Observations.ObservationShapeRegistry!
 static readonly Indelvi.Observations.Observation.MinimumObservationTime -> System.DateTimeOffset
 static readonly Indelvi.Observations.Observation.MinimumRecordedTime -> System.DateTimeOffset
-static readonly Indelvi.Observations.ObservationParameterProvider<TParam>.Default -> Indelvi.Observations.ObservationParameterProvider<TParam>!
 virtual Indelvi.Observations.Observation.Equals(Indelvi.Observations.Observation? other) -> bool
-virtual Indelvi.Observations.Observation.GetMeasurementHashCodeCore() -> int
 virtual Indelvi.Observations.Observation.GetRepeatableHashCode() -> ulong
