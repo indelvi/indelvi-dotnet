@@ -1,9 +1,7 @@
 #nullable enable
 const Indelvi.Observations.Count.MaxCountValue = 9007199254740991 -> ulong
 const Indelvi.Observations.IObservationParameter.MaxIntegerId = 9007199254740991 -> ulong
-const Indelvi.Observations.IObservationParameter.MaxTextLength = 16 -> int
 const Indelvi.Observations.IObservationParameter.MinIntegerId = 0 -> ulong
-const Indelvi.Observations.IObservationParameter.MinTextLength = 1 -> int
 const Indelvi.Observations.IObservationValue.MaxAmount = 999999999999.9999999999999999 -> decimal
 const Indelvi.Observations.IObservationValue.MaxCount = 9007199254740991 -> ulong
 const Indelvi.Observations.IObservationValue.MaxProportion = 1.000000000000000000 -> decimal
@@ -140,10 +138,10 @@ Indelvi.Observations.IMeasure<TValue, TParam>.CreateObservation(TParam parameter
 Indelvi.Observations.IMeasure<TValue>
 Indelvi.Observations.IMeasure<TValue>.CreateObservation(TValue value) -> Indelvi.Observations.IObservation<TValue>!
 Indelvi.Observations.IMeasure<TValue>.CreateObservation(TValue value, System.TimeProvider! timeProvider) -> Indelvi.Observations.IObservation<TValue>!
+Indelvi.Observations.IMeasureValue
 Indelvi.Observations.IObservation
 Indelvi.Observations.IObservation.ConvertValueToDecimal() -> decimal
 Indelvi.Observations.IObservation.ConvertValueToDouble() -> double
-Indelvi.Observations.IObservation.GetMeasurementHashCode() -> int
 Indelvi.Observations.IObservation.Id.get -> Indelvi.Observations.ObservationId
 Indelvi.Observations.IObservation.MeasureId.get -> Indelvi.Observations.MeasureId
 Indelvi.Observations.IObservation.Parameter.get -> object?
@@ -158,6 +156,8 @@ Indelvi.Observations.IObservation<TValue>.Value.get -> TValue
 Indelvi.Observations.IObservationParameter
 Indelvi.Observations.IObservationParameter.GetIntegerId() -> ulong
 Indelvi.Observations.IObservationParameter.GetTextId() -> System.ReadOnlySpan<char>
+Indelvi.Observations.IObservationParameter.MaxTextLength.get -> int
+Indelvi.Observations.IObservationParameter.MinTextLength.get -> int
 Indelvi.Observations.IObservationParameter.ParameterType.get -> Indelvi.Observations.MeasurementParameterType
 Indelvi.Observations.IObservationParameter.ThrowParameterMismatchException<T>() -> T
 Indelvi.Observations.IObservationValue
@@ -171,6 +171,9 @@ Indelvi.Observations.IObservationValue.IsDefaultValid.get -> bool
 Indelvi.Observations.IObservationValue.StrongestLevel.get -> Indelvi.Observations.MeasurementLevel
 Indelvi.Observations.IObservationValue.ThrowValueMismatchException<T>() -> T
 Indelvi.Observations.IObservationValue.ValueType.get -> Indelvi.Observations.MeasurementValueType
+Indelvi.Observations.IParameterizedMeasureValue
+Indelvi.Observations.JsonStringLabelConverter<TValue>
+Indelvi.Observations.JsonStringLabelConverter<TValue>.JsonStringLabelConverter() -> void
 Indelvi.Observations.LegacyMeasurementLevelJsonConverter
 Indelvi.Observations.LegacyMeasurementLevelJsonConverter.LegacyMeasurementLevelJsonConverter() -> void
 Indelvi.Observations.MeasureId
@@ -271,6 +274,7 @@ Indelvi.Observations.ObservationId.TryFormatInvariant(System.Span<char> destinat
 Indelvi.Observations.ObservationId.TryFormatInvariant(System.Span<char> destination, out int charsWritten, System.ReadOnlySpan<char> format) -> bool
 Indelvi.Observations.ObservationId.TryFormatInvariant(System.Span<char> destination, out int charsWritten, System.Span<char> format) -> bool
 Indelvi.Observations.ObservationId.TryGetValue(out ulong value) -> bool
+Indelvi.Observations.ObservationParameterExtensions
 Indelvi.Observations.ObservationsDateTimeOffsetExtensions
 Indelvi.Observations.ObservationValueExtensions
 Indelvi.Observations.ParameterTypeMismatchException
@@ -432,6 +436,10 @@ override Indelvi.Observations.Count.ToString() -> string!
 override Indelvi.Observations.GroundPoint.GetHashCode() -> int
 override Indelvi.Observations.GroundPointJsonConverter.Read(ref System.Text.Json.Utf8JsonReader reader, System.Type! typeToConvert, System.Text.Json.JsonSerializerOptions! options) -> Indelvi.Observations.GroundPoint
 override Indelvi.Observations.GroundPointJsonConverter.Write(System.Text.Json.Utf8JsonWriter! writer, Indelvi.Observations.GroundPoint value, System.Text.Json.JsonSerializerOptions! options) -> void
+override Indelvi.Observations.JsonStringLabelConverter<TValue>.Read(ref System.Text.Json.Utf8JsonReader reader, System.Type! typeToConvert, System.Text.Json.JsonSerializerOptions! options) -> TValue
+override Indelvi.Observations.JsonStringLabelConverter<TValue>.ReadAsPropertyName(ref System.Text.Json.Utf8JsonReader reader, System.Type! typeToConvert, System.Text.Json.JsonSerializerOptions! options) -> TValue
+override Indelvi.Observations.JsonStringLabelConverter<TValue>.Write(System.Text.Json.Utf8JsonWriter! writer, TValue value, System.Text.Json.JsonSerializerOptions! options) -> void
+override Indelvi.Observations.JsonStringLabelConverter<TValue>.WriteAsPropertyName(System.Text.Json.Utf8JsonWriter! writer, TValue value, System.Text.Json.JsonSerializerOptions! options) -> void
 override Indelvi.Observations.LegacyMeasurementLevelJsonConverter.Read(ref System.Text.Json.Utf8JsonReader reader, System.Type! typeToConvert, System.Text.Json.JsonSerializerOptions! options) -> Indelvi.Observations.MeasurementLevel
 override Indelvi.Observations.LegacyMeasurementLevelJsonConverter.ReadAsPropertyName(ref System.Text.Json.Utf8JsonReader reader, System.Type! typeToConvert, System.Text.Json.JsonSerializerOptions! options) -> Indelvi.Observations.MeasurementLevel
 override Indelvi.Observations.LegacyMeasurementLevelJsonConverter.Write(System.Text.Json.Utf8JsonWriter! writer, Indelvi.Observations.MeasurementLevel value, System.Text.Json.JsonSerializerOptions! options) -> void
@@ -659,8 +667,8 @@ static Indelvi.Observations.MeasureId.explicit operator long(Indelvi.Observation
 static Indelvi.Observations.MeasureId.explicit operator ulong(Indelvi.Observations.MeasureId value) -> ulong
 static Indelvi.Observations.MeasureId.FromInt64(long value) -> Indelvi.Observations.MeasureId
 static Indelvi.Observations.MeasureId.FromUInt64(ulong value) -> Indelvi.Observations.MeasureId
-static Indelvi.Observations.MeasureId.FromUri(System.ReadOnlySpan<char> urn) -> Indelvi.Observations.MeasureId
-static Indelvi.Observations.MeasureId.FromUri(System.Uri! urn) -> Indelvi.Observations.MeasureId
+static Indelvi.Observations.MeasureId.FromUri(System.ReadOnlySpan<char> uri) -> Indelvi.Observations.MeasureId
+static Indelvi.Observations.MeasureId.FromUri(System.Uri! uri) -> Indelvi.Observations.MeasureId
 static Indelvi.Observations.MeasureId.FromValue(ulong value) -> Indelvi.Observations.MeasureId
 static Indelvi.Observations.MeasureId.GetRandomId() -> Indelvi.Observations.MeasureId
 static Indelvi.Observations.MeasureId.IsValidValue(long value) -> bool
@@ -754,6 +762,9 @@ static Indelvi.Observations.ObservationId.TryParse(System.ReadOnlySpan<char> s, 
 static Indelvi.Observations.ObservationId.TryParse(System.ReadOnlySpan<char> s, System.IFormatProvider? provider, out Indelvi.Observations.ObservationId result) -> bool
 static Indelvi.Observations.ObservationId.TryParseInvariant(string? s, out Indelvi.Observations.ObservationId result) -> bool
 static Indelvi.Observations.ObservationId.TryParseInvariant(System.ReadOnlySpan<char> s, out Indelvi.Observations.ObservationId result) -> bool
+static Indelvi.Observations.ObservationParameterExtensions.GetIntegerId<TParam>(this TParam parameter) -> ulong
+static Indelvi.Observations.ObservationParameterExtensions.GetParameterType<TParam>(this TParam parameter) -> Indelvi.Observations.MeasurementParameterType
+static Indelvi.Observations.ObservationParameterExtensions.GetTextId<TParam>(this TParam parameter) -> System.ReadOnlySpan<char>
 static Indelvi.Observations.ObservationsDateTimeOffsetExtensions.TruncateToMillisecond(System.DateTimeOffset value) -> System.DateTimeOffset
 static Indelvi.Observations.ObservationValueExtensions.ConvertToDecimal(this Indelvi.Observations.IObservationValue! value) -> decimal
 static Indelvi.Observations.ObservationValueExtensions.ConvertToDouble(this Indelvi.Observations.IObservationValue! value) -> double
@@ -806,8 +817,8 @@ static Indelvi.Observations.PredecessorId.FromInt64(long value) -> Indelvi.Obser
 static Indelvi.Observations.PredecessorId.FromMeasures(Indelvi.Observations.MeasureId head, Indelvi.Observations.MeasureId tail) -> Indelvi.Observations.PredecessorId
 static Indelvi.Observations.PredecessorId.FromMeasures(System.Uri! head, System.Uri! tail) -> Indelvi.Observations.PredecessorId
 static Indelvi.Observations.PredecessorId.FromUInt64(ulong value) -> Indelvi.Observations.PredecessorId
-static Indelvi.Observations.PredecessorId.FromUri(System.ReadOnlySpan<char> urn) -> Indelvi.Observations.PredecessorId
-static Indelvi.Observations.PredecessorId.FromUri(System.Uri! urn) -> Indelvi.Observations.PredecessorId
+static Indelvi.Observations.PredecessorId.FromUri(System.ReadOnlySpan<char> uri) -> Indelvi.Observations.PredecessorId
+static Indelvi.Observations.PredecessorId.FromUri(System.Uri! uri) -> Indelvi.Observations.PredecessorId
 static Indelvi.Observations.PredecessorId.FromValue(ulong value) -> Indelvi.Observations.PredecessorId
 static Indelvi.Observations.PredecessorId.GetRandomId() -> Indelvi.Observations.PredecessorId
 static Indelvi.Observations.PredecessorId.IsValidValue(long value) -> bool

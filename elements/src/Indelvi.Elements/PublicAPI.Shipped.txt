@@ -110,6 +110,8 @@ Indelvi.Elements.SentenceStructure.TryFormatInvariant(System.Span<char> destinat
 Indelvi.Elements.SentenceStructure.TryGetValue(out Axiotypic.AsciiString value) -> bool
 Indelvi.Elements.Serialization.JsonStringSignConverter
 Indelvi.Elements.Serialization.JsonStringSignConverter.JsonStringSignConverter() -> void
+Indelvi.Elements.Serialization.JsonStringWordTextConverter
+Indelvi.Elements.Serialization.JsonStringWordTextConverter.JsonStringWordTextConverter() -> void
 Indelvi.Elements.Sign
 Indelvi.Elements.Sign.Equals(Indelvi.Elements.Sign other) -> bool
 Indelvi.Elements.Sign.Modality.get -> Indelvi.Elements.SignModality

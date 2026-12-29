@@ -57,11 +57,14 @@ Indelvi.Speech.SpeechSymbol.CompareTo(Indelvi.Speech.SpeechSymbol other) -> int
 Indelvi.Speech.SpeechSymbol.Equals(char c, Indelvi.Speech.SpeechSymbolComparison comparison = Indelvi.Speech.SpeechSymbolComparison.Exact) -> bool
 Indelvi.Speech.SpeechSymbol.Equals(Indelvi.Speech.SpeechSymbol other) -> bool
 Indelvi.Speech.SpeechSymbol.GetRepeatableHashCode() -> ulong
+Indelvi.Speech.SpeechSymbol.IsInitialized.get -> bool
 Indelvi.Speech.SpeechSymbol.SpeechSymbol() -> void
 Indelvi.Speech.SpeechSymbol.SpeechSymbol(char value) -> void
+Indelvi.Speech.SpeechSymbol.ToInt32() -> int
 Indelvi.Speech.SpeechSymbol.ToString(string? format, System.IFormatProvider? formatProvider) -> string!
 Indelvi.Speech.SpeechSymbol.ToStringInvariant() -> string!
 Indelvi.Speech.SpeechSymbol.ToStringInvariant(string? format) -> string!
+Indelvi.Speech.SpeechSymbol.ToUInt32() -> uint
 Indelvi.Speech.SpeechSymbol.TryFormat(System.Span<byte> utf8Destination, out int bytesWritten) -> bool
 Indelvi.Speech.SpeechSymbol.TryFormat(System.Span<byte> utf8Destination, out int bytesWritten, System.ReadOnlySpan<char> format, System.IFormatProvider? provider) -> bool
 Indelvi.Speech.SpeechSymbol.TryFormat(System.Span<char> destination, out int charsWritten) -> bool
@@ -69,6 +72,7 @@ Indelvi.Speech.SpeechSymbol.TryFormat(System.Span<char> destination, out int cha
 Indelvi.Speech.SpeechSymbol.TryFormatInvariant(System.Span<char> destination, out int charsWritten) -> bool
 Indelvi.Speech.SpeechSymbol.TryFormatInvariant(System.Span<char> destination, out int charsWritten, System.ReadOnlySpan<char> format) -> bool
 Indelvi.Speech.SpeechSymbol.TryFormatInvariant(System.Span<char> destination, out int charsWritten, System.Span<char> format) -> bool
+Indelvi.Speech.SpeechSymbol.TryGetValue(out char value) -> bool
 Indelvi.Speech.SpeechSymbol.Value.get -> char
 Indelvi.Speech.SpeechSymbolComparison
 Indelvi.Speech.SpeechSymbolComparison.Exact = 0 -> Indelvi.Speech.SpeechSymbolComparison
@@ -232,13 +236,13 @@ static Indelvi.Speech.SpeechSymbol.Consonants.get -> System.Collections.Generic.
 static Indelvi.Speech.SpeechSymbol.ConsonantsAndVowels.get -> System.Collections.Generic.IReadOnlySet<uint>!
 static Indelvi.Speech.SpeechSymbol.DentalConsonants.get -> System.Collections.Generic.IReadOnlySet<uint>!
 static Indelvi.Speech.SpeechSymbol.Diacritics.get -> System.Collections.Generic.IReadOnlySet<uint>!
+static Indelvi.Speech.SpeechSymbol.explicit operator char(Indelvi.Speech.SpeechSymbol value) -> char
 static Indelvi.Speech.SpeechSymbol.explicit operator Indelvi.Speech.SpeechSymbol(char value) -> Indelvi.Speech.SpeechSymbol
+static Indelvi.Speech.SpeechSymbol.explicit operator int(Indelvi.Speech.SpeechSymbol value) -> int
+static Indelvi.Speech.SpeechSymbol.explicit operator uint(Indelvi.Speech.SpeechSymbol value) -> uint
 static Indelvi.Speech.SpeechSymbol.FromValue(char value) -> Indelvi.Speech.SpeechSymbol
 static Indelvi.Speech.SpeechSymbol.FrontVowels.get -> System.Collections.Generic.IReadOnlySet<uint>!
 static Indelvi.Speech.SpeechSymbol.GlottalConsonants.get -> System.Collections.Generic.IReadOnlySet<uint>!
-static Indelvi.Speech.SpeechSymbol.implicit operator char(Indelvi.Speech.SpeechSymbol value) -> char
-static Indelvi.Speech.SpeechSymbol.implicit operator int(Indelvi.Speech.SpeechSymbol value) -> int
-static Indelvi.Speech.SpeechSymbol.implicit operator uint(Indelvi.Speech.SpeechSymbol value) -> uint
 static Indelvi.Speech.SpeechSymbol.IsConsonant(char symbol, Indelvi.Speech.SpeechSymbolComparison comparison = Indelvi.Speech.SpeechSymbolComparison.Exact) -> bool
 static Indelvi.Speech.SpeechSymbol.IsConsonant(Indelvi.Speech.SpeechSymbol symbol) -> bool
 static Indelvi.Speech.SpeechSymbol.IsConsonantOrVowel(char symbol, Indelvi.Speech.SpeechSymbolComparison comparison = Indelvi.Speech.SpeechSymbolComparison.Exact) -> bool
