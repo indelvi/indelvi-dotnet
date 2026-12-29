@@ -170,15 +170,17 @@ function Assert-Package {
 # The Indelvi packages that each consumer restores, a pattern for the packages it must not, and whether it runs as a
 # trimmed executable.
 function Get-ConsumerContract {
+  # Axiotypic's packages for numerical work, which only the analysis package needs.
+  $numerics = 'Numerics|DataFrames|Statistics'
   return @{
     'Recording.Tests' = @{
       Packages = 'Indelvi.Observations.Abstractions', 'Indelvi.Observations'
-      Forbidden = '^(FSharp\.Core|Microsoft\.EntityFrameworkCore|Axiotypic\.(Observations|Measurements|Numerics))'
+      Forbidden = "^(FSharp\.Core|Microsoft\.EntityFrameworkCore|Axiotypic\.(Observations|Measurements|$numerics))"
       Trimmed = $true
     }
     'Exchange.Tests' = @{
       Packages = 'Indelvi.Observations.Abstractions', 'Indelvi.Observations', 'Indelvi.Observations.Exchange'
-      Forbidden = '^(FSharp\.Core|Microsoft\.EntityFrameworkCore|Axiotypic\.(Measurements\.)?Numerics)'
+      Forbidden = "^(FSharp\.Core|Microsoft\.EntityFrameworkCore|Axiotypic\.(Measurements\.)?($numerics))"
       Trimmed = $true
     }
     'Analysis.Tests' = @{
@@ -190,18 +192,18 @@ function Get-ConsumerContract {
     'Persistence.Tests' = @{
       Packages = 'Indelvi.Observations.Abstractions', 'Indelvi.Observations.EntityFrameworkCore', 'Indelvi.Speech',
         'Indelvi.Speech.EntityFrameworkCore'
-      Forbidden = '^(FSharp\.Core|Axiotypic\.(Observations|Measurements|Numerics))'
+      Forbidden = "^(FSharp\.Core|Axiotypic\.(Observations|Measurements|$numerics))"
       Trimmed = $false
     }
     'Speech.Tests' = @{
       Packages = 'Indelvi.Observations.Abstractions', 'Indelvi.Speech'
-      Forbidden = '^(FSharp\.Core|Microsoft\.EntityFrameworkCore|Axiotypic\.(Observations|Measurements|Numerics))'
+      Forbidden = "^(FSharp\.Core|Microsoft\.EntityFrameworkCore|Axiotypic\.(Observations|Measurements|$numerics))"
       Trimmed = $true
     }
     'Elements.Tests' = @{
       Packages = 'Indelvi.Observations.Abstractions', 'Indelvi.Observations', 'Indelvi.Speech', 'Indelvi.Elements',
         'Indelvi.Elements.Observations'
-      Forbidden = '^(FSharp\.Core|Microsoft\.EntityFrameworkCore|Axiotypic\.(Observations|Measurements|Numerics))'
+      Forbidden = "^(FSharp\.Core|Microsoft\.EntityFrameworkCore|Axiotypic\.(Observations|Measurements|$numerics))"
       Trimmed = $true
     }
   }

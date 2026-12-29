@@ -7,7 +7,7 @@ open System
 open Microsoft.FSharp.Data.UnitSystems.SI.UnitSymbols
 open Axiotypic.Measurements
 open Axiotypic.Measurements.Numerics
-open Axiotypic.Numerics.FSharp
+open Axiotypic.Statistics.FSharp
 open Axiotypic.Values.FSharp
 open Axiotypic.Values.Units
 open Indelvi.Observations

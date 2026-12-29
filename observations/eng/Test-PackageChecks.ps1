@@ -78,7 +78,8 @@ $versions = @{ $id = $next; "$id.Abstractions" = $prior }
 $libraries = @{ "$id/$next" = @{ type = 'package' }; "$id.Abstractions/$prior" = @{ type = 'package' } }
 $recording = { Assert-ConsumerGraph -Libraries $libraries -Consumer 'Recording.Tests' -Versions $versions }
 & $recording
-foreach ($extra in @('FSharp.Core', 'Axiotypic.Numerics', 'Microsoft.EntityFrameworkCore', 'Axiotypic.Measurements')) {
+foreach ($extra in @('FSharp.Core', 'Axiotypic.Numerics', 'Axiotypic.DataFrames', 'Axiotypic.Statistics',
+                     'Microsoft.EntityFrameworkCore', 'Axiotypic.Measurements')) {
   $libraries["$extra/$prior"] = @{ type = 'package' }
   Assert-Rejection $recording '*Unexpected dependency graph*'
   $libraries.Remove("$extra/$prior")
@@ -87,7 +88,8 @@ $speech = @{ "$id.Abstractions/$prior" = @{ type = 'package' }; "Indelvi.Speech/
 $versions['Indelvi.Speech'] = $next
 $speaking = { Assert-ConsumerGraph -Libraries $speech -Consumer 'Speech.Tests' -Versions $versions }
 & $speaking
-foreach ($extra in @($id, 'Axiotypic.Numerics', 'Microsoft.EntityFrameworkCore')) {
+foreach ($extra in @($id, 'Axiotypic.Numerics', 'Axiotypic.DataFrames', 'Axiotypic.Statistics',
+                     'Microsoft.EntityFrameworkCore')) {
   $speech["$extra/$next"] = @{ type = 'package' }
   Assert-Rejection $speaking '*Unexpected dependency graph*'
   $speech.Remove("$extra/$next")
