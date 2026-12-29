@@ -1,14 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- https://learn.microsoft.com/dotnet/fundamentals/package-validation/diagnostic-ids -->
-<!-- Converting a symbol to a sound or primitive can fail for the default value. Require explicit casts. -->
+<!-- Extracting a character or code point from an uninitialized symbol can fail, so require explicit casts. -->
 <Suppressions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
-  <Suppression>
-    <DiagnosticId>CP0002</DiagnosticId>
-    <Target>M:Indelvi.Speech.SpeechSound.op_Implicit(Indelvi.Speech.SpeechSymbol)~Indelvi.Speech.SpeechSound</Target>
-    <Left>lib/net11.0/Indelvi.Speech.dll</Left>
-    <Right>lib/net11.0/Indelvi.Speech.dll</Right>
-    <IsBaselineSuppression>true</IsBaselineSuppression>
-  </Suppression>
   <Suppression>
     <DiagnosticId>CP0002</DiagnosticId>
     <Target>M:Indelvi.Speech.SpeechSymbol.op_Implicit(Indelvi.Speech.SpeechSymbol)~System.Char</Target>
