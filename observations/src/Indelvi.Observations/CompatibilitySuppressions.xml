@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- https://learn.microsoft.com/dotnet/fundamentals/package-validation/diagnostic-ids -->
-<!-- Since 0.4.0, use constrained parameter extensions and FromStoredDefinition instead of the provider
+<!-- Use constrained parameter extensions and FromStoredDefinition instead of the provider
      and explicit-ID constructors. Recording and shape creation require values supported by the measure. -->
 <Suppressions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
   <Suppression>
