@@ -17,31 +17,18 @@ public class JsonStringSpeechSymbolConverter : SpanParsableCharWritingJsonConver
     /// </summary>
     public static readonly JsonStringSpeechSymbolConverter Default = new();
 
-    /// <summary>
-    /// Gets a converter that reads the same JSON as <see cref="Default"/> and throws <see cref="JsonException"/>
-    /// before writing a value that <see cref="SpeechStorage.CanRoundTripJson(SpeechSymbol)"/> rejects.
-    /// </summary>
-    public static JsonStringSpeechSymbolConverter Strict { get; } = new StrictConverter();
-
     /// <inheritdoc/>
     protected override int MaxCharCountToRead => SpeechSymbol.MaxSerializedCharLength;
 
     /// <inheritdoc/>
     protected override int GetMaxCharCountToWrite(SpeechSymbol value)
     {
-        return SpeechSymbol.MaxSerializedCharLength;
-    }
-
-    private sealed class StrictConverter : JsonStringSpeechSymbolConverter
-    {
-        public override void Write(Utf8JsonWriter writer, SpeechSymbol value, JsonSerializerOptions options)
+        // The base converter calls this for both ordinary values and dictionary keys.
+        if (!SpeechStorage.CanRoundTripJson(value))
         {
-            if (!SpeechStorage.CanRoundTripJson(value))
-            {
-                throw new JsonException("Cannot write a SpeechSymbol that would not read back unchanged.");
-            }
-
-            base.Write(writer, value, options);
+            throw new JsonException("The symbol is uninitialized or outside strict IPA.");
         }
+
+        return SpeechSymbol.MaxSerializedCharLength;
     }
 }

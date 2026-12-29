@@ -1,7 +1,6 @@
 // Licensed to Indelvi under one or more agreements.
 // Indelvi licenses this file to you under the MIT license.
 
-using System.Linq.Expressions;
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 
@@ -27,20 +26,9 @@ public sealed class SpeechTranscriptionListToJsonStringConverter : ValueConverte
     public static readonly SpeechTranscriptionListToJsonStringConverter Default = new();
 
     /// <summary>
-    /// Gets a converter that also rejects transcriptions whose initial or final word breaks would be lost.
-    /// It reads the same JSON as <see cref="Default"/>.
-    /// </summary>
-    public static SpeechTranscriptionListToJsonStringConverter Strict { get; } = new(value => ConvertToStrict(value));
-
-    /// <summary>
     /// Initializes a new instance of the <see cref="SpeechTranscriptionListToJsonStringConverter"/> class.
     /// </summary>
-    public SpeechTranscriptionListToJsonStringConverter() : this(value => ConvertTo(value))
-    {
-    }
-
-    private SpeechTranscriptionListToJsonStringConverter(Expression<Func<IList<SpeechTranscription>, string>> convertTo)
-        : base(convertTo, s => ConvertFrom(s))
+    public SpeechTranscriptionListToJsonStringConverter() : base(c => ConvertTo(c), s => ConvertFrom(s))
     {
     }
 
@@ -48,45 +36,22 @@ public sealed class SpeechTranscriptionListToJsonStringConverter : ValueConverte
     /// Converts a list of <see cref="SpeechTranscription"/> values to a JSON array for storage.
     /// </summary>
     /// <remarks>Kept public for EF Core model compilation.</remarks>
-    /// <exception cref="InvalidOperationException">A value has a symbol outside <see cref="SpeechSymbol.StrictIpa"/>
-    /// or more than <see cref="SpeechSymbolSequence.MaxJsonLength"/> symbols, so <see cref="ConvertFrom"/> could not
-    /// read its text.</exception>
+    /// <exception cref="InvalidOperationException">A value has a symbol outside <see cref="SpeechSymbol.StrictIpa"/>,
+    /// has more than <see cref="SpeechSymbolSequence.MaxJsonLength"/> symbols, or would lose an initial or
+    /// final word break when read back.</exception>
     public static string ConvertTo(IList<SpeechTranscription> value)
     {
         ArgumentNullException.ThrowIfNull(value);
 
-        foreach (var transcription in value)
+        try
         {
-            SpeechTranscriptionToStringConverter.EnsureReadable(transcription);
-
-            if (transcription.Symbols.Length > SpeechSymbolSequence.MaxJsonLength)
-            {
-                throw new InvalidOperationException(
-                    $"Cannot store a list with a SpeechTranscription of more than {SpeechSymbolSequence.MaxJsonLength} symbols.");
-            }
+            // The JSON converter validates each transcription as it writes it.
+            return JsonSerializer.Serialize(value, SpeechStorageJsonContext.Relaxed.IListSpeechTranscription);
         }
-
-        return JsonSerializer.Serialize(value, SpeechStorageJsonContext.Relaxed.IListSpeechTranscription);
-    }
-
-    /// <summary>
-    /// Converts a list to a JSON array only if every transcription can be read back unchanged.
-    /// </summary>
-    /// <remarks>Kept public for EF Core model compilation.</remarks>
-    /// <exception cref="InvalidOperationException">A transcription cannot be read back unchanged.</exception>
-    public static string ConvertToStrict(IList<SpeechTranscription> value)
-    {
-        ArgumentNullException.ThrowIfNull(value);
-
-        foreach (var transcription in value)
+        catch (JsonException exception)
         {
-            if (!SpeechStorage.CanRoundTripJson(transcription))
-            {
-                throw new InvalidOperationException("Cannot store a SpeechTranscription that would not read back unchanged.");
-            }
+            throw new InvalidOperationException("Cannot store the list of speech transcriptions.", exception);
         }
-
-        return JsonSerializer.Serialize(value, SpeechStorageJsonContext.Relaxed.IListSpeechTranscription);
     }
 
     /// <summary>

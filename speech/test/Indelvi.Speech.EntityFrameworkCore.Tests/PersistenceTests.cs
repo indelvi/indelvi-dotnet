@@ -53,9 +53,9 @@ public sealed class PersistenceTests
     }
 
     [Fact]
-    public void StrictListConversionRejectsAnEditThatLosesAWordBreak()
+    public void ListConversionRejectsAnEditThatLosesAWordBreak()
     {
-        using var context = new StrictContext();
+        using var context = new PronunciationContext();
         context.Database.OpenConnection();
         _ = context.Database.EnsureCreated();
 
@@ -143,7 +143,7 @@ public sealed class PersistenceTests
         public IList<SpeechTranscription> Alternatives { get; init; } = [];
     }
 
-    private class PronunciationContext : DbContext
+    private sealed class PronunciationContext : DbContext
     {
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         {
@@ -157,16 +157,6 @@ public sealed class PersistenceTests
             _ = pronunciation.Property(p => p.Initial).HasConversion(SpeechSoundToStringConverter.Default);
             _ = pronunciation.Property(p => p.Preferred).HasConversion(SpeechTranscriptionToStringConverter.Default);
             _ = pronunciation.Property(p => p.Alternatives).HasSpeechTranscriptionListConversion();
-        }
-    }
-
-    private sealed class StrictContext : PronunciationContext
-    {
-        protected override void OnModelCreating(ModelBuilder modelBuilder)
-        {
-            base.OnModelCreating(modelBuilder);
-            _ = modelBuilder.Entity<Pronunciation>().Property(p => p.Alternatives)
-                .HasSpeechTranscriptionListConversion(SpeechTranscriptionListToJsonStringConverter.Strict);
         }
     }
 }

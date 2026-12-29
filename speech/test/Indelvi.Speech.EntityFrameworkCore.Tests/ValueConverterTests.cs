@@ -75,40 +75,31 @@ public sealed class ValueConverterTests
     }
 
     [Fact]
-    public void ATranscriptionWithoutDelimiters_LosesTheSpacesAroundIt()
+    public void ExistingTranscriptionsWithoutDelimiters_StillReadWithoutSurroundingSpaces()
     {
-        SpeechSymbolSequence symbols =
-            [SpeechSymbol.WordBreak, SpeechSymbol.VoicelessVelarPlosive, SpeechSymbol.WordBreak];
-        var phonetic = new SpeechTranscription(symbols, TranscriptionNotation.Phonetic);
-        var plain = new SpeechTranscription(symbols, TranscriptionNotation.Undefined);
-
-        Assert.Equal(phonetic, RoundTrip(phonetic));
-        Assert.Equal(new(symbols[1..2], TranscriptionNotation.Undefined), RoundTrip(plain));
-
-        static SpeechTranscription RoundTrip(SpeechTranscription value)
-        {
-            return SpeechTranscriptionToStringConverter.ConvertFrom(
-                SpeechTranscriptionToStringConverter.ConvertTo(value));
-        }
+        var plain = SpeechTranscription.Parse("k", null);
+        var delimited = SpeechTranscription.Parse("[ k ]", null);
+        Assert.Equal(plain, SpeechTranscriptionToStringConverter.ConvertFrom(" k "));
+        Assert.Equal([plain, delimited], SpeechTranscriptionListToJsonStringConverter.ConvertFrom("""[" k ","[ k ]"]"""));
     }
 
-    [Fact]
-    public void StrictConvertersPreserveReadsAndRejectLossyWrites()
+    [Theory]
+    [InlineData(" ")]
+    [InlineData(" k")]
+    [InlineData("k ")]
+    [InlineData(" k ")]
+    public void ConvertersRejectWritesThatLoseAWordBreak(string text)
     {
-        var single = SpeechTranscriptionToStringConverter.Strict;
-        var list = SpeechTranscriptionListToJsonStringConverter.Strict;
-        var symbols = SpeechSymbolSequence.ParseInvariant(" k ");
+        var single = SpeechTranscriptionToStringConverter.Default;
+        var list = SpeechTranscriptionListToJsonStringConverter.Default;
+        var symbols = SpeechSymbolSequence.ParseInvariant(text);
         var plain = new SpeechTranscription(symbols, TranscriptionNotation.Undefined);
         var delimited = new SpeechTranscription(symbols, TranscriptionNotation.Phonetic);
 
         _ = Assert.Throws<InvalidOperationException>(() => single.ConvertToProvider(plain));
         _ = Assert.Throws<InvalidOperationException>(() => list.ConvertToProvider(new[] { delimited, plain }));
-        Assert.Equal("[ k ]", single.ConvertToProvider(delimited));
-        Assert.Equal("""["[ k ]"]""", list.ConvertToProvider(new[] { delimited }));
-        Assert.Equal(SpeechTranscriptionToStringConverter.ConvertFrom(" k "), single.ConvertFromProvider(" k "));
-        const string json = """[" k ","[ k ]"]""";
-        Assert.Equal(SpeechTranscriptionListToJsonStringConverter.ConvertFrom(json),
-            Assert.IsAssignableFrom<IList<SpeechTranscription>>(list.ConvertFromProvider(json)));
+        Assert.Equal($"[{text}]", single.ConvertToProvider(delimited));
+        Assert.Equal($"[\"[{text}]\"]", list.ConvertToProvider(new[] { delimited }));
     }
 
     [Fact]
@@ -145,7 +136,7 @@ public sealed class ValueConverterTests
 
         _ = Assert.Throws<InvalidOperationException>(() => SpeechSoundToStringConverter.ConvertTo(SpeechSound.Empty));
         _ = Assert.Throws<InvalidOperationException>(
-            () => SpeechSoundToStringConverter.ConvertTo(SpeechSymbol.VoicedVelarPlosiveAlt));
+            () => SpeechSoundToStringConverter.ConvertTo(SpeechSound.FromSymbol(SpeechSymbol.VoicedVelarPlosiveAlt)));
     }
 
     [Fact]
@@ -186,10 +177,7 @@ public sealed class ValueConverterTests
 
         Assert.Equal(text, SpeechTranscriptionToStringConverter.ConvertTo(transcription));
         Assert.Equal(transcription, SpeechTranscriptionToStringConverter.ConvertFrom(text));
-        Assert.Equal(text, SpeechTranscriptionToStringConverter.ConvertToStrict(transcription));
 
-        _ = Assert.Throws<InvalidOperationException>(
-            () => SpeechTranscriptionListToJsonStringConverter.ConvertToStrict([transcription]));
         _ = Assert.Throws<InvalidOperationException>(
             () => SpeechTranscriptionListToJsonStringConverter.ConvertTo([transcription]));
         _ = Assert.Throws<InvalidOperationException>(

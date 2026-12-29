@@ -390,19 +390,28 @@ public readonly partial struct SpeechSound
         return _value.GetRepeatableHashCode();
     }
 
-#pragma warning disable CA2225 // Operator overloads have named alternates
-
     /// <summary>
-    /// Implicitly converts a single <see cref="SpeechSymbol"/> to a
-    /// <see cref="SpeechSound"/>.
+    /// Creates a sound from a single symbol, preserving the symbol's encoding.
     /// </summary>
-    /// <exception cref="ArgumentOutOfRangeException"><paramref name="value"/> is
-    /// uninitialized.</exception>
-    public static implicit operator SpeechSound(SpeechSymbol value)
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="value"/> is uninitialized.</exception>
+    public static SpeechSound FromSymbol(SpeechSymbol value)
     {
-        return new(new SpeechSymbolSequence([value]));
+        return new([value]);
     }
 
+#pragma warning disable CA2225 // FromSymbol is the named alternative to this conversion.
+    /// <summary>
+    /// Converts a single symbol to a sound using <see cref="FromSymbol"/>.
+    /// </summary>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="value"/> is uninitialized.</exception>
+    public static explicit operator SpeechSound(SpeechSymbol value)
+    {
+        return FromSymbol(value);
+    }
+
+#pragma warning restore CA2225
+
+#pragma warning disable CA2225 // A sound is already a sequence of symbols and conversion only exposes the stored sequence.
     /// <summary>
     /// Implicitly converts a <see cref="SpeechSound"/> to its underlying
     /// <see cref="SpeechSymbolSequence"/>.
@@ -418,134 +427,145 @@ public readonly partial struct SpeechSound
     /// The voiceless bilabial plosive, <c>⟨p⟩</c>.
     /// </summary>
     /// <remarks>See <see href="https://en.wikipedia.org/wiki/Voiceless_bilabial_plosive"/>.</remarks>
-    public static readonly SpeechSound VoicelessBilabialPlosive = SpeechSymbol.VoicelessBilabialPlosive;
+    public static readonly SpeechSound VoicelessBilabialPlosive =
+        FromSymbol(SpeechSymbol.VoicelessBilabialPlosive);
 
     /// <summary>
     /// The voiced bilabial plosive, <c>⟨b⟩</c>.
     /// </summary>
     /// <remarks>See <see href="https://en.wikipedia.org/wiki/Voiced_bilabial_plosive"/>.</remarks>
-    public static readonly SpeechSound VoicedBilabialPlosive = SpeechSymbol.VoicedBilabialPlosive;
+    public static readonly SpeechSound VoicedBilabialPlosive =
+        FromSymbol(SpeechSymbol.VoicedBilabialPlosive);
 
     /// <summary>
     /// The voiced bilabial nasal, <c>⟨m⟩</c>.
     /// </summary>
     /// <remarks>See <see href="https://en.wikipedia.org/wiki/Voiced_bilabial_nasal"/>.</remarks>
-    public static readonly SpeechSound VoicedBilabialNasal = SpeechSymbol.VoicedBilabialNasal;
+    public static readonly SpeechSound VoicedBilabialNasal =
+        FromSymbol(SpeechSymbol.VoicedBilabialNasal);
 
     /// <summary>
     /// The voiced bilabial trill, <c>⟨ʙ⟩</c>.
     /// </summary>
     /// <remarks>See <see href="https://en.wikipedia.org/wiki/Voiced_bilabial_trill"/>.</remarks>
-    public static readonly SpeechSound VoicedBilabialTrill = SpeechSymbol.VoicedBilabialTrill;
+    public static readonly SpeechSound VoicedBilabialTrill =
+        FromSymbol(SpeechSymbol.VoicedBilabialTrill);
 
     /// <summary>
     /// The voiceless bilabial fricative, <c>⟨ɸ⟩</c>.
     /// </summary>
     /// <remarks>See <see href="https://en.wikipedia.org/wiki/Voiceless_bilabial_fricative"/>.</remarks>
-    public static readonly SpeechSound VoicelessBilabialFricative = SpeechSymbol.VoicelessBilabialFricative;
+    public static readonly SpeechSound VoicelessBilabialFricative =
+        FromSymbol(SpeechSymbol.VoicelessBilabialFricative);
 
     /// <summary>
     /// The voiced bilabial fricative, <c>⟨β⟩</c>.
     /// </summary>
     /// <remarks>See <see href="https://en.wikipedia.org/wiki/Voiced_bilabial_fricative"/>.</remarks>
-    public static readonly SpeechSound VoicedBilabialFricative = SpeechSymbol.VoicedBilabialFricative;
+    public static readonly SpeechSound VoicedBilabialFricative =
+        FromSymbol(SpeechSymbol.VoicedBilabialFricative);
 
     /// <summary>
     /// The voiced labiodental nasal, <c>⟨ɱ⟩</c>.
     /// </summary>
     /// <remarks>See <see href="https://en.wikipedia.org/wiki/Voiced_labiodental_nasal"/>.</remarks>
-    public static readonly SpeechSound VoicedLabiodentalNasal = SpeechSymbol.VoicedLabiodentalNasal;
+    public static readonly SpeechSound VoicedLabiodentalNasal =
+        FromSymbol(SpeechSymbol.VoicedLabiodentalNasal);
 
     /// <summary>
     /// The voiced labiodental flap, <c>⟨ⱱ⟩</c>.
     /// </summary>
     /// <remarks>See <see href="https://en.wikipedia.org/wiki/Voiced_labiodental_flap"/>.</remarks>
-    public static readonly SpeechSound VoicedLabiodentalFlap = SpeechSymbol.VoicedLabiodentalFlap;
+    public static readonly SpeechSound VoicedLabiodentalFlap =
+        FromSymbol(SpeechSymbol.VoicedLabiodentalFlap);
 
     /// <summary>
     /// The voiceless labiodental fricative, <c>⟨f⟩</c>.
     /// </summary>
     /// <remarks>See <see href="https://en.wikipedia.org/wiki/Voiceless_labiodental_fricative"/>.</remarks>
-    public static readonly SpeechSound VoicelessLabiodentalFricative = SpeechSymbol.VoicelessLabiodentalFricative;
+    public static readonly SpeechSound VoicelessLabiodentalFricative =
+        FromSymbol(SpeechSymbol.VoicelessLabiodentalFricative);
 
     /// <summary>
     /// The voiced labiodental fricative, <c>⟨v⟩</c>.
     /// </summary>
     /// <remarks>See <see href="https://en.wikipedia.org/wiki/Voiced_labiodental_fricative"/>.</remarks>
-    public static readonly SpeechSound VoicedLabiodentalFricative = SpeechSymbol.VoicedLabiodentalFricative;
+    public static readonly SpeechSound VoicedLabiodentalFricative =
+        FromSymbol(SpeechSymbol.VoicedLabiodentalFricative);
 
     /// <summary>
     /// The voiced labiodental approximant, <c>⟨ʋ⟩</c>.
     /// </summary>
-    public static readonly SpeechSound VoicedLabiodentalApproximant = SpeechSymbol.VoicedLabiodentalApproximant;
+    public static readonly SpeechSound VoicedLabiodentalApproximant =
+        FromSymbol(SpeechSymbol.VoicedLabiodentalApproximant);
 
     /// <summary>
     /// The voiceless alveolar plosive, <c>⟨t⟩</c>.
     /// </summary>
     public static readonly SpeechSound VoicelessAlveolarPlosive =
-        SpeechSymbol.VoicelessAlveolarPlosive;
+        FromSymbol(SpeechSymbol.VoicelessAlveolarPlosive);
 
     /// <summary>
     /// The voiced alveolar plosive, <c>⟨d⟩</c>.
     /// </summary>
     /// <remarks>See <see href="https://en.wikipedia.org/wiki/Voiced_dental_and_alveolar_plosives"/>.</remarks>
     public static readonly SpeechSound VoicedAlveolarPlosive =
-        SpeechSymbol.VoicedAlveolarPlosive;
+        FromSymbol(SpeechSymbol.VoicedAlveolarPlosive);
 
     /// <summary>
     /// The voiced alveolar nasal, <c>⟨n⟩</c>.
     /// </summary>
     /// <remarks>See <see href="https://en.wikipedia.org/wiki/Voiced_dental,_alveolar_and_postalveolar_nasals"/>.</remarks>
     public static readonly SpeechSound VoicedAlveolarNasal =
-        SpeechSymbol.VoicedAlveolarNasal;
+        FromSymbol(SpeechSymbol.VoicedAlveolarNasal);
 
     /// <summary>
     /// The voiced alveolar trill, <c>⟨r⟩</c>.
     /// </summary>
     public static readonly SpeechSound VoicedAlveolarTrill =
-        SpeechSymbol.VoicedAlveolarTrill;
+        FromSymbol(SpeechSymbol.VoicedAlveolarTrill);
 
     /// <summary>
     /// The voiced alveolar tap or flap, <c>⟨ɾ⟩</c>.
     /// </summary>
     /// <remarks>See <see href="https://en.wikipedia.org/wiki/Voiced_dental_and_alveolar_taps_and_flaps"/>.</remarks>
     public static readonly SpeechSound VoicedAlveolarTap =
-        SpeechSymbol.VoicedAlveolarTap;
+        FromSymbol(SpeechSymbol.VoicedAlveolarTap);
 
     /// <summary>
     /// The voiceless dental fricative, <c>⟨θ⟩</c>.
     /// </summary>
     /// <remarks>See <see href="https://en.wikipedia.org/wiki/Voiceless_dental_fricative"/>.</remarks>
     public static readonly SpeechSound VoicelessDentalFricative =
-        SpeechSymbol.VoicelessDentalFricative;
+        FromSymbol(SpeechSymbol.VoicelessDentalFricative);
 
     /// <summary>
     /// The voiced dental fricative, <c>⟨ð⟩</c>.
     /// </summary>
     /// <remarks>See <see href="https://en.wikipedia.org/wiki/Voiced_dental_fricative"/>.</remarks>
     public static readonly SpeechSound VoicedDentalFricative =
-        SpeechSymbol.VoicedDentalFricative;
+        FromSymbol(SpeechSymbol.VoicedDentalFricative);
 
     /// <summary>
     /// The voiceless alveolar fricative, <c>⟨s⟩</c>.
     /// </summary>
     /// <remarks>See <see href="https://en.wikipedia.org/wiki/Voiceless_alveolar_fricative"/>.</remarks>
     public static readonly SpeechSound VoicelessAlveolarFricative =
-        SpeechSymbol.VoicelessAlveolarFricative;
+        FromSymbol(SpeechSymbol.VoicelessAlveolarFricative);
 
     /// <summary>
     /// The voiced alveolar fricative, <c>⟨z⟩</c>.
     /// </summary>
     /// <remarks>See <see href="https://en.wikipedia.org/wiki/Voiced_alveolar_fricative"/>.</remarks>
     public static readonly SpeechSound VoicedAlveolarFricative =
-        SpeechSymbol.VoicedAlveolarFricative;
+        FromSymbol(SpeechSymbol.VoicedAlveolarFricative);
 
     /// <summary>
     /// The voiceless postalveolar fricative, <c>⟨ʃ⟩</c>.
     /// </summary>
     /// <remarks>See <see href="https://en.wikipedia.org/wiki/Voiceless_postalveolar_fricative"/>.</remarks>
     public static readonly SpeechSound VoicelessPostalveolarFricative =
-        SpeechSymbol.VoicelessPostalveolarFricative;
+        FromSymbol(SpeechSymbol.VoicelessPostalveolarFricative);
 
     /// <summary>
     /// The voiceless postalveolar affricate, <c>⟨t͡ʃ⟩</c>.
@@ -564,7 +584,7 @@ public readonly partial struct SpeechSound
     /// </summary>
     /// <remarks>See <see href="https://en.wikipedia.org/wiki/Voiced_postalveolar_fricative"/>.</remarks>
     public static readonly SpeechSound VoicedPostalveolarFricative =
-        SpeechSymbol.VoicedPostalveolarFricative;
+        FromSymbol(SpeechSymbol.VoicedPostalveolarFricative);
 
     /// <summary>
     /// The voiced postalveolar approximant, <c>⟨ɹ̠⟩</c>.
@@ -597,365 +617,365 @@ public readonly partial struct SpeechSound
     /// The voiceless alveolar lateral fricative, <c>⟨ɬ⟩</c>.
     /// </summary>
     public static readonly SpeechSound VoicelessAlveolarLateralFricative =
-        SpeechSymbol.VoicelessAlveolarLateralFricative;
+        FromSymbol(SpeechSymbol.VoicelessAlveolarLateralFricative);
 
     /// <summary>
     /// The voiced alveolar lateral fricative, <c>⟨ɮ⟩</c>.
     /// </summary>
     public static readonly SpeechSound VoicedAlveolarLateralFricative =
-        SpeechSymbol.VoicedAlveolarLateralFricative;
+        FromSymbol(SpeechSymbol.VoicedAlveolarLateralFricative);
 
     /// <summary>
     /// The voiced alveolar approximant, <c>⟨ɹ⟩</c>.
     /// </summary>
     /// <remarks>See <see href="https://en.wikipedia.org/wiki/Voiced_alveolar_and_postalveolar_approximants"/>.</remarks>
     public static readonly SpeechSound VoicedAlveolarApproximant =
-        SpeechSymbol.VoicedAlveolarApproximant;
+        FromSymbol(SpeechSymbol.VoicedAlveolarApproximant);
 
     /// <summary>
     /// The voiced alveolar lateral approximant, <c>⟨l⟩</c>.
     /// </summary>
     /// <remarks>See <see href="https://en.wikipedia.org/wiki/Voiced_dental,_alveolar_and_postalveolar_lateral_approximants"/>.</remarks>
     public static readonly SpeechSound VoicedAlveolarLateralApproximant =
-        SpeechSymbol.VoicedAlveolarLateralApproximant;
+        FromSymbol(SpeechSymbol.VoicedAlveolarLateralApproximant);
 
     /// <summary>
     /// The voiceless retroflex plosive, <c>⟨ʈ⟩</c>.
     /// </summary>
     public static readonly SpeechSound VoicelessRetroflexPlosive =
-        SpeechSymbol.VoicelessRetroflexPlosive;
+        FromSymbol(SpeechSymbol.VoicelessRetroflexPlosive);
 
     /// <summary>
     /// The voiced retroflex plosive, <c>⟨ɖ⟩</c>.
     /// </summary>
     public static readonly SpeechSound VoicedRetroflexPlosive =
-        SpeechSymbol.VoicedRetroflexPlosive;
+        FromSymbol(SpeechSymbol.VoicedRetroflexPlosive);
 
     /// <summary>
     /// The voiced retroflex nasal, <c>⟨ɳ⟩</c>.
     /// </summary>
     public static readonly SpeechSound VoicedRetroflexNasal =
-        SpeechSymbol.VoicedRetroflexNasal;
+        FromSymbol(SpeechSymbol.VoicedRetroflexNasal);
 
     /// <summary>
     /// The voiced retroflex tap, <c>⟨ɽ⟩</c>.
     /// </summary>
     public static readonly SpeechSound VoicedRetroflexTap =
-        SpeechSymbol.VoicedRetroflexTap;
+        FromSymbol(SpeechSymbol.VoicedRetroflexTap);
 
     /// <summary>
     /// The voiceless retroflex fricative, <c>⟨ʂ⟩</c>.
     /// </summary>
     public static readonly SpeechSound VoicelessRetroflexFricative =
-        SpeechSymbol.VoicelessRetroflexFricative;
+        FromSymbol(SpeechSymbol.VoicelessRetroflexFricative);
 
     /// <summary>
     /// The voiced retroflex fricative, <c>⟨ʐ⟩</c>.
     /// </summary>
     public static readonly SpeechSound VoicedRetroflexFricative =
-        SpeechSymbol.VoicedRetroflexFricative;
+        FromSymbol(SpeechSymbol.VoicedRetroflexFricative);
 
     /// <summary>
     /// The voiced retroflex approximant, <c>⟨ɻ⟩</c>.
     /// </summary>
     /// <remarks>See <see href="https://en.wikipedia.org/wiki/Voiced_retroflex_approximant"/>.</remarks>
     public static readonly SpeechSound VoicedRetroflexApproximant =
-        SpeechSymbol.VoicedRetroflexApproximant;
+        FromSymbol(SpeechSymbol.VoicedRetroflexApproximant);
 
     /// <summary>
     /// The voiced retroflex lateral approximant, <c>⟨ɭ⟩</c>.
     /// </summary>
     public static readonly SpeechSound VoicedRetroflexLateralApproximant =
-        SpeechSymbol.VoicedRetroflexLateralApproximant;
+        FromSymbol(SpeechSymbol.VoicedRetroflexLateralApproximant);
 
     /// <summary>
     /// The voiceless palatal plosive, <c>⟨c⟩</c>.
     /// </summary>
     public static readonly SpeechSound VoicelessPalatalPlosive =
-        SpeechSymbol.VoicelessPalatalPlosive;
+        FromSymbol(SpeechSymbol.VoicelessPalatalPlosive);
 
     /// <summary>
     /// The voiced palatal plosive, <c>⟨ɟ⟩</c>.
     /// </summary>
     public static readonly SpeechSound VoicedPalatalPlosive =
-        SpeechSymbol.VoicedPalatalPlosive;
+        FromSymbol(SpeechSymbol.VoicedPalatalPlosive);
 
     /// <summary>
     /// The voiced palatal nasal, <c>⟨ɲ⟩</c>.
     /// </summary>
     public static readonly SpeechSound VoicedPalatalNasal =
-        SpeechSymbol.VoicedPalatalNasal;
+        FromSymbol(SpeechSymbol.VoicedPalatalNasal);
 
     /// <summary>
     /// The voiceless palatal fricative, <c>⟨ç⟩</c>.
     /// </summary>
     public static readonly SpeechSound VoicelessPalatalFricative =
-        SpeechSymbol.VoicelessPalatalFricative;
+        FromSymbol(SpeechSymbol.VoicelessPalatalFricative);
 
     /// <summary>
     /// The voiced palatal fricative, <c>⟨ʝ⟩</c>.
     /// </summary>
     public static readonly SpeechSound VoicedPalatalFricative =
-        SpeechSymbol.VoicedPalatalFricative;
+        FromSymbol(SpeechSymbol.VoicedPalatalFricative);
 
     /// <summary>
     /// The voiced palatal approximant, or yod, <c>⟨j⟩</c>.
     /// </summary>
     /// <remarks>See <see href="https://en.wikipedia.org/wiki/Voiced_palatal_approximant"/>.</remarks>
     public static readonly SpeechSound VoicedPalatalApproximant =
-        SpeechSymbol.VoicedPalatalApproximant;
+        FromSymbol(SpeechSymbol.VoicedPalatalApproximant);
 
     /// <summary>
     /// The voiced palatal lateral approximant, <c>⟨ʎ⟩</c>.
     /// </summary>
     public static readonly SpeechSound VoicedPalatalLateralApproximant =
-        SpeechSymbol.VoicedPalatalLateralApproximant;
+        FromSymbol(SpeechSymbol.VoicedPalatalLateralApproximant);
 
     /// <summary>
     /// The voiceless velar plosive, <c>⟨k⟩</c>.
     /// </summary>
     /// <remarks>See <see href="https://en.wikipedia.org/wiki/Voiceless_velar_plosive"/>.</remarks>
     public static readonly SpeechSound VoicelessVelarPlosive =
-        SpeechSymbol.VoicelessVelarPlosive;
+        FromSymbol(SpeechSymbol.VoicelessVelarPlosive);
 
     /// <summary>
     /// The voiced velar plosive, <c>⟨ɡ⟩</c>.
     /// </summary>
     public static readonly SpeechSound VoicedVelarPlosive =
-        SpeechSymbol.VoicedVelarPlosive;
+        FromSymbol(SpeechSymbol.VoicedVelarPlosive);
 
     /// <summary>
     /// The voiced velar nasal, <c>⟨ŋ⟩</c>.
     /// </summary>
     public static readonly SpeechSound VoicedVelarNasal =
-        SpeechSymbol.VoicedVelarNasal;
+        FromSymbol(SpeechSymbol.VoicedVelarNasal);
 
     /// <summary>
     /// The voiceless velar fricative, <c>⟨x⟩</c>.
     /// </summary>
     /// <remarks>See <see href="https://en.wikipedia.org/wiki/Voiceless_velar_fricative"/>.</remarks>
     public static readonly SpeechSound VoicelessVelarFricative =
-        SpeechSymbol.VoicelessVelarFricative;
+        FromSymbol(SpeechSymbol.VoicelessVelarFricative);
 
     /// <summary>
     /// The voiced velar fricative, <c>⟨ɣ⟩</c>.
     /// </summary>
     public static readonly SpeechSound VoicedVelarFricative =
-        SpeechSymbol.VoicedVelarFricative;
+        FromSymbol(SpeechSymbol.VoicedVelarFricative);
 
     /// <summary>
     /// The voiced labial-velar approximant, <c>⟨w⟩</c>.
     /// </summary>
     /// <remarks>See <see href="https://en.wikipedia.org/wiki/Voiced_labial%E2%80%93velar_approximant"/>.</remarks>
     public static readonly SpeechSound VoicedLabialVelarApproximant =
-        SpeechSymbol.VoicedLabialVelarApproximant;
+        FromSymbol(SpeechSymbol.VoicedLabialVelarApproximant);
 
     /// <summary>
     /// The voiceless labial-velar fricative, <c>⟨ʍ⟩</c>.
     /// </summary>
     /// <remarks>See <see href="https://en.wikipedia.org/wiki/Voiceless_labial%E2%80%93velar_fricative"/>.</remarks>
     public static readonly SpeechSound VoicelessLabialVelarFricative =
-        SpeechSymbol.VoicelessLabialVelarFricative;
+        FromSymbol(SpeechSymbol.VoicelessLabialVelarFricative);
 
     /// <summary>
     /// The voiced velar approximant, <c>⟨ɰ⟩</c>.
     /// </summary>
     public static readonly SpeechSound VoicedVelarApproximant =
-        SpeechSymbol.VoicedVelarApproximant;
+        FromSymbol(SpeechSymbol.VoicedVelarApproximant);
 
     /// <summary>
     /// The voiced velar lateral approximant, <c>⟨ʟ⟩</c>.
     /// </summary>
     public static readonly SpeechSound VoicedVelarLateralApproximant =
-        SpeechSymbol.VoicedVelarLateralApproximant;
+        FromSymbol(SpeechSymbol.VoicedVelarLateralApproximant);
 
     /// <summary>
     /// The voiceless uvular plosive, <c>⟨q⟩</c>.
     /// </summary>
     public static readonly SpeechSound VoicelessUvularPlosive =
-        SpeechSymbol.VoicelessUvularPlosive;
+        FromSymbol(SpeechSymbol.VoicelessUvularPlosive);
 
     /// <summary>
     /// The voiced uvular plosive, <c>⟨ɢ⟩</c>.
     /// </summary>
     public static readonly SpeechSound VoicedUvularPlosive =
-        SpeechSymbol.VoicedUvularPlosive;
+        FromSymbol(SpeechSymbol.VoicedUvularPlosive);
 
     /// <summary>
     /// The voiced uvular nasal, <c>⟨ɴ⟩</c>.
     /// </summary>
     public static readonly SpeechSound VoicedUvularNasal =
-        SpeechSymbol.VoicedUvularNasal;
+        FromSymbol(SpeechSymbol.VoicedUvularNasal);
 
     /// <summary>
     /// The voiced uvular trill, <c>⟨ʀ⟩</c>.
     /// </summary>
     public static readonly SpeechSound VoicedUvularTrill =
-        SpeechSymbol.VoicedUvularTrill;
+        FromSymbol(SpeechSymbol.VoicedUvularTrill);
 
     /// <summary>
     /// The voiceless uvular fricative, <c>⟨χ⟩</c>.
     /// </summary>
     public static readonly SpeechSound VoicelessUvularFricative =
-        SpeechSymbol.VoicelessUvularFricative;
+        FromSymbol(SpeechSymbol.VoicelessUvularFricative);
 
     /// <summary>
     /// The voiced uvular fricative, <c>⟨ʁ⟩</c>.
     /// </summary>
     /// <remarks>See <see href="https://en.wikipedia.org/wiki/Voiced_uvular_fricative"/>.</remarks>
     public static readonly SpeechSound VoicedUvularFricative =
-        SpeechSymbol.VoicedUvularFricative;
+        FromSymbol(SpeechSymbol.VoicedUvularFricative);
 
     /// <summary>
     /// The voiceless pharyngeal fricative, <c>⟨ħ⟩</c>.
     /// </summary>
     public static readonly SpeechSound VoicelessPharyngealFricative =
-        SpeechSymbol.VoicelessPharyngealFricative;
+        FromSymbol(SpeechSymbol.VoicelessPharyngealFricative);
 
     /// <summary>
     /// The voiced pharyngeal fricative, <c>⟨ʕ⟩</c>.
     /// </summary>
     public static readonly SpeechSound VoicedPharyngealFricative =
-        SpeechSymbol.VoicedPharyngealFricative;
+        FromSymbol(SpeechSymbol.VoicedPharyngealFricative);
 
     /// <summary>
     /// The voiceless glottal plosive, or glottal stop, <c>⟨ʔ⟩</c>.
     /// </summary>
     public static readonly SpeechSound VoicelessGlottalPlosive =
-        SpeechSymbol.VoicelessGlottalPlosive;
+        FromSymbol(SpeechSymbol.VoicelessGlottalPlosive);
 
     /// <summary>
     /// The voiceless glottal fricative, <c>⟨h⟩</c>.
     /// </summary>
     /// <remarks>See <see href="https://en.wikipedia.org/wiki/Voiceless_glottal_fricative"/>.</remarks>
     public static readonly SpeechSound VoicelessGlottalFricative =
-        SpeechSymbol.VoicelessGlottalFricative;
+        FromSymbol(SpeechSymbol.VoicelessGlottalFricative);
 
     /// <summary>
     /// The voiced glottal fricative, <c>⟨ɦ⟩</c>.
     /// </summary>
     public static readonly SpeechSound VoicedGlottalFricative =
-        SpeechSymbol.VoicedGlottalFricative;
+        FromSymbol(SpeechSymbol.VoicedGlottalFricative);
 
     /// <summary>
     /// The close front unrounded vowel, <c>⟨i⟩</c>.
     /// </summary>
     /// <remarks>See <see href="https://en.wikipedia.org/wiki/Close_front_unrounded_vowel"/>.</remarks>
     public static readonly SpeechSound CloseFrontUnroundedVowel =
-        SpeechSymbol.CloseFrontUnrounded;
+        FromSymbol(SpeechSymbol.CloseFrontUnrounded);
 
     /// <summary>
     /// The close front rounded vowel, <c>⟨y⟩</c>.
     /// </summary>
     public static readonly SpeechSound CloseFrontRoundedVowel =
-        SpeechSymbol.CloseFrontRounded;
+        FromSymbol(SpeechSymbol.CloseFrontRounded);
 
     /// <summary>
     /// The near-close near-front unrounded vowel, <c>⟨ɪ⟩</c>.
     /// </summary>
     /// <remarks>See <see href="https://en.wikipedia.org/wiki/Near-close_near-front_unrounded_vowel"/>.</remarks>
     public static readonly SpeechSound NearCloseNearFrontUnrounded =
-        SpeechSymbol.LaxCloseFrontUnrounded;
+        FromSymbol(SpeechSymbol.LaxCloseFrontUnrounded);
 
     /// <summary>
     /// The near-close near-front rounded vowel, <c>⟨ʏ⟩</c>.
     /// </summary>
     public static readonly SpeechSound NearCloseNearFrontRounded =
-        SpeechSymbol.LaxCloseFrontRounded;
+        FromSymbol(SpeechSymbol.LaxCloseFrontRounded);
 
     /// <summary>
     /// The close-mid front unrounded vowel, <c>⟨e⟩</c>.
     /// </summary>
     public static readonly SpeechSound CloseMidFrontUnroundedVowel =
-        SpeechSymbol.CloseMidFrontUnrounded;
+        FromSymbol(SpeechSymbol.CloseMidFrontUnrounded);
 
     /// <summary>
     /// The close-mid front rounded vowel, <c>⟨ø⟩</c>.
     /// </summary>
     public static readonly SpeechSound CloseMidFrontRoundedVowel =
-        SpeechSymbol.CloseMidFrontRounded;
+        FromSymbol(SpeechSymbol.CloseMidFrontRounded);
 
     /// <summary>
     /// The open-mid front unrounded vowel, <c>⟨ɛ⟩</c>.
     /// </summary>
     /// <remarks>See <see href="https://en.wikipedia.org/wiki/Open-mid_front_unrounded_vowel"/>.</remarks>
     public static readonly SpeechSound OpenMidFrontUnroundedVowel =
-        SpeechSymbol.OpenMidFrontUnrounded;
+        FromSymbol(SpeechSymbol.OpenMidFrontUnrounded);
 
     /// <summary>
     /// The open-mid front rounded vowel, <c>⟨œ⟩</c>.
     /// </summary>
     public static readonly SpeechSound OpenMidFrontRoundedVowel =
-        SpeechSymbol.OpenMidFrontRounded;
+        FromSymbol(SpeechSymbol.OpenMidFrontRounded);
 
     /// <summary>
     /// The near-open front unrounded vowel, <c>⟨æ⟩</c>.
     /// </summary>
     public static readonly SpeechSound NearOpenFrontUnroundedVowel =
-        SpeechSymbol.RaisedOpenFrontUnrounded;
+        FromSymbol(SpeechSymbol.RaisedOpenFrontUnrounded);
 
     /// <summary>
     /// The open front unrounded vowel, <c>⟨a⟩</c>.
     /// </summary>
     public static readonly SpeechSound OpenFrontUnroundedVowel =
-        SpeechSymbol.OpenFrontUnrounded;
+        FromSymbol(SpeechSymbol.OpenFrontUnrounded);
 
     /// <summary>
     /// The open front rounded vowel, <c>⟨ɶ⟩</c>.
     /// </summary>
     public static readonly SpeechSound OpenFrontRoundedVowel =
-        SpeechSymbol.OpenFrontRounded;
+        FromSymbol(SpeechSymbol.OpenFrontRounded);
 
     /// <summary>
     /// The close central unrounded vowel, <c>⟨ɨ⟩</c>.
     /// </summary>
     public static readonly SpeechSound CloseCentralUnroundedVowel =
-        SpeechSymbol.CloseCentralUnrounded;
+        FromSymbol(SpeechSymbol.CloseCentralUnrounded);
 
     /// <summary>
     /// The close central rounded vowel, <c>⟨ʉ⟩</c>.
     /// </summary>
     public static readonly SpeechSound CloseCentralRoundedVowel =
-        SpeechSymbol.CloseCentralRounded;
+        FromSymbol(SpeechSymbol.CloseCentralRounded);
 
     /// <summary>
     /// The close-mid central unrounded vowel, <c>⟨ɘ⟩</c>.
     /// </summary>
     public static readonly SpeechSound CloseMidCentralUnroundedVowel =
-        SpeechSymbol.CloseMidCentralUnrounded;
+        FromSymbol(SpeechSymbol.CloseMidCentralUnrounded);
 
     /// <summary>
     /// The close-mid central rounded vowel, <c>⟨ɵ⟩</c>.
     /// </summary>
     public static readonly SpeechSound CloseMidCentralRoundedVowel =
-        SpeechSymbol.CloseMidCentralRounded;
+        FromSymbol(SpeechSymbol.CloseMidCentralRounded);
 
     /// <summary>
     /// The mid central vowel, or schwa, <c>⟨ə⟩</c>.
     /// </summary>
     /// <remarks>See <see href="https://en.wikipedia.org/wiki/Mid_central_vowel"/>.</remarks>
     public static readonly SpeechSound MidCentralVowel =
-        SpeechSymbol.MidCentralSchwa;
+        FromSymbol(SpeechSymbol.MidCentralSchwa);
 
     /// <summary>
     /// The open-mid central unrounded vowel, <c>⟨ɜ⟩</c>.
     /// </summary>
     /// <remarks>See <see href="https://en.wikipedia.org/wiki/Open-mid_central_unrounded_vowel"/>.</remarks>
     public static readonly SpeechSound OpenMidCentralUnroundedVowel =
-        SpeechSymbol.OpenMidCentralUnrounded;
+        FromSymbol(SpeechSymbol.OpenMidCentralUnrounded);
 
     /// <summary>
     /// The open-mid central rounded vowel, <c>⟨ɞ⟩</c>.
     /// </summary>
     public static readonly SpeechSound OpenMidCentralRoundedVowel =
-        SpeechSymbol.OpenMidCentralRounded;
+        FromSymbol(SpeechSymbol.OpenMidCentralRounded);
 
     /// <summary>
     /// The near-open central vowel, <c>⟨ɐ⟩</c>.
     /// </summary>
     /// <remarks>See <see href="https://en.wikipedia.org/wiki/Near-open_central_vowel"/>.</remarks>
     public static readonly SpeechSound NearOpenCentralUnroundedVowel =
-        SpeechSymbol.LoweredSchwa;
+        FromSymbol(SpeechSymbol.LoweredSchwa);
 
     /// <summary>
     /// The open central unrounded vowel, <c>⟨ä⟩</c>.
@@ -972,63 +992,63 @@ public readonly partial struct SpeechSound
     /// </summary>
     /// <remarks>See <see href="https://en.wikipedia.org/wiki/Close_back_unrounded_vowel"/>.</remarks>
     public static readonly SpeechSound CloseBackUnroundedVowel =
-        SpeechSymbol.CloseBackUnrounded;
+        FromSymbol(SpeechSymbol.CloseBackUnrounded);
 
     /// <summary>
     /// The close back rounded vowel, <c>⟨u⟩</c>.
     /// </summary>
     /// <remarks>See <see href="https://en.wikipedia.org/wiki/Close_back_rounded_vowel"/>.</remarks>
     public static readonly SpeechSound CloseBackRoundedVowel =
-        SpeechSymbol.CloseBackRounded;
+        FromSymbol(SpeechSymbol.CloseBackRounded);
 
     /// <summary>
     /// The near-close near-back rounded vowel, <c>⟨ʊ⟩</c>.
     /// </summary>
     /// <remarks>See <see href="https://en.wikipedia.org/wiki/Near-close_near-back_rounded_vowel"/>.</remarks>
     public static readonly SpeechSound NearCloseNearBackRoundedVowel =
-        SpeechSymbol.LaxCloseBackRounded;
+        FromSymbol(SpeechSymbol.LaxCloseBackRounded);
 
     /// <summary>
     /// The close-mid back unrounded vowel, <c>⟨ɤ⟩</c>.
     /// </summary>
     /// <remarks>See <see href="https://en.wikipedia.org/wiki/Close-mid_back_unrounded_vowel"/>.</remarks>
     public static readonly SpeechSound CloseMidBackUnroundedVowel =
-        SpeechSymbol.CloseMidBackUnrounded;
+        FromSymbol(SpeechSymbol.CloseMidBackUnrounded);
 
     /// <summary>
     /// The close-mid back rounded vowel, <c>⟨o⟩</c>.
     /// </summary>
     /// <remarks>See <see href="https://en.wikipedia.org/wiki/Close-mid_back_rounded_vowel"/>.</remarks>
     public static readonly SpeechSound CloseMidBackRoundedVowel =
-        SpeechSymbol.CloseMidBackRounded;
+        FromSymbol(SpeechSymbol.CloseMidBackRounded);
 
     /// <summary>
     /// The open-mid back unrounded vowel, <c>⟨ʌ⟩</c>.
     /// </summary>
     /// <remarks>See <see href="https://en.wikipedia.org/wiki/Open-mid_back_unrounded_vowel"/>.</remarks>
     public static readonly SpeechSound OpenMidBackUnroundedVowel =
-        SpeechSymbol.OpenMidBackUnrounded;
+        FromSymbol(SpeechSymbol.OpenMidBackUnrounded);
 
     /// <summary>
     /// The open-mid back rounded vowel, <c>⟨ɔ⟩</c>.
     /// </summary>
     /// <remarks>See <see href="https://en.wikipedia.org/wiki/Open-mid_back_rounded_vowel"/>.</remarks>
     public static readonly SpeechSound OpenMidBackRoundedVowel =
-        SpeechSymbol.OpenMidBackRounded;
+        FromSymbol(SpeechSymbol.OpenMidBackRounded);
 
     /// <summary>
     /// The open back unrounded vowel, <c>⟨ɑ⟩</c>.
     /// </summary>
     /// <remarks>See <see href="https://en.wikipedia.org/wiki/Open_back_unrounded_vowel"/>.</remarks>
     public static readonly SpeechSound OpenBackUnroundedVowel =
-        SpeechSymbol.OpenBackUnrounded;
+        FromSymbol(SpeechSymbol.OpenBackUnrounded);
 
     /// <summary>
     /// The open back rounded vowel, <c>⟨ɒ⟩</c>.
     /// </summary>
     /// <remarks>See <see href="https://en.wikipedia.org/wiki/Open_back_rounded_vowel"/>.</remarks>
     public static readonly SpeechSound OpenBackRoundedVowel =
-        SpeechSymbol.OpenBackRounded;
+        FromSymbol(SpeechSymbol.OpenBackRounded);
 
     /// <summary>
     /// The set of close (high) vowel sounds.
