@@ -42,6 +42,7 @@ Indelvi.Observations.AssessmentIssueCodes
 Indelvi.Observations.AssessmentIssueException
 Indelvi.Observations.AssessmentIssueException.AssessmentIssueException(Indelvi.Observations.AssessmentIssue! issue) -> void
 Indelvi.Observations.AssessmentIssueException.Issue.get -> Indelvi.Observations.AssessmentIssue!
+Indelvi.Observations.AssessmentIssueException.RowIndex.get -> int?
 Indelvi.Observations.AssessmentRecording
 Indelvi.Observations.BatchImport<TLocal, TStored>
 Indelvi.Observations.BatchImport<TLocal, TStored>.ImportedCount.get -> int
@@ -51,6 +52,7 @@ Indelvi.Observations.BatchImport<TLocal, TStored>.Rows.get -> System.Collections
 Indelvi.Observations.BatchImport<TLocal, TStored>.Source.get -> Axiotypic.Observations.ObservationBatch<TStored>!
 Indelvi.Observations.BatchImportRow<TLocal, TStored>
 Indelvi.Observations.BatchImportRow<TLocal, TStored>.Imported.get -> Indelvi.Observations.ImportedObservation<TLocal!, TStored>?
+Indelvi.Observations.BatchImportRow<TLocal, TStored>.IsAccepted.get -> bool
 Indelvi.Observations.BatchImportRow<TLocal, TStored>.Issue.get -> Indelvi.Observations.AssessmentIssue?
 Indelvi.Observations.BatchImportRow<TLocal, TStored>.RowIndex.get -> int
 Indelvi.Observations.BindingManifest
@@ -67,6 +69,7 @@ Indelvi.Observations.DatasetImport.Rows.get -> System.Collections.Generic.IReadO
 Indelvi.Observations.DatasetImport.Source.get -> Axiotypic.Observations.ObservationDataset!
 Indelvi.Observations.DatasetImportRow
 Indelvi.Observations.DatasetImportRow.BatchIndex.get -> int
+Indelvi.Observations.DatasetImportRow.IsAccepted.get -> bool
 Indelvi.Observations.DatasetImportRow.Issue.get -> Indelvi.Observations.AssessmentIssue?
 Indelvi.Observations.DatasetImportRow.Local.get -> Indelvi.Observations.Observation?
 Indelvi.Observations.DatasetImportRow.RowIndex.get -> int
@@ -86,6 +89,16 @@ Indelvi.Observations.MeasureBinding.ProcedureKey.get -> string!
 Indelvi.Observations.MeasureBinding.Variable.get -> Axiotypic.Measurements.IVariableDefinition!
 Indelvi.Observations.MeasureBinding.WithAggregation(Indelvi.Observations.AggregationRule! rule) -> Indelvi.Observations.MeasureBinding!
 Indelvi.Observations.MeasureCatalog
+Indelvi.Observations.MeasureCatalog.Resolve(Indelvi.Observations.Measure<Indelvi.Observations.Amount>! measure) -> Indelvi.Observations.RegisteredMeasure<Indelvi.Observations.Amount, decimal>!
+Indelvi.Observations.MeasureCatalog.Resolve(Indelvi.Observations.Measure<Indelvi.Observations.BehaviorFrequency>! measure) -> Indelvi.Observations.RegisteredMeasure<Indelvi.Observations.BehaviorFrequency, byte>!
+Indelvi.Observations.MeasureCatalog.Resolve(Indelvi.Observations.Measure<Indelvi.Observations.Binary>! measure) -> Indelvi.Observations.RegisteredMeasure<Indelvi.Observations.Binary, bool>!
+Indelvi.Observations.MeasureCatalog.Resolve(Indelvi.Observations.Measure<Indelvi.Observations.Completeness>! measure) -> Indelvi.Observations.RegisteredMeasure<Indelvi.Observations.Completeness, byte>!
+Indelvi.Observations.MeasureCatalog.Resolve(Indelvi.Observations.Measure<Indelvi.Observations.Count>! measure) -> Indelvi.Observations.RegisteredMeasure<Indelvi.Observations.Count, ulong>!
+Indelvi.Observations.MeasureCatalog.Resolve(Indelvi.Observations.Measure<Indelvi.Observations.SpeechClarity>! measure) -> Indelvi.Observations.RegisteredMeasure<Indelvi.Observations.SpeechClarity, byte>!
+Indelvi.Observations.MeasureCatalog.Resolve<TParam>(Indelvi.Observations.Measure<Indelvi.Observations.BehaviorFrequency, TParam>! measure) -> Indelvi.Observations.RegisteredMeasure<Indelvi.Observations.BehaviorFrequency, TParam, byte>!
+Indelvi.Observations.MeasureCatalog.Resolve<TParam>(Indelvi.Observations.Measure<Indelvi.Observations.Binary, TParam>! measure) -> Indelvi.Observations.RegisteredMeasure<Indelvi.Observations.Binary, TParam, bool>!
+Indelvi.Observations.MeasureCatalog.Resolve<TParam>(Indelvi.Observations.Measure<Indelvi.Observations.Completeness, TParam>! measure) -> Indelvi.Observations.RegisteredMeasure<Indelvi.Observations.Completeness, TParam, byte>!
+Indelvi.Observations.MeasureCatalog.Resolve<TParam>(Indelvi.Observations.Measure<Indelvi.Observations.SpeechClarity, TParam>! measure) -> Indelvi.Observations.RegisteredMeasure<Indelvi.Observations.SpeechClarity, TParam, byte>!
 Indelvi.Observations.MeasureCatalog.Resolve<TValue, TParam, TStored>(Indelvi.Observations.MeasureId id) -> Indelvi.Observations.RegisteredMeasure<TValue, TParam, TStored>!
 Indelvi.Observations.MeasureCatalog.Resolve<TValue, TStored>(Indelvi.Observations.MeasureId id) -> Indelvi.Observations.RegisteredMeasure<TValue, TStored>!
 Indelvi.Observations.MeasureCatalog.TryResolve<TValue, TParam, TStored>(Indelvi.Observations.MeasureId id, out Indelvi.Observations.RegisteredMeasure<TValue, TParam, TStored>? handle, out Indelvi.Observations.AssessmentIssue? issue) -> bool
@@ -112,6 +125,7 @@ Indelvi.Observations.MigrationPreview.WriteAsync(System.IO.Stream! datasetDestin
 Indelvi.Observations.MigrationRow
 Indelvi.Observations.MigrationRow.BatchIndex.get -> int?
 Indelvi.Observations.MigrationRow.Candidate.get -> Indelvi.Observations.Observation?
+Indelvi.Observations.MigrationRow.IsAccepted.get -> bool
 Indelvi.Observations.MigrationRow.Issue.get -> Indelvi.Observations.AssessmentIssue?
 Indelvi.Observations.MigrationRow.Original.get -> Indelvi.Observations.Observation!
 Indelvi.Observations.MigrationRow.RowIndex.get -> int?
@@ -141,6 +155,8 @@ Indelvi.Observations.TargetCodec<TParam>
 Indelvi.Observations.TargetCodec<TParam>.Decode(string! key) -> TParam
 Indelvi.Observations.TargetCodec<TParam>.Encode(TParam parameter) -> string!
 Indelvi.Observations.TargetCodec<TParam>.Scheme.get -> string!
+Indelvi.Observations.TargetCodec<TParam>.TryDecode(string? key, out TParam parameter) -> bool
+Indelvi.Observations.TargetCodec<TParam>.TryEncode(TParam parameter, out string? key) -> bool
 override Indelvi.Observations.AggregationRule.Equals(object? obj) -> bool
 override Indelvi.Observations.AggregationRule.GetHashCode() -> int
 override Indelvi.Observations.AggregationRule.ToString() -> string!

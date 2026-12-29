@@ -1,5 +1,1 @@
 #nullable enable
-Indelvi.Observations.ObservationShapeRegistry.TryGetShape<TValue, TParam>(out Indelvi.Observations.ObservationShape? shape) -> bool
-Indelvi.Observations.ObservationShapeRegistry.TryGetShape<TValue>(out Indelvi.Observations.ObservationShape? shape) -> bool
-static Indelvi.Observations.Measure<TValue, TParam>.FromStoredDefinition(Indelvi.Observations.MeasureId id, System.Uri! uri, Indelvi.Observations.MeasurementLevel measurementLevel, string! name, string! statement, uint sequence, string? unit = null, bool isExtensive = false) -> Indelvi.Observations.Measure<TValue, TParam>!
-static Indelvi.Observations.Measure<TValue>.FromStoredDefinition(Indelvi.Observations.MeasureId id, System.Uri! uri, Indelvi.Observations.MeasurementLevel measurementLevel, string! name, string! statement, uint sequence, string? unit = null, bool isExtensive = false) -> Indelvi.Observations.Measure<TValue>!
