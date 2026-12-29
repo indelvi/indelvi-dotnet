@@ -1,6 +1,7 @@
 // Licensed to Indelvi under one or more agreements.
 // Indelvi licenses this file to you under the MIT license.
 
+using System.Diagnostics.CodeAnalysis;
 using Shared = Axiotypic.Observations;
 
 namespace Indelvi.Observations;
@@ -13,7 +14,18 @@ public sealed class BatchImportRow<TLocal, TStored> where TLocal : Observation w
         RowIndex = index;
         Imported = imported;
         Issue = issue;
+        IsAccepted = (imported, issue) switch
+        {
+            (not null, null) => true,
+            (null, not null) => false,
+            _ => throw new ArgumentException("Supply either the imported pair or an issue.", nameof(issue)),
+        };
     }
+
+    /// <summary>Whether this row has the imported pair. A rejected row has an <see cref="Issue"/>.</summary>
+    [MemberNotNullWhen(true, nameof(Imported))]
+    [MemberNotNullWhen(false, nameof(Issue))]
+    public bool IsAccepted { get; }
 
     /// <summary>Zero-based position in the source batch.</summary>
     public int RowIndex { get; }
@@ -33,7 +45,7 @@ public sealed class BatchImport<TLocal, TStored> where TLocal : Observation wher
         Source = source;
         Rows = Array.AsReadOnly(rows);
         IssueCounts = AssessmentIssue.CountByCode(rows.Select(row => row.Issue));
-        ImportedCount = rows.Count(row => row.Imported is not null);
+        ImportedCount = rows.Count(row => row.IsAccepted);
     }
 
     /// <summary>The original rows, including missing responses and unsuccessful imports.</summary>

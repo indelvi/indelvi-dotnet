@@ -327,8 +327,9 @@ public abstract class Observation : IObservation, IEquatable<Observation>, IRepe
     /// </summary>
     /// <returns>A hash code for the measure and any parameter.</returns>
     /// <remarks>
-    /// An observation without a parameter hashes the <see cref="MeasureId"/>. A derived type with a parameter
-    /// includes it. Hash collisions do not establish measurement equality.
+    /// The built-in observation types use the same hash as <see cref="ObservationEqualityComparer.Measurement"/>.
+    /// Use that comparer to group observations. Use <see cref="GetRepeatableHashCode"/> for a repeatable hash
+    /// of the full observation, including its value and times.
     /// </remarks>
     public int GetMeasurementHashCode()
     {
@@ -573,6 +574,7 @@ public abstract class Observation : IObservation, IEquatable<Observation>, IRepe
 /// </summary>
 /// <remarks>
 /// For example, a <see cref="Binary"/> value can answer "[subject] can sit unsupported".
+/// See <see cref="Measure{TValue}"/> for the supported values.
 /// </remarks>
 public sealed class Observation<TValue>
     : Observation,
@@ -689,6 +691,12 @@ public sealed class Observation<TValue>
     }
 
     /// <inheritdoc/>
+    protected override int GetMeasurementHashCodeCore()
+    {
+        return GetMeasurementKeyHashCode();
+    }
+
+    /// <inheritdoc/>
     public override double ConvertValueToDouble()
     {
         return ObservationValueNumber.ToDouble(Value);
@@ -708,6 +716,7 @@ public sealed class Observation<TValue>
 /// <remarks>
 /// For example, a <see cref="Binary"/> value can answer "[subject] can say [word] independently", where
 /// [word] is the parameter.
+/// See <see cref="Measure{TValue, TParam}"/> for the supported values and the requirements for storing parameters.
 /// </remarks>
 public sealed class Observation<TValue, TParam>
     : Observation,
@@ -884,10 +893,10 @@ public sealed class Observation<TValue, TParam>
         return $"{{ id: {Id}, time: {Time:u}, measure: {MeasureId}, parameter: {Parameter}, value: {Value} }}";
     }
 
-    /// <inheritdoc />
+    /// <inheritdoc/>
     protected override int GetMeasurementHashCodeCore()
     {
-        return HashCode.Combine(base.GetMeasurementHashCodeCore(), Parameter);
+        return GetMeasurementKeyHashCode();
     }
 
     internal override bool HasSameParameter(Observation other)

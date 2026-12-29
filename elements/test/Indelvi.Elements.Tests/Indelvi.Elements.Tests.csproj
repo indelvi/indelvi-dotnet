@@ -7,4 +7,7 @@
   <ItemGroup>
     <ProjectReference Include="../../src/Indelvi.Elements/Indelvi.Elements.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <Compile Include="../../../observations/test/Shared/AssertValueText.cs" LinkBase="Shared" />
+  </ItemGroup>
 </Project>

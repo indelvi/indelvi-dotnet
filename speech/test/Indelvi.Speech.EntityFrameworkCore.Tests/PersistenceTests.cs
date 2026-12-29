@@ -2,7 +2,6 @@
 // Indelvi licenses this file to you under the MIT license.
 
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.ChangeTracking;
 
 namespace Indelvi.Speech.EntityFrameworkCore.Tests;
 
@@ -51,6 +50,24 @@ public sealed class PersistenceTests
         context.ChangeTracker.Clear();
 
         Assert.Equal([Parse("[k]")], context.Set<Pronunciation>().Single().Alternatives);
+    }
+
+    [Fact]
+    public void StrictListConversionRejectsAnEditThatLosesAWordBreak()
+    {
+        using var context = new StrictContext();
+        context.Database.OpenConnection();
+        _ = context.Database.EnsureCreated();
+
+        var row = new Pronunciation { Id = 1, Initial = SpeechSound.VoicelessVelarPlosive };
+        _ = context.Add(row);
+        _ = context.SaveChanges();
+        row.Alternatives.Add(new SpeechTranscription(SpeechSymbol.WordBreak, TranscriptionNotation.Undefined));
+
+        var error = Assert.Throws<DbUpdateException>(() => context.SaveChanges());
+        _ = Assert.IsType<InvalidOperationException>(error.InnerException);
+        context.ChangeTracker.Clear();
+        Assert.Empty(context.Set<Pronunciation>().Single().Alternatives);
     }
 
     [Fact]
@@ -126,7 +143,7 @@ public sealed class PersistenceTests
         public IList<SpeechTranscription> Alternatives { get; init; } = [];
     }
 
-    private sealed class PronunciationContext : DbContext
+    private class PronunciationContext : DbContext
     {
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         {
@@ -139,12 +156,17 @@ public sealed class PersistenceTests
             _ = pronunciation.ToTable("Pronunciations");
             _ = pronunciation.Property(p => p.Initial).HasConversion(SpeechSoundToStringConverter.Default);
             _ = pronunciation.Property(p => p.Preferred).HasConversion(SpeechTranscriptionToStringConverter.Default);
-            _ = pronunciation.Property(p => p.Alternatives).HasConversion(
-                SpeechTranscriptionListToJsonStringConverter.Default,
-                new ValueComparer<IList<SpeechTranscription>>(
-                    (left, right) => left == right || (left != null && right != null && left.SequenceEqual(right)),
-                    list => list.Aggregate(0, (hash, value) => HashCode.Combine(hash, value)),
-                    list => list.ToList()));
+            _ = pronunciation.Property(p => p.Alternatives).HasSpeechTranscriptionListConversion();
+        }
+    }
+
+    private sealed class StrictContext : PronunciationContext
+    {
+        protected override void OnModelCreating(ModelBuilder modelBuilder)
+        {
+            base.OnModelCreating(modelBuilder);
+            _ = modelBuilder.Entity<Pronunciation>().Property(p => p.Alternatives)
+                .HasSpeechTranscriptionListConversion(SpeechTranscriptionListToJsonStringConverter.Strict);
         }
     }
 }

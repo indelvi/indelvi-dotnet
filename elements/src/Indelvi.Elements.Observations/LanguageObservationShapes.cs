@@ -1,6 +1,7 @@
 // Licensed to Indelvi under one or more agreements.
 // Indelvi licenses this file to you under the MIT license.
 
+using System.Text.Json;
 using System.Text.Json.Serialization.Metadata;
 using Indelvi.Observations;
 using Indelvi.Speech;
@@ -16,10 +17,9 @@ namespace Indelvi.Elements;
 /// Stored measures and observations hold the number of the shape's <see cref="MeasureType"/>.
 /// </para>
 /// <para>
-/// To read and write these shapes as a <see cref="Measure"/> or an <see cref="Observation"/>, create the JSON
-/// options with <see cref="ObservationShapeRegistry.CreateJsonOptions"/> on <see cref="Registry"/>. If your
-/// source-generated context declares only the base types, combine it with <see cref="TypeInfoResolver"/> first
-/// to supply the language shapes. To change existing options, wrap their type-info resolver with <see cref="AddTo"/>.
+/// To read and write these shapes as a <see cref="Measure"/> or an <see cref="Observation"/>, pass a resolver
+/// for those base types to <see cref="CreateJsonOptions"/>. To change existing options, assign the resolver that
+/// <see cref="AddTo"/> returns to <see cref="JsonSerializerOptions.TypeInfoResolver"/>.
 /// </para>
 /// <para>
 /// Take the type info from the options, for example with <c>options.GetTypeInfo(typeof(Observation))</c>. A
@@ -68,14 +68,26 @@ public static class LanguageObservationShapes
     public static IJsonTypeInfoResolver TypeInfoResolver => LanguageObservationJsonContext.Default;
 
     /// <summary>
+    /// Creates reusable options for compact measures and observations, including the language shapes.
+    /// </summary>
+    /// <param name="resolver">A resolver or generated context for <see cref="Measure"/> and
+    /// <see cref="Observation"/>. Its metadata takes precedence over <see cref="TypeInfoResolver"/>.</param>
+    /// <returns>Options that reject duplicate properties and allow older records to omit optional fields.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="resolver"/> is <see langword="null"/>.</exception>
+    public static JsonSerializerOptions CreateJsonOptions(IJsonTypeInfoResolver resolver)
+    {
+        return Registry.CreateJsonOptions(CombineResolvers(resolver));
+    }
+
+    /// <summary>
     /// Returns a resolver that adds <see cref="Shapes"/> to the JSON derived types of <see cref="Measure"/>
     /// and <see cref="Observation"/>.
     /// </summary>
     /// <remarks>
-    /// This changes the resolver only. If JSON has the same property twice, default options use the last one. To
-    /// refuse such JSON, as <see cref="ObservationShapeRegistry.CreateJsonOptions"/> does, set
-    /// <see cref="System.Text.Json.JsonSerializerOptions.AllowDuplicateProperties"/> to <see langword="false"/>. Leave
-    /// <see cref="System.Text.Json.JsonSerializerOptions.RespectRequiredConstructorParameters"/> as
+    /// The original resolver remains unchanged. If JSON has the same property twice, default options use the last
+    /// one. To refuse such JSON, as <see cref="CreateJsonOptions"/> does, set
+    /// <see cref="JsonSerializerOptions.AllowDuplicateProperties"/> to <see langword="false"/>. Leave
+    /// <see cref="JsonSerializerOptions.RespectRequiredConstructorParameters"/> as
     /// <see langword="false"/>, because the compact form leaves out optional values.
     /// </remarks>
     /// <param name="resolver">The resolver to extend. Its metadata takes precedence, and
@@ -83,9 +95,12 @@ public static class LanguageObservationShapes
     /// <exception cref="ArgumentNullException"><paramref name="resolver"/> is <see langword="null"/>.</exception>
     public static IJsonTypeInfoResolver AddTo(IJsonTypeInfoResolver resolver)
     {
-        ArgumentNullException.ThrowIfNull(resolver);
+        return CombineResolvers(resolver).WithAddedModifier(Registry.ModifyJsonTypeInfo);
+    }
 
-        return JsonTypeInfoResolver.Combine(resolver, TypeInfoResolver)
-            .WithAddedModifier(Registry.ModifyJsonTypeInfo);
+    private static IJsonTypeInfoResolver CombineResolvers(IJsonTypeInfoResolver resolver)
+    {
+        ArgumentNullException.ThrowIfNull(resolver);
+        return JsonTypeInfoResolver.Combine(resolver, TypeInfoResolver);
     }
 }

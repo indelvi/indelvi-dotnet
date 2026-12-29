@@ -1,0 +1,37 @@
+// Licensed to Indelvi under one or more agreements.
+// Indelvi licenses this file to you under the MIT license.
+
+using System.Runtime.CompilerServices;
+
+namespace ValueNamespace;
+
+public readonly partial struct ValueName
+{
+    /// <summary>Parses a character span with the default format provider.</summary>
+    public static ValueName Parse(ReadOnlySpan<char> s)
+    {
+        return Parse(s, null);
+    }
+
+    // Prefer the original text overloads for null and default literals.
+    /// <summary>Parses UTF-8 text with the default format provider.</summary>
+    [OverloadResolutionPriority(-1)]
+    public static ValueName Parse(ReadOnlySpan<byte> utf8Source)
+    {
+        return Parse(utf8Source, null);
+    }
+
+    /// <summary>Attempts to parse UTF-8 text with the default format provider.</summary>
+    [OverloadResolutionPriority(-1)]
+    public static bool TryParse(ReadOnlySpan<byte> utf8Source, out ValueName result)
+    {
+        return TryParse(utf8Source, null, out result);
+    }
+
+    /// <summary>Attempts to write the default representation as UTF-8 text.</summary>
+    [OverloadResolutionPriority(-1)]
+    public bool TryFormat(Span<byte> utf8Destination, out int bytesWritten)
+    {
+        return TryFormat(utf8Destination, out bytesWritten, default, null);
+    }
+}

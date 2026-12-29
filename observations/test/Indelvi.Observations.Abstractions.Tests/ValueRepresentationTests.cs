@@ -10,6 +10,28 @@ namespace Indelvi.Observations;
 public sealed class ValueRepresentationTests
 {
     [Fact]
+    public void InitializationCanBeCheckedBeforeFormatting()
+    {
+        Assert.False(default(Completeness).IsInitialized);
+        Assert.False(default(MeasureId).IsInitialized);
+        Assert.False(default(MeasurementLevel).IsInitialized);
+        Assert.False(default(ObservationId).IsInitialized);
+        Assert.False(default(PredecessorId).IsInitialized);
+        Assert.False(default(SpeechClarity).IsInitialized);
+        Assert.False(default(YesNo).IsInitialized);
+        Assert.False(default(YesNoUnsure).IsInitialized);
+
+        Assert.True(Completeness.Partial.IsInitialized);
+        Assert.True(new MeasureId(100000000001).IsInitialized);
+        Assert.True(MeasurementLevel.Ordinal.IsInitialized);
+        Assert.True(new ObservationId(100000000001).IsInitialized);
+        Assert.True(new PredecessorId(100000000001).IsInitialized);
+        Assert.True(SpeechClarity.Clear.IsInitialized);
+        Assert.True(YesNo.No.IsInitialized);
+        Assert.True(YesNoUnsure.Unsure.IsInitialized);
+    }
+
+    [Fact]
     public void RepeatableHash_IgnoresDecimalScaleAndSignOfZero()
     {
         AssertSameHash(Proportion.One, new Proportion(1m));

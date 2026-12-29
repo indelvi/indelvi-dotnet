@@ -282,14 +282,62 @@ public class WordTextTests
         _ = Assert.Throws<ArgumentNullException>("word", () => new WordText((string)null!));
     }
 
+    [Fact]
+    public void CreateNew_NormalizesInputAndParsePreservesStoredText()
+    {
+        const string text = "cafe\u0301";
+
+        Assert.True(WordText.TryCreateNew(text, out var word));
+        Assert.Equal("café", word.ToString());
+        Assert.Equal(word, WordText.CreateNew(text));
+        Assert.Equal(text, WordText.Parse(text, CultureInfo.InvariantCulture).ToString());
+        AssertJson.Roundtrip(new WordText(text));
+    }
+
+    [Fact]
+    public void CreateNew_AppliesTheLengthLimitAfterNormalization()
+    {
+        var text = new string('a', WordText.MaxSerializedCharLength - 1) + "e\u0301";
+
+        Assert.True(WordText.TryCreateNew(text, out var word));
+        Assert.Equal(WordText.MaxSerializedCharLength, word.Length);
+        Assert.Equal(word, WordText.CreateNew(text));
+        Assert.False(WordText.TryParse(text, CultureInfo.InvariantCulture, out _));
+    }
+
+    [Fact]
+    public void CreateNew_RejectsNull()
+    {
+        Assert.False(WordText.TryCreateNew(null, out var word));
+        Assert.Equal(default, word);
+        _ = Assert.Throws<ArgumentNullException>("word", () => WordText.CreateNew(null!));
+    }
+
+    [Fact]
+    public void CreateNew_RejectsMalformedUtf16()
+    {
+        AssertNewWordRefused("a\uD842");
+        AssertNewWordRefused("\uDFB7a");
+    }
+
+    private static void AssertNewWordRefused(string value)
+    {
+        Assert.False(WordText.TryCreateNew(value, out var word));
+        Assert.Equal(default, word);
+        _ = Assert.Throws<ArgumentOutOfRangeException>("word", () => WordText.CreateNew(value));
+    }
+
     [Theory]
     [MemberData(nameof(Words))]
     public void IsValidNewValue_AcceptsAWordOnOneLine(string value)
     {
         Assert.True(WordText.IsValidNewValue(value));
+        Assert.True(WordText.TryCreateNew(value, out var word));
+        Assert.Equal(value, word.ToString());
+        Assert.Equal(word, WordText.CreateNew(value));
     }
 
-    // A stored word can contain a line break, so only this check refuses one.
+    // A stored word can contain a line break, so only the checks for new words refuse one.
     [Theory]
     [InlineData('\n')]
     [InlineData('\v')]
@@ -305,6 +353,7 @@ public class WordTextTests
         foreach (var value in stored)
         {
             Assert.False(WordText.IsValidNewValue(value));
+            AssertNewWordRefused(value);
             Assert.Equal(value, new WordText(value).ToString());
             AssertJson.Roundtrip(WordText.Parse(value, CultureInfo.InvariantCulture));
         }
@@ -317,6 +366,7 @@ public class WordTextTests
     public void IsValidNewValue_RefusesTextThatIsNotAWord(string value)
     {
         Assert.False(WordText.IsValidNewValue(value));
+        AssertNewWordRefused(value);
     }
 
     // Applications store values computed from this hash, so it must not change.
@@ -426,7 +476,6 @@ public class WordTextTests
         Assert.Equal("cat", word.ToString());
     }
 
-    // The README tells applications to normalize new text first and then check it.
     [Fact]
     public void IsValidNewValue_RefusesTextThatNormalizingMakesTooLong()
     {
@@ -435,5 +484,6 @@ public class WordTextTests
         Assert.True(WordText.IsValidNewValue(text));
         Assert.Equal(34, text.Normalize().Length);
         Assert.False(WordText.IsValidNewValue(text.Normalize()));
+        AssertNewWordRefused(text);
     }
 }

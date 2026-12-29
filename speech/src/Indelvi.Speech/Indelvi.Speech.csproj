@@ -20,4 +20,7 @@
     <None Remove="THIRD-PARTY-NOTICES.txt" />
     <None Include="THIRD-PARTY-NOTICES.txt" Pack="true" PackagePath="/" />
   </ItemGroup>
+  <ItemGroup>
+    <Utf8Value Include="SpeechSymbol" />
+  </ItemGroup>
 </Project>

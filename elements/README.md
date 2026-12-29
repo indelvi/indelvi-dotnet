@@ -39,8 +39,8 @@ using Axiotypic.Globalization;
 using Axiotypic;
 using Indelvi.Elements;
 
-var meaning = WordMeaningId.FromWordMeaning("run", (AsciiString)"VERB", null);
-var word = new WordText("run").GetId(meaning, LanguageTag.FromString("en-GB"));
+var meaning = WordMeaningId.FromWordMeaning("run", (AsciiString)"VERB");
+var word = WordText.CreateNew("run").GetId(meaning, LanguageTag.FromString("en-GB"));
 var item = ChecklistItemId.FromReference("example_item_9GSf2sLTgvBFbCYHm5Rq");
 
 Console.WriteLine(meaning); // 334926270592
@@ -81,7 +81,7 @@ var clarity = new Measure<SpeechClarity, WordId>(
 
 Observation observation = Observation.Create(clarity, new WordId(819665079228), SpeechClarity.Clear);
 
-var options = LanguageObservationShapes.Registry.CreateJsonOptions(new DefaultJsonTypeInfoResolver());
+var options = LanguageObservationShapes.CreateJsonOptions(new DefaultJsonTypeInfoResolver());
 var json = JsonSerializer.Serialize(observation, options);
 
 if (JsonSerializer.Deserialize<Observation>(json, options) is Observation<SpeechClarity, WordId> restored)
@@ -91,12 +91,14 @@ if (JsonSerializer.Deserialize<Observation>(json, options) is Observation<Speech
 }
 ```
 
-For a trimmed or native AOT application, declare `Observation` and `Measure` in your own generated context. Combine it
-with the package's metadata, and serialize through the options:
+`CreateJsonOptions` rejects duplicate properties and lets older records omit optional fields. It uses your resolver
+first and fills in missing metadata for the language shapes. Reuse the options for subsequent calls.
+
+For a trimmed or native AOT application, declare `Observation` and `Measure` in your own generated context. Pass it to
+`CreateJsonOptions` and take the type information from the returned options.
 
 ```csharp
-var resolver = JsonTypeInfoResolver.Combine(MyContext.Default, LanguageObservationShapes.TypeInfoResolver);
-var options = LanguageObservationShapes.Registry.CreateJsonOptions(resolver);
+var options = LanguageObservationShapes.CreateJsonOptions(MyContext.Default);
 var json = JsonSerializer.Serialize(observation, options.GetTypeInfo(typeof(Observation)));
 ```
 
@@ -110,9 +112,12 @@ Identifiers are JSON numbers. Words, signs and labels are JSON strings. `ToStrin
 JSON's quotation marks and escapes. For an integer column, use `ToInt64` and `FromInt64`. An identifier does not become
 a number unless you ask for it, with `ToInt64`, `ToUInt64` or a cast.
 
-An uninitialized identifier, word or label, such as `default(WordId)`, has no text. Writing one throws
+An uninitialized identifier, word or label, such as `default(WordId)`, has no text. Check
+`IsInitialized` before formatting it for diagnostics. Writing an uninitialized value throws
 `InvalidOperationException`. For an uninitialized identifier, `ToInt64()`, `ToUInt64()` and a cast to `long` return
 zero. A cast to `ulong` throws `InvalidOperationException`. Both `FromInt64` and `FromUInt64` refuse zero.
+Use `TryFromInt64` or `TryFromUInt64` to test a number before accepting it. Both return `false`
+and set the output identifier to its default when the number is outside the valid range.
 
 `Sign.Empty` is a valid sign with no modality or word. It serializes as the empty JSON string `""`.
 
@@ -120,20 +125,18 @@ A `WordText` has at most 32 UTF-16 characters. An accent or vowel sign can be a 
 Thai words, and counts toward the limit. A letter or mark beyond U+FFFF counts as two. The type's documentation has the
 full rule.
 
-The library keeps the characters of a word as they are. "é" can be one character or two, and the two forms give
-different words and different identifiers. Before you create a new word, such as one that a person enters:
+For a new word or template, use `WordText.CreateNew(text)` or `WordText.TryCreateNew(text, out var word)`.
+Both call `string.Normalize()` before checking the length and the rules for new words. Normalization can make text
+shorter or longer. Both methods reject line breaks and half of a surrogate pair. `TryCreateNew` returns `false`
+for invalid or null input. `WordText.IsValidNewValue` checks the text exactly as supplied.
 
-1. **Call `string.Normalize()` on the text.** It throws `ArgumentException` for text with half of a surrogate pair, such
-   as an emoji cut in two.
-2. **Check the result with `WordText.IsValidNewValue`.** The first step can make text longer. This one also refuses
-   a line break, which a stored word can contain.
-
-The first step needs .NET's globalization data. In
+Normalization needs .NET's globalization data. In
 [invariant globalization mode](https://learn.microsoft.com/dotnet/core/runtime-config/globalization#invariant-mode),
-which its Alpine container images turn on, `Normalize` leaves "é" as two characters and accepts half of a surrogate
-pair. The second step still refuses the half pair, but the two forms of "é" stay different words.
+which its Alpine container images turn on, `Normalize` leaves a letter and a separate accent unchanged.
 
-Leave stored words as they are.
+For stored words, use the constructor, `Parse`, `TryParse` or the JSON converter. They preserve the characters,
+including line breaks. A single "é" and an "e" followed by a separate accent give different words and different
+identifiers, so normalizing stored text could change its identifier.
 
 ## Upgrade from 0.3.0
 

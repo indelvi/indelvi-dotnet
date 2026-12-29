@@ -33,6 +33,9 @@ public readonly partial struct SpeechClarity
     /// </summary>
     public static int MaxSerializedCharLength => 2;
 
+    /// <summary>Gets whether this value has been initialized and can be formatted or serialized.</summary>
+    public bool IsInitialized => _value != 0;
+
     /// <summary>
     /// Gets the maximum length, in bytes, of the serialized representation of a <see cref="SpeechClarity"/>.
     /// </summary>

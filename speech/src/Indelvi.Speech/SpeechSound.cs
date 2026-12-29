@@ -3,6 +3,7 @@
 
 using System.Collections.Frozen;
 using System.Diagnostics.CodeAnalysis;
+using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using System.Text.Json.Serialization;
 using Axiotypic.Hashing;
@@ -133,6 +134,12 @@ public readonly partial struct SpeechSound
         return _value.GetHashCode();
     }
 
+    /// <summary>Attempts to write the default representation to a character span.</summary>
+    public bool TryFormat(Span<char> destination, out int charsWritten)
+    {
+        return TryFormat(destination, out charsWritten, default, null);
+    }
+
     /// <inheritdoc/>
     public bool TryFormat(
         Span<char> destination,
@@ -141,6 +148,13 @@ public readonly partial struct SpeechSound
         IFormatProvider? provider)
     {
         return _value.TryFormat(destination, out charsWritten, format, provider);
+    }
+
+    /// <summary>Attempts to write the default representation as UTF-8 text.</summary>
+    [OverloadResolutionPriority(-1)]
+    public bool TryFormat(Span<byte> utf8Destination, out int bytesWritten)
+    {
+        return TryFormat(utf8Destination, out bytesWritten, default, null);
     }
 
     /// <inheritdoc/>
@@ -174,12 +188,24 @@ public readonly partial struct SpeechSound
         return _value.ToString();
     }
 
+    /// <summary>Parses a character span using the default format provider.</summary>
+    public static SpeechSound Parse(ReadOnlySpan<char> s)
+    {
+        return Parse(s, null);
+    }
+
     /// <inheritdoc/>
     public static SpeechSound Parse(ReadOnlySpan<char> s, IFormatProvider? provider)
     {
         return TryParse(s, provider, out var result)
             ? result
             : ThrowHelper.ThrowFormatException<SpeechSound>($"Could not parse {nameof(SpeechSound)}");
+    }
+
+    /// <summary>Attempts to parse a character span using the default format provider.</summary>
+    public static bool TryParse(ReadOnlySpan<char> s, out SpeechSound result)
+    {
+        return TryParse(s, null, out result);
     }
 
     /// <inheritdoc/>
@@ -211,11 +237,23 @@ public readonly partial struct SpeechSound
         return Parse(s, CultureInfo.InvariantCulture);
     }
 
+    /// <summary>Parses a string using the default format provider.</summary>
+    public static SpeechSound Parse(string s)
+    {
+        return Parse(s, null);
+    }
+
     /// <inheritdoc/>
     public static SpeechSound Parse(string s, IFormatProvider? provider)
     {
         ArgumentNullException.ThrowIfNull(s);
         return Parse(s.AsSpan(), provider);
+    }
+
+    /// <summary>Attempts to parse a string using the default format provider.</summary>
+    public static bool TryParse([NotNullWhen(true)] string? s, out SpeechSound result)
+    {
+        return TryParse(s, null, out result);
     }
 
     /// <inheritdoc/>
@@ -274,13 +312,11 @@ public readonly partial struct SpeechSound
     /// <returns><see langword="true"/> if the specified sound is classified as a consonant, otherwise
     /// <see langword="false"/>.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="sound"/> is <see langword="null"/></exception>
-    /// <exception cref="ArgumentException"><paramref name="sound"/> is empty or contains only whitespace</exception>
+    /// <exception cref="ArgumentException"><paramref name="sound"/> is empty or contains only whitespace
+    /// that does not form a valid sound. A word break is a valid sound and returns <see langword="false"/>.</exception>
     public static bool IsConsonant(string sound)
     {
-        ArgumentException.ThrowIfNullOrWhiteSpace(sound);
-
-        return TryParse(sound, CultureInfo.InvariantCulture, out var result)
-            && IsConsonant(result);
+        return TryParseForClassification(sound, out var result) && IsConsonant(result);
     }
 
     /// <summary>
@@ -307,13 +343,23 @@ public readonly partial struct SpeechSound
     /// <returns><see langword="true"/> if the specified sound is classified as a vowel, otherwise
     /// <see langword="false"/>.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="sound"/> is <see langword="null"/></exception>
-    /// <exception cref="ArgumentException"><paramref name="sound"/> is empty or contains only whitespace</exception>
+    /// <exception cref="ArgumentException"><paramref name="sound"/> is empty or contains only whitespace
+    /// that does not form a valid sound. A word break is a valid sound and returns <see langword="false"/>.</exception>
     public static bool IsVowel(string sound)
     {
-        ArgumentException.ThrowIfNullOrWhiteSpace(sound);
+        return TryParseForClassification(sound, out var result) && IsVowel(result);
+    }
 
-        return TryParse(sound, CultureInfo.InvariantCulture, out var result)
-            && IsVowel(result);
+    private static bool TryParseForClassification(string sound, out SpeechSound result)
+    {
+        // A space is a valid IPA word break. Only reject blank input if it cannot be parsed.
+        if (TryParse(sound, CultureInfo.InvariantCulture, out result))
+        {
+            return true;
+        }
+
+        ArgumentException.ThrowIfNullOrWhiteSpace(sound);
+        return false;
     }
 
     // [ju] is a consonant and a vowel, but English treats it as one vowel phoneme.

@@ -124,6 +124,12 @@ public readonly record struct SpeechTranscription
             static (destination, value) => value.TryFormat(destination, out _, default, null));
     }
 
+    /// <summary>Attempts to write the default representation to a character span.</summary>
+    public bool TryFormat(Span<char> destination, out int charsWritten)
+    {
+        return TryFormat(destination, out charsWritten, default, null);
+    }
+
     /// <inheritdoc/>
     public bool TryFormat(
         Span<char> destination,
@@ -155,12 +161,24 @@ public readonly record struct SpeechTranscription
         return ToString();
     }
 
+    /// <summary>Parses a character span using the default format provider.</summary>
+    public static SpeechTranscription Parse(ReadOnlySpan<char> s)
+    {
+        return Parse(s, null);
+    }
+
     /// <inheritdoc/>
     public static SpeechTranscription Parse(ReadOnlySpan<char> s, IFormatProvider? provider)
     {
         return TryParse(s, provider, out var result)
             ? result
             : ThrowHelper.ThrowFormatException<SpeechTranscription>($"Could not parse {nameof(SpeechTranscription)}");
+    }
+
+    /// <summary>Attempts to parse a character span using the default format provider.</summary>
+    public static bool TryParse(ReadOnlySpan<char> s, out SpeechTranscription result)
+    {
+        return TryParse(s, null, out result);
     }
 
     /// <inheritdoc/>
@@ -186,11 +204,23 @@ public readonly record struct SpeechTranscription
         return false;
     }
 
+    /// <summary>Parses a string using the default format provider.</summary>
+    public static SpeechTranscription Parse(string s)
+    {
+        return Parse(s, null);
+    }
+
     /// <inheritdoc/>
     public static SpeechTranscription Parse(string s, IFormatProvider? provider)
     {
         ArgumentNullException.ThrowIfNull(s);
         return Parse(s.AsSpan(), provider);
+    }
+
+    /// <summary>Attempts to parse a string using the default format provider.</summary>
+    public static bool TryParse([NotNullWhen(true)] string? s, out SpeechTranscription result)
+    {
+        return TryParse(s, null, out result);
     }
 
     /// <inheritdoc/>

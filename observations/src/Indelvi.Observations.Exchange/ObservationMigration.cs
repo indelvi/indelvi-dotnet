@@ -66,7 +66,7 @@ public static class ObservationMigration
 
             if (entries.TryGetValue(original.Id, out var previous))
             {
-                if (!Equivalent(previous.Original, original))
+                if (!MeasureBinding.HasSameDefinition(previous.Original, original))
                 {
                     entries[original.Id] = new(previous.Original, previous.Registration, MigrationStatus.Conflicting);
                 }
@@ -79,13 +79,6 @@ public static class ObservationMigration
         }
 
         return new(manifest, sourceCatalogRevision, entries);
-    }
-
-    private static bool Equivalent(Measure left, Measure right)
-    {
-        return left.GetType() == right.GetType() && left.Uri.ToString() == right.Uri.ToString() &&
-            left.MeasurementLevel == right.MeasurementLevel && left.IsExtensive == right.IsExtensive &&
-            left.Unit == right.Unit;
     }
 
     private static MigrationEntry Classify(Measure original, BindingManifest manifest, MeasureId id)
@@ -108,7 +101,7 @@ public static class ObservationMigration
             return new(original, target, MigrationStatus.Conflicting);
         }
 
-        if (original.Id == id && Equivalent(original, measure))
+        if (original.Id == id && MeasureBinding.HasSameDefinition(original, measure))
         {
             return new(original, target, MigrationStatus.Compatible);
         }

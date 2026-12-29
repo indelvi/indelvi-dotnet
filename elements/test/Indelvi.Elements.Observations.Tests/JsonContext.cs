@@ -20,5 +20,5 @@ internal static class LanguageJson
     public static IJsonTypeInfoResolver Resolver { get; } =
         JsonTypeInfoResolver.Combine(JsonContext.Default, LanguageObservationShapes.TypeInfoResolver);
 
-    public static JsonSerializerOptions Options { get; } = LanguageObservationShapes.Registry.CreateJsonOptions(Resolver);
+    public static JsonSerializerOptions Options { get; } = LanguageObservationShapes.CreateJsonOptions(JsonContext.Default);
 }

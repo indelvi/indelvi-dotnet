@@ -1,3 +1,38 @@
 #nullable enable
 *REMOVED*Indelvi.Speech.SpeechSymbolSequence.Equals(string! value, Indelvi.Speech.SpeechSymbolSequenceComparison comparison = Indelvi.Speech.SpeechSymbolSequenceComparison.Exact) -> bool
+Indelvi.Speech.SpeechSound.TryFormat(System.Span<byte> utf8Destination, out int bytesWritten) -> bool
+Indelvi.Speech.SpeechSound.TryFormat(System.Span<char> destination, out int charsWritten) -> bool
+Indelvi.Speech.SpeechStorage
+Indelvi.Speech.SpeechSymbol.TryFormat(System.Span<byte> utf8Destination, out int bytesWritten) -> bool
 Indelvi.Speech.SpeechSymbolSequence.Equals(string? value, Indelvi.Speech.SpeechSymbolSequenceComparison comparison = Indelvi.Speech.SpeechSymbolSequenceComparison.Exact) -> bool
+Indelvi.Speech.SpeechSymbolSequence.TryFormat(System.Span<byte> utf8Destination, out int bytesWritten) -> bool
+Indelvi.Speech.SpeechSymbolSequence.TryFormat(System.Span<char> destination, out int charsWritten) -> bool
+Indelvi.Speech.SpeechTranscription.TryFormat(System.Span<char> destination, out int charsWritten) -> bool
+static Indelvi.Speech.Phonemes.English.Kh.get -> Indelvi.Speech.Phoneme!
+static Indelvi.Speech.Serialization.JsonStringSpeechSoundConverter.Strict.get -> Indelvi.Speech.Serialization.JsonStringSpeechSoundConverter!
+static Indelvi.Speech.Serialization.JsonStringSpeechSymbolConverter.Strict.get -> Indelvi.Speech.Serialization.JsonStringSpeechSymbolConverter!
+static Indelvi.Speech.Serialization.JsonStringSpeechSymbolSequenceConverter.Strict.get -> Indelvi.Speech.Serialization.JsonStringSpeechSymbolSequenceConverter!
+static Indelvi.Speech.Serialization.JsonStringSpeechTranscriptionConverter.Strict.get -> Indelvi.Speech.Serialization.JsonStringSpeechTranscriptionConverter!
+static Indelvi.Speech.SpeechSound.Parse(string! s) -> Indelvi.Speech.SpeechSound
+static Indelvi.Speech.SpeechSound.Parse(System.ReadOnlySpan<char> s) -> Indelvi.Speech.SpeechSound
+static Indelvi.Speech.SpeechSound.TryParse(string? s, out Indelvi.Speech.SpeechSound result) -> bool
+static Indelvi.Speech.SpeechSound.TryParse(System.ReadOnlySpan<char> s, out Indelvi.Speech.SpeechSound result) -> bool
+static Indelvi.Speech.SpeechStorage.CanRoundTripJson(Indelvi.Speech.SpeechSound value) -> bool
+static Indelvi.Speech.SpeechStorage.CanRoundTripJson(Indelvi.Speech.SpeechSymbol value) -> bool
+static Indelvi.Speech.SpeechStorage.CanRoundTripJson(Indelvi.Speech.SpeechSymbolSequence value) -> bool
+static Indelvi.Speech.SpeechStorage.CanRoundTripJson(Indelvi.Speech.SpeechTranscription value) -> bool
+static Indelvi.Speech.SpeechStorage.CanRoundTripText(Indelvi.Speech.SpeechSound value) -> bool
+static Indelvi.Speech.SpeechStorage.CanRoundTripText(Indelvi.Speech.SpeechSymbol value) -> bool
+static Indelvi.Speech.SpeechStorage.CanRoundTripText(Indelvi.Speech.SpeechSymbolSequence value) -> bool
+static Indelvi.Speech.SpeechStorage.CanRoundTripText(Indelvi.Speech.SpeechTranscription value) -> bool
+static Indelvi.Speech.SpeechSymbol.AllRecognizedIpa(System.ReadOnlySpan<char> chars) -> bool
+static Indelvi.Speech.SpeechSymbol.AlternativeIpa.get -> System.Collections.Generic.IReadOnlySet<uint>!
+static Indelvi.Speech.SpeechSymbol.IsRecognizedIpaSymbol(char c) -> bool
+static Indelvi.Speech.SpeechSymbol.Parse(System.ReadOnlySpan<byte> utf8Source) -> Indelvi.Speech.SpeechSymbol
+static Indelvi.Speech.SpeechSymbol.Parse(System.ReadOnlySpan<char> s) -> Indelvi.Speech.SpeechSymbol
+static Indelvi.Speech.SpeechSymbol.RecognizedIpa.get -> System.Collections.Generic.IReadOnlySet<uint>!
+static Indelvi.Speech.SpeechSymbol.TryParse(System.ReadOnlySpan<byte> utf8Source, out Indelvi.Speech.SpeechSymbol result) -> bool
+static Indelvi.Speech.SpeechTranscription.Parse(string! s) -> Indelvi.Speech.SpeechTranscription
+static Indelvi.Speech.SpeechTranscription.Parse(System.ReadOnlySpan<char> s) -> Indelvi.Speech.SpeechTranscription
+static Indelvi.Speech.SpeechTranscription.TryParse(string? s, out Indelvi.Speech.SpeechTranscription result) -> bool
+static Indelvi.Speech.SpeechTranscription.TryParse(System.ReadOnlySpan<char> s, out Indelvi.Speech.SpeechTranscription result) -> bool

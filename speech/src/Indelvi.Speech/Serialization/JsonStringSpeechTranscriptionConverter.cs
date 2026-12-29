@@ -22,6 +22,12 @@ public class JsonStringSpeechTranscriptionConverter : SpanParsableCharWritingJso
     public static readonly JsonStringSpeechTranscriptionConverter Default = new();
 
     /// <summary>
+    /// Gets a converter that reads the same JSON as <see cref="Default"/> and throws <see cref="JsonException"/>
+    /// before writing a value that <see cref="SpeechStorage.CanRoundTripJson(SpeechTranscription)"/> rejects.
+    /// </summary>
+    public static JsonStringSpeechTranscriptionConverter Strict { get; } = new StrictConverter();
+
+    /// <summary>
     /// Gets the maximum number of characters to read: two for each of the
     /// <see cref="SpeechSymbolSequence.MaxJsonLength"/> symbols and two for the delimiters. A longer string is
     /// refused, and the limit also bounds the buffer.
@@ -56,5 +62,18 @@ public class JsonStringSpeechTranscriptionConverter : SpanParsableCharWritingJso
         }
 
         base.Write(writer, value, options);
+    }
+
+    private sealed class StrictConverter : JsonStringSpeechTranscriptionConverter
+    {
+        public override void Write(Utf8JsonWriter writer, SpeechTranscription value, JsonSerializerOptions options)
+        {
+            if (!SpeechStorage.CanRoundTripJson(value))
+            {
+                throw new JsonException("Cannot write a SpeechTranscription that would not read back unchanged.");
+            }
+
+            base.Write(writer, value, options);
+        }
     }
 }

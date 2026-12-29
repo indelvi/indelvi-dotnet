@@ -320,6 +320,13 @@ public abstract class Measure : IMeasure, IEquatable<Measure>
 /// A measure that produces observations carrying a single value of type <typeparamref name="TValue"/>.
 /// </summary>
 /// <typeparam name="TValue">The type of value assigned by an observation.</typeparam>
+/// <remarks>
+/// The supported values are <see cref="Binary"/>, <see cref="BehaviorFrequency"/>, <see cref="Count"/>,
+/// <see cref="Amount"/>, <see cref="SpeechClarity"/> and <see cref="Completeness"/>. Other implementations
+/// of <see cref="IObservationValue"/> cause construction to throw <see cref="NotSupportedException"/>.
+/// Check <see cref="ObservationShapeRegistry.TryGetShape{TValue}"/> on <see cref="ObservationShapeRegistry.Default"/>
+/// to find the corresponding discriminator before creating a measure.
+/// </remarks>
 public sealed class Measure<TValue> : Measure, IMeasure<TValue>
     where TValue : struct, IEquatable<TValue>, IObservationValue
 {
@@ -434,6 +441,22 @@ public sealed class Measure<TValue> : Measure, IMeasure<TValue>
     }
 #pragma warning restore RS0026
 
+    /// <summary>Rebuilds a stored measure with its original identifier, even if it differs from the
+    /// identifier derived from <paramref name="uri"/>.</summary>
+    /// <inheritdoc cref="Measure{TValue}.Measure(MeasureId, Uri, MeasurementLevel, string, string, uint, string, bool)"/>
+    public static Measure<TValue> FromStoredDefinition(
+        MeasureId id,
+        Uri uri,
+        MeasurementLevel measurementLevel,
+        string name,
+        string statement,
+        uint sequence,
+        string? unit = null,
+        bool isExtensive = false)
+    {
+        return new Measure<TValue>(id, uri, measurementLevel, name, statement, sequence, unit, isExtensive);
+    }
+
     /// <summary>
     /// Creates a new <see cref="Observation{TValue}"/> for this measure with the specified value
     /// and a timestamp obtained from the supplied <paramref name="timeProvider"/> (or
@@ -467,6 +490,14 @@ public sealed class Measure<TValue> : Measure, IMeasure<TValue>
 /// </summary>
 /// <typeparam name="TValue">The type of value assigned by an observation.</typeparam>
 /// <typeparam name="TParam">The type of the parameter that qualifies the measure.</typeparam>
+/// <remarks>
+/// Parameterized measures support <see cref="Binary"/>, <see cref="BehaviorFrequency"/>,
+/// <see cref="SpeechClarity"/> and <see cref="Completeness"/>. Other value types cause construction to
+/// throw <see cref="NotSupportedException"/>. Any equatable struct can qualify a measure in memory.
+/// Compact polymorphic JSON requires an <see cref="IObservationParameter"/> and a registered shape.
+/// Check <see cref="ObservationShapeRegistry.TryGetShape{TValue, TParam}"/> on the registry used for storage.
+/// Repeatable hashing also requires a parameter supported by the repeatable hash provider.
+/// </remarks>
 public sealed class Measure<TValue, TParam> : Measure, IMeasure<TValue, TParam>
     where TValue : struct, IEquatable<TValue>, IObservationValue
     where TParam : struct, IEquatable<TParam>
@@ -581,6 +612,22 @@ public sealed class Measure<TValue, TParam> : Measure, IMeasure<TValue, TParam>
     {
     }
 #pragma warning restore RS0026
+
+    /// <summary>Rebuilds a stored measure with its original identifier, even if it differs from the
+    /// identifier derived from <paramref name="uri"/>.</summary>
+    /// <inheritdoc cref="Measure{TValue, TParam}.Measure(MeasureId, Uri, MeasurementLevel, string, string, uint, string, bool)"/>
+    public static Measure<TValue, TParam> FromStoredDefinition(
+        MeasureId id,
+        Uri uri,
+        MeasurementLevel measurementLevel,
+        string name,
+        string statement,
+        uint sequence,
+        string? unit = null,
+        bool isExtensive = false)
+    {
+        return new Measure<TValue, TParam>(id, uri, measurementLevel, name, statement, sequence, unit, isExtensive);
+    }
 
     /// <summary>
     /// Creates a new <see cref="Observation{TValue, TParam}"/> for this measure with the specified

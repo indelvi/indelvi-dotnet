@@ -31,6 +31,9 @@ public readonly partial struct Completeness
     /// <inheritdoc/>
     public static int MaxSerializedCharLength => 2;
 
+    /// <summary>Gets whether this value has been initialized and can be formatted or serialized.</summary>
+    public bool IsInitialized => _value != 0;
+
     /// <inheritdoc/>
     public static int MaxSerializedByteLength => 2;
 

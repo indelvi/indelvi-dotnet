@@ -11,7 +11,8 @@ namespace Indelvi.Observations.EntityFrameworkCore;
 public sealed class MeasureIdToInt64Converter : ValueConverter<MeasureId, long>
 {
     /// <summary>
-    /// Gets a default, shared instance of <see cref="MeasureIdToInt64Converter"/>.
+    /// The shared converter writes an uninitialized identifier as zero and rejects zero when reading.
+    /// Use <see cref="WithZeroSentinel"/> for a compiled model if the database excludes zero.
     /// </summary>
     public static readonly MeasureIdToInt64Converter Default = new();
 
@@ -31,11 +32,11 @@ public sealed class MeasureIdToInt64Converter : ValueConverter<MeasureId, long>
 
     /// <summary>
     /// Converts a <see cref="MeasureId"/> to a <see cref="long"/> for storage.
+    /// An uninitialized identifier becomes zero for EF Core model compilation.
     /// </summary>
-    /// <remarks>Kept public for EF Core model compilation.</remarks>
+    /// <remarks><see cref="ConvertFrom"/> rejects zero. Enforce the identifier range in the database.</remarks>
     public static long ConvertTo(MeasureId value)
     {
-        // EF Core also converts the default identifier when it generates a compiled model.
         return (long)value;
     }
 
