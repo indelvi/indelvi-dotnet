@@ -400,6 +400,12 @@ Use this pattern only when the database does not generate a default for the prop
 Otherwise EF Core could omit a real answer that equals the sentinel. A nullable property
 can use null as its sentinel.
 
+## Upgrade from 0.6.0
+
+If you call `MeasureId.FromUri` or `PredecessorId.FromUri` with a named argument, change
+`urn:` to `uri:` for both the `Uri` and `ReadOnlySpan<char>` overloads. Positional calls
+and derived identifiers are unchanged.
+
 ## Upgrade from 0.5.0
 
 Upgrade the Indelvi packages together, update any direct Axiotypic references to `0.25.0` and rebuild callers.

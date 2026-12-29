@@ -1,1 +1,9 @@
 #nullable enable
+*REMOVED*static Indelvi.Observations.MeasureId.FromUri(System.ReadOnlySpan<char> urn) -> Indelvi.Observations.MeasureId
+*REMOVED*static Indelvi.Observations.MeasureId.FromUri(System.Uri! urn) -> Indelvi.Observations.MeasureId
+*REMOVED*static Indelvi.Observations.PredecessorId.FromUri(System.ReadOnlySpan<char> urn) -> Indelvi.Observations.PredecessorId
+*REMOVED*static Indelvi.Observations.PredecessorId.FromUri(System.Uri! urn) -> Indelvi.Observations.PredecessorId
+static Indelvi.Observations.MeasureId.FromUri(System.ReadOnlySpan<char> uri) -> Indelvi.Observations.MeasureId
+static Indelvi.Observations.MeasureId.FromUri(System.Uri! uri) -> Indelvi.Observations.MeasureId
+static Indelvi.Observations.PredecessorId.FromUri(System.ReadOnlySpan<char> uri) -> Indelvi.Observations.PredecessorId
+static Indelvi.Observations.PredecessorId.FromUri(System.Uri! uri) -> Indelvi.Observations.PredecessorId
