@@ -2,10 +2,13 @@
   <PropertyGroup>
     <TargetFrameworks>$(LibraryTargetFrameworks)</TargetFrameworks>
     <RootNamespace>Indelvi.Elements</RootNamespace>
+    <!-- Compile consumer expressions against the same framework references as this project. -->
+    <PreserveCompilationReferences>true</PreserveCompilationReferences>
   </PropertyGroup>
 
   <ItemGroup>
     <ProjectReference Include="../../src/Indelvi.Elements.Observations/Indelvi.Elements.Observations.csproj" />
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" PrivateAssets="all" />
     <PackageReference Include="Microsoft.Extensions.TimeProvider.Testing" />
   </ItemGroup>
 </Project>

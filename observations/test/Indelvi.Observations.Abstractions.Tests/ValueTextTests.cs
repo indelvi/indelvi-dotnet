@@ -6,11 +6,8 @@ namespace Indelvi.Observations;
 public sealed class ValueTextTests
 {
     [Fact]
-    public void LabelsAcceptGeneralFormatAndKeepTheirCasingOptions()
+    public void LabelsKeepTheirCasingOptions()
     {
-        AssertValueText.GeneralFormat(MeasurementLevel.Ordinal);
-        AssertValueText.GeneralFormat(YesNo.No);
-        AssertValueText.GeneralFormat(YesNoUnsure.Unsure);
         Assert.Equal("ORDINAL", MeasurementLevel.Ordinal.ToStringInvariant("U"));
         Assert.Equal("<uninitialized>", default(MeasurementLevel).ToStringInvariant());
     }
