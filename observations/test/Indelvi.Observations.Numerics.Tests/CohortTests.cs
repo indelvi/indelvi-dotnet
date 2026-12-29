@@ -2,10 +2,10 @@
 // Indelvi licenses this file to you under the MIT license.
 
 using System.Text.Json;
+using Axiotypic.DataFrames;
+using Axiotypic.DataFrames.Serialization;
 using Axiotypic.Measurements;
 using Axiotypic.Measurements.Numerics;
-using Axiotypic.Numerics;
-using Axiotypic.Numerics.Serialization;
 using Axiotypic.Observations;
 using Axiotypic.Values.Units;
 using Shared = Axiotypic.Observations.Observation;
@@ -276,7 +276,7 @@ public sealed class CohortTests
         Assert.Equal(exact.SourceIndices, projected.Column.SourceIndices);
         Assert.Same(KnownUnits.Minute, exact.SourceDefinition.StorageUnit);
         var frame = MeasuredFrame.Create(exact);
-        var options = NumericsJsonSharedOptions.SourceGenerated;
+        var options = DataFrameJsonSharedOptions.SourceGenerated;
         var wire = JsonSerializer.Serialize(frame.Data, options);
         var restored = JsonSerializer.Deserialize<ReadOnlyDataFrame>(wire, options);
         var series = Assert.IsType<ReadOnlySeries<decimal>>(restored!["practice"]);

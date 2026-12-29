@@ -24,7 +24,7 @@ Each release declares the [central versions](../Directory.Packages.props) at its
 Like Indelvi, Axiotypic releases every package at one version, and mixing its versions
 is not supported. Every package declares Axiotypic `0.19.0` from `0.3.0-preview.1` to
 `0.3.0-preview.3`, `0.21.0` in `0.3.0-preview.4`, `0.22.0` in `0.3.0-preview.5`, and `0.23.0` in
-`0.3.0` and `0.4.0`. The current source uses Axiotypic `0.24.0`.
+`0.3.0` and `0.4.0`. The current source uses Axiotypic `0.25.0`.
 On GitHub Packages, Abstractions `0.1.0` and EF Core `0.2.0` declare `Axiotypic.Values`
 and `Axiotypic.Values.Primitives` `0.2.0`, and the `0.2.0-preview.1` previews declare `0.3.0`.
 
@@ -33,10 +33,10 @@ and `Axiotypic.Values.Primitives` `0.2.0`, and the `0.2.0-preview.1` previews de
   domains, categories, context, missing responses, batches, datasets and portable JSON.
   Only the exchange and analysis packages depend on them. In `0.2.0-preview.1`, the
   recording package holds the exchange and migration types.
-* The analysis adapter uses `Axiotypic.Measurements.Numerics` and `Axiotypic.Numerics`.
+* The analysis adapter uses `Axiotypic.Measurements.Numerics` and `Axiotypic.DataFrames`.
   Recording and migration do not require the adapter.
 * F# callers can add `Axiotypic.Values.FSharp` and, for measured reductions,
-  `Axiotypic.Numerics.FSharp`. The F# tests use `FSharp.Core` `11.0.102`.
+  `Axiotypic.Statistics.FSharp`. The F# tests use `FSharp.Core` `11.0.102`.
   The Indelvi libraries expose the same .NET API to both languages.
 
 ## Adoption order

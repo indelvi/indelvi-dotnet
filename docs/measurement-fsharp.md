@@ -74,7 +74,7 @@ decimal. Adding a unit annotation to an arbitrary stored number would skip that 
 ## Compute a measured mean
 
 Reference `Indelvi.Observations.Numerics`, `Axiotypic.Values.FSharp` and
-`Axiotypic.Numerics.FSharp`. This example works directly with a shared batch so that
+`Axiotypic.Statistics.FSharp`. This example works directly with a shared batch so that
 a declined attempt remains available for analysis. Opening `Axiotypic.Observations`
 last selects its `Observation` factory.
 
@@ -83,7 +83,7 @@ open System
 open Microsoft.FSharp.Data.UnitSystems.SI.UnitSymbols
 open Axiotypic.Measurements
 open Axiotypic.Measurements.Numerics
-open Axiotypic.Numerics.FSharp
+open Axiotypic.Statistics.FSharp
 open Axiotypic.Values.FSharp
 open Axiotypic.Values.Units
 open Indelvi.Observations

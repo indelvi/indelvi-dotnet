@@ -18,7 +18,7 @@ function Write-Example {
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup Condition="'$Extension' == 'fs'">
     <Compile Include="Program.fs" />
-    <PackageReference Include="Axiotypic.Numerics.FSharp" Condition="'$package' == 'Numerics'" />
+    <PackageReference Include="Axiotypic.Statistics.FSharp" Condition="'$package' == 'Numerics'" />
     <PackageReference Include="Axiotypic.Values.FSharp" />
     <PackageReference Include="FSharp.Core" />
   </ItemGroup>
