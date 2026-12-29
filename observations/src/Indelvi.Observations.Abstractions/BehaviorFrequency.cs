@@ -13,7 +13,7 @@ namespace Indelvi.Observations;
 /// <summary>
 /// A rating of the frequency of an emerging behavior.
 /// </summary>
-[ComparableValue]
+[ComparableValue(ImplicitDowncast = false)]
 [JsonConverter(typeof(JsonByteValueConverter<BehaviorFrequency>))]
 [StructLayout(LayoutKind.Sequential)]
 public readonly partial struct BehaviorFrequency

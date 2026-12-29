@@ -80,6 +80,8 @@ public sealed class LabelTests
         where T : struct, IEnumeratedValue<T>, IEquatableValue<T, AsciiString>, IUtf8SpanSerializable<T>
     {
         Assert.Equal(labels, T.All.Select(static value => value.ToString()));
+        Assert.DoesNotContain(typeof(T).GetMethods(), static method => method.Name == "op_Implicit");
+        _ = Assert.Throws<InvalidOperationException>(static () => (AsciiString)default(T));
 
         Span<char> buffer = stackalloc char[64];
 
@@ -95,8 +97,9 @@ public sealed class LabelTests
             Assert.True(T.TryParse(label, null, out var parsed));
             Assert.Equal(value, parsed);
 
-            AsciiString text = value;
+            var text = (AsciiString)value;
             Assert.Equal(label, text.ToString());
+            Assert.Equal(value, (T)text);
             Assert.True(value.TryFormat(buffer, out var written, default, null));
             Assert.Equal(label, buffer[..written]);
 

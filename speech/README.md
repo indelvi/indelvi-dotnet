@@ -93,38 +93,41 @@ var json = JsonSerializer.Serialize(Phonemes.English.p);
 // {"language":"en","abstraction":"p","allophones":["p\u02B0"]}
 ```
 
-The default writer can serialize values that the reader cannot recover.
-
-- **An empty `SpeechSymbol` or `SpeechSound`, or a symbol outside `SpeechSymbol.StrictIpa`.** Reading its text throws a
-  `JsonException`.
-- **A transcription without delimiters that starts or ends with a space.** It reads back without that space.
-
-Use `SpeechStorage.CanRoundTripText(value)` or `SpeechStorage.CanRoundTripJson(value)` to check a symbol,
-sequence, sound or transcription before saving it. To have the JSON writer throw `JsonException` for these
-values, register the strict converters. These use the same readers and write the same text for accepted values.
-
-```csharp
-using System.Text.Json;
-using Indelvi.Speech;
-using Indelvi.Speech.Serialization;
-
-var options = new JsonSerializerOptions
-{
-    Converters =
-    {
-        JsonStringSpeechSymbolConverter.Strict,
-        JsonStringSpeechSymbolSequenceConverter.Strict,
-        JsonStringSpeechSoundConverter.Strict,
-        JsonStringSpeechTranscriptionConverter.Strict
-    }
-};
-var json = JsonSerializer.Serialize(Phonemes.English.p, options);
-```
+The JSON writer throws `JsonException` if reading the text would fail or change the value.
+This also applies to dictionary keys. To check before
+saving a symbol, sequence, sound or transcription, use `SpeechStorage.CanRoundTripJson(value)`. Use
+`SpeechStorage.CanRoundTripText(value)` for plain text.
 
 In JSON, a sequence or transcription can have up to 16,384 symbols, which is `SpeechSymbolSequence.MaxJsonLength`.
 Reading or writing a longer one throws `JsonException`. On input the converter also limits the decoded text to
 32,768 characters for a sequence or 32,770 for a transcription, including delimiters and surrounding whitespace.
 These JSON limits do not apply to `Parse` or `ToString`.
+
+## Upgrade from 0.4.0
+
+Rebuild consumers that converted a `SpeechSymbol` to a `SpeechSound` implicitly. Replace assignments such as
+`SpeechSound sound = symbol;` and implicit conversions in method arguments with `SpeechSound.FromSymbol(symbol)`
+or the explicit cast `(SpeechSound)symbol`. Both reject an uninitialized symbol with
+`ArgumentOutOfRangeException`. A sound still converts implicitly to its sequence of symbols.
+
+```csharp
+using Indelvi.Speech;
+
+var symbol = SpeechSymbol.VoicelessVelarPlosive;
+var sound = SpeechSound.FromSymbol(symbol);
+SpeechSymbolSequence symbols = sound;
+```
+
+Existing readable JSON and database values still read the same way. Check the following before writing new data.
+
+- Use nullable types for missing symbols or sounds. The JSON writer now rejects an uninitialized symbol and
+  `SpeechSound.Empty`. Empty sequences and transcriptions still round-trip.
+- Use strict IPA symbols for storage. JSON now rejects other encodings, even inside a sound, sequence or
+  transcription. For keyboard input, see [accepted characters](#accepted-characters).
+- JSON and EF Core now reject a transcription without delimiters that starts or ends with a word break.
+  The reader trims those spaces. If the spaces matter, use the appropriate notation with delimiters, such
+  as `[ k ]` for a phonetic transcription. To discard surrounding spaces deliberately, parse the text before
+  saving it. A space on its own remains a valid symbol and sound.
 
 ## Store with EF Core
 
@@ -154,22 +157,19 @@ internal sealed class PronunciationContext(DbContextOptions<PronunciationContext
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         var pronunciation = modelBuilder.Entity<Pronunciation>();
-        pronunciation.Property(p => p.Preferred).HasConversion(SpeechTranscriptionToStringConverter.Strict);
-        pronunciation.Property(p => p.Alternatives).HasSpeechTranscriptionListConversion(
-            SpeechTranscriptionListToJsonStringConverter.Strict);
+        pronunciation.Property(p => p.Preferred).HasConversion(SpeechTranscriptionToStringConverter.Default);
+        pronunciation.Property(p => p.Alternatives).HasSpeechTranscriptionListConversion();
     }
 }
 ```
 
 `HasSpeechTranscriptionListConversion` sets both the converter and `SpeechTranscriptionListComparer.Default`.
 The comparer copies the list and compares its elements in order so EF Core can save edits made inside the list.
-Call `HasSpeechTranscriptionListConversion()` without arguments to use the default converter.
 
-The converters throw `InvalidOperationException` for stored text that is not valid. They also throw it for a value whose
-text they could not read again: an empty sound, a symbol outside `SpeechSymbol.StrictIpa`, or a transcription of more
-than 16,384 symbols in a list, which is stored as JSON. `SaveChanges` then throws a `DbUpdateException` that holds it,
-and saves nothing. For a missing sound or transcription, use a nullable property and column. The text of a single
-transcription has no limit.
+The converters throw `InvalidOperationException` for invalid stored text and for values they could not read back
+unchanged. A single transcription has no length limit. Each transcription in a list must fit the JSON limit of
+16,384 symbols. If conversion fails during `SaveChanges`, EF Core throws a `DbUpdateException` that holds the
+original exception and saves nothing. For a missing sound or transcription, use a nullable property and column.
 
 EF Core also converts the values in a query, so a query that compares with `SpeechSound.Empty` throws too. A row can
 still hold an empty sound, because an earlier version could save one and a migration that adds a required column puts
@@ -184,10 +184,6 @@ Write `NULL` instead only where both the property and the column are nullable. O
 `WHERE DATALENGTH(Initial) = 0`. SQL Server
 [ignores trailing spaces](https://learn.microsoft.com/sql/t-sql/language-elements/string-comparison-assignment#remarks)
 when it compares strings, so `Initial = ''` also finds a space, which is the valid sound `SpeechSymbol.WordBreak`.
-
-Parsing ignores spaces around a transcription. With the `Default` converters, a transcription without delimiters
-that starts or ends with a space reads back without that space. The `Strict` converters shown above reject that
-write. Both versions preserve spaces inside delimiters.
 
 A [compiled model](https://learn.microsoft.com/ef/core/performance/advanced-performance-topics#compiled-models) needs
 one more setting. EF Core converts each property's sentinel (the value it treats as unset) when it generates the model,

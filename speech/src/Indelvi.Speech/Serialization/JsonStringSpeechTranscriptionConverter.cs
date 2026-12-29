@@ -22,12 +22,6 @@ public class JsonStringSpeechTranscriptionConverter : SpanParsableCharWritingJso
     public static readonly JsonStringSpeechTranscriptionConverter Default = new();
 
     /// <summary>
-    /// Gets a converter that reads the same JSON as <see cref="Default"/> and throws <see cref="JsonException"/>
-    /// before writing a value that <see cref="SpeechStorage.CanRoundTripJson(SpeechTranscription)"/> rejects.
-    /// </summary>
-    public static JsonStringSpeechTranscriptionConverter Strict { get; } = new StrictConverter();
-
-    /// <summary>
     /// Gets the maximum number of characters to read: two for each of the
     /// <see cref="SpeechSymbolSequence.MaxJsonLength"/> symbols and two for the delimiters. A longer string is
     /// refused, and the limit also bounds the buffer.
@@ -41,6 +35,14 @@ public class JsonStringSpeechTranscriptionConverter : SpanParsableCharWritingJso
     /// <inheritdoc/>
     protected override int GetMaxCharCountToWrite(SpeechTranscription value)
     {
+        // The base converter calls this for both ordinary values and dictionary keys.
+        if (!SpeechStorage.CanRoundTripJson(value))
+        {
+            throw new JsonException(value.Symbols.Length > SpeechSymbolSequence.MaxJsonLength
+                ? $"The transcription has more than {SpeechSymbolSequence.MaxJsonLength} symbols."
+                : "The transcription contains a symbol outside strict IPA or would lose an initial or final word break.");
+        }
+
         return value.CharCount;
     }
 
@@ -51,29 +53,11 @@ public class JsonStringSpeechTranscriptionConverter : SpanParsableCharWritingJso
     }
 
     /// <inheritdoc/>
-    /// <exception cref="JsonException"><paramref name="value"/> has more than
-    /// <see cref="SpeechSymbolSequence.MaxJsonLength"/> symbols, so it could not be read back.</exception>
+    /// <exception cref="JsonException"><paramref name="value"/> has a symbol outside strict IPA,
+    /// has more than <see cref="SpeechSymbolSequence.MaxJsonLength"/> symbols, or would lose
+    /// an initial or final word break when read back.</exception>
     public override void Write(Utf8JsonWriter writer, SpeechTranscription value, JsonSerializerOptions options)
     {
-        if (value.Symbols.Length > SpeechSymbolSequence.MaxJsonLength)
-        {
-            throw new JsonException(
-                $"Could not write {nameof(SpeechTranscription)} value: it has more than {SpeechSymbolSequence.MaxJsonLength} symbols.");
-        }
-
         base.Write(writer, value, options);
-    }
-
-    private sealed class StrictConverter : JsonStringSpeechTranscriptionConverter
-    {
-        public override void Write(Utf8JsonWriter writer, SpeechTranscription value, JsonSerializerOptions options)
-        {
-            if (!SpeechStorage.CanRoundTripJson(value))
-            {
-                throw new JsonException("Cannot write a SpeechTranscription that would not read back unchanged.");
-            }
-
-            base.Write(writer, value, options);
-        }
     }
 }

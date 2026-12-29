@@ -42,7 +42,7 @@ namespace Indelvi.Elements;
 /// sides or on neither. The forms with and without white space are different words.
 /// </para>
 /// </remarks>
-[ComparableValue(RejectDefault = true)]
+[ComparableValue(RejectDefault = true, ImplicitDowncast = false)]
 [StructLayout(LayoutKind.Sequential)]
 [JsonConverter(typeof(JsonSpanSerializableValueConverter<WordText, CharSequence>))]
 public readonly partial struct WordText
@@ -65,8 +65,14 @@ public readonly partial struct WordText
     /// </summary>
     public static int MaxSerializedCharLength => 32;
 
-    /// <summary>Gets whether this value has been initialized and can be formatted or serialized.</summary>
+    /// <summary>Gets whether this value is initialized and can be serialized.</summary>
     public bool IsInitialized => !_value.IsEmpty;
+
+    /// <summary>Returns the value's text, or <c>&lt;uninitialized&gt;</c> for diagnostics if this is the default.</summary>
+    public override string ToString()
+    {
+        return IsInitialized ? ToString(null, null) : "<uninitialized>";
+    }
 
     /// <summary>
     /// Initializes a new <see cref="WordText"/> from a <see cref="string"/>.
@@ -308,6 +314,23 @@ public readonly partial struct WordText
     }
 
     /// <summary>
+    /// Compares the characters of this word and the specified token using ordinal comparison.
+    /// </summary>
+    public bool Equals(TokenText other)
+    {
+        return Equals(other, StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    /// Compares the characters of this word and the specified token using the given
+    /// <see cref="StringComparison"/>.
+    /// </summary>
+    public bool Equals(TokenText other, StringComparison stringComparison)
+    {
+        return Equals(other.Value, stringComparison);
+    }
+
+    /// <summary>
     /// Indicates whether this word equals the specified <see cref="string"/>
     /// using ordinal comparison.
     /// </summary>
@@ -325,11 +348,12 @@ public readonly partial struct WordText
         return other is not null && _value.Equals(other, stringComparison);
     }
 
-#pragma warning disable CA2225 // Operator overloads have named alternates
+#pragma warning disable CA2225 // The string constructor and the two types' FromValue methods also convert the text.
 
     /// <summary>
     /// Converts a <see cref="string"/> to a <see cref="WordText"/>.
     /// </summary>
+    /// <exception cref="ArgumentNullException"><paramref name="word"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="word"/> is not a valid word or template.</exception>
     public static explicit operator WordText(string word)
     {
@@ -337,47 +361,12 @@ public readonly partial struct WordText
     }
 
     /// <summary>
-    /// Returns <see langword="true"/> if the <see cref="WordText"/> is equal
-    /// to the specified <see cref="CharSequence"/> using ordinal comparison.
-    /// </summary>
-    public static bool operator ==(WordText left, CharSequence right)
-    {
-        return left.Equals(right, StringComparison.Ordinal);
-    }
-
-    /// <summary>
-    /// Returns <see langword="true"/> if the <see cref="WordText"/> is not
-    /// equal to the specified <see cref="CharSequence"/> using ordinal comparison.
-    /// </summary>
-    public static bool operator !=(WordText left, CharSequence right)
-    {
-        return !left.Equals(right, StringComparison.Ordinal);
-    }
-
-    /// <summary>
-    /// Returns <see langword="true"/> if the <see cref="WordText"/> is equal
-    /// to the specified <see cref="string"/> using ordinal comparison.
-    /// </summary>
-    public static bool operator ==(WordText left, [NotNullWhen(true)] string? right)
-    {
-        return left.Equals(right, StringComparison.Ordinal);
-    }
-
-    /// <summary>
-    /// Returns <see langword="true"/> if the <see cref="WordText"/> is not
-    /// equal to the specified <see cref="string"/> using ordinal comparison.
-    /// </summary>
-    public static bool operator !=(WordText left, [NotNullWhen(false)] string? right)
-    {
-        return !left.Equals(right, StringComparison.Ordinal);
-    }
-
-    /// <summary>
     /// Converts a <see cref="WordText"/> to a <see cref="TokenText"/>.
     /// </summary>
-    public static implicit operator TokenText(WordText word)
+    /// <exception cref="InvalidOperationException"><paramref name="word"/> is uninitialized.</exception>
+    public static explicit operator TokenText(WordText word)
     {
-        return TokenText.FromValue(word.Value);
+        return TokenText.FromValue((CharSequence)word);
     }
 
     /// <summary>
@@ -386,28 +375,12 @@ public readonly partial struct WordText
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="token"/> is not a valid word or template.</exception>
     public static explicit operator WordText(TokenText token)
     {
-        return FromValue(token.Value);
+        return TryFromValue(token.Value, out var result)
+            ? result
+            : throw new ArgumentOutOfRangeException(nameof(token), "Expected a valid word or template.");
     }
 
-    /// <summary>
-    /// Returns <see langword="true"/> if the <see cref="WordText"/> is equal
-    /// to the specified <see cref="TokenText"/> using ordinal comparison.
-    /// </summary>
-    public static bool operator ==(WordText left, TokenText right)
-    {
-        return right.Equals(left.Value, StringComparison.Ordinal);
-    }
-
-    /// <summary>
-    /// Returns <see langword="true"/> if the <see cref="WordText"/> is not
-    /// equal to the specified <see cref="TokenText"/> using ordinal comparison.
-    /// </summary>
-    public static bool operator !=(WordText left, TokenText right)
-    {
-        return !right.Equals(left.Value, StringComparison.Ordinal);
-    }
-
-#pragma warning restore CA2225 // Operator overloads have named alternates
+#pragma warning restore CA2225
 
     /// <summary>
     /// Returns a <see cref="WordId"/> derived from the specified

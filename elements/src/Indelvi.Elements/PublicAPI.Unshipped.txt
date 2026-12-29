@@ -1,4 +1,16 @@
 #nullable enable
+*REMOVED*static Indelvi.Elements.SemanticRelation.implicit operator Axiotypic.AsciiString(Indelvi.Elements.SemanticRelation value) -> Axiotypic.AsciiString
+*REMOVED*static Indelvi.Elements.SentenceFunction.implicit operator Axiotypic.AsciiString(Indelvi.Elements.SentenceFunction value) -> Axiotypic.AsciiString
+*REMOVED*static Indelvi.Elements.SentenceStructure.implicit operator Axiotypic.AsciiString(Indelvi.Elements.SentenceStructure value) -> Axiotypic.AsciiString
+*REMOVED*static Indelvi.Elements.SignModality.implicit operator Axiotypic.AsciiString(Indelvi.Elements.SignModality value) -> Axiotypic.AsciiString
+*REMOVED*static Indelvi.Elements.WordText.implicit operator Axiotypic.CharSequence(Indelvi.Elements.WordText value) -> Axiotypic.CharSequence
+*REMOVED*static Indelvi.Elements.WordText.implicit operator Axiotypic.Language.Annotations.TokenText(Indelvi.Elements.WordText word) -> Axiotypic.Language.Annotations.TokenText
+*REMOVED*static Indelvi.Elements.WordText.operator !=(Indelvi.Elements.WordText left, Axiotypic.CharSequence right) -> bool
+*REMOVED*static Indelvi.Elements.WordText.operator !=(Indelvi.Elements.WordText left, Axiotypic.Language.Annotations.TokenText right) -> bool
+*REMOVED*static Indelvi.Elements.WordText.operator !=(Indelvi.Elements.WordText left, string? right) -> bool
+*REMOVED*static Indelvi.Elements.WordText.operator ==(Indelvi.Elements.WordText left, Axiotypic.CharSequence right) -> bool
+*REMOVED*static Indelvi.Elements.WordText.operator ==(Indelvi.Elements.WordText left, Axiotypic.Language.Annotations.TokenText right) -> bool
+*REMOVED*static Indelvi.Elements.WordText.operator ==(Indelvi.Elements.WordText left, string? right) -> bool
 Indelvi.Elements.ChecklistItemId.IsInitialized.get -> bool
 Indelvi.Elements.ChecklistItemId.TryFormat(System.Span<byte> utf8Destination, out int bytesWritten) -> bool
 Indelvi.Elements.SemanticRelation.IsInitialized.get -> bool
@@ -19,14 +31,18 @@ Indelvi.Elements.WordId.IsInitialized.get -> bool
 Indelvi.Elements.WordId.TryFormat(System.Span<byte> utf8Destination, out int bytesWritten) -> bool
 Indelvi.Elements.WordMeaningId.IsInitialized.get -> bool
 Indelvi.Elements.WordMeaningId.TryFormat(System.Span<byte> utf8Destination, out int bytesWritten) -> bool
+Indelvi.Elements.WordText.Equals(Axiotypic.Language.Annotations.TokenText other) -> bool
+Indelvi.Elements.WordText.Equals(Axiotypic.Language.Annotations.TokenText other, System.StringComparison stringComparison) -> bool
 Indelvi.Elements.WordText.IsInitialized.get -> bool
 static Indelvi.Elements.ChecklistItemId.Parse(System.ReadOnlySpan<byte> utf8Source) -> Indelvi.Elements.ChecklistItemId
 static Indelvi.Elements.ChecklistItemId.Parse(System.ReadOnlySpan<char> s) -> Indelvi.Elements.ChecklistItemId
 static Indelvi.Elements.ChecklistItemId.TryFromUInt64(ulong value, out Indelvi.Elements.ChecklistItemId id) -> bool
 static Indelvi.Elements.ChecklistItemId.TryParse(System.ReadOnlySpan<byte> utf8Source, out Indelvi.Elements.ChecklistItemId result) -> bool
+static Indelvi.Elements.SemanticRelation.explicit operator Axiotypic.AsciiString(Indelvi.Elements.SemanticRelation value) -> Axiotypic.AsciiString
 static Indelvi.Elements.SemanticRelation.Parse(System.ReadOnlySpan<byte> utf8Source) -> Indelvi.Elements.SemanticRelation
 static Indelvi.Elements.SemanticRelation.Parse(System.ReadOnlySpan<char> s) -> Indelvi.Elements.SemanticRelation
 static Indelvi.Elements.SemanticRelation.TryParse(System.ReadOnlySpan<byte> utf8Source, out Indelvi.Elements.SemanticRelation result) -> bool
+static Indelvi.Elements.SentenceFunction.explicit operator Axiotypic.AsciiString(Indelvi.Elements.SentenceFunction value) -> Axiotypic.AsciiString
 static Indelvi.Elements.SentenceFunction.Parse(System.ReadOnlySpan<byte> utf8Source) -> Indelvi.Elements.SentenceFunction
 static Indelvi.Elements.SentenceFunction.Parse(System.ReadOnlySpan<char> s) -> Indelvi.Elements.SentenceFunction
 static Indelvi.Elements.SentenceFunction.TryParse(System.ReadOnlySpan<byte> utf8Source, out Indelvi.Elements.SentenceFunction result) -> bool
@@ -38,9 +54,11 @@ static Indelvi.Elements.SentenceMeaningId.Parse(System.ReadOnlySpan<byte> utf8So
 static Indelvi.Elements.SentenceMeaningId.Parse(System.ReadOnlySpan<char> s) -> Indelvi.Elements.SentenceMeaningId
 static Indelvi.Elements.SentenceMeaningId.TryFromUInt64(ulong value, out Indelvi.Elements.SentenceMeaningId id) -> bool
 static Indelvi.Elements.SentenceMeaningId.TryParse(System.ReadOnlySpan<byte> utf8Source, out Indelvi.Elements.SentenceMeaningId result) -> bool
+static Indelvi.Elements.SentenceStructure.explicit operator Axiotypic.AsciiString(Indelvi.Elements.SentenceStructure value) -> Axiotypic.AsciiString
 static Indelvi.Elements.SentenceStructure.Parse(System.ReadOnlySpan<byte> utf8Source) -> Indelvi.Elements.SentenceStructure
 static Indelvi.Elements.SentenceStructure.Parse(System.ReadOnlySpan<char> s) -> Indelvi.Elements.SentenceStructure
 static Indelvi.Elements.SentenceStructure.TryParse(System.ReadOnlySpan<byte> utf8Source, out Indelvi.Elements.SentenceStructure result) -> bool
+static Indelvi.Elements.SignModality.explicit operator Axiotypic.AsciiString(Indelvi.Elements.SignModality value) -> Axiotypic.AsciiString
 static Indelvi.Elements.SignModality.Parse(System.ReadOnlySpan<byte> utf8Source) -> Indelvi.Elements.SignModality
 static Indelvi.Elements.SignModality.Parse(System.ReadOnlySpan<char> s) -> Indelvi.Elements.SignModality
 static Indelvi.Elements.SignModality.TryParse(System.ReadOnlySpan<byte> utf8Source, out Indelvi.Elements.SignModality result) -> bool
@@ -58,5 +76,7 @@ static Indelvi.Elements.WordMeaningId.Parse(System.ReadOnlySpan<char> s) -> Inde
 static Indelvi.Elements.WordMeaningId.TryFromUInt64(ulong value, out Indelvi.Elements.WordMeaningId id) -> bool
 static Indelvi.Elements.WordMeaningId.TryParse(System.ReadOnlySpan<byte> utf8Source, out Indelvi.Elements.WordMeaningId result) -> bool
 static Indelvi.Elements.WordText.CreateNew(string! word) -> Indelvi.Elements.WordText
+static Indelvi.Elements.WordText.explicit operator Axiotypic.CharSequence(Indelvi.Elements.WordText value) -> Axiotypic.CharSequence
+static Indelvi.Elements.WordText.explicit operator Axiotypic.Language.Annotations.TokenText(Indelvi.Elements.WordText word) -> Axiotypic.Language.Annotations.TokenText
 static Indelvi.Elements.WordText.Parse(System.ReadOnlySpan<char> s) -> Indelvi.Elements.WordText
 static Indelvi.Elements.WordText.TryCreateNew(string? word, out Indelvi.Elements.WordText result) -> bool

@@ -13,7 +13,7 @@ namespace Indelvi.Observations;
 /// <summary>
 /// A binary observation value with the value <c>0</c> (false) or <c>1</c> (true).
 /// </summary>
-[EquatableValue]
+[EquatableValue(ImplicitDowncast = false)]
 [JsonConverter(typeof(JsonUtf8SpanSerializableValueConverter<Binary, byte>))]
 [StructLayout(LayoutKind.Sequential)]
 public readonly partial struct Binary
@@ -82,10 +82,10 @@ public readonly partial struct Binary
     }
 
     /// <summary>
-    /// Implicitly converts a <see cref="Binary"/> value to its <see cref="bool"/> equivalent.
+    /// Explicitly converts a <see cref="Binary"/> value to its <see cref="bool"/> equivalent.
     /// </summary>
     /// <param name="value">The <see cref="Binary"/> value to convert.</param>
-    public static implicit operator bool(Binary value)
+    public static explicit operator bool(Binary value)
     {
         return value.ToBoolean();
     }

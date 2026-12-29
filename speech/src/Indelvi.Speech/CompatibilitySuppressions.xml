@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- https://learn.microsoft.com/dotnet/fundamentals/package-validation/diagnostic-ids -->
+<!-- Constructing a sound from a symbol can fail, so the 0.4.0 implicit conversion now requires a cast. -->
+<Suppressions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <Suppression>
+    <DiagnosticId>CP0002</DiagnosticId>
+    <Target>M:Indelvi.Speech.SpeechSound.op_Implicit(Indelvi.Speech.SpeechSymbol)~Indelvi.Speech.SpeechSound</Target>
+    <Left>lib/net11.0/Indelvi.Speech.dll</Left>
+    <Right>lib/net11.0/Indelvi.Speech.dll</Right>
+    <IsBaselineSuppression>true</IsBaselineSuppression>
+  </Suppression>
+</Suppressions>

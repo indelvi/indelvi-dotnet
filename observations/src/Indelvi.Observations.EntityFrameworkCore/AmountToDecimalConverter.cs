@@ -37,7 +37,7 @@ public sealed class AmountToDecimalConverter : ValueConverter<Amount, decimal>
     /// <remarks>Kept public for EF Core compiled models.</remarks>
     public static decimal ConvertTo(Amount value)
     {
-        return value;
+        return value.GetAmount();
     }
 
     /// <summary>

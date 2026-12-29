@@ -69,7 +69,8 @@ public sealed class SpeechSoundValidationTests
     [Fact]
     public void AnUninitializedSymbolIsNotASound()
     {
-        _ = Assert.Throws<ArgumentOutOfRangeException>(() => Convert(default));
+        _ = Assert.Throws<ArgumentOutOfRangeException>("value", () => SpeechSound.FromSymbol(default));
+        _ = Assert.Throws<ArgumentOutOfRangeException>("value", () => (SpeechSound)default(SpeechSymbol));
 
         SpeechSymbolSequence[] sequences =
         [
@@ -87,18 +88,17 @@ public sealed class SpeechSoundValidationTests
     [Fact]
     public void EverySymbolConvertsToASound()
     {
-        Assert.Equal("g", Convert(SpeechSymbol.VoicedVelarPlosiveAlt).ToString());
+        Assert.Equal("g", SpeechSound.FromSymbol(SpeechSymbol.VoicedVelarPlosiveAlt).ToString());
 
         foreach (var value in SpeechSymbol.StrictIpa)
         {
             var symbol = new SpeechSymbol((char)value);
 
-            Assert.Equal(symbol.ToString(), Convert(symbol).ToString());
+            var sound = SpeechSound.FromSymbol(symbol);
+            Assert.Equal(symbol.ToString(), sound.ToString());
+            Assert.Equal(sound, (SpeechSound)symbol);
+            SpeechSymbolSequence symbols = sound;
+            Assert.Equal(symbol, symbols[0]);
         }
-    }
-
-    private static SpeechSound Convert(SpeechSymbol symbol)
-    {
-        return symbol;
     }
 }

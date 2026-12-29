@@ -43,10 +43,7 @@ public readonly record struct Sign
     /// uninitialized.</exception>
     public Sign(SignModality modality, WordText word)
     {
-        var hasModality = modality != default;
-        var hasWord = word != default(WordText);
-
-        if (hasModality != hasWord)
+        if (modality.IsInitialized != word.IsInitialized)
         {
             throw new ArgumentException("Both modality and word must be specified, or both must be default.");
         }

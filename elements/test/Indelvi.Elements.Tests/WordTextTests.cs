@@ -4,6 +4,7 @@
 using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.Unicode;
+using Axiotypic;
 using Axiotypic.Language.Annotations;
 
 namespace Indelvi.Elements;
@@ -379,79 +380,83 @@ public class WordTextTests
     }
 
     [Fact]
-    public void Equals_WordText_ComparesUnderlyingValue()
+    public void EqualityOperators_CompareOnlyWords()
     {
-        var token = (TokenText)"cat";
+        var word = new WordText("cat");
+        var other = new WordText("cat");
+        var different = new WordText("Cat");
+        WordText empty = default;
+
+        Assert.True(word == other);
+        Assert.True(other == word);
+        Assert.False(word != other);
+        Assert.True(word != different);
+        Assert.True(word != default);
+        Assert.False(default == word);
+        Assert.True(empty == default);
+        Assert.True(default == empty);
+        Assert.Equal(word, other);
+        Assert.True(word.Equals((object)other));
+        Assert.False(word.Equals((object)"cat"));
+        Assert.Equal(word.GetHashCode(), other.GetHashCode());
+
+        var operands = typeof(WordText).GetMethods()
+            .Where(static method => method.Name is "op_Equality" or "op_Inequality")
+            .SelectMany(static method => method.GetParameters());
+        Assert.All(operands, static parameter => Assert.Equal(typeof(WordText), parameter.ParameterType));
+    }
+
+    [Theory]
+    [MemberData(nameof(Words))]
+    public void ExplicitConversions_RoundTripWords(string text)
+    {
+        var word = new WordText(text);
+        var token = (TokenText)word;
+        var characters = (CharSequence)word;
+
+        Assert.Equal(word, (WordText)token);
+        Assert.Equal(word, (WordText)characters);
+        Assert.True(token.Equals(text, StringComparison.Ordinal));
+        Assert.Equal(word.Value, characters);
+    }
+
+    [Fact]
+    public void ExplicitConversions_RejectInvalidText()
+    {
+        Assert.DoesNotContain(typeof(WordText).GetMethods(), static method => method.Name == "op_Implicit");
+
+        _ = Assert.Throws<InvalidOperationException>(() => (TokenText)default(WordText));
+        _ = Assert.Throws<InvalidOperationException>(() => (CharSequence)default(WordText));
+        _ = Assert.Throws<ArgumentOutOfRangeException>("token", () => (WordText)default(TokenText));
+        _ = Assert.Throws<ArgumentOutOfRangeException>("token", () => (WordText)(TokenText)"!");
+    }
+
+    [Fact]
+    public void Equals_ComparesCharactersOrdinallyUnlessGivenAnotherComparison()
+    {
         var word = (WordText)"cat";
+        var token = (TokenText)"CAT";
+        CharSequence characters = "CAT";
 
-        Assert.True(token.Equals(word, StringComparison.Ordinal));
-    }
-
-    [Fact]
-    public void ImplicitConversion_FromWordText_PreservesValue()
-    {
-        var word = (WordText)"hello";
-        TokenText token = word;
-
-        Assert.True(token.Equals("hello", StringComparison.Ordinal));
-    }
-
-    [Fact]
-    public void ExplicitConversion_ToWordText_PreservesValue()
-    {
-        var token = (TokenText)"hello";
-        var word = (WordText)token;
-
-        Assert.True(word.Equals("hello", StringComparison.Ordinal));
-    }
-
-    [Fact]
-    public void WordTextEquality_WithTokenText_ComparesOrdinally()
-    {
-        var word = (WordText)"cat";
-
-        Assert.True(word == (TokenText)"cat");
-        Assert.False(word != (TokenText)"cat");
-        Assert.False(word == (TokenText)"Cat");
-        Assert.True(word != (TokenText)"Cat");
-    }
-
-    // TokenText converts to CharSequence. Binding to Equals(object) would lose value equality.
-    [Fact]
-    public void WordTextEquals_WithTokenText_ComparesUnderlyingValue()
-    {
-        var word = (WordText)"cat";
-        var token = (TokenText)"cat";
-
-#pragma warning disable CA1307 // The overload without a StringComparison is what this test binds
-        Assert.True(word.Equals(token));
-        Assert.False(word.Equals((TokenText)"CAT"));
+#pragma warning disable CA1307 // The ordinal defaults of these overloads are the subject of the test.
+        Assert.True(word.Equals((TokenText)"cat"));
+        Assert.True(word.Equals((CharSequence)"cat"));
+        Assert.True(word.Equals("cat"));
+        Assert.False(word.Equals(token));
+        Assert.False(word.Equals(characters));
+        Assert.False(word.Equals("CAT"));
+        Assert.False(word.Equals(default(TokenText)));
+        Assert.False(word.Equals(default(CharSequence)));
+        Assert.False(word.Equals(null));
+        Assert.False(default(WordText).Equals(null));
 #pragma warning restore CA1307
-        Assert.True(word.Equals((TokenText)"CAT", StringComparison.OrdinalIgnoreCase));
-    }
 
-    [Fact]
-    public void WordTextEquality_WithString_ComparesOrdinally()
-    {
-        var word = (WordText)"cat";
-
-        Assert.True(word == "cat");
-        Assert.False(word != "cat");
-        Assert.False(word == "Cat");
-        Assert.True(word != "Cat");
-        Assert.False(word == null);
-        Assert.True(word != null);
-        Assert.False(default(WordText) == null);
-        Assert.False(word.Equals(null, StringComparison.OrdinalIgnoreCase));
-    }
-
-    [Fact]
-    public void Equals_WithAComparison_FollowsIt()
-    {
-        var word = (WordText)"cat";
-
+        Assert.True(word.Equals(token, StringComparison.OrdinalIgnoreCase));
+        Assert.True(word.Equals(characters, StringComparison.OrdinalIgnoreCase));
         Assert.True(word.Equals("CAT", StringComparison.OrdinalIgnoreCase));
         Assert.False(word.Equals("CAT", StringComparison.Ordinal));
+        Assert.False(word.Equals(default(TokenText), StringComparison.OrdinalIgnoreCase));
+        Assert.False(word.Equals(null, StringComparison.OrdinalIgnoreCase));
     }
 
     [Fact]

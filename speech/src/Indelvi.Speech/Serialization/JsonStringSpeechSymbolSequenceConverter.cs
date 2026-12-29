@@ -22,12 +22,6 @@ public class JsonStringSpeechSymbolSequenceConverter : SpanParsableCharWritingJs
     public static readonly JsonStringSpeechSymbolSequenceConverter Default = new();
 
     /// <summary>
-    /// Gets a converter that reads the same JSON as <see cref="Default"/> and throws <see cref="JsonException"/>
-    /// before writing a value that <see cref="SpeechStorage.CanRoundTripJson(SpeechSymbolSequence)"/> rejects.
-    /// </summary>
-    public static JsonStringSpeechSymbolSequenceConverter Strict { get; } = new StrictConverter();
-
-    /// <summary>
     /// Gets the maximum number of characters to read: two for each of the
     /// <see cref="SpeechSymbolSequence.MaxJsonLength"/> symbols. A longer string is refused, and
     /// the limit also bounds the buffer.
@@ -41,6 +35,14 @@ public class JsonStringSpeechSymbolSequenceConverter : SpanParsableCharWritingJs
     /// <inheritdoc/>
     protected override int GetMaxCharCountToWrite(SpeechSymbolSequence value)
     {
+        // The base converter calls this for both ordinary values and dictionary keys.
+        if (!SpeechStorage.CanRoundTripJson(value))
+        {
+            throw new JsonException(value.Length > SpeechSymbolSequence.MaxJsonLength
+                ? $"The sequence has more than {SpeechSymbolSequence.MaxJsonLength} symbols."
+                : "The sequence contains a symbol outside strict IPA.");
+        }
+
         return value.Length;
     }
 
@@ -51,29 +53,10 @@ public class JsonStringSpeechSymbolSequenceConverter : SpanParsableCharWritingJs
     }
 
     /// <inheritdoc/>
-    /// <exception cref="JsonException"><paramref name="value"/> has more than
-    /// <see cref="SpeechSymbolSequence.MaxJsonLength"/> symbols, so it could not be read back.</exception>
+    /// <exception cref="JsonException"><paramref name="value"/> has a symbol outside strict IPA
+    /// or more than <see cref="SpeechSymbolSequence.MaxJsonLength"/> symbols.</exception>
     public override void Write(Utf8JsonWriter writer, SpeechSymbolSequence value, JsonSerializerOptions options)
     {
-        if (value.Length > SpeechSymbolSequence.MaxJsonLength)
-        {
-            throw new JsonException(
-                $"Could not write {nameof(SpeechSymbolSequence)} value: it has more than {SpeechSymbolSequence.MaxJsonLength} symbols.");
-        }
-
         base.Write(writer, value, options);
-    }
-
-    private sealed class StrictConverter : JsonStringSpeechSymbolSequenceConverter
-    {
-        public override void Write(Utf8JsonWriter writer, SpeechSymbolSequence value, JsonSerializerOptions options)
-        {
-            if (!SpeechStorage.CanRoundTripJson(value))
-            {
-                throw new JsonException("Cannot write a SpeechSymbolSequence that would not read back unchanged.");
-            }
-
-            base.Write(writer, value, options);
-        }
     }
 }

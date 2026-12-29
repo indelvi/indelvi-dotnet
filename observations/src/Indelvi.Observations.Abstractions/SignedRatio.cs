@@ -18,7 +18,7 @@ namespace Indelvi.Observations;
 /// value in the range 0 to 1. The name differs from <see cref="MeasurementLevel.Ratio"/>, which is
 /// a level of measurement and not a kind of value.
 /// </remarks>
-[DivisibleValue]
+[DivisibleValue(ImplicitDowncast = false)]
 [JsonConverter(typeof(JsonDecimalValueConverter<SignedRatio>))]
 [StructLayout(LayoutKind.Sequential)]
 public readonly partial struct SignedRatio

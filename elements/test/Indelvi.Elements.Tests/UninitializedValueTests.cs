@@ -90,7 +90,10 @@ public sealed class UninitializedValueTests
         where T : struct, ISpanFormattable
     {
         _ = Assert.Throws<InvalidOperationException>(() => JsonSerializer.Serialize(default(T)));
-        _ = Assert.Throws<InvalidOperationException>(() => default(T).ToString());
+        Assert.Equal("<uninitialized>", default(T).ToString());
+        Assert.Equal("<uninitialized>", new System.Text.StringBuilder().Append(default(T)).ToString());
+        var dictionary = new Dictionary<T, int> { [default] = 1 };
+        _ = Assert.Throws<InvalidOperationException>(() => JsonSerializer.Serialize(dictionary));
         _ = Assert.Throws<InvalidOperationException>(static () =>
         {
             Span<char> buffer = stackalloc char[64];

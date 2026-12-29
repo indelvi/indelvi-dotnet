@@ -18,12 +18,6 @@ public class JsonStringSpeechSoundConverter : SpanParsableCharWritingJsonConvert
     public static readonly JsonStringSpeechSoundConverter Default = new();
 
     /// <summary>
-    /// Gets a converter that reads the same JSON as <see cref="Default"/> and throws <see cref="JsonException"/>
-    /// before writing a value that <see cref="SpeechStorage.CanRoundTripJson(SpeechSound)"/> rejects.
-    /// </summary>
-    public static JsonStringSpeechSoundConverter Strict { get; } = new StrictConverter();
-
-    /// <summary>
     /// Gets the maximum number of characters to read: two for each of the <see cref="SpeechSound.MaxLength"/>
     /// symbols. A longer string is refused, and the limit also bounds the buffer.
     /// </summary>
@@ -36,19 +30,12 @@ public class JsonStringSpeechSoundConverter : SpanParsableCharWritingJsonConvert
     /// <inheritdoc/>
     protected override int GetMaxCharCountToWrite(SpeechSound value)
     {
-        return value.Length;
-    }
-
-    private sealed class StrictConverter : JsonStringSpeechSoundConverter
-    {
-        public override void Write(Utf8JsonWriter writer, SpeechSound value, JsonSerializerOptions options)
+        // The base converter calls this for both ordinary values and dictionary keys.
+        if (!SpeechStorage.CanRoundTripJson(value))
         {
-            if (!SpeechStorage.CanRoundTripJson(value))
-            {
-                throw new JsonException("Cannot write a SpeechSound that would not read back unchanged.");
-            }
-
-            base.Write(writer, value, options);
+            throw new JsonException("The sound is empty or contains a symbol outside strict IPA.");
         }
+
+        return value.Length;
     }
 }

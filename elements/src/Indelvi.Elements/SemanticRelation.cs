@@ -22,7 +22,7 @@ namespace Indelvi.Elements;
 /// of Universal Dependencies: <c>PROPN</c> is a proper noun and <c>PART</c> a
 /// particle.
 /// </remarks>
-[EquatableValue(RejectDefault = true)]
+[EquatableValue(RejectDefault = true, ImplicitDowncast = false)]
 [StructLayout(LayoutKind.Sequential)]
 [JsonConverter(typeof(JsonUtf8SpanSerializableValueConverter<SemanticRelation, AsciiString>))]
 public readonly partial struct SemanticRelation
@@ -36,8 +36,14 @@ public readonly partial struct SemanticRelation
     /// </summary>
     public static int MaxSerializedCharLength => 32;
 
-    /// <summary>Gets whether this value has been initialized and can be formatted or serialized.</summary>
+    /// <summary>Gets whether this value is initialized and can be serialized.</summary>
     public bool IsInitialized => !_value.IsEmpty;
+
+    /// <summary>Returns the value's text, or <c>&lt;uninitialized&gt;</c> for diagnostics if this is the default.</summary>
+    public override string ToString()
+    {
+        return IsInitialized ? ToString(null, null) : "<uninitialized>";
+    }
 
     /// <summary>
     /// The maximum number of bytes used to serialize a

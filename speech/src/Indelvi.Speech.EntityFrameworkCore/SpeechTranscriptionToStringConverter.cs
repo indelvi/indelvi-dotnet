@@ -1,7 +1,6 @@
 // Licensed to Indelvi under one or more agreements.
 // Indelvi licenses this file to you under the MIT license.
 
-using System.Linq.Expressions;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 
 namespace Indelvi.Speech.EntityFrameworkCore;
@@ -17,20 +16,9 @@ public sealed class SpeechTranscriptionToStringConverter : ValueConverter<Speech
     public static readonly SpeechTranscriptionToStringConverter Default = new();
 
     /// <summary>
-    /// Gets a converter that also rejects transcriptions whose initial or final word breaks would be lost.
-    /// It reads the same text as <see cref="Default"/>.
-    /// </summary>
-    public static SpeechTranscriptionToStringConverter Strict { get; } = new(value => ConvertToStrict(value));
-
-    /// <summary>
     /// Initializes a new instance of the <see cref="SpeechTranscriptionToStringConverter"/> class.
     /// </summary>
-    public SpeechTranscriptionToStringConverter() : this(value => ConvertTo(value))
-    {
-    }
-
-    private SpeechTranscriptionToStringConverter(Expression<Func<SpeechTranscription, string>> convertTo)
-        : base(convertTo, s => ConvertFrom(s))
+    public SpeechTranscriptionToStringConverter() : base(c => ConvertTo(c), s => ConvertFrom(s))
     {
     }
 
@@ -39,35 +27,16 @@ public sealed class SpeechTranscriptionToStringConverter : ValueConverter<Speech
     /// </summary>
     /// <remarks>Kept public for EF Core model compilation.</remarks>
     /// <exception cref="InvalidOperationException">The value has a symbol outside
-    /// <see cref="SpeechSymbol.StrictIpa"/>, so <see cref="ConvertFrom"/> could not read its text.</exception>
+    /// <see cref="SpeechSymbol.StrictIpa"/> or would lose an initial or final word break when read back.</exception>
     public static string ConvertTo(SpeechTranscription value)
-    {
-        EnsureReadable(value);
-
-        return value.ToString();
-    }
-
-    /// <summary>
-    /// Converts a transcription to its text only if it can be read back unchanged.
-    /// </summary>
-    /// <remarks>Kept public for EF Core model compilation.</remarks>
-    /// <exception cref="InvalidOperationException">The text cannot be read back unchanged.</exception>
-    public static string ConvertToStrict(SpeechTranscription value)
     {
         if (!SpeechStorage.CanRoundTripText(value))
         {
-            throw new InvalidOperationException("Cannot store a SpeechTranscription that would not read back unchanged.");
+            throw new InvalidOperationException(
+                "The SpeechTranscription contains a symbol outside strict IPA or would lose an initial or final word break.");
         }
 
         return value.ToString();
-    }
-
-    internal static void EnsureReadable(SpeechTranscription value)
-    {
-        if (!SpeechStorage.CanRoundTripText(value.Symbols))
-        {
-            throw new InvalidOperationException("Cannot store a SpeechTranscription with a symbol outside strict IPA.");
-        }
     }
 
     /// <summary>

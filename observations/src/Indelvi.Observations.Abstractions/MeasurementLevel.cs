@@ -32,7 +32,7 @@ namespace Indelvi.Observations;
 /// other type that must read a retired name applies that converter to its property.
 /// </para>
 /// </remarks>
-[EquatableValue(RejectDefault = true)]
+[EquatableValue(RejectDefault = true, ImplicitDowncast = false)]
 [JsonConverter(typeof(JsonUtf8SpanSerializableValueConverter<MeasurementLevel, AsciiString>))]
 [StructLayout(LayoutKind.Sequential)]
 public readonly partial struct MeasurementLevel
@@ -50,8 +50,14 @@ public readonly partial struct MeasurementLevel
     /// </summary>
     public static int MaxSerializedCharLength => 32;
 
-    /// <summary>Gets whether this value has been initialized and can be formatted or serialized.</summary>
+    /// <summary>Gets whether this value is initialized and can be serialized.</summary>
     public bool IsInitialized => !_value.IsEmpty;
+
+    /// <summary>Returns the value's text, or <c>&lt;uninitialized&gt;</c> for diagnostics if this is the default.</summary>
+    public override string ToString()
+    {
+        return IsInitialized ? ToString(null, null) : "<uninitialized>";
+    }
 
     /// <summary>
     /// Gets the maximum length, in bytes, of the serialized representation of a <see cref="MeasurementLevel"/>.

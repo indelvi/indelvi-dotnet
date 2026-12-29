@@ -1,4 +1,5 @@
 #nullable enable
+*REMOVED*static Indelvi.Speech.SpeechSound.implicit operator Indelvi.Speech.SpeechSound(Indelvi.Speech.SpeechSymbol value) -> Indelvi.Speech.SpeechSound
 Indelvi.Speech.SpeechSound.TryFormat(System.Span<byte> utf8Destination, out int bytesWritten) -> bool
 Indelvi.Speech.SpeechSound.TryFormat(System.Span<char> destination, out int charsWritten) -> bool
 Indelvi.Speech.SpeechStorage
@@ -7,10 +8,8 @@ Indelvi.Speech.SpeechSymbolSequence.TryFormat(System.Span<byte> utf8Destination,
 Indelvi.Speech.SpeechSymbolSequence.TryFormat(System.Span<char> destination, out int charsWritten) -> bool
 Indelvi.Speech.SpeechTranscription.TryFormat(System.Span<char> destination, out int charsWritten) -> bool
 static Indelvi.Speech.Phonemes.English.Kh.get -> Indelvi.Speech.Phoneme!
-static Indelvi.Speech.Serialization.JsonStringSpeechSoundConverter.Strict.get -> Indelvi.Speech.Serialization.JsonStringSpeechSoundConverter!
-static Indelvi.Speech.Serialization.JsonStringSpeechSymbolConverter.Strict.get -> Indelvi.Speech.Serialization.JsonStringSpeechSymbolConverter!
-static Indelvi.Speech.Serialization.JsonStringSpeechSymbolSequenceConverter.Strict.get -> Indelvi.Speech.Serialization.JsonStringSpeechSymbolSequenceConverter!
-static Indelvi.Speech.Serialization.JsonStringSpeechTranscriptionConverter.Strict.get -> Indelvi.Speech.Serialization.JsonStringSpeechTranscriptionConverter!
+static Indelvi.Speech.SpeechSound.explicit operator Indelvi.Speech.SpeechSound(Indelvi.Speech.SpeechSymbol value) -> Indelvi.Speech.SpeechSound
+static Indelvi.Speech.SpeechSound.FromSymbol(Indelvi.Speech.SpeechSymbol value) -> Indelvi.Speech.SpeechSound
 static Indelvi.Speech.SpeechSound.Parse(string! s) -> Indelvi.Speech.SpeechSound
 static Indelvi.Speech.SpeechSound.Parse(System.ReadOnlySpan<char> s) -> Indelvi.Speech.SpeechSound
 static Indelvi.Speech.SpeechSound.TryParse(string? s, out Indelvi.Speech.SpeechSound result) -> bool

@@ -19,3 +19,14 @@ let ``count parses character and UTF-8 spans without a provider`` () =
     let expected = Count.Parse("12")
     Assert.Equal(expected, Count.Parse(System.ReadOnlySpan<char>([| '1'; '2' |])))
     Assert.Equal(expected, Count.Parse(System.ReadOnlySpan<byte>("12"B)))
+
+[<Fact>]
+let ``explicit conversions preserve the units and checked count arithmetic`` () =
+    let ratio = SignedRatio(0.5M)
+    let percent = ratio.ToPercent()
+    Assert.Equal(50M, decimal percent)
+    Assert.Equal(0.5M, decimal (percent.ToSignedRatio()))
+    let count = Count(3u) - Count(1u)
+    Assert.Equal(2UL, uint64 count)
+    Assert.Equal(2L, int64 count)
+    Assert.True(YesNo.Yes.ToBoolean())

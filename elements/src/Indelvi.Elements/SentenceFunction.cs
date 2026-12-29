@@ -14,7 +14,7 @@ namespace Indelvi.Elements;
 /// Identifies the communicative function of a sentence - its speech-act
 /// category, such as a statement, question, command or exclamation.
 /// </summary>
-[EquatableValue(RejectDefault = true)]
+[EquatableValue(RejectDefault = true, ImplicitDowncast = false)]
 [StructLayout(LayoutKind.Sequential)]
 [JsonConverter(typeof(JsonUtf8SpanSerializableValueConverter<SentenceFunction, AsciiString>))]
 public readonly partial struct SentenceFunction
@@ -28,8 +28,14 @@ public readonly partial struct SentenceFunction
     /// </summary>
     public static int MaxSerializedCharLength => 32;
 
-    /// <summary>Gets whether this value has been initialized and can be formatted or serialized.</summary>
+    /// <summary>Gets whether this value is initialized and can be serialized.</summary>
     public bool IsInitialized => !_value.IsEmpty;
+
+    /// <summary>Returns the value's text, or <c>&lt;uninitialized&gt;</c> for diagnostics if this is the default.</summary>
+    public override string ToString()
+    {
+        return IsInitialized ? ToString(null, null) : "<uninitialized>";
+    }
 
     /// <summary>
     /// The maximum number of bytes used to serialize a
