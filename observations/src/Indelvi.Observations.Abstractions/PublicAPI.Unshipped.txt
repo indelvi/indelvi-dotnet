@@ -1,5 +1,10 @@
 #nullable enable
+*REMOVED*Indelvi.Observations.IObservation.GetMeasurementHashCode() -> int
+*REMOVED*const Indelvi.Observations.IObservationParameter.MaxTextLength = 16 -> int
+*REMOVED*const Indelvi.Observations.IObservationParameter.MinTextLength = 1 -> int
 Indelvi.Observations.IMeasureValue
+Indelvi.Observations.IObservationParameter.MaxTextLength.get -> int
+Indelvi.Observations.IObservationParameter.MinTextLength.get -> int
 Indelvi.Observations.IParameterizedMeasureValue
 Indelvi.Observations.JsonStringLabelConverter<TValue>
 Indelvi.Observations.JsonStringLabelConverter<TValue>.JsonStringLabelConverter() -> void

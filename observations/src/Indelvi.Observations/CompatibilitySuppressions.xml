@@ -136,4 +136,19 @@
     <Right>lib/net11.0/Indelvi.Observations.dll</Right>
     <IsBaselineSuppression>true</IsBaselineSuppression>
   </Suppression>
+  <!-- ObservationEqualityComparer.Measurement now owns measurement equality and hashing. -->
+  <Suppression>
+    <DiagnosticId>CP0002</DiagnosticId>
+    <Target>M:Indelvi.Observations.Observation.GetMeasurementHashCode</Target>
+    <Left>lib/net11.0/Indelvi.Observations.dll</Left>
+    <Right>lib/net11.0/Indelvi.Observations.dll</Right>
+    <IsBaselineSuppression>true</IsBaselineSuppression>
+  </Suppression>
+  <Suppression>
+    <DiagnosticId>CP0002</DiagnosticId>
+    <Target>M:Indelvi.Observations.Observation.GetMeasurementHashCodeCore</Target>
+    <Left>lib/net11.0/Indelvi.Observations.dll</Left>
+    <Right>lib/net11.0/Indelvi.Observations.dll</Right>
+    <IsBaselineSuppression>true</IsBaselineSuppression>
+  </Suppression>
 </Suppressions>

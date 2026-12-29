@@ -68,30 +68,54 @@ public sealed class ObservationEqualityComparerTests
         Assert.False(cmp.Equals(obs, null));
     }
 
+    private sealed record CollidingParameter(int Number)
+    {
+        public override int GetHashCode()
+        {
+            return 0;
+        }
+    }
+
     [Fact]
     public void Measurement_HashCollisionWithDifferentIdentity_NotEqual()
     {
-        // Regression: previously Equals compared
-        // GetMeasurementHashCode values directly, so two observations with
-        // colliding measurement hashes but different MeasureId / Parameter
-        // were reported as equal.
-        var cmp = ObservationEqualityComparer<IObservation>.Measurement;
+        var comparer = ObservationEqualityComparer.Measurement;
+        var first = new TestObservation(TestMeasures.BinaryWithParameter.Id, new CollidingParameter(1));
+        var second = first with { Parameter = new CollidingParameter(2) };
 
-        var a = new TestObservation(new MeasureId(100000000001), "a");
-        var b = new TestObservation(new MeasureId(100000000002), "b");
+        Assert.Equal(comparer.GetHashCode(first), comparer.GetHashCode(second));
+        Assert.False(comparer.Equals(first, second));
+        var set = new HashSet<IObservation>(comparer) { first };
+        Assert.True(set.Add(second));
+    }
 
-        Assert.Equal(a.GetMeasurementHashCode(), b.GetMeasurementHashCode());
-        Assert.False(cmp.Equals(a, b));
+    [Fact]
+    public void Measurement_GroupsAnswersAcrossIdentifiersAndTimes()
+    {
+        var measure = TestMeasures.BinaryMeasure.Id;
+        var time = Observation.MinimumObservationTime;
+        var first = new Observation<Binary>(new ObservationId(1), time, null, measure, true);
+        var second = new Observation<Binary>(new ObservationId(2), time.AddDays(1), time.AddDays(2), measure, false);
+        var typed = ObservationEqualityComparer<Observation<Binary>>.Measurement;
+        var comparer = ObservationEqualityComparer.Measurement;
+
+        Assert.NotEqual(first, second);
+        Assert.True(typed.Equals(first, second));
+        Assert.True(comparer.Equals(first, second));
+        Assert.Equal(typed.GetHashCode(first), comparer.GetHashCode(second));
+        var answers = new Dictionary<Observation<Binary>, bool>(typed) { [first] = true };
+        Assert.True(answers.ContainsKey(second));
     }
 
     [Fact]
     public void Measurement_DifferentImplementations_ShareHashAndSetEntry()
     {
         var original = Observation.Create(TestMeasures.BinaryWithParameter, new TestParameter(1), true);
-        var other = new TestObservation(original.MeasureId, original.Parameter, Hash: ~original.GetMeasurementHashCode());
+        var other = new TestObservation(original.MeasureId, original.Parameter);
         var comparer = ObservationEqualityComparer.Measurement;
 
         Assert.True(comparer.Equals(original, other));
+        Assert.True(comparer.Equals(other, original));
         Assert.Equal(comparer.GetHashCode(original), comparer.GetHashCode(other));
         var set = new HashSet<IObservation>(comparer) { original };
         Assert.False(set.Add(other));

@@ -197,7 +197,7 @@ public sealed class TargetCodec<TParam> where TParam : struct, IEquatable<TParam
 
     private static void CheckText(ReadOnlySpan<char> text, string argument)
     {
-        if (text.Length is < IObservationParameter.MinTextLength or > IObservationParameter.MaxTextLength)
+        if (text.Length < IObservationParameter.MinTextLength || text.Length > IObservationParameter.MaxTextLength)
         {
             throw new ArgumentException("Invalid target text length.", argument);
         }

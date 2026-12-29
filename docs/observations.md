@@ -185,8 +185,9 @@ public readonly record struct WordId(ulong Value) : IObservationParameter
 Use a non-blank scheme without a colon. Change it when the vocabulary's identifiers change
 meaning. `TargetCodec.Integer` accepts unsigned invariant decimal identifiers from 0 to
 9,007,199,254,740,991. It rejects padding such as `word-v1:017`. `TargetCodec.Text`
-preserves the entire suffix, including leading zeros, case and embedded colons. Text
-identifiers occupy 1 to 16 UTF-16 code units.
+preserves the entire suffix, including leading zeros, case and embedded colons. Check the
+length of the suffix against `IObservationParameter.MinTextLength` and
+`IObservationParameter.MaxTextLength`. The current range is 1 to 16 UTF-16 code units.
 
 The application supplies a deterministic decoder. Reject invalid identifiers with an
 argument or format exception. Encoding checks that decoding recovers the parameter.

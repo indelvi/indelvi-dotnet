@@ -263,42 +263,6 @@ public sealed class ObservationTests
         Assert.Equal(observation, deserialized);
     }
 
-    [Fact]
-    public void GetMeasurementHashCode_IgnoresTheAnswerAndItsTime()
-    {
-        var first = Observation.Create(TestMeasures.BinaryMeasure, true);
-        var second = new Observation<Binary>(s_id, s_time, recorded: null, first.MeasureId, false);
-
-        Assert.Equal(first.GetMeasurementHashCode(), second.GetMeasurementHashCode());
-        Assert.Equal(first.GetMeasurementHashCode(), first.GetMeasurementHashCode());
-        Assert.Equal(
-            StoredFor(1, BehaviorFrequency.Achieved).GetMeasurementHashCode(),
-            Observation.Create(TestMeasures.FrequencyWithParameter, new TestParameter(1), BehaviorFrequency.Never)
-                .GetMeasurementHashCode());
-    }
-
-    [Fact]
-    public void MeasurementHashMatchesTheComparerWithAndWithoutAParameter()
-    {
-        var plain = Observation.Create(TestMeasures.BinaryMeasure, true);
-        var parameterized = StoredFor(1, BehaviorFrequency.Achieved);
-        var comparer = ObservationEqualityComparer.Measurement;
-
-        Assert.Equal(comparer.GetHashCode(plain), plain.GetMeasurementHashCode());
-        Assert.Equal(comparer.GetHashCode(parameterized), parameterized.GetMeasurementHashCode());
-    }
-
-    [Fact]
-    public void GetMeasurementHashCode_DistinguishesByMeasureAndParameter()
-    {
-        Assert.NotEqual(
-            Observation.Create(TestMeasures.BinaryMeasure, true).GetMeasurementHashCode(),
-            Observation.Create(TestMeasures.BinaryMeasure2, true).GetMeasurementHashCode());
-        Assert.NotEqual(
-            StoredFor(1, BehaviorFrequency.Achieved).GetMeasurementHashCode(),
-            StoredFor(2, BehaviorFrequency.Achieved).GetMeasurementHashCode());
-    }
-
     public static TheoryData<Observation, int, string> CompactForms { get; } = new()
     {
         { Stored(Binary.True), 101, "\"1\"" },
