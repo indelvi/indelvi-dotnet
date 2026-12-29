@@ -41,12 +41,6 @@ public readonly partial struct WordMeaningId
     /// <summary>Gets whether this value is initialized and can be serialized.</summary>
     public bool IsInitialized => _value != 0;
 
-    /// <summary>Returns the value's text, or <c>&lt;uninitialized&gt;</c> for diagnostics if this is the default.</summary>
-    public override string ToString()
-    {
-        return IsInitialized ? ToString(null, null) : "<uninitialized>";
-    }
-
     /// <summary>
     /// The maximum number of bytes used to serialize a
     /// <see cref="WordMeaningId"/> value in UTF-8.

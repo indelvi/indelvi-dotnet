@@ -43,6 +43,14 @@ public class MeasurementLevelTests
         Assert.All(MeasurementLevel.All, level => Assert.Contains(level, tested));
     }
 
+    [Fact]
+    public void LegacyConverterRejectsUninitializedLevelsAndKeys()
+    {
+        var dictionary = new Dictionary<MeasurementLevel, int> { [default] = 1 };
+        _ = Assert.Throws<InvalidOperationException>(() => JsonSerializer.Serialize(default(MeasurementLevel), s_legacy));
+        _ = Assert.Throws<InvalidOperationException>(() => JsonSerializer.Serialize(dictionary, s_legacy));
+    }
+
     [Theory]
     [MemberData(nameof(RetiredNames))]
     public void The_legacy_converter_reads_a_retired_name_as_its_level_and_writes_that_level(

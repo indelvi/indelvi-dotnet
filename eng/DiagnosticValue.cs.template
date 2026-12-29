@@ -1,0 +1,79 @@
+// Licensed to Indelvi under one or more agreements.
+// Indelvi licenses this file to you under the MIT license.
+
+#nullable enable
+
+using System.Globalization;
+using Axiotypic.Values;
+
+namespace ValueNamespace;
+
+public readonly partial struct ValueName
+{
+    private const string UninitializedText = "<uninitialized>";
+
+    /// <summary>Returns the value's text, or <c>&lt;uninitialized&gt;</c> for the default value.</summary>
+    public override string ToString()
+    {
+        return ToString(null, null);
+    }
+
+    /// <summary>Formats the value, or returns <c>&lt;uninitialized&gt;</c> for the default value.</summary>
+    public string ToString(string? format, IFormatProvider? formatProvider)
+    {
+        // Axiotypic ASCII labels accept the empty format for general text.
+        return IsInitialized
+            ? ValueFormatter.Format<ValueName, UnderlyingType>(this, format is "G" or "g" ? null : format, formatProvider)
+            : UninitializedText;
+    }
+
+    /// <summary>Formats the value using the invariant culture.</summary>
+    public string ToStringInvariant(string? format)
+    {
+        return ToString(format, CultureInfo.InvariantCulture);
+    }
+
+    /// <summary>Formats the value using the invariant culture.</summary>
+    public string ToStringInvariant()
+    {
+        return ToStringInvariant(null);
+    }
+
+    /// <summary>Attempts to write the formatted value or the diagnostic text <c>&lt;uninitialized&gt;</c>.</summary>
+    public bool TryFormat(
+        Span<char> destination, out int charsWritten, ReadOnlySpan<char> format, IFormatProvider? provider)
+    {
+        if (IsInitialized)
+        {
+            return ValueFormatter.TryFormat<ValueName, UnderlyingType>(
+                this, destination, out charsWritten, GeneralFormat(format), provider);
+        }
+
+        var success = UninitializedText.AsSpan().TryCopyTo(destination);
+        charsWritten = success ? UninitializedText.Length : 0;
+        return success;
+    }
+
+    private static ReadOnlySpan<char> GeneralFormat(ReadOnlySpan<char> format)
+    {
+        return format is ['G' or 'g'] ? default : format;
+    }
+
+#if SupportsUtf8
+    /// <summary>Attempts to write the formatted value or <c>&lt;uninitialized&gt;</c> as UTF-8.</summary>
+    public bool TryFormat(
+        Span<byte> utf8Destination, out int bytesWritten, ReadOnlySpan<char> format, IFormatProvider? provider)
+    {
+        if (IsInitialized)
+        {
+            return ValueFormatter.TryFormat<ValueName, UnderlyingType>(
+                this, utf8Destination, out bytesWritten, GeneralFormat(format), provider);
+        }
+
+        var text = "<uninitialized>"u8;
+        var success = text.TryCopyTo(utf8Destination);
+        bytesWritten = success ? text.Length : 0;
+        return success;
+    }
+#endif
+}
