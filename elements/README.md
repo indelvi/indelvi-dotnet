@@ -157,6 +157,8 @@ The following conversions now require a cast. Check `IsInitialized` before using
 | `SemanticRelation`, `SentenceFunction`, `SentenceStructure` or `SignModality` | `(AsciiString)label` |
 
 To read a word's characters without a cast, use `word.Value` or `word.Span`. Both are empty for an uninitialized word.
+With Axiotypic `0.24.0`, `word.TryGetValue(out var characters)` returns `false` for an uninitialized word
+and supplies the `CharSequence` for an initialized one.
 
 ## Upgrade from 0.3.0
 

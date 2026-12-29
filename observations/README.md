@@ -402,8 +402,12 @@ can use null as its sentinel.
 
 ## Upgrade from 0.4.0
 
-Upgrade the packages together and rebuild callers. Converting an observation value or label to its
-underlying representation now requires a cast or a named method. Previously, a comparison between
+Upgrade the Indelvi packages together, update any direct Axiotypic references to `0.24.0` and rebuild callers.
+Use `TryGetValue` to read an identifier, `SpeechClarity` or `Completeness` when it might be uninitialized.
+For example, `default(MeasureId).TryGetValue(out _)` returns `false`.
+
+Converting an observation value or label to its underlying representation now requires a cast or a
+named method. Previously, a comparison between
 `SpeechClarity.Clear` and `Completeness.Complete` could return true because both have the code 90.
 Compare ratings of the same type. Use the codes only when you intend to compare the numbers.
 
