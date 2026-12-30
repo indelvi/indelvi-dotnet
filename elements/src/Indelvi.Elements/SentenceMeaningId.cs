@@ -17,7 +17,7 @@ namespace Indelvi.Elements;
 /// <see cref="FromDefinition"/> derives the identifier from a definition of the meaning. Two definitions can give
 /// the same identifier, so check that identifiers are unique when you add a meaning to a collection.
 /// </remarks>
-[EquatableValue(RejectDefault = true, ImplicitDowncast = false)]
+[EquatableValue(RejectDefault = true, TryFormatDefault = true, ImplicitDowncast = false)]
 [JsonConverter(typeof(JsonUInt64ValueConverter<SentenceMeaningId>))]
 [StructLayout(LayoutKind.Sequential)]
 public readonly partial struct SentenceMeaningId

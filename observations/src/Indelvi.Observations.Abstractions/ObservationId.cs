@@ -14,7 +14,7 @@ namespace Indelvi.Observations;
 /// <summary>
 /// A value used to identify an <see cref="IObservation"/>.
 /// </summary>
-[EquatableValue(RejectDefault = true, ImplicitDowncast = false)]
+[EquatableValue(RejectDefault = true, TryFormatDefault = true, ImplicitDowncast = false)]
 [JsonConverter(typeof(JsonUInt64ValueConverter<ObservationId>))]
 [StructLayout(LayoutKind.Sequential)]
 public readonly partial struct ObservationId

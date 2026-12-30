@@ -5,11 +5,31 @@ namespace Indelvi.Observations;
 
 public sealed class ValueTextTests
 {
-    [Fact]
-    public void LabelsKeepTheirCasingOptions()
+    [Theory]
+    [InlineData("G", "ordinal")]
+    [InlineData("g", "ordinal")]
+    [InlineData("L", "ordinal")]
+    [InlineData("l", "ordinal")]
+    [InlineData("u", "ORDINAL")]
+    [InlineData("U", "ORDINAL")]
+    public void LabelFormatsAgreeAcrossStringsCharactersAndUtf8(string format, string expected)
     {
-        Assert.Equal("ORDINAL", MeasurementLevel.Ordinal.ToStringInvariant("U"));
-        Assert.Equal("<uninitialized>", default(MeasurementLevel).ToStringInvariant());
+        ArgumentNullException.ThrowIfNull(expected);
+        var level = MeasurementLevel.Ordinal;
+        Assert.Equal(expected, level.ToStringInvariant(format));
+        Assert.Equal("<uninitialized>", default(MeasurementLevel).ToStringInvariant(format));
+
+        Span<char> chars = stackalloc char[expected.Length];
+        Assert.True(level.TryFormatInvariant(chars, out var written, format.AsSpan()));
+        Assert.Equal(expected, chars[..written]);
+        chars.Clear();
+        Span<char> mutableFormat = [.. format.AsSpan()];
+        Assert.True(level.TryFormatInvariant(chars, out written, mutableFormat));
+        Assert.Equal(expected, chars[..written]);
+
+        Span<byte> bytes = stackalloc byte[expected.Length];
+        Assert.True(level.TryFormat(bytes, out written, format, CultureInfo.InvariantCulture));
+        Assert.Equal(expected, System.Text.Encoding.UTF8.GetString(bytes[..written]));
     }
 
     [Fact]

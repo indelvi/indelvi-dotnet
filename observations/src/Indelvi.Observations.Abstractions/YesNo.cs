@@ -12,7 +12,7 @@ namespace Indelvi.Observations;
 /// <summary>
 /// Represents the selection of a choice between "Yes" and "No".
 /// </summary>
-[EquatableValue(RejectDefault = true, ImplicitDowncast = false)]
+[EquatableValue(RejectDefault = true, TryFormatDefault = true, ImplicitDowncast = false)]
 [JsonConverter(typeof(JsonStringLabelConverter<YesNo>))]
 [StructLayout(LayoutKind.Sequential)]
 public readonly partial struct YesNo

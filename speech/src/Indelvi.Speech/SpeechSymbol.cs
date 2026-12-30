@@ -22,7 +22,7 @@ namespace Indelvi.Speech;
 /// <summary>
 /// A symbol used to represent the sounds of language.
 /// </summary>
-[ComparableValue(RejectDefault = true, ImplicitDowncast = false)]
+[ComparableValue(RejectDefault = true, TryFormatDefault = true, ImplicitDowncast = false)]
 [JsonConverter(typeof(JsonStringSpeechSymbolConverter))]
 [StructLayout(LayoutKind.Sequential)]
 public readonly partial struct SpeechSymbol

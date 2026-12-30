@@ -24,7 +24,7 @@ namespace Indelvi.Elements;
 /// the label "run" with the tag <c>VERB</c> always do.
 /// </para>
 /// </remarks>
-[EquatableValue(RejectDefault = true, ImplicitDowncast = false)]
+[EquatableValue(RejectDefault = true, TryFormatDefault = true, ImplicitDowncast = false)]
 [JsonConverter(typeof(JsonUInt64ValueConverter<WordMeaningId>))]
 [StructLayout(LayoutKind.Sequential)]
 public readonly partial struct WordMeaningId

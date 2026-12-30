@@ -14,7 +14,7 @@ namespace Indelvi.Elements;
 /// <summary>
 /// Indicates the modality of a <see cref="Sign"/>.
 /// </summary>
-[EquatableValue(RejectDefault = true, ImplicitDowncast = false)]
+[EquatableValue(RejectDefault = true, TryFormatDefault = true, ImplicitDowncast = false)]
 [StructLayout(LayoutKind.Sequential)]
 [JsonConverter(typeof(JsonStringLabelConverter<SignModality>))]
 public readonly partial struct SignModality

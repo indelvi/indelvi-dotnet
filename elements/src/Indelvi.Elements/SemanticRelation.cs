@@ -22,7 +22,7 @@ namespace Indelvi.Elements;
 /// of Universal Dependencies: <c>PROPN</c> is a proper noun and <c>PART</c> a
 /// particle.
 /// </remarks>
-[EquatableValue(RejectDefault = true, ImplicitDowncast = false)]
+[EquatableValue(RejectDefault = true, TryFormatDefault = true, ImplicitDowncast = false)]
 [StructLayout(LayoutKind.Sequential)]
 [JsonConverter(typeof(JsonStringLabelConverter<SemanticRelation>))]
 public readonly partial struct SemanticRelation

@@ -42,7 +42,7 @@ namespace Indelvi.Elements;
 /// sides or on neither. The forms with and without white space are different words.
 /// </para>
 /// </remarks>
-[ComparableValue(RejectDefault = true, ImplicitDowncast = false)]
+[ComparableValue(RejectDefault = true, TryFormatDefault = true, ImplicitDowncast = false)]
 [StructLayout(LayoutKind.Sequential)]
 [JsonConverter(typeof(JsonStringWordTextConverter))]
 public readonly partial struct WordText

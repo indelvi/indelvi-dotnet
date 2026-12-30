@@ -92,17 +92,18 @@ Use `count.TryFormat(destination, out var written)` with a character or UTF-8 by
 provider when the culture is part of the data contract.
 
 For values that reject their default, such as `MeasureId`, `MeasurementLevel` and `SpeechClarity`,
-`ToString`, interpolation and the four-argument `TryFormat` display `<uninitialized>`.
-Labels accept `G` and `g` for general formatting. Check `IsInitialized` before storing a value.
-The two-argument character span overload of `TryFormat`, `TryFormatInvariant` and JSON writes
-throw `InvalidOperationException` for an uninitialized value.
+`ToString`, interpolation and all overloads of `TryFormat` and `TryFormatInvariant` display
+`<uninitialized>`. Labels preserve their case with the general formats `G` and `g`.
+Check `IsInitialized` before storing a value. Writing an uninitialized value as JSON throws
+`InvalidOperationException`.
 
 The default of `Count`, `Amount`, `Binary` or
 `BehaviorFrequency` is already a valid answer. For identifiers, `TryFromInt64` and `TryFromUInt64`
 reject out-of-range input. The instance methods `ToInt64()` and `ToUInt64()` return zero for an
 uninitialized identifier so EF Core can use zero as a sentinel.
 
-Unary minus on a `Count` currently throws `NotImplementedException`, even for `Count.Zero` and in generic math.
+Unary minus returns `Count.Zero` for zero and throws `OverflowException` for a positive count,
+including in generic math.
 
 ## Add a parameter
 
@@ -427,6 +428,13 @@ Use this pattern only when the database does not generate a default for the prop
 Otherwise EF Core could omit a real answer that equals the sentinel. A nullable property
 can use null as its sentinel.
 
+## Upgrade from 0.7.0
+
+Use `IsInitialized` to detect a missing identifier, label or rating. The two-argument character
+overload of `TryFormat` and all overloads of `TryFormatInvariant` now write `<uninitialized>`.
+If the buffer is too short, they return `false` and report zero characters written. JSON writes
+still reject uninitialized values.
+
 ## Upgrade from 0.6.0
 
 Upgrade all Indelvi packages together and update any direct Axiotypic references to `0.26.0`. Rebuild and
@@ -440,6 +448,8 @@ Remove explicit registrations of Axiotypic's `JsonUtf8SpanSerializableValueConve
 check that stored definitions keep their identifiers and that writing an uninitialized label or dictionary
 key throws `InvalidOperationException`.
 
+- If you handled `NotImplementedException` from negating a `Count`, handle `OverflowException`
+  for positive counts instead. Negating zero now succeeds.
 - Update generic callers of measures, observations and `ObservationShape.Create` to use the
   [recording constraints](#add-a-parameter) above. They also apply to `RegisteredMeasure`, catalog
   resolution, `ObservationExchange` and `AssessmentCohort.Select` in the Exchange and Numerics packages.

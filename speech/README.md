@@ -103,17 +103,19 @@ Reading or writing a longer one throws `JsonException`. On input the converter a
 32,768 characters for a sequence or 32,770 for a transcription, including delimiters and surrounding whitespace.
 These JSON limits do not apply to `Parse` or `ToString`.
 
+## Upgrade from 0.7.0
+
+For `default(SpeechSymbol)`, `ToString`, interpolation and all overloads of `TryFormat` and
+`TryFormatInvariant` display `<uninitialized>`. Use `IsInitialized` to detect a missing symbol.
+
 ## Upgrade from 0.6.0
 
+Upgrade all Indelvi packages together and update any direct Axiotypic references to `0.26.0`.
 Rebuild consumers that converted a `SpeechSymbol` to `char`, `int` or `uint` implicitly.
 Use `(char)symbol` for the character and `symbol.ToInt32()` or `symbol.ToUInt32()` for the Unicode code point.
 The casts and numeric methods throw `InvalidOperationException` for an uninitialized symbol.
 Use `symbol.TryGetValue(out var character)` when the symbol might be uninitialized.
 The `Value` property still returns `'\0'` in that case.
-
-For `default(SpeechSymbol)`, `ToString`, interpolation and the four-argument `TryFormat` display
-`<uninitialized>`. Check `IsInitialized` before calling the two-argument character span overload of
-`TryFormat` or `TryFormatInvariant`. Both throw `InvalidOperationException` for an uninitialized symbol.
 
 ## Upgrade from 0.4.0
 

@@ -30,7 +30,7 @@ namespace Indelvi.Elements;
 /// <c>sen</c> always do if they have the same meaning.
 /// </para>
 /// </remarks>
-[EquatableValue(RejectDefault = true, ImplicitDowncast = false)]
+[EquatableValue(RejectDefault = true, TryFormatDefault = true, ImplicitDowncast = false)]
 [JsonConverter(typeof(JsonUInt64ValueConverter<WordId>))]
 [StructLayout(LayoutKind.Sequential)]
 public readonly partial struct WordId

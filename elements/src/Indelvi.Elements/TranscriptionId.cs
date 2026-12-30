@@ -13,7 +13,7 @@ namespace Indelvi.Elements;
 /// <summary>
 /// Identifies a transcription by a number that the application chooses.
 /// </summary>
-[EquatableValue(RejectDefault = true, ImplicitDowncast = false)]
+[EquatableValue(RejectDefault = true, TryFormatDefault = true, ImplicitDowncast = false)]
 [JsonConverter(typeof(JsonUInt64ValueConverter<TranscriptionId>))]
 [StructLayout(LayoutKind.Sequential)]
 public readonly partial struct TranscriptionId

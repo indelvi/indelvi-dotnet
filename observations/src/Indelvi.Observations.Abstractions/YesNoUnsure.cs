@@ -13,7 +13,7 @@ namespace Indelvi.Observations;
 /// Represents the selection of a choice between "Yes", "No" and "Not sure"/"Unsure".
 /// To represent no response, use nullable.
 /// </summary>
-[EquatableValue(RejectDefault = true, ImplicitDowncast = false)]
+[EquatableValue(RejectDefault = true, TryFormatDefault = true, ImplicitDowncast = false)]
 [JsonConverter(typeof(JsonStringLabelConverter<YesNoUnsure>))]
 [StructLayout(LayoutKind.Sequential)]
 public readonly partial struct YesNoUnsure

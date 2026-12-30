@@ -12,8 +12,12 @@ public feed. See [versioning and releases](versioning.md) for the feed, the vers
 policy and the earlier versions on GitHub Packages. Map `Indelvi.*` and `Axiotypic.*`
 to their owners' public feeds, as the [NuGet example](versioning.md#use-the-feed) shows.
 
-When upgrading from 0.6.0, rebuild callers and any libraries that generate JSON metadata before
-resuming writes. Follow the migration steps for [Observations](../observations/README.md#upgrade-from-060),
+When upgrading from 0.7.0, use `IsInitialized` to detect missing values. The character span
+formatting overloads now agree on the diagnostic text `<uninitialized>`.
+
+When upgrading from 0.6.0, update any direct Axiotypic references to `0.26.0`. Rebuild callers and any
+libraries that generate JSON metadata before resuming writes. Follow the migration steps for
+[Observations](../observations/README.md#upgrade-from-060),
 [Elements](../elements/README.md#upgrade-from-060) and [Speech](../speech/README.md#upgrade-from-060).
 
 | Indelvi package | Use it for |
