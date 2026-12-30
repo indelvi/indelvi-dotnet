@@ -22,6 +22,23 @@ public sealed class GenericArithmeticTests
     }
 
     [Fact]
+    public void NegatingACountOfZeroReturnsZero()
+    {
+        Assert.Equal(Count.Zero, -Count.Zero);
+        Assert.Equal(Count.Zero, Negate(Count.Zero));
+    }
+
+    [Theory]
+    [InlineData(1UL)]
+    [InlineData(Count.MaxCountValue)]
+    public void NegatingAPositiveCountOverflows(ulong value)
+    {
+        var count = new Count(value);
+        _ = Assert.Throws<OverflowException>(() => -count);
+        _ = Assert.Throws<OverflowException>(() => Negate(count));
+    }
+
+    [Fact]
     public void DecimalOperatorsRespectTheScaleAndRangeOfEachValue()
     {
         var half = new SignedRatio(0.5m);

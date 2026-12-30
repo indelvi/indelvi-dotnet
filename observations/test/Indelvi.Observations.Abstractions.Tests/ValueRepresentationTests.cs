@@ -67,7 +67,7 @@ public sealed class ValueRepresentationTests
     }
 
     [Fact]
-    public void Serialize_RejectsInvalidDefaults()
+    public void UninitializedValuesCanBeDisplayedButCannotBeSerialized()
     {
         AssertInvalidDefault<Completeness>();
         AssertInvalidDefault<SpeechClarity>();

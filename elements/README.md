@@ -113,10 +113,9 @@ JSON's quotation marks and escapes. For an integer column, use `ToInt64` and `Fr
 a number unless you ask for it, with `ToInt64`, `ToUInt64` or a cast.
 
 For an uninitialized identifier, word or label, such as `default(WordId)`, `ToString`, interpolation and
-the four-argument `TryFormat` display `<uninitialized>`. Labels accept `G` and `g` for general formatting.
-Check `IsInitialized` before storing a value. The two-argument character span overload of `TryFormat`,
-`TryFormatInvariant` and JSON writes (including dictionary keys) throw `InvalidOperationException`
-for an uninitialized value.
+all overloads of `TryFormat` and `TryFormatInvariant` display `<uninitialized>`.
+Labels preserve their case with the general formats `G` and `g`. Check `IsInitialized` before storing
+a value. Writing an uninitialized value or dictionary key as JSON throws `InvalidOperationException`.
 
 For an uninitialized identifier, `ToInt64()`, `ToUInt64()` and a cast to `long` return
 zero. A cast to `ulong` throws `InvalidOperationException`. Both `FromInt64` and `FromUInt64` refuse zero.
@@ -142,10 +141,17 @@ For stored words, use the constructor, `Parse`, `TryParse` or the JSON converter
 including line breaks. A single "é" and an "e" followed by a separate accent give different words and different
 identifiers, so normalizing stored text could change its identifier.
 
+## Upgrade from 0.7.0
+
+Use `IsInitialized` to detect a missing identifier, word or label. The two-argument character
+overload of `TryFormat` and all overloads of `TryFormatInvariant` now write `<uninitialized>`.
+JSON writes still reject uninitialized values and dictionary keys.
+
 ## Upgrade from 0.6.0
 
-Upgrade all Indelvi packages together. Rebuild and redeploy every application and library that generates
-JSON metadata, including any library that supplies a `JsonSerializerContext` to other applications.
+Upgrade all Indelvi packages together and update any direct Axiotypic references to `0.26.0`.
+Rebuild and redeploy every application and library that generates JSON metadata, including any
+library that supplies a `JsonSerializerContext` to other applications.
 
 Remove explicit registrations of Axiotypic's `JsonSpanSerializableValueConverter` for `WordText` and
 `JsonUtf8SpanSerializableValueConverter` for `SignModality`, `SemanticRelation`, `SentenceFunction` and

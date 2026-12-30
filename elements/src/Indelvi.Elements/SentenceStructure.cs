@@ -14,7 +14,7 @@ namespace Indelvi.Elements;
 /// Identifies the clausal structure of a sentence - for example, simple,
 /// compound, complex or compound-complex.
 /// </summary>
-[EquatableValue(RejectDefault = true, ImplicitDowncast = false)]
+[EquatableValue(RejectDefault = true, TryFormatDefault = true, ImplicitDowncast = false)]
 [StructLayout(LayoutKind.Sequential)]
 [JsonConverter(typeof(JsonStringLabelConverter<SentenceStructure>))]
 public readonly partial struct SentenceStructure

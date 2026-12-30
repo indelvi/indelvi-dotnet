@@ -50,7 +50,7 @@ public sealed partial class UninitializedValueTests
     }
 
     [Fact]
-    public void WritingAnUninitializedValue_Throws()
+    public void UninitializedValuesCanBeDisplayedButCannotBeSerialized()
     {
         AssertNotWritten<ChecklistItemId>();
         AssertNotWritten<SentenceId>();
@@ -78,14 +78,6 @@ public sealed partial class UninitializedValueTests
         words.Clear();
         words[default] = new WordText("cat");
         _ = Assert.Throws<InvalidOperationException>(() => JsonSerializer.Serialize(words, info));
-    }
-
-    [Fact]
-    public void GeneratedCharacterFormattingShortcutsStillRequireAnInitializedValue()
-    {
-        var word = default(WordText);
-        _ = Assert.Throws<InvalidOperationException>(() => word.TryFormat(new char[32], out _));
-        _ = Assert.Throws<InvalidOperationException>(() => word.TryFormatInvariant(new char[32], out _));
     }
 
     // Entity Framework Core converts the default identifier when it generates a compiled model. The conversion to

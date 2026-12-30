@@ -29,7 +29,52 @@ internal static class AssertValueText
         Assert.True(value.TryFormat(chars, out written, "G", provider));
         Assert.Equal(expected, chars[..written].ToString());
 
+        AssertDiagnosticOverloads(value, expected);
         AssertUtf8(value, expected);
+    }
+
+    private delegate bool TryFormatChars(Span<char> destination, out int written);
+
+    private delegate bool TryFormatChars<TFormat>(Span<char> destination, out int written, TFormat format)
+        where TFormat : allows ref struct;
+
+    private static void AssertDiagnosticOverloads(object value, string expected)
+    {
+        // These generated overloads have no shared interface. Bind each exact signature so that
+        // the implicit conversion from Span<char> to ReadOnlySpan<char> cannot hide a missing overload.
+        var format = Bind<TryFormatChars>("TryFormat");
+        var invariant = Bind<TryFormatChars>("TryFormatInvariant");
+        var mutable = Bind<TryFormatChars<Span<char>>>("TryFormatInvariant");
+        var readOnly = Bind<TryFormatChars<ReadOnlySpan<char>>>("TryFormatInvariant");
+
+        Check(format);
+        Check(invariant);
+        Check((buffer, out written) => mutable(buffer, out written, ['G']));
+        Check((buffer, out written) => readOnly(buffer, out written, "g"));
+
+        if (value is IUtf8SpanFormattable)
+        {
+            var utf8 = Bind<TryFormatUtf8>("TryFormat");
+            Span<byte> bytes = stackalloc byte[Encoding.UTF8.GetByteCount(expected)];
+            Assert.False(utf8(bytes[1..], out var written));
+            Assert.Equal(0, written);
+            Assert.True(utf8(bytes, out written));
+            Assert.Equal(expected, Encoding.UTF8.GetString(bytes[..written]));
+        }
+
+        TDelegate Bind<TDelegate>(string name) where TDelegate : Delegate
+        {
+            return (TDelegate)Delegate.CreateDelegate(typeof(TDelegate), value, name);
+        }
+
+        void Check(TryFormatChars tryFormat)
+        {
+            Span<char> buffer = stackalloc char[expected.Length];
+            Assert.False(tryFormat(buffer[1..], out var written));
+            Assert.Equal(0, written);
+            Assert.True(tryFormat(buffer, out written));
+            Assert.Equal(expected, buffer[..written]);
+        }
     }
 
     private static void AssertUtf8<T>(T value, string expected)

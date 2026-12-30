@@ -13,7 +13,7 @@ namespace Indelvi.Observations;
 /// <summary>
 /// A rating of completeness.
 /// </summary>
-[ComparableValue(RejectDefault = true, ImplicitDowncast = false)]
+[ComparableValue(RejectDefault = true, TryFormatDefault = true, ImplicitDowncast = false)]
 [JsonConverter(typeof(JsonByteValueConverter<Completeness>))]
 [StructLayout(LayoutKind.Sequential)]
 public readonly partial struct Completeness

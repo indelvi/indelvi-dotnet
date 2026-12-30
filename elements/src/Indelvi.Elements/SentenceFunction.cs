@@ -14,7 +14,7 @@ namespace Indelvi.Elements;
 /// Identifies the communicative function of a sentence - its speech-act
 /// category, such as a statement, question, command or exclamation.
 /// </summary>
-[EquatableValue(RejectDefault = true, ImplicitDowncast = false)]
+[EquatableValue(RejectDefault = true, TryFormatDefault = true, ImplicitDowncast = false)]
 [StructLayout(LayoutKind.Sequential)]
 [JsonConverter(typeof(JsonStringLabelConverter<SentenceFunction>))]
 public readonly partial struct SentenceFunction

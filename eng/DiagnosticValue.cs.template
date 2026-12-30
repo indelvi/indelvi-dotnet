@@ -21,9 +21,8 @@ public readonly partial struct ValueName
     /// <summary>Formats the value, or returns <c>&lt;uninitialized&gt;</c> for the default value.</summary>
     public string ToString(string? format, IFormatProvider? formatProvider)
     {
-        // Axiotypic ASCII labels accept the empty format for general text.
         return IsInitialized
-            ? ValueFormatter.Format<ValueName, UnderlyingType>(this, format is "G" or "g" ? null : format, formatProvider)
+            ? ValueFormatter.Format<ValueName, UnderlyingType>(this, format, formatProvider)
             : UninitializedText;
     }
 
@@ -40,28 +39,18 @@ public readonly partial struct ValueName
     }
 
     /// <summary>Attempts to write the formatted value or the diagnostic text <c>&lt;uninitialized&gt;</c>.</summary>
-    /// <remarks>
-    /// Use this overload for diagnostics. The two-argument character span overload of <c>TryFormat</c>
-    /// and all <c>TryFormatInvariant</c> overloads throw <c>InvalidOperationException</c> for
-    /// an uninitialized value.
-    /// </remarks>
     public bool TryFormat(
         Span<char> destination, out int charsWritten, ReadOnlySpan<char> format, IFormatProvider? provider)
     {
         if (IsInitialized)
         {
             return ValueFormatter.TryFormat<ValueName, UnderlyingType>(
-                this, destination, out charsWritten, GeneralFormat(format), provider);
+                this, destination, out charsWritten, format, provider);
         }
 
         var success = UninitializedText.AsSpan().TryCopyTo(destination);
         charsWritten = success ? UninitializedText.Length : 0;
         return success;
-    }
-
-    private static ReadOnlySpan<char> GeneralFormat(ReadOnlySpan<char> format)
-    {
-        return format is ['G' or 'g'] ? default : format;
     }
 
 #if SupportsUtf8
@@ -72,7 +61,7 @@ public readonly partial struct ValueName
         if (IsInitialized)
         {
             return ValueFormatter.TryFormat<ValueName, UnderlyingType>(
-                this, utf8Destination, out bytesWritten, GeneralFormat(format), provider);
+                this, utf8Destination, out bytesWritten, format, provider);
         }
 
         var text = "<uninitialized>"u8;

@@ -26,7 +26,7 @@ namespace Indelvi.Elements;
 /// Two references can give the same identifier. Check that identifiers are unique when you publish a checklist.
 /// </para>
 /// </remarks>
-[EquatableValue(RejectDefault = true, ImplicitDowncast = false)]
+[EquatableValue(RejectDefault = true, TryFormatDefault = true, ImplicitDowncast = false)]
 [JsonConverter(typeof(JsonUInt64ValueConverter<ChecklistItemId>))]
 [StructLayout(LayoutKind.Sequential)]
 public readonly partial struct ChecklistItemId
