@@ -11,4 +11,8 @@
     <PackageReference Include="Microsoft.CodeAnalysis.CSharp" PrivateAssets="all" />
     <PackageReference Include="Microsoft.Extensions.TimeProvider.Testing" />
   </ItemGroup>
+
+  <ItemGroup>
+    <Content Include="SharedCases/*.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
 </Project>

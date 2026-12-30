@@ -76,6 +76,10 @@ Each invalid expression has a valid counterpart and an expected diagnostic. Add 
 conversions, equality operators, overloads or recording constraints. The guide checks below compile the F#
 examples and check that the compiler rejects mismatched units, identifiers, symbols and recording types.
 
+Libraries in other languages copy the JSON and identifiers in the
+[shared cases](elements/test/Indelvi.Elements.Observations.Tests/SharedCases/README.md). Add a case there
+when you add a measure type or change what a reader accepts.
+
 CI also [validates every package](docs/measurement-plan.md#release-checks) against its last release,
 runs standalone consumers and tests the C# and F# examples in the guides.
 Use a checkout with full history, the release tags and PowerShell 7.2 or later.
