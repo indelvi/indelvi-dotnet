@@ -10,4 +10,7 @@
   <ItemGroup>
     <Compile Include="../../../observations/test/Shared/AssertValueText.cs" LinkBase="Shared" />
   </ItemGroup>
+  <ItemGroup>
+    <Content Include="SharedCases/*.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
 </Project>

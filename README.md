@@ -78,7 +78,9 @@ examples and check that the compiler rejects mismatched units, identifiers, symb
 
 Libraries in other languages copy the JSON and identifiers in the
 [shared cases](elements/test/Indelvi.Elements.Observations.Tests/SharedCases/README.md). Add a case there
-when you add a measure type or change what a reader accepts.
+when you add a measure type or change what a reader accepts. They also copy the
+[shared speech sounds](speech/test/Indelvi.Speech.Tests/SharedCases/README.md). Add each new symbol, sound and
+phoneme there.
 
 CI also [validates every package](docs/measurement-plan.md#release-checks) against its last release,
 runs standalone consumers and tests the C# and F# examples in the guides.
