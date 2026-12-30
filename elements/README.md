@@ -143,6 +143,8 @@ identifiers, so normalizing stored text could change its identifier.
 
 ## Upgrade from 0.7.0
 
+Upgrade all Indelvi packages together, update any direct Axiotypic references to `0.27.0` and rebuild.
+
 Use `IsInitialized` to detect a missing identifier, word or label. The two-argument character
 overload of `TryFormat` and all overloads of `TryFormatInvariant` now write `<uninitialized>`.
 JSON writes still reject uninitialized values and dictionary keys.

@@ -105,6 +105,8 @@ These JSON limits do not apply to `Parse` or `ToString`.
 
 ## Upgrade from 0.7.0
 
+Upgrade all Indelvi packages together, update any direct Axiotypic references to `0.27.0` and rebuild.
+
 For `default(SpeechSymbol)`, `ToString`, interpolation and all overloads of `TryFormat` and
 `TryFormatInvariant` display `<uninitialized>`. Use `IsInitialized` to detect a missing symbol.
 
