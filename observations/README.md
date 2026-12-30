@@ -430,6 +430,8 @@ can use null as its sentinel.
 
 ## Upgrade from 0.7.0
 
+Upgrade all Indelvi packages together, update any direct Axiotypic references to `0.27.0` and rebuild.
+
 Use `IsInitialized` to detect a missing identifier, label or rating. The two-argument character
 overload of `TryFormat` and all overloads of `TryFormatInvariant` now write `<uninitialized>`.
 If the buffer is too short, they return `false` and report zero characters written. JSON writes

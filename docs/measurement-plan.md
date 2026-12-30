@@ -12,8 +12,9 @@ public feed. See [versioning and releases](versioning.md) for the feed, the vers
 policy and the earlier versions on GitHub Packages. Map `Indelvi.*` and `Axiotypic.*`
 to their owners' public feeds, as the [NuGet example](versioning.md#use-the-feed) shows.
 
-When upgrading from 0.7.0, use `IsInitialized` to detect missing values. The character span
-formatting overloads now agree on the diagnostic text `<uninitialized>`.
+When upgrading from 0.7.0, update any direct Axiotypic references to `0.27.0` and rebuild callers. Use
+`IsInitialized` to detect missing values. The character span formatting overloads now agree on the
+diagnostic text `<uninitialized>`.
 
 When upgrading from 0.6.0, update any direct Axiotypic references to `0.26.0`. Rebuild callers and any
 libraries that generate JSON metadata before resuming writes. Follow the migration steps for
@@ -32,7 +33,7 @@ Each release declares the [central versions](../Directory.Packages.props) at its
 Like Indelvi, Axiotypic releases every package at one version, and mixing its versions
 is not supported. Every package declares Axiotypic `0.19.0` from `0.3.0-preview.1` to
 `0.3.0-preview.3`, `0.21.0` in `0.3.0-preview.4`, `0.22.0` in `0.3.0-preview.5`, `0.23.0` in
-`0.3.0` and `0.4.0`, `0.24.0` in `0.5.0`, `0.25.0` in `0.6.0`, and `0.26.0` in `0.7.0`.
+`0.3.0` and `0.4.0`, `0.24.0` in `0.5.0`, `0.25.0` in `0.6.0`, `0.26.0` in `0.7.0`, and `0.27.0` in `0.8.0`.
 On GitHub Packages, Abstractions `0.1.0` and EF Core `0.2.0` declare `Axiotypic.Values`
 and `Axiotypic.Values.Primitives` `0.2.0`, and the `0.2.0-preview.1` previews declare `0.3.0`.
 
