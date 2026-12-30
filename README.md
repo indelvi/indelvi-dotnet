@@ -2,7 +2,7 @@
 
 Indelvi's open-source .NET libraries.
 
-The repository is private while the libraries are in development. The package names are provisional.
+The libraries are in development, and the package names are provisional.
 Indelvi licenses the code under the [MIT license](LICENSE).
 
 ## Families
@@ -161,9 +161,12 @@ file type to `cspell.yaml`.
   `IReadOnlyCollection<T>` because Axiotypic's `IEnumeratedValue<T>` declares it. `Phoneme.Allophones` is
   Axiotypic's `ReadOnlyValueSet<T>`, which callers can set with a collection expression.
 
-## Before going public
+## Contribute
+
+See the [contribution guide](CONTRIBUTING.md) to report a bug or propose a change. Report a security problem in
+private, as the [security policy](SECURITY.md) describes.
+
+## Before 1.0.0
 
 - Confirm the package names and choose an icon.
-- Make sure fork builds stay isolated from Indelvi's private runners and secrets.
-- Add a contribution guide, a security policy and a code of conduct.
-- Protect `main`.
+- Add a code of conduct.
