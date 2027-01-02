@@ -1,0 +1,10 @@
+{
+  "skillPrefix": "indelvi-",
+  "tiers": {
+    "shared": {
+      "files": [
+        ".github/workflows/session-links.yml"
+      ]
+    }
+  }
+}

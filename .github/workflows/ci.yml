@@ -44,6 +44,8 @@ jobs:
         with:
           node-version: 26
 
+      - uses: axiotypic/standards/actions/check-agent-standards@85bec1147241bc0a8c514873cb742fb6d777aae4744a37bad7e4bc3b691c1768 # v0.3.0
+
       - name: Install
         id: install
         run: pnpm install --frozen-lockfile
