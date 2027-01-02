@@ -1,5 +1,11 @@
 # Every markdownlint rule is on unless it is changed here.
 gitignore: true
+ignores:
+  # The standards check verifies these files against their source.
+  - .agents/skills/indelvi-*/**
+  - .claude/skills/indelvi-*/**
+  - docs/agents/conventions.md
+  - docs/agents/triage-labels.md
 globs:
   - "**/*.md"
 config:

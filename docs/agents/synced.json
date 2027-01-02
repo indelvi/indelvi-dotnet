@@ -1,0 +1,28 @@
+{
+  "format": "agent-standards/2",
+  "tiers": [
+    {
+      "source": "axiotypic/standards",
+      "tier": "shared",
+      "order": 10,
+      "version": "v0.3.0",
+      "pin": {
+        "kind": "workflows"
+      },
+      "agentsBlock": "c73741088fc1f681b67a339ad8aa99c1bc2c14df4105b3164e2d58bb74b67858",
+      "files": {
+        ".agents/skills/indelvi-code-review/SKILL.md": "a2c1c98873385615c06f62a2ccae0d00a70527ba6ee791e054e4662923e5dc1a",
+        ".agents/skills/indelvi-create-issue/SKILL.md": "fed1192cedb98a8dc4385cac3e356fa3fbb56b5a71c17fac3e77178137c7b18e",
+        ".agents/skills/indelvi-create-pr/SKILL.md": "326bacfa6e6439753ef5e5e6fd6f2014c3799e465b7c5d0bf9cdbd0f9dd33cd5",
+        ".agents/skills/indelvi-resolve-issue/SKILL.md": "ce03f036fa19b950a42bcb0dcbc30ac5b1bec89c304989ac78e00d475193902b",
+        ".claude/skills/indelvi-code-review/SKILL.md": "a2c1c98873385615c06f62a2ccae0d00a70527ba6ee791e054e4662923e5dc1a",
+        ".claude/skills/indelvi-create-issue/SKILL.md": "fed1192cedb98a8dc4385cac3e356fa3fbb56b5a71c17fac3e77178137c7b18e",
+        ".claude/skills/indelvi-create-pr/SKILL.md": "326bacfa6e6439753ef5e5e6fd6f2014c3799e465b7c5d0bf9cdbd0f9dd33cd5",
+        ".claude/skills/indelvi-resolve-issue/SKILL.md": "ce03f036fa19b950a42bcb0dcbc30ac5b1bec89c304989ac78e00d475193902b",
+        ".github/workflows/session-links.yml": "d43de2fc1973cb3e199a0960cdf7b7be232546b760dc09a68060c86e264a3efe",
+        "docs/agents/conventions.md": "5d22e96b9d5daaa69c55edb9b788b347508ba2291fd39ced4fdd74bf24e69071",
+        "docs/agents/triage-labels.md": "4f1320f0f40745dbb32d264604a0c73667284209a1422368d78e06e5f4eaab76"
+      }
+    }
+  ]
+}
