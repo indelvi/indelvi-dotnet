@@ -22,4 +22,6 @@ identifier, and never commit a secret.
   builds on GitHub-hosted runners, never on Indelvi's own.
 - **Commits and pull requests:** use Conventional Commits, `type(scope): description`, with the family as
   the scope. Open pull requests as drafts.
-- **AI authorship:** disclose it in pull requests and issues, never in files.
+- **AI authorship:** disclose it in pull requests and issues, never in files. Keep authorship credit.
+  Before committing or posting on GitHub, remove AI session links, IDs and session trailers, including
+  `Claude-Session`. Check pull requests, issues, comments, reviews, replies and quoted text.
