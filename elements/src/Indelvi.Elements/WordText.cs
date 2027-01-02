@@ -47,7 +47,6 @@ namespace Indelvi.Elements;
 [JsonConverter(typeof(JsonStringWordTextConverter))]
 public readonly partial struct WordText
     : IComparableValue<WordText, CharSequence>,
-      ISpanSerializableValue<WordText, CharSequence>,
       IRepeatableHash64
 {
     // Every character that Unicode treats as a line break.

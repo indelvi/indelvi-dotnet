@@ -103,6 +103,13 @@ Reading or writing a longer one throws `JsonException`. On input the converter a
 32,768 characters for a sequence or 32,770 for a transcription, including delimiters and surrounding whitespace.
 These JSON limits do not apply to `Parse` or `ToString`.
 
+## Upgrade from 0.8.0
+
+Upgrade all Indelvi packages together, update any direct Axiotypic references to `0.28.0` and rebuild.
+
+No API of this library changes, and stored values and JSON stay the same. [Axiotypic 0.28.0](https://github.com/axiotypic/axiotypic-dotnet/releases/tag/v0.28.0)
+renames some collection types and removes some interfaces, so check any code that uses Axiotypic directly.
+
 ## Upgrade from 0.7.0
 
 Upgrade all Indelvi packages together, update any direct Axiotypic references to `0.27.0` and rebuild.

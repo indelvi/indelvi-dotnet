@@ -141,6 +141,14 @@ For stored words, use the constructor, `Parse`, `TryParse` or the JSON converter
 including line breaks. A single "é" and an "e" followed by a separate accent give different words and different
 identifiers, so normalizing stored text could change its identifier.
 
+## Upgrade from 0.8.0
+
+Upgrade all Indelvi packages together, update any direct Axiotypic references to `0.28.0` and rebuild.
+
+`WordText` no longer implements `ISpanSerializableValue<WordText, CharSequence>`, because [Axiotypic 0.28.0](https://github.com/axiotypic/axiotypic-dotnet/releases/tag/v0.28.0)
+removed that interface. Its own members have not changed, and stored words and JSON stay the same. In a
+generic constraint, use `IValue<WordText, CharSequence>`.
+
 ## Upgrade from 0.7.0
 
 Upgrade all Indelvi packages together, update any direct Axiotypic references to `0.27.0` and rebuild.
